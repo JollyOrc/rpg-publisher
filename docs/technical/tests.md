@@ -10,7 +10,7 @@ the full ones. Until the code tickets, the quick tests are **red by design**
 |---|---|---|---|
 | US-001 | AC-2, AC-3, AC-7, AC-9 | `tests/unit/us-001-shell.test.ts` (commands, ribbon, jump links, pause) | green (#2) |
 | US-001 | AC-4, AC-6, AC-8, AC-10 | `tests/integration/merge.test.ts` | AC-4 green (#2); rest todo (#4, #5, #7) |
-| US-002 | AC-1, AC-2, AC-5, AC-6 | `tests/integration/merge.test.ts` (+ the old suites) | todo (#1, #2, #4, #7) |
+| US-002 | AC-1, AC-2, AC-3, AC-4, AC-5, AC-6 | `tests/integration/merge.test.ts` (+ the old suites) | green (#1, #4); statblock answer #7 |
 | US-003 | AC-3, AC-4, AC-5 | `tests/unit/us-003-004-settings.test.ts` | green (#3) |
 | US-003 | AC-1, AC-2 | `tests/integration/merge.test.ts` | green (#3) |
 | US-004 | AC-4 | `tests/unit/us-003-004-settings.test.ts` | green (#3) |
@@ -88,4 +88,22 @@ Part tests moved to the new contract: VC `us-7.4-wiring` (More options goes
 through `openOwnSettings`), GCC `us-007-store` +1 (backup switched off).
 Old suites: VC 644 + 1221, O2T 3270 (+1 baseline failure, 5 skipped, 1 todo)
 + 783, GCC 1312 + 189.
+
+## #4 (2026-12-10): one compiler
+
+`merge.test.ts` 12 → 13 tests in the #4 area filled in: the bundle (built
+into a temp folder) is ≤ 19,364,590 bytes (18,881,950) and holds the
+compiler WASM, the renderer, each of the 7 font files and the worker once;
+a book PDF without icons has no RPGAwesome (Libertinus and DejaVu seen, the
+reader checked), a card with an icon has it; Book's preview, scan and font
+info and Cards' coverage answer through the one worker; the contract sample
+(Book) and GCC's composed deck (Cards) give the same pages, text per page
+and fonts through the one worker with the bundle's font sets as through the
+old worker logic with the old font folders. Mutants caught: compiler
+embedded twice (as a real copy, and as an empty module — that one first
+survived: the build now refuses an empty embedded module), all workers to
+Book, all to Cards, scan workers to Cards, Book given the Cards fonts (that
+one first hung: a failing compare of megabyte buffers; fonts are now compared
+by checksum). Old suites unchanged: VC 644 + 1221, O2T 3270 (+1 baseline) +
+783, GCC 1312 + 189.
 

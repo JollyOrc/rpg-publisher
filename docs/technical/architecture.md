@@ -79,8 +79,33 @@ adds it as a child: it loads and unloads with RPG Publisher.
 
 Known gaps until their tickets: the creature statblock lookup of Cards goes
 through `app.plugins.plugins['obsidian2typst']`, which is not there inside
-RPG Publisher (creature cards without statblocks until #7); two compilers in
-`main.js` (#4).
+RPG Publisher (creature cards without statblocks until #7).
+
+#4 (US-002) gives one compiler:
+
+- **One worker (AC-1, AC-3, AC-4).** `src/plugin/compiler/worker.ts` is the
+  only worker built; both parts start it from their own `start-worker.ts`
+  (`embedded:worker-source`). Its core (`worker-core.ts`) hands every
+  message of a worker to one part's own, unchanged worker logic, chosen by
+  the first message: an `init` with `compilerText` is Cards (it decodes in
+  the worker, its US-008 AC-13); anything else (an `init` with bytes, a
+  `scan`) is Book. So books keep sessions, retry, cancel, preview, scan and
+  their read-back; cards keep their long-lived worker, extra-font cache,
+  `gcc-fit` and their error lines. The parts' own `worker.ts` files are no
+  longer built (kept: their tests import the cores).
+- **Embedded once (AC-1, AC-2).** The build answers each part's `embedded:`
+  imports (names unchanged) with shared modules: one compiler WASM text, one
+  renderer, one worker source, one text per font file; each part's font set
+  is a module importing its files in its old order (Book: DejaVu Sans Mono,
+  Libertinus Serif; Cards: Libertinus Serif, RPGAwesome). A font name in both
+  folders must be the same bytes; an embedded module without content stops
+  the build. `main.js`: 34,695,551 → 18,881,950 bytes.
+
+Why not Cards through Book's compile service (the ticket's first idea): the
+two services differ in worker life, error form, extra fonts and font-info
+answers; mapping one onto the other would change one part's behaviour
+(AC-3/AC-4). Routing by worker keeps both exactly, and the compiler, its
+WASM and the fonts are still one.
 
 ## Build
 

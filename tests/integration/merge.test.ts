@@ -14,6 +14,25 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {COMMANDS} from '../../src/core/merge/commands';
 import {importOnce, type ImportIo} from '../../src/plugin/settings-import';
+import {
+  createWorkerCore,
+  type Post,
+} from '../../src/plugin/compiler/worker-core';
+import {buildPlugin, fontSet} from '../../build/build-plugin.mjs';
+import {gzipBase64} from '../../parts/book/build/embed.mjs';
+import {createTypstCompiler} from '../../parts/book/src/plugin/compiler';
+import {createWorkerCore as createBookCore} from '../../parts/book/src/plugin/compiler/worker-core';
+import {convert} from '../../parts/book/src/core/convert';
+import {openPdf} from '../../parts/book/src/core/pdf/reader';
+import {readPdfPages} from '../../parts/book/tests/support/pdf';
+import {FakeIndex, SETTINGS} from '../../parts/book/tests/support/convert';
+import {createCompiler as createCardsCompiler} from '../../parts/cards/src/plugin/compiler';
+import {createWorkerCore as createCardsCore} from '../../parts/cards/src/plugin/compiler/worker-core';
+import {createCardsRunner} from '../../parts/cards/src/plugin/runner';
+import {
+  mixedDeps,
+  type Recorded,
+} from '../../parts/cards/tests/support/run-fixtures';
 
 const sha256 = (path: string) =>
   createHash('sha256').update(readFileSync(path)).digest('hex');
@@ -30,12 +49,181 @@ describe('US-002 AC-6: the old suites come along', () => {
   );
 });
 
-describe('US-002 AC-5 / US-001 AC-6: same output as the old plugins', () => {
-  it.todo(
-    'O2T fixtures: same page count, text per page and fonts as O2T 0.27.2 (existing PDF readers, clock fields removed)',
+// #4: the compiler as the bundle runs it — the one worker core (both parts),
+// the compiler WASM and the font sets of the build — against the old plugins'
+// own worker logic with their own font folders. Real typst.ts in Node.
+const WASM = new Uint8Array(
+  readFileSync(
+    'node_modules/@myriaddreamin/typst-ts-web-compiler/pkg/typst_ts_web_compiler_bg.wasm',
+  ),
+);
+/** SCAR-030: a cold typst.ts compile takes seconds; the bundle build ~20 s. */
+const HEAVY = 180_000;
+
+interface Loop {
+  postMessage(message: unknown): void;
+  terminate(): void;
+  onmessage: ((event: {data: unknown}) => void) | null;
+  onerror: ((event: {message?: string}) => void) | null;
+}
+
+/** A worker running `core` in this process (as the parts' own test workers). */
+function loop(make: (post: Post) => {handle(m: unknown): Promise<void>}): Loop {
+  let ended = false;
+  const w: Loop = {
+    onmessage: null,
+    onerror: null,
+    postMessage: (m) =>
+      void core
+        .handle(m)
+        .catch((e: unknown) => w.onerror?.({message: String(e)})),
+    terminate: () => void (ended = true),
+  };
+  const core = make((m) =>
+    queueMicrotask(() => {
+      if (!ended) w.onmessage?.({data: m});
+    }),
   );
-  it.todo(
+  return w;
+}
+
+/** The old plugins' own font folders, in their old builds' order (sorted names). */
+function oldFonts(part: 'book' | 'cards'): Uint8Array[] {
+  const dir = `parts/${part}/assets/fonts`;
+  return readdirSync(dir)
+    .filter((n) => /\.(otf|ttf)$/.test(n))
+    .sort()
+    .map((n) => new Uint8Array(readFileSync(join(dir, n))));
+}
+
+/** The base font names a PDF embeds (subset tag removed), sorted. */
+function pdfFonts(pdf: Uint8Array): string[] {
+  const {text} = openPdf(pdf);
+  const names = [
+    ...text.matchAll(/\/BaseFont\s*\/(?:[A-Z]{6}\+)?([^\s/>]+)/g),
+  ].map((m) => m[1] as string);
+  return [...new Set(names)].sort();
+}
+
+/** What AC-5 compares: page count, text per page, fonts. */
+const outline = (pdf: Uint8Array) => {
+  const pages = readPdfPages(pdf);
+  return {
+    pages: pages.length,
+    text: pages.map((p) => `${p.header}|${p.text}|${p.footer}`),
+    fonts: pdfFonts(pdf),
+  };
+};
+
+/** The Book part's compile, through the given worker and fonts. */
+async function bookPdf(
+  core: (post: Post) => {handle(m: unknown): Promise<void>},
+  fonts: Uint8Array[],
+  source: string,
+): Promise<Uint8Array> {
+  const compiler = createTypstCompiler({
+    createWorker: () => loop(core),
+    compilerWasm: async () => WASM,
+  });
+  const r = await compiler.compile({
+    file: 'main.typ',
+    source,
+    files: {},
+    fonts,
+  });
+  compiler.dispose();
+  if (!r.ok) throw new Error(r.error);
+  return r.pdf;
+}
+
+/** The Cards part's compiler service, through the given worker and font texts. */
+function cardsCompiler(
+  core: (post: Post) => {handle(m: unknown): Promise<void>},
+  fonts: Uint8Array[],
+) {
+  const compilerText = gzipBase64(WASM);
+  const fontTexts = fonts.map((f) => gzipBase64(f));
+  return createCardsCompiler({
+    startWorker: () => loop(core),
+    compilerText: () => compilerText,
+    fontTexts: () => fontTexts,
+  });
+}
+
+/** Font lists compared by checksum: a diff of megabyte buffers never ends. */
+const sums = (fonts: Uint8Array[]) =>
+  fonts.map((f) => createHash('sha256').update(f).digest('hex'));
+
+const newBookFonts = () => fontSet('book').map((f) => f.bytes);
+const newCardFonts = () => fontSet('cards').map((f) => f.bytes);
+
+/** The contract sample (Vault Compiler output) as Typst, as Book exports it. */
+async function sampleTyp(): Promise<string> {
+  const result = await convert({
+    source: readFileSync(
+      'parts/book/tests/fixtures/contract/vc-o2t-sample.md',
+      'utf8',
+    ),
+    noteName: 'vc-o2t-sample',
+    notePath: 'Sample/vc-o2t-sample.md',
+    settings: SETTINGS,
+    assets: new FakeIndex([]),
+  });
+  return result.typ;
+}
+
+describe('US-002 AC-5 / US-001 AC-6: same output as the old plugins', () => {
+  it(
+    'O2T fixtures: same page count, text per page and fonts as O2T 0.27.2 (existing PDF readers, clock fields removed)',
+    async () => {
+      // The font sets themselves: the bundle's Book set is O2T's, file for file.
+      expect(sums(newBookFonts())).toEqual(sums(oldFonts('book')));
+      const typ = await sampleTyp();
+      const old = outline(await bookPdf(createBookCore, oldFonts('book'), typ));
+      const now = outline(await bookPdf(createWorkerCore, newBookFonts(), typ));
+      expect(old.pages).toBeGreaterThan(1);
+      expect(old.text.join('')).toContain('Fen Hare');
+      expect(now).toEqual(old);
+    },
+    HEAVY,
+  );
+  it(
     'GCC fixtures: same page count, text per page and fonts as GCC 0.7.0',
+    async () => {
+      expect(sums(newCardFonts())).toEqual(sums(oldFonts('cards')));
+      // The composed deck of GCC's US-005 AC-12 (skill, spell, fit facts).
+      const deck = async (
+        core: (post: Post) => {handle(m: unknown): Promise<void>},
+        fonts: Uint8Array[],
+      ) => {
+        const compiler = cardsCompiler(core, fonts);
+        const rec: Recorded = {writes: [], notices: []};
+        const deps = {
+          ...mixedDeps(rec),
+          compile: (source: string) => compiler.compile(source),
+        };
+        await createCardsRunner(deps as never).runDeck({
+          path: 'Mixed Deck.md',
+          name: 'Mixed Deck',
+        });
+        compiler.dispose();
+        return rec;
+      };
+      const old = await deck(createCardsCore, oldFonts('cards'));
+      const now = await deck(createWorkerCore, newCardFonts());
+      expect(old.notices).toEqual([
+        '✅ Created 3 cards on 1 page, 4 warnings. Written to /out',
+      ]);
+      expect(now.notices).toEqual(old.notices);
+      expect(now.writes.map((w) => w.path)).toEqual(
+        old.writes.map((w) => w.path),
+      );
+      expect(now.writes[1]!.text).toBe(old.writes[1]!.text);
+      expect(outline(now.writes[0]!.bytes!)).toEqual(
+        outline(old.writes[0]!.bytes!),
+      );
+    },
+    HEAVY,
   );
   // #1: the Compile part's own suite (tests/integration/us-9.7-contract-sample)
   // compiles the sample notes and compares with this fixture byte for byte;
@@ -53,12 +241,118 @@ describe('US-002 AC-5 / US-001 AC-6: same output as the old plugins', () => {
   });
 });
 
-describe('US-002 AC-1, AC-2: one compiler', () => {
-  it.todo(
-    'main.js embeds the compiler WASM once and the renderer WASM once; size ≤ 18,364,590 + 1,000,000 bytes',
+describe('US-002 AC-3, AC-4: each part keeps its worker behaviour', () => {
+  it(
+    'Book preview, word-gap scan and font info answer through the one worker; Cards font coverage too',
+    async () => {
+      const compiler = createTypstCompiler({
+        createWorker: () => loop(createWorkerCore),
+        compilerWasm: async () => WASM,
+      });
+      const source = '= Lantern Coast\nThe lamps are lit.\n';
+      const request = {
+        file: 'main.typ',
+        source,
+        files: {},
+        fonts: newBookFonts(),
+      };
+      const vector = await compiler.compileVector(request);
+      expect(vector.ok).toBe(true);
+      const pdf = await compiler.compile(request);
+      if (!pdf.ok) throw new Error(pdf.error);
+      // A scan worker starts with `scan`, not `init`: the Book part's.
+      expect(
+        await compiler.scanWordGaps(pdf.pdf, {maxWordGap: 3, entries: []}),
+      ).toEqual([]);
+      const faces = await compiler.fontInfo([newBookFonts()[0]!]);
+      expect(faces[0]?.[0]?.family).toMatch(/DejaVu Sans Mono/);
+      compiler.dispose();
+      // Cards' coverage answer: its own fonts first (Libertinus, RPGAwesome).
+      const cards = cardsCompiler(createWorkerCore, newCardFonts());
+      const coverage = await cards.coverage();
+      cards.dispose();
+      if (!coverage.ok) throw new Error(coverage.message);
+      expect(coverage.faces.map((f) => f.family)).toEqual([
+        ...Array(4).fill('Libertinus Serif'),
+        'rpg-awesome',
+      ]);
+    },
+    HEAVY,
   );
-  it.todo(
+});
+
+describe('US-002 AC-1, AC-2: one compiler', () => {
+  it(
+    'main.js embeds the compiler WASM once and the renderer WASM once; size ≤ 18,364,590 + 1,000,000 bytes',
+    async () => {
+      // SCAR-047: built into a private temp folder, not over the repo's main.js.
+      const dir = mkdtempSync(join(tmpdir(), 'rpgp-build-'));
+      const outfile = join(dir, 'main.js');
+      const {size} = await buildPlugin({outfile, logLevel: 'error'});
+      expect(size).toBeLessThanOrEqual(18_364_590 + 1_000_000);
+      const main = readFileSync(outfile, 'utf8');
+      // A stretch from inside each embedded text (gzip headers are alike).
+      const count = (text: string) => {
+        const probe = text.slice(5_000, 5_200);
+        expect(probe).toHaveLength(200);
+        return main.split(probe).length - 1;
+      };
+      const wasm = (pkg: string, file: string) =>
+        gzipBase64(
+          new Uint8Array(
+            readFileSync(`node_modules/@myriaddreamin/${pkg}/pkg/${file}`),
+          ),
+        );
+      expect(
+        count(wasm('typst-ts-web-compiler', 'typst_ts_web_compiler_bg.wasm')),
+      ).toBe(1);
+      expect(
+        count(wasm('typst-ts-renderer', 'typst_ts_renderer_bg.wasm')),
+      ).toBe(1);
+      const union = new Map(
+        [...fontSet('book'), ...fontSet('cards')].map((f) => [f.name, f.bytes]),
+      );
+      expect([...union.keys()].sort()).toEqual([
+        'DejaVuSansMono-Bold.ttf',
+        'DejaVuSansMono.ttf',
+        'LibertinusSerif-Bold.otf',
+        'LibertinusSerif-BoldItalic.otf',
+        'LibertinusSerif-Italic.otf',
+        'LibertinusSerif-Regular.otf',
+        'RPGAwesome.ttf',
+      ]);
+      for (const [name, bytes] of union)
+        expect(count(gzipBase64(bytes)), name).toBe(1);
+      // One worker source, serving both parts.
+      expect(main.split('// rpg-publisher-worker').length - 1).toBe(1);
+      expect(main).not.toMatch(/\/\/ (o2t|gcc)-worker/);
+    },
+    HEAVY,
+  );
+  it(
     'a book export without card icons embeds no RPGAwesome (PDF font list); a card run with icons does',
+    async () => {
+      const book = await bookPdf(
+        createWorkerCore,
+        newBookFonts(),
+        '= Lantern Coast\nThe lamps are lit. `ROLL 2d6`\n',
+      );
+      const bookFonts = pdfFonts(book);
+      // SCAR-028: the reader sees the fonts that are there.
+      expect(bookFonts.some((f) => f.startsWith('LibertinusSerif'))).toBe(true);
+      expect(bookFonts.some((f) => f.startsWith('DejaVuSansMono'))).toBe(true);
+      expect(bookFonts.some((f) => /rpg/i.test(f))).toBe(false);
+      const cards = cardsCompiler(createWorkerCore, newCardFonts());
+      const r = await cards.compile(
+        'Acid #text(font: "rpg-awesome")[\u{e900}]\n',
+      );
+      cards.dispose();
+      expect(r.message).toBeUndefined();
+      const cardFonts = pdfFonts(r.pdf!);
+      expect(cardFonts.some((f) => /rpg/i.test(f))).toBe(true);
+      expect(cardFonts.some((f) => f.startsWith('LibertinusSerif'))).toBe(true);
+    },
+    HEAVY,
   );
 });
 

@@ -2,11 +2,15 @@
 // build/build-plugin.mjs (the compiler WASM, worker and fonts embedded as
 // text, so the plugin folder needs only main.js, manifest.json, styles.css),
 // with Game Card Creator's licence check of everything bundled (SCAR-036) and
-// the Vault Compiler's yaml licence banner. Until #4 the Book and Cards parts
-// each embed their own compiler: an `embedded:` import is answered from the
-// set of the part it is imported from.
+// the Vault Compiler's yaml licence banner. #4 (US-002 AC-1, AC-2): one
+// compiler WASM, one worker (src/plugin/compiler/worker.ts, serving both
+// parts) and one copy of each font file; each part's `embedded:` imports keep
+// their names and resolve to these shared modules, and each part gets its
+// own font set, in its own order (Book: DejaVu Sans Mono, Libertinus Serif;
+// Cards: Libertinus Serif, RPGAwesome).
 import {build} from 'esbuild';
 import {readdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
+import {isDeepStrictEqual} from 'node:util';
 import {builtinModules} from 'node:module';
 import {join, sep} from 'node:path';
 import {gzipBase64} from '../parts/book/build/embed.mjs';
@@ -26,16 +30,52 @@ const RENDERER_WASM = nm(
   '@myriaddreamin/typst-ts-renderer/pkg/typst_ts_renderer_bg.wasm',
 );
 
-/** Every .otf/.ttf of a folder, sorted by name, as gzip+base64 text. */
-const fonts = (dir) =>
+/** The font folder of each part's set (as each old plugin embedded it). */
+const FONT_DIRS = {
+  book: join(root, 'parts/book/assets/fonts'),
+  cards: join(root, 'parts/cards/assets/fonts'),
+};
+
+/** The .otf/.ttf names of a folder, sorted (the order each old build used). */
+const fontNames = (dir) =>
   readdirSync(dir)
     .filter((n) => /\.(otf|ttf)$/.test(n))
-    .sort()
-    .map((n) => gzipBase64(new Uint8Array(readFileSync(join(dir, n)))));
+    .sort();
 
-async function worker(part, banner) {
+/**
+ * US-002 AC-2: the union of the font files, one text per name; a name found
+ * in both folders must be the same bytes (else the build stops: one of the
+ * parts would get the other's font).
+ */
+export function fontUnion() {
+  const files = new Map();
+  for (const dir of Object.values(FONT_DIRS))
+    for (const name of fontNames(dir)) {
+      const bytes = new Uint8Array(readFileSync(join(dir, name)));
+      const seen = files.get(name);
+      if (seen !== undefined && !isDeepStrictEqual(seen, bytes))
+        throw new Error(`Font ${name} differs between the parts`);
+      files.set(name, bytes);
+    }
+  return files;
+}
+
+/**
+ * US-002 AC-2: the font files `part` embeds, in its order (the sorted names
+ * of its old folder, as its old build had them), with the bytes the build
+ * embeds for them.
+ */
+export function fontSet(part) {
+  const union = fontUnion();
+  return fontNames(FONT_DIRS[part]).map((name) => ({
+    name,
+    bytes: union.get(name),
+  }));
+}
+
+async function worker(banner) {
   const r = await build({
-    entryPoints: [join(root, 'parts', part, 'src/plugin/compiler/worker.ts')],
+    entryPoints: [join(root, 'src/plugin/compiler/worker.ts')],
     bundle: true,
     write: false,
     metafile: true,
@@ -53,27 +93,38 @@ async function worker(part, banner) {
 let cached;
 async function embeddedSets() {
   if (cached) return cached;
-  const [bookWorker, cardsWorker] = await Promise.all([
-    worker('book', '// o2t-worker'),
-    worker('cards', '// gcc-worker'),
-  ]);
-  const compiler = gzipBase64(new Uint8Array(readFileSync(COMPILER_WASM)));
+  const shared = await worker('// rpg-publisher-worker');
+  const fonts = {};
+  for (const [name, bytes] of fontUnion()) fonts[name] = gzipBase64(bytes);
   cached = {
-    book: {
-      'compiler-wasm': compiler,
+    texts: {
+      'compiler-wasm': gzipBase64(new Uint8Array(readFileSync(COMPILER_WASM))),
       'renderer-wasm': gzipBase64(new Uint8Array(readFileSync(RENDERER_WASM))),
-      'worker-source': bookWorker.text,
-      'default-fonts': fonts(join(root, 'parts/book/assets/fonts')),
+      'worker-source': shared.text,
     },
-    cards: {
-      'compiler-wasm': compiler,
-      fonts: fonts(join(root, 'parts/cards/assets/fonts')),
-      'worker-source': cardsWorker.text,
-    },
-    workerMetafiles: [bookWorker.metafile, cardsWorker.metafile],
+    fonts,
+    workerMetafiles: [shared.metafile],
   };
   return cached;
 }
+
+/**
+ * US-002 AC-1: the shared module an `embedded:` import of `part` resolves
+ * to. The same path for both parts means esbuild includes it once.
+ */
+export const EMBEDDED_PATHS = {
+  book: {
+    'compiler-wasm': 'text/compiler-wasm',
+    'renderer-wasm': 'text/renderer-wasm',
+    'worker-source': 'text/worker-source',
+    'default-fonts': 'fonts/book',
+  },
+  cards: {
+    'compiler-wasm': 'text/compiler-wasm',
+    'worker-source': 'text/worker-source',
+    fonts: 'fonts/cards',
+  },
+};
 
 /** The part an importing file belongs to, from its path. */
 export function partOf(importer) {
@@ -91,15 +142,41 @@ export function partOf(importer) {
 const embeddedModules = {
   name: 'embedded',
   setup(b) {
-    b.onResolve({filter: /^embedded:/}, (args) => ({
-      path: `${partOf(args.importer)}/${args.path.slice('embedded:'.length)}`,
+    // A font set imports its files as `embedded-font:<name>`.
+    b.onResolve({filter: /^embedded-font:/}, (args) => ({
+      path: `font/${args.path.slice('embedded-font:'.length)}`,
       namespace: 'embedded',
     }));
-    b.onLoad({filter: /.*/, namespace: 'embedded'}, async (args) => {
-      const [part, key] = args.path.split('/');
-      const value = (await embeddedSets())[part][key];
-      if (value === undefined)
+    b.onResolve({filter: /^embedded:/}, (args) => {
+      const part = partOf(args.importer);
+      const key = args.path.slice('embedded:'.length);
+      const path = EMBEDDED_PATHS[part][key];
+      if (path === undefined)
         throw new Error(`embedded:${key} is not provided for the ${part} part`);
+      return {path, namespace: 'embedded'};
+    });
+    b.onLoad({filter: /.*/, namespace: 'embedded'}, async (args) => {
+      const sets = await embeddedSets();
+      const [kind, name] = args.path.split('/');
+      if (kind === 'fonts') {
+        // US-002 AC-2: the part's own set, each file a shared module.
+        const names = fontNames(FONT_DIRS[name]);
+        return {
+          contents: [
+            ...names.map(
+              (n, i) =>
+                `import f${i} from ${JSON.stringify(`embedded-font:${n}`)};`,
+            ),
+            `export default [${names.map((_, i) => `f${i}`).join(', ')}];`,
+          ].join('\n'),
+          loader: 'js',
+          resolveDir: root,
+        };
+      }
+      const value = kind === 'font' ? sets.fonts[name] : sets.texts[name];
+      // Never embed `undefined`: a part would start without its compiler.
+      if (typeof value !== 'string' || value === '')
+        throw new Error(`embedded module ${args.path} has no content`);
       return {
         contents: `export default ${JSON.stringify(value)};`,
         loader: 'js',
