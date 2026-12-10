@@ -1,0 +1,605 @@
+// US-028 AC-14 to AC-17 (amendment #116), AC-20 (amendment of 2026-12-03):
+// the pure parts of an export that compiles until Typst's layout settles —
+// the text a later compile writes, the choice of the next compile, the
+// reading of Typst's warnings, the warnings and the notice. No Obsidian,
+// Node or I/O imports.
+//
+// Transforms used (shared-utility register): typstString (the hint keys).
+import {FIT_HINT_LINES, type Warning} from '../emit';
+import {typstString} from '../emit/typst-string';
+import {CORE_STRINGS} from '../strings';
+
+/** US-028 AC-15 (decision J, amends F): the most compiles before the fallback. */
+export const FIT_COMPILE_LIMIT = 30;
+
+/** A decision an image of `fit-flow` takes, by its probe's label. */
+export interface FitHint {
+  key: string;
+  d: 'full' | 'shrink' | 'float' | 'move';
+  r: number;
+}
+
+/** One compile of the loop: how the helper uses the hints, and the hints. */
+export interface FitStep {
+  mode: 'seeded' | 'pinned';
+  hints: readonly FitHint[];
+}
+
+/** The largest ratio difference that still counts as the same decision. */
+const RATIO_TOLERANCE = 0.001;
+
+const KINDS: ReadonlySet<string> = new Set(['full', 'shrink', 'float', 'move']);
+
+/** The decision record of AC-17, when `value` is one the helper writes. */
+interface Record17 {
+  key: string;
+  d: FitHint['d'];
+  r: number;
+  want: FitHint['d'];
+  wr: number;
+}
+
+/**
+ * US-028 | AC-15: `value` as the helper's record (AC-17): a text `key`, `d`
+ * and `want` among the four decisions, finite `r` and `wr`; anything else
+ * (a foreign label, an older engine's record) is null.
+ */
+function recordOf(value: unknown): Record17 | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const {key, d, r, want, wr} = value as Record<string, unknown>;
+  if (typeof key !== 'string') return null;
+  if (typeof d !== 'string' || !KINDS.has(d)) return null;
+  if (typeof want !== 'string' || !KINDS.has(want)) return null;
+  if (typeof r !== 'number' || !Number.isFinite(r)) return null;
+  if (typeof wr !== 'number' || !Number.isFinite(wr)) return null;
+  return {key, d: d as FitHint['d'], r, want: want as FitHint['d'], wr};
+}
+
+/** True when two decisions are the same within the ratio tolerance. */
+const same = (a: FitHint['d'], ar: number, b: FitHint['d'], br: number) =>
+  a === b && Math.abs(ar - br) <= RATIO_TOLERANCE;
+
+/**
+ * US-028 | AC-15: The next compile after one with `step` that gave `settled`
+ * and the decision values `decisions`, or null when this compile is the
+ * result, or `'stuck'` when the loop ends without one (step 5, decision 17).
+ *
+ * In order: unread warnings (`undefined`) or no decisions end the loop (null;
+ * nothing to go on, AC-5 never fails an export). A settled compile is the
+ * result, seeded or pinned (AC-20: a pinned one also when some images would
+ * decide otherwise; `unsettledFitWarnings` reports them). A pinned compile
+ * that does not settle while every image wants its decision (`d` = `want`,
+ * ratios within 0.001) is stuck. A seeded
+ * compile whose decisions equal its hints, and any other pinned compile, pin
+ * the next to the wants (`want`, `wr`); else the next is seeded with the
+ * decisions taken (`d`, `r`). Values that are not the helper's record are
+ * left out; hints keep the document order of the values.
+ */
+export function nextFitCompile(
+  step: FitStep,
+  settled: boolean | undefined,
+  decisions: readonly unknown[] | undefined,
+): FitStep | null | 'stuck' {
+  if (settled === undefined || decisions === undefined) return null;
+  const records = decisions
+    .map(recordOf)
+    .filter((record): record is Record17 => record !== null);
+  if (records.length === 0) return null;
+  if (settled) return null;
+  const content = records.every((x) => same(x.d, x.r, x.want, x.wr));
+  if (step.mode === 'pinned' && content) return 'stuck';
+  const wanted = (): FitStep => ({
+    mode: 'pinned',
+    hints: records.map((x) => ({key: x.key, d: x.want, r: x.wr})),
+  });
+  if (step.mode === 'pinned') return wanted();
+  const hinted = new Map(step.hints.map((h) => [h.key, h]));
+  const unchanged = records.every((x) => {
+    const hint = hinted.get(x.key);
+    return hint !== undefined && same(hint.d, hint.r, x.d, x.r);
+  });
+  if (unchanged) return wanted();
+  return {
+    mode: 'seeded',
+    hints: records.map((x) => ({key: x.key, d: x.d, r: x.r})),
+  };
+}
+
+/** US-049 AC-6: the most single retries after a settled pinned result. */
+export const RETRY_BUDGET_CAP = 8;
+
+/**
+ * US-049 AC-3: what the keep rule compares — a result's settle state, its
+ * count of unsettled images and its page count (read from the compiled PDF
+ * plugin-side, SCAR-024).
+ */
+export interface RetryScore {
+  settled: boolean | undefined;
+  unsettled: number;
+  pages: number;
+}
+
+/**
+ * US-049 | AC-1, AC-2, AC-5, AC-6: The extra compile steps after a settled
+ * *pinned* `result` with unsettled images, or an empty list when no retry
+ * runs: a settled *seeded* result, a pinned result with zero unsettled
+ * images (within 0.001) and any other result give none. Up to
+ * `min(unsettled, budget)` single steps in the document order of the
+ * result's unsettled list — each pinning exactly ONE unsettled image's key
+ * to its `want`, `wr`, every other image seeded with the result's decisions
+ * (`d`, `r`) — plus one pair step pinning the first two adjacent unsettled
+ * entries, appended when at least two unsettled images exist. Values that
+ * are not the helper's record (AC-17) are left out; hints keep the document
+ * order of the values.
+ */
+export function retrySteps(
+  result: FitStep,
+  decisions: readonly unknown[],
+  budget: number,
+): FitStep[] {
+  if (result.mode !== 'pinned') return [];
+  const records = decisions
+    .map(recordOf)
+    .filter((record): record is Record17 => record !== null);
+  const unsettled = records.filter((x) => !same(x.d, x.r, x.want, x.wr));
+  if (unsettled.length === 0) return [];
+  const step = (pinned: ReadonlySet<string>): FitStep => ({
+    mode: 'pinned',
+    hints: records.map((x) =>
+      pinned.has(x.key)
+        ? {key: x.key, d: x.want, r: x.wr}
+        : {key: x.key, d: x.d, r: x.r},
+    ),
+  });
+  const singles = unsettled
+    .slice(0, Math.max(0, Math.min(budget, unsettled.length)))
+    .map((x) => step(new Set([x.key])));
+  if (unsettled.length < 2) return singles;
+  const pairKeys = unsettled.slice(0, 2).map((x) => x.key);
+  return [...singles, step(new Set(pairKeys))];
+}
+
+/**
+ * US-049 | AC-3, AC-9: The keep rule — a retry `candidate` replaces the
+ * current `best` only when it settles AND has fewer unsettled images than
+ * the best; on equal unsettled counts, fewer pages. Otherwise the best is
+ * kept (AC-4: no keepable retry exports the original result).
+ */
+export function keepRetry(best: RetryScore, candidate: RetryScore): boolean {
+  if (candidate.settled !== true) return false;
+  if (candidate.unsettled !== best.unsettled) {
+    return candidate.unsettled < best.unsettled;
+  }
+  return candidate.pages < best.pages;
+}
+
+/** A ratio as a Typst float: always with a point (`1.0`, `0.875`). */
+const ratioText = (r: number): string =>
+  Number.isInteger(r) ? r.toFixed(1) : String(r);
+
+/**
+ * US-028 | AC-17: `typ` with its hints lines (`FIT_HINT_LINES`) replaced by
+ * `hints` (in their order, keyed through `typstString`, a ratio with a
+ * point) and `pinned`. A text without the lines (the rule is off) is
+ * returned as it is; no hints and not pinned give the lines as written.
+ */
+export function withFitHints(
+  typ: string,
+  hints: readonly FitHint[],
+  pinned: boolean,
+): string {
+  if (!typ.includes(FIT_HINT_LINES)) return typ;
+  const entries = hints
+    .map((h) => `${typstString(h.key)}: (d: "${h.d}", r: ${ratioText(h.r)})`)
+    .join(', ');
+  const lines = [
+    `#let o2t-fit-hints = (${entries === '' ? ':' : entries})`,
+    `#let o2t-fit-pinned = ${pinned ? 'true' : 'false'}`,
+  ].join('\n');
+  return typ.replace(FIT_HINT_LINES, () => lines);
+}
+
+/** A ratio as a whole percent (`0.536` → `54`). */
+const wholePercent = (r: number): number => Math.round(r * 100);
+
+/** US-028 AC-20: how an image is placed, as the warning says it is. */
+const AS_IT_IS: Record<FitHint['d'], (r: number) => string> = {
+  full: () => 'at full size after its text',
+  shrink: (r) => `shrunk to ${wholePercent(r)} % after its text`,
+  float: () => 'at the top of the next page',
+  move: () => 'on the next page',
+};
+
+/** US-028 AC-20: what an image would rather do, as the warning says it. */
+const RATHER: Record<FitHint['d'], (r: number) => string> = {
+  full: () => 'stand at full size after its text',
+  shrink: (r) => `be shrunk to ${wholePercent(r)} % after its text`,
+  float: () => 'go to the top of the next page',
+  move: () => 'move to the next page',
+};
+
+/**
+ * US-028 | AC-20: One `IMAGE_FIT_UNSETTLED` per image of a settled pinned
+ * compile that would decide otherwise (`d`, `r` differ from `want`, `wr`
+ * beyond 0.001), at its source line, in document order. Assumes the caller
+ * passes the decisions of a pinned result only (a seeded one decided every
+ * image itself). Values that are not the helper's record (AC-17), or lack a
+ * whole-number `line` or a text `name` (AC-5), give no warning. Ratios are
+ * printed as whole percents.
+ */
+export function unsettledFitWarnings(decisions: readonly unknown[]): Warning[] {
+  const out: Warning[] = [];
+  for (const value of decisions) {
+    const record = recordOf(value);
+    if (record === null) continue;
+    const {line, name} = value as Record<string, unknown>;
+    if (typeof line !== 'number' || !Number.isInteger(line)) continue;
+    if (typeof name !== 'string') continue;
+    if (same(record.d, record.r, record.want, record.wr)) continue;
+    out.push({
+      code: 'IMAGE_FIT_UNSETTLED',
+      message: `Image "${name}" was kept ${AS_IT_IS[record.d](record.r)} so that the layout settles; on its own it would ${RATHER[record.want](record.wr)}`,
+      line,
+    });
+  }
+  return out;
+}
+
+const NOT_CONVERGED = 'layout did not converge';
+
+/**
+ * US-028 | AC-14: False when one of Typst's diagnostics says the layout did
+ * not converge (measured texts: the `unix` string `: warning: layout did not
+ * converge within 5 attempts, …` and a `full` object with that `message`);
+ * any other warning or error leaves it true.
+ */
+export function layoutSettled(diagnostics: readonly unknown[]): boolean {
+  return !diagnostics.some((d) => {
+    const text =
+      typeof d === 'string'
+        ? d
+        : typeof d === 'object' && d !== null
+          ? String((d as {message?: unknown}).message ?? '')
+          : '';
+    return text.includes(NOT_CONVERGED);
+  });
+}
+
+/** US-028 | AC-14 (decision A): the export's last compile did not settle. */
+export const LAYOUT_NOT_SETTLED_WARNING: Warning = Object.freeze({
+  code: 'LAYOUT_NOT_SETTLED',
+  message:
+    'The layout did not settle; page numbers, running headers and image places may be wrong',
+  line: 0,
+});
+
+/** US-028 | AC-16 (decision A): the export fell back to `images.minScale: 100`. */
+export const IMAGE_FIT_OFF_WARNING: Warning = Object.freeze({
+  code: 'IMAGE_FIT_OFF',
+  message: `Image fit did not settle the layout in ${FIT_COMPILE_LIMIT} compiles; exported without it (images.minScale 100)`,
+  line: 0,
+});
+
+/**
+ * US-028 | AC-15 (decision D): the notice of compile `n` of at most `limit`:
+ * `Compiling…` for the first, `Compiling… (n of up to limit)` after it.
+ */
+export function compilingNotice(n: number, limit: number): string {
+  return n <= 1
+    ? CORE_STRINGS.compile.first
+    : CORE_STRINGS.compile.again(n, limit);
+}
+
+/**
+ * US-052 AC-5 (#227): the keep-dropped line, written into the preamble when
+ * the note has keep regions; `withKeepDropped` replaces it with the lines.
+ */
+export const KEEP_DROPPED_LINE = '#let o2t-keep-dropped = ()';
+/**
+ * US-052 AC-4 (#228): the keep-break-before line, written into the preamble
+ * next to the keep-dropped line; `withKeepBreakBefore` replaces it.
+ */
+export const KEEP_BREAK_BEFORE_LINE = '#let o2t-keep-break-before = ()';
+/**
+ * US-053 AC-7: true (in context) when the current position is below the
+ * page's bottom margin — the end of an unbreakable region taller than the
+ * page, which Typst lets run over the page foot on one page. Read by the end
+ * record (`over`). The margin is the page's set bottom margin (a relative
+ * length's ratio of the page height; `auto` = Typst's default, 2.5 / 21 of
+ * the shorter side). Also defines `o2t-keep-pos` (AC-7b).
+ */
+export const KEEP_OVER_DEF = [
+  // US-053 AC-7b (#235): a margin side as a length. In context Typst gives
+  // a set margin as a relative length (`0% + 59.53pt`, measured 2026-12-08
+  // with 0.14.2), so the `length` test alone read every set margin as
+  // `auto` (0.27.0–0.27.1); a ratio is taken of the page height.
+  '#let o2t-keep-len(v) = if type(v) == length { v } else if type(v) == relative { v.length + v.ratio * page.height } else { calc.min(page.width, page.height) * 2.5 / 21 }',
+  '#let o2t-keep-side(s) = { let m = page.margin; if type(m) == dictionary { m.at(s, default: m.at("y", default: m.at("rest", default: auto))) } else { m } }',
+  '#let o2t-keep-over() = {',
+  '  here().position().y > page.height - o2t-keep-len(o2t-keep-side("bottom")) + 0.5pt',
+  '}',
+  // US-053 AC-7b (#235): where a record stands (page, y in pt from the page
+  // top), the text size, and the page's text area. Read by the pre record.
+  '#let o2t-keep-pos() = (page: here().page(), y: here().position().y / 1pt, em: text.size.to-absolute() / 1pt, top: o2t-keep-len(o2t-keep-side("top")) / 1pt, bottom: (page.height - o2t-keep-len(o2t-keep-side("bottom"))) / 1pt)',
+].join('\n');
+
+/**
+ * US-052 AC-5 (#227): `typ` with its keep-dropped line replaced by `lines`
+ * (the openers whose keep rule is dropped). A text without the line (no keep
+ * regions) is returned as it is.
+ */
+export function withKeepDropped(typ: string, lines: readonly number[]): string {
+  if (!typ.includes(KEEP_DROPPED_LINE)) return typ;
+  return typ.replace(
+    KEEP_DROPPED_LINE,
+    () => `#let o2t-keep-dropped = ${typstLineArray(lines)}`,
+  );
+}
+
+/**
+ * US-053 AC-7: `lines` as a Typst array for any count — `()`, `(3,)`,
+ * `(3, 9)`. One entry needs the comma: `(3)` is an integer and `.contains`
+ * fails on it; `(:)` is an empty dictionary, which has no `.contains`
+ * either (both measured 2026-12-08, Typst 0.14.2).
+ */
+export function typstLineArray(lines: readonly number[]): string {
+  if (lines.length === 1) return `(${lines[0]},)`;
+  return `(${lines.map((n) => `${n}`).join(', ')})`;
+}
+
+/** US-053 AC-7b (#235): the pre record — where the text before a region ends. */
+export interface KeepPre {
+  page: number;
+  /** pt from the page top. */
+  y: number;
+  /** The text size in pt. */
+  em: number;
+  /** The text area's top and bottom, pt from the page top. */
+  top: number;
+  bottom: number;
+}
+
+/** US-052 AC-5 (#227): one keep span as the worker sent it. */
+export interface KeepSpan {
+  line: number;
+  spread: boolean;
+  start: number;
+  end: number;
+  /** US-053 AC-7: the end lies below the page's bottom margin (too tall). */
+  over?: boolean;
+  /** US-053 AC-7b: the start and end records' y (pt from the page top). */
+  startY?: number;
+  endY?: number;
+  /** US-053 AC-7b: the pre record (facing pages only). */
+  pre?: KeepPre;
+}
+
+/**
+ * US-052 AC-5 (#227): the opener lines whose kept region ran over one page
+ * (or one spread when `facingPages`): the end's spread differs from the
+ * start's — spread `floor(p / 2)` on facing pages (odd pages are right-hand
+ * pages, so the spreads are {1}, {2, 3}, {4, 5} …; US-053 AC-7), the page
+ * itself else.
+ */
+export function keepTooLongLines(
+  spans: readonly unknown[],
+  facingPages: boolean,
+): number[] {
+  const spreadOf = (page: number): number =>
+    facingPages ? Math.floor(page / 2) : page;
+  const out: number[] = [];
+  for (const span of spans) {
+    const r = span as Partial<KeepSpan>;
+    if (
+      typeof r.line === 'number' &&
+      typeof r.start === 'number' &&
+      typeof r.end === 'number' &&
+      (spreadOf(r.end) !== spreadOf(r.start) || r.over === true)
+    ) {
+      out.push(r.line);
+    }
+  }
+  return out;
+}
+
+/**
+ * US-052 AC-5 (#227): the warning for one dropped keep region, at the
+ * opening marker's line (post-compile; strict mode reports it but never
+ * stops, as the other post-compile warnings).
+ */
+export function keepTooLongWarning(line: number): Warning {
+  return {
+    code: 'KEEP_TOO_LONG',
+    message: `The keep-together region from line ${line} runs over one page (or spread); the keep rule is dropped`,
+    line,
+  };
+}
+
+/**
+ * US-052 AC-4 (#228): `typ` with its keep-break-before line replaced by
+ * `lines` (the regions forced to start on a new spread). A text without the
+ * line is returned as it is.
+ */
+export function withKeepBreakBefore(
+  typ: string,
+  lines: readonly number[],
+): string {
+  if (!typ.includes(KEEP_BREAK_BEFORE_LINE)) return typ;
+  return typ.replace(
+    KEEP_BREAK_BEFORE_LINE,
+    () => `#let o2t-keep-break-before = ${typstLineArray(lines)}`,
+  );
+}
+
+/**
+ * US-053 AC-7: true when `span` crosses — its end is on another spread
+ * (facing pages, `floor(p / 2)`) or page than its start, or runs over the
+ * page foot.
+ */
+function crossesOf(span: KeepSpan, facingPages: boolean): boolean {
+  const of = (page: number): number =>
+    facingPages ? Math.floor(page / 2) : page;
+  return of(span.end) !== of(span.start) || span.over === true;
+}
+
+/**
+ * US-053 AC-7b (#235): true when the forced break before `span`'s region is
+ * no longer needed — the region sits on a later page than its pre record and
+ * `h + 1.2 em ≤ room`, with `y0 = pre.y + 1.2 em`, `h` read from the start and
+ * end records (one page: `endY − startY`; over pages: the rest of the start
+ * page, the part on the end page and a full text area per page between),
+ * `room = bottom − y0`, plus a full text area when the pre page is a left
+ * (even) page. A span without positions is never unneeded.
+ */
+export function keepBreakUnneeded(span: KeepSpan): boolean {
+  const pre = span.pre;
+  if (
+    pre === undefined ||
+    typeof span.startY !== 'number' ||
+    typeof span.endY !== 'number' ||
+    span.over === true ||
+    span.start <= pre.page
+  ) {
+    return false;
+  }
+  const area = pre.bottom - pre.top;
+  const h =
+    span.start === span.end
+      ? span.endY - span.startY
+      : pre.bottom -
+        span.startY +
+        (span.endY - pre.top) +
+        (span.end - span.start - 1) * area;
+  const y0 = pre.y + 1.2 * pre.em;
+  const room = pre.bottom - y0 + (pre.page % 2 === 0 ? area : 0);
+  return h + 1.2 * pre.em <= room;
+}
+
+/** US-053 AC-7, AC-7b: the keep passes' state between compiles. */
+export interface KeepPassState {
+  /** Regions with a forced break before them. */
+  breaks: number[];
+  /** Regions whose keep rule is dropped (too long). */
+  dropped: number[];
+  /** Regions whose break was ever taken out (AC-7b). */
+  removed: number[];
+  /** Regions whose break came back after a removal; never taken out again. */
+  pinned: number[];
+}
+
+/** US-053 AC-7, AC-7b: what one pass decided, and the state after it. */
+export interface KeepPassResult {
+  state: KeepPassState;
+  /** Too long: crossing with their break (facing) or crossing (facing off). */
+  tooLong: number[];
+  /** Breaks added for regions newly crossing. */
+  added: number[];
+  /** Breaks taken out as unneeded (AC-7b). */
+  taken: number[];
+}
+
+/**
+ * US-053 AC-7, AC-7b (#235): one pass of the keep loop over the spans of a
+ * compile. Facing pages off: a crossing region is too long. Facing pages on,
+ * walked in line order: a crossing region with its break is too long
+ * (dropped, break removed); a crossing region without one gets a break —
+ * all of a pass at once, as in AC-7 (a region whose break was taken out
+ * before gets it back, pinned); an unpinned break whose region passes the
+ * fit test (`keepBreakUnneeded`) is taken out, but only when no other change
+ * lies between the last unchanged break (or the document start) and it: a
+ * forced break starts its region on a left page, so the layout after an
+ * unchanged break does not depend on what comes before it. `given` is not
+ * changed.
+ */
+export function keepPass(
+  spans: readonly unknown[],
+  given: KeepPassState,
+  facingPages: boolean,
+): KeepPassResult {
+  const breaks = new Set(given.breaks);
+  const dropped = new Set(given.dropped);
+  const removed = new Set(given.removed);
+  const pinned = new Set(given.pinned);
+  const tooLong: number[] = [];
+  const added: number[] = [];
+  const taken: number[] = [];
+  const valid = spans
+    .map((x) => x as Partial<KeepSpan>)
+    .filter(
+      (r): r is KeepSpan =>
+        typeof r.line === 'number' &&
+        typeof r.start === 'number' &&
+        typeof r.end === 'number',
+    )
+    .filter((r) => !dropped.has(r.line))
+    .sort((a, b) => a.line - b.line);
+  let clean = true;
+  for (const span of valid) {
+    const line = span.line;
+    const crosses = crossesOf(span, facingPages);
+    if (!facingPages) {
+      if (crosses) {
+        tooLong.push(line);
+        dropped.add(line);
+      }
+      continue;
+    }
+    if (crosses && breaks.has(line)) {
+      tooLong.push(line);
+      dropped.add(line);
+      breaks.delete(line);
+      clean = false;
+    } else if (crosses) {
+      added.push(line);
+      breaks.add(line);
+      if (removed.has(line)) pinned.add(line);
+      clean = false;
+    } else if (breaks.has(line)) {
+      if (clean && !pinned.has(line) && keepBreakUnneeded(span)) {
+        taken.push(line);
+        breaks.delete(line);
+        removed.add(line);
+        clean = false;
+      } else {
+        clean = true;
+      }
+    }
+  }
+  const sorted = (set: Set<number>): number[] => [...set].sort((a, b) => a - b);
+  return {
+    state: {
+      breaks: sorted(breaks),
+      dropped: sorted(dropped),
+      removed: sorted(removed),
+      pinned: sorted(pinned),
+    },
+    tooLong,
+    added,
+    taken,
+  };
+}
+
+/**
+ * US-053 AC-7, AC-7b: the most re-compiles the keep passes make (G0: 3 at
+ * N = 10…200; 5 until 0.27.1 — the book needs 7 once unneeded breaks are
+ * taken out one per stretch, measured 2026-12-08, #235).
+ */
+export const KEEP_PASS_LIMIT = 10;
+
+/** US-053 AC-7: a region still newly crossing after the last pass. */
+export function keepNotSettledWarning(line: number): Warning {
+  return {
+    code: 'KEEP_NOT_SETTLED',
+    message: `The keep-together region from line ${line} could not be placed within ${KEEP_PASS_LIMIT} passes; it may be split`,
+    line,
+  };
+}
+
+/** US-053 AC-7 (rule 8): a keep re-compile failed; the previous result is kept. */
+export function keepRecompileFailedWarning(error: string): Warning {
+  return {
+    code: 'KEEP_RECOMPILE_FAILED',
+    message: `A keep-together re-compile failed; the previous result is kept. Typst says: ${error}`,
+    line: 0,
+  };
+}

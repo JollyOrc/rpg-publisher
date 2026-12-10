@@ -1,0 +1,37 @@
+{
+  "name": "game-card-creator",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "description": "Obsidian plugin that creates print-ready game cards (62 x 88 mm) as an A4 PDF from notes.",
+  "license": "MIT",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit -p tsconfig.build.json && node esbuild.config.mjs",
+    "install:scratch": "tsc --noEmit -p tsconfig.build.json && node build/install-scratch.mjs",
+    "release:build": "node build/release.mjs --clean --gate",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run tests/unit tests/plugin tests/tooling",
+    "test:integration": "vitest run tests/integration"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@myriaddreamin/typst-ts-renderer": "0.7.0",
+    "@myriaddreamin/typst-ts-web-compiler": "0.7.0",
+    "@myriaddreamin/typst.ts": "0.7.0",
+    "@types/markdown-it": "14.2.0",
+    "@types/node": "22.20.5",
+    "esbuild": "0.28.2",
+    "eslint": "10.16.0",
+    "obsidian": "1.14.4",
+    "prettier": "3.9.10",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.0.5"
+  },
+  "dependencies": {
+    "markdown-it": "15.0.3",
+    "yaml": "2.9.1"
+  }
+}

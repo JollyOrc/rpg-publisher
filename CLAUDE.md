@@ -1,0 +1,47 @@
+# CLAUDE.md — RPG Publisher
+
+RPG Publisher is an **Obsidian plugin** (desktop) that merges Obsidian Vault
+Compiler, Obsidian2Typst and Game Card Creator and adds **Publish Game**:
+one command from a game written in a vault to a versioned release. See
+`README.md`; the stories are in `docs/user-stories/`.
+
+## Shared rules
+
+The development process (steps 0 to 4), code style and agent rules are
+shared with the sibling plugins:
+
+@scars/AGENT-RULES.md
+
+## Where things are
+
+- `docs/state/*.md` — the working state (rules 9 and 10), git-ignored. Read it first.
+- `docs/user-stories/README.md` — the stories, the source of truth for behaviour.
+- GitHub issues with the label `ticket` (+ `US-NNN`) — the tickets.
+- `docs/technical/architecture.md` (layout, how the parts start, the checks),
+  `tests.md` (AC-to-test map), `dependencies.md`, `test-plan.md`.
+- `parts/` — the three old plugins, each its whole repository; their own
+  `CLAUDE.md`/docs describe them as they were.
+
+## What the shared rules mean here
+
+- Rule 2: the plugin changes the user's notes only where the old parts did
+  (US-001 AC-10); publish writes only the release folder, the vault copies
+  and the report.
+- Test data is invented (*Lantern Coast*); no real notes, names or book text.
+- `src/core/**` is pure (lint rule); decisions are made there and tested.
+
+## Quality gate
+
+```bash
+npm run typecheck:shell && npm run typecheck:parts   # + npm run typecheck from #5
+npm run lint && npm run lint:parts
+npm run build
+npm test && npm run test:integration                 # red by design until #5 / todos
+npm run test:compile && npm run test:compile:integration
+npm run test:book && npm run test:book:integration
+npm run test:cards && npm run test:cards:integration
+```
+
+Known baseline failure (from Obsidian2Typst's own main, 2026-12-10):
+`parts/book/tests/tooling/us-000-test-build-version.test.ts` (#158 C1/C3,
+manual check M49 names 0.30.0).

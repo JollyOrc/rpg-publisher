@@ -51,3 +51,13 @@ order): **all caught**. The first run let "zip clock date" survive (the
 test waited 1.1 s, zip dates count in 2 s steps); the test now waits 2.1 s
 and pins the date 1980-01-01 00:00. Every mutated file was restored and
 checked by hash.
+
+## #1 (2026-12-10): the old suites come along
+
+Run from the part folders (`npm run test:compile` … `test:cards:integration`),
+compared test by test with a baseline measured the same day in the original
+repositories: identical except five Obsidian2Typst tooling checks that skip
+because their local inputs (O2T's own `docs/state`, its private-word list)
+are git-ignored and not copied. Counts: VC 644 + 1221, O2T 3277 (1 baseline
+failure, 1 todo, 5 skipped) + 783, GCC 1311 + 189 — 7,425 tests.
+`tests/integration/merge.test.ts`: the VC contract fixture hash, green.

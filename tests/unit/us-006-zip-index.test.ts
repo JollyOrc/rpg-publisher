@@ -13,9 +13,18 @@ import {waitIndexed} from '../../src/core/publish/index-wait';
 
 const enc = new TextEncoder();
 const FILES = [
-  {name: 'Lantern Coast 1.2.0 - Spell Deck cards.pdf', bytes: enc.encode('%PDF cards')},
-  {name: 'Character Sheet - Lantern Coast.pdf', bytes: enc.encode('%PDF sheet')},
-  {name: 'Lantern Coast 1.2.0 - A5 Lantern Print.pdf', bytes: enc.encode('%PDF book ' + 'x'.repeat(5000))},
+  {
+    name: 'Lantern Coast 1.2.0 - Spell Deck cards.pdf',
+    bytes: enc.encode('%PDF cards'),
+  },
+  {
+    name: 'Character Sheet - Lantern Coast.pdf',
+    bytes: enc.encode('%PDF sheet'),
+  },
+  {
+    name: 'Lantern Coast 1.2.0 - A5 Lantern Print.pdf',
+    bytes: enc.encode('%PDF book ' + 'x'.repeat(5000)),
+  },
 ];
 
 /** `unzip -l` / `unzip -p` on a zip written to a private temp dir (SCAR-047). */
@@ -23,7 +32,9 @@ function unzip(zip: Uint8Array, flag: string, member?: string): string {
   const dir = mkdtempSync(join(tmpdir(), 'rpg-zip-'));
   const path = join(dir, 'r.zip');
   writeFileSync(path, zip);
-  return execFileSync('unzip', member ? [flag, path, member] : [flag, path], {encoding: 'utf8'});
+  return execFileSync('unzip', member ? [flag, path, member] : [flag, path], {
+    encoding: 'utf8',
+  });
 }
 
 function listed(zip: Uint8Array): {name: string; size: number; date: string}[] {
@@ -31,7 +42,11 @@ function listed(zip: Uint8Array): {name: string; size: number; date: string}[] {
     .split('\n')
     .map((l) => l.match(/^\s*(\d+)\s+(\S+)\s+(\S+)\s+(.+)$/))
     .filter((m): m is RegExpMatchArray => m !== null && m[4] !== 'Name')
-    .map((m) => ({size: Number(m[1]), date: `${m[2]} ${m[3]}`, name: m[4]!.trim()}));
+    .map((m) => ({
+      size: Number(m[1]),
+      date: `${m[2]} ${m[3]}`,
+      name: m[4]!.trim(),
+    }));
 }
 
 describe('US-006 AC-6: the reader (SCAR-028)', () => {
@@ -50,11 +65,15 @@ describe('US-006 AC-6: the zip', () => {
   });
 
   it('the contents come back byte-equal', () => {
-    expect(unzip(makeZip(FILES), '-p', 'Character Sheet - Lantern Coast.pdf')).toBe('%PDF sheet');
+    expect(
+      unzip(makeZip(FILES), '-p', 'Character Sheet - Lantern Coast.pdf'),
+    ).toBe('%PDF sheet');
   });
 
   it('every entry has the same fixed date, the zip epoch 1980-01-01 00:00', () => {
-    expect(new Set(listed(makeZip(FILES)).map((e) => e.date))).toEqual(new Set(['01-01-1980 00:00']));
+    expect(new Set(listed(makeZip(FILES)).map((e) => e.date))).toEqual(
+      new Set(['01-01-1980 00:00']),
+    );
   });
 
   it('same input, same bytes — also given in another order and later in time', async () => {
@@ -66,12 +85,16 @@ describe('US-006 AC-6: the zip', () => {
   });
 
   it('a name with non-ASCII letters survives', () => {
-    expect(listed(makeZip([{name: 'Küstenlaterne 1.0 - Karten.pdf', bytes: enc.encode('x')}]))[0]?.name).toBe(
-      'Küstenlaterne 1.0 - Karten.pdf',
-    );
+    expect(
+      listed(
+        makeZip([
+          {name: 'Küstenlaterne 1.0 - Karten.pdf', bytes: enc.encode('x')},
+        ]),
+      )[0]?.name,
+    ).toBe('Küstenlaterne 1.0 - Karten.pdf');
   });
 
-  it('passes the zip tool\'s own test', () => {
+  it("passes the zip tool's own test", () => {
     expect(unzip(makeZip(FILES), '-t')).toMatch(/No errors detected/);
   });
 });
@@ -86,20 +109,25 @@ describe('US-006 step 3: wait for the index (SCAR-022)', () => {
 
   it('the index already matches → true at once, no sleep', async () => {
     const c = clock();
-    expect(await waitIndexed(() => ({mtime: 1000, size: 50}), FILE, 10_000, c)).toBe(true);
+    expect(
+      await waitIndexed(() => ({mtime: 1000, size: 50}), FILE, 10_000, c),
+    ).toBe(true);
     expect(c.now()).toBe(0);
   });
 
   it('the index catches up after a while → true', async () => {
     const c = clock();
-    const probe = () => (c.now() >= 300 ? {mtime: 1000, size: 50} : {mtime: 900, size: 40});
+    const probe = () =>
+      c.now() >= 300 ? {mtime: 1000, size: 50} : {mtime: 900, size: 40};
     expect(await waitIndexed(probe, FILE, 10_000, c)).toBe(true);
     expect(c.now()).toBeLessThan(1000);
   });
 
   it('same time but another size is not a match', async () => {
     const c = clock();
-    expect(await waitIndexed(() => ({mtime: 1000, size: 49}), FILE, 10_000, c)).toBe(false);
+    expect(
+      await waitIndexed(() => ({mtime: 1000, size: 49}), FILE, 10_000, c),
+    ).toBe(false);
   });
 
   it('no index entry at all within 10 s → false, after about 10 s and not much more', async () => {

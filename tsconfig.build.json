@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "noUncheckedIndexedAccess": false,
+    "noImplicitOverride": false,
+    "useDefineForClassFields": false
+  },
+  "include": [
+    "src/plugin/**/*.ts",
+    "parts/book/src/embedded.d.ts",
+    "parts/cards/src/embedded.d.ts",
+    "parts/book/src/core/parse/plugins.d.ts"
+  ]
+}

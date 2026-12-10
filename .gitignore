@@ -1,6 +1,6 @@
 node_modules/
 dist/
-main.js
+/main.js
 *.log
 .DS_Store
 # private, generated or local state (SCAR-035)
@@ -11,3 +11,8 @@ tests/fixtures/private-words.local.txt
 CLAUDE.local.md
 # spikes are throw-away (SCAR-035: may hold measurements of real data)
 spikes/
+/styles.css
+parts/*/node_modules/
+parts/compile/plugin/node_modules/
+parts/*/scars/
+parts/compile/scars/

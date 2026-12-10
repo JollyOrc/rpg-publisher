@@ -1,0 +1,598 @@
+// US-003: the image emitter. Turns an image node into the Typst call of one
+// block: a figure, an image, or the red placeholder. Pure: no Obsidian, Node,
+// or I/O imports; files are only asked about through the injected resolver.
+//
+// Transforms used (shared-utility register): escapeMarkup (caption and
+// placeholder text), typstString (paths; US-028 the name as written).
+import {MM_PER_INCH} from '../values';
+import {
+  extensionOf,
+  SUPPORTED_IMAGE_EXTENSIONS,
+  type AssetRequest,
+  type AssetResolver,
+} from '../assets';
+import type {ImageNode, WikilinkNode} from '../parse';
+import type {EmitContext, Warning} from './context';
+import {FIT_DECISION_LABEL, IMAGE_FACT_LABEL} from './fit-label';
+import {escapeMarkup} from './escape-markup';
+import {typstString} from './typst-string';
+
+/**
+ * US-003 AC-2b: the helper that places an image at its natural size, never
+ * wider than the available width, never taller than the available height, and
+ * never enlarged. The pipeline writes it once into the preamble (US-015).
+ * US-034 AC-2: records the file and its drawn width as `<o2t-image>`.
+ */
+export const FIT_IMAGE_HELPER = [
+  '#let fit-image(path) = layout(size => {',
+  '  let m = measure(image(path))',
+  '  let w = calc.min(m.width, size.width)',
+  '  let h = m.height * (w / m.width)',
+  '  let dw = w * calc.min(1, size.height / h)',
+  `  [#metadata((file: path, widthMm: dw / 1mm)) <${IMAGE_FACT_LABEL}>]`,
+  '  image(path, width: dw)',
+  '})',
+].join('\n');
+
+/**
+ * US-028 | AC-3, AC-6, AC-12: the arguments of one `#fit-flow(…)` call
+ * besides the image's own. `min` is `images.minScale` / 100; `reserve` is
+ * written as given (`8.75pt + 2.4em`) and left out when null (the top level
+ * of the body and the colophon).
+ */
+export interface ImageFit {
+  min: number;
+  sides: boolean;
+  floats: boolean;
+  reserve: string | null;
+  /** US-048 #211: the preset `images.kinds` (percent), to resolve `kind <name>`. */
+  kinds?: Record<string, number>;
+}
+
+/**
+ * US-028 AC-3, AC-13 (decision 11): the zero-height block whose position the
+ * helper reads. It keeps the normal space above it, as today's image does, so
+ * the image does not overprint the last text line.
+ */
+const fitProbe = (label: string): string =>
+  `#block(height: 0pt, below: 0pt, width: 100%)[] <${label}>`;
+
+export {FIT_DECISION_LABEL, IMAGE_FACT_LABEL};
+
+/**
+ * US-028 | AC-3, AC-4, AC-6, AC-7: the helper that keeps an image with its
+ * text, as measured with the bundled Typst 0.14.2 (G1, G2 2026-10-28; the
+ * G3 amendment 2026-10-29, scratch probe `g3028/probe.ts`). In `context` it
+ * reads the probe's position (`at`) and the page: the text width from the
+ * page at the top level, from `layout` in a container (`floats: false`);
+ * the image's size (the Obsidian size scaled by one factor, never wider than
+ * the text, never taller than the text height less the caption); the room
+ * left below the probe less 0.5 pt and the resolved `reserve`. Full size
+ * when it fits; shrunk to the room when that is at least `min` of it;
+ * floated to the top of the next page when floats are allowed and the probe
+ * is on an even page or `sides` is false; else moved (written as a block,
+ * which goes to the next page). Each decision is recorded before the image
+ * as `metadata((d, line, name))` with the label `o2t-fit-decision`, for
+ * the warnings (AC-5). With `floats: false` the helper's output is one
+ * full-width block with `above: 0pt` (written bare in a container, the
+ * call's content got a paragraph's spacing on top); with `floats: true` it is
+ * written bare, since a float inside that block stays in it and the text
+ * after it no longer fills the gap (decision 12, C3 measured 2026-10-29). The
+ * image or figure is a full-width block with `above: 0pt`, so the image
+ * starts at the probe and a captioned figure is centred as today (AC-13,
+ * decision 11). A floated figure carries the label `<probe label>-f`; when it
+ * stands on the probe's page, the room gets back its height, caption and
+ * clearance before the decision, so a float never confirms itself above its
+ * own text (decision 13, F1 measured 2026-10-29).
+ * Changed from the probe only by the call's `line` and `name` and the
+ * decision's value and label (the probe's own `<img>` marker removed).
+ * US-028 AC-17 (#116): the decision the image wants (`want`, its ratio `wr`)
+ * is computed as above; the one it takes (`d`, `r`) is the hint of
+ * `o2t-fit-hints` under the probe's label when one is given and either the
+ * compile is pinned (`o2t-fit-pinned`) or the probe has no place yet
+ * (Typst's first pass; seeded), else the wanted one. The record carries
+ * `d`, `line`, `name` (AC-5) and `key`, `r`, `want`, `wr` (AC-15). Measured
+ * 2026-11-03 (scratch probes `bn/`): seeded and pinned compiles reach the
+ * fixed point; with no hints compile 1 gives today's pages. * US-047 AC-1, AC-13 (#208): the record also carries `need`, the largest
+ * whole percentage at which the image would stay after its text,
+ * `floor(100 × (room − cap(w)) / h)` from the same `room`, `cap` and `h` the
+ * decision uses (clamped at 0, may be under 10), and `min`, the call's `min`
+ * as a whole percentage. Both are written on every record, whatever `d` is;
+ * the settle loop reads only its own named fields. * US-048 AC-5 (#213): the
+ * record also carries `kind` (the reference's `kind <name>` as written, else
+ * none) and `minOf` (`"picture"` when the min came from the picture's own
+ * `min N%` or kind, `"run"` when it is the preset's) — the call's `kind` and
+ * `minof` arguments; the settle loop reads neither.
+ */
+export const FIT_FLOW_HELPER = [
+  '#let fit-flow(path, at, line, name, min: 0.7, sides: true, floats: true, reserve: 0pt, caption: none, width: auto, height: auto, kind: none, minof: "run") = {',
+  '  let body = context {',
+  '    let key = str(at)',
+  '    let hint = o2t-fit-hints.at(key, default: none)',
+  '    let known = query(at).len() > 0',
+  '    let pos = if known { locate(at).position() } else { (page: 1, x: 0pt, y: 0pt) }',
+  '    let mg = page.margin',
+  '    let side(k, alt) = mg.at(k, default: mg.at(alt, default: 0pt))',
+  '    let tw = page.width - side("inside", "left").length - side("outside", "right").length',
+  '    let th = page.height - mg.top.length - mg.bottom.length',
+  '    let decide(cw) = {',
+  '      let m = measure(image(path))',
+  '      let w0 = if width == auto { m.width } else { width }',
+  '      let h0 = if height == auto { m.height * (w0 / m.width) } else { height }',
+  '      let w = calc.min(w0, cw)',
+  '      let h = h0 * (w / w0)',
+  '      let img(iw) = if height == auto { image(path, width: iw) } else { image(path, width: iw, height: h * (iw / w)) }',
+  '      let fig(iw) = block(above: 0pt, width: 100%, if caption == none { block[#img(iw)] } else { figure([#img(iw)], caption: caption, numbering: none) })',
+  '      let cap(iw) = if caption == none { 0pt } else { measure(fig(iw)).height - h * (iw / w) }',
+  '      let s = calc.min(1, (th - cap(w)) / h)',
+  '      w = w * s',
+  '      h = h * s',
+  '      let room = page.height - mg.bottom.length - pos.y - 0.5pt - reserve.to-absolute()',
+  '      let own = query(label(str(at) + "-f")).filter(e => e.location().page() == pos.page).len() > 0',
+  '      if own { room = room + h + cap(w) + 1em.to-absolute() }',
+  '      let want = if h + cap(w) <= room { "full" } else if h * min + cap(w * min) <= room { "shrink" } else if floats and (not sides or calc.even(pos.page)) { "float" } else { "move" }',
+  '      let wr = if want == "shrink" { (room - cap(w)) / h } else { 1.0 }',
+  '      let use = hint != none and (o2t-fit-pinned or not known)',
+  '      let d = if use { hint.d } else { want }',
+  '      let r = if use { hint.r } else { wr }',
+  '      let need = calc.max(0, calc.floor(100 * (room - cap(w)) / h))',
+  `      [#metadata((d: d, line: line, name: name, key: key, r: r, want: want, wr: wr, need: need, min: int(calc.round(min * 100)), kind: kind, minOf: minof)) <${FIT_DECISION_LABEL}>]`,
+  `      [#metadata((file: path, widthMm: (if d == "shrink" { w * r } else { w }).to-absolute() / 1mm)) <${IMAGE_FACT_LABEL}>]`,
+  '      if d == "full" { fig(w) }',
+  '      else if d == "shrink" { fig(w * r) }',
+  '      else if d == "float" { place(top, float: true, clearance: 1em, [#fig(w) #label(str(at) + "-f")]) }',
+  '      else { fig(w) }',
+  '    }',
+  '    if floats { decide(tw) } else { layout(size => decide(size.width)) }',
+  '  }',
+  '  if floats { body } else { block(above: 0pt, width: 100%, body) }',
+  '}',
+].join('\n');
+
+/**
+ * US-028 | AC-17: The two preamble lines the helper reads, written before it:
+ * no hints and a seeded compile. A later compile of the export replaces them
+ * (`withFitHints`, `core/compile`).
+ */
+export const FIT_HINT_LINES =
+  '#let o2t-fit-hints = (:)\n#let o2t-fit-pinned = false';
+
+/**
+ * US-028 | AC-5 (decision 2): the warnings of the decisions read back after a
+ * compile, in their order: `IMAGE_FLOATED` for `float`, `IMAGE_MOVED` for
+ * `move`, at the image's source line; `full`, `shrink` and any other `d`
+ * give none. A value of another shape (not an object, or without a whole
+ * `line` and a text `name`) is ignored: a foreign label or an older engine
+ * never makes a warning up. The name is shown as the note writes it (decision 9). * US-047 AC-1, AC-2 (#208): a record with a whole `need` and `min` adds the
+ * second sentence (`needSentence`).
+ */
+export function fitDecisionWarnings(
+  values: readonly unknown[],
+): {code: string; message: string; line: number}[] {
+  const out: {code: string; message: string; line: number}[] = [];
+  for (const value of values) {
+    if (typeof value !== 'object' || value === null) continue;
+    const {d, line, name} = value as Record<string, unknown>;
+    if (
+      typeof line !== 'number' ||
+      !Number.isInteger(line) ||
+      typeof name !== 'string'
+    ) {
+      continue;
+    }
+    if (d === 'float') {
+      out.push({
+        code: 'IMAGE_FLOATED',
+        message: `Image "${name}" did not fit after its text; placed at the top of the next page${needSentence(value)}`,
+        line,
+      });
+    } else if (d === 'move') {
+      out.push({
+        code: 'IMAGE_MOVED',
+        message: `Image "${name}" did not fit after its text; moved to the next page, the space before it stays empty${needSentence(value)}`,
+        line,
+      });
+    }
+  }
+  return out;
+}
+
+/**
+ * US-047 | AC-1, AC-2, AC-13 (#208): the second sentence of `IMAGE_FLOATED`
+ * and `IMAGE_MOVED`, joined to the first with `. `: the needed scale and the
+ * run's minScale, or, for a need under 10, that no allowed scale fits. Empty
+ * (today's text) unless the record's `need` and `min` are both whole
+ * numbers, so an older engine's record never gets a made-up number.
+ */
+function needSentence(value: object): string {
+  const {need, min, minOf} = value as Record<string, unknown>;
+  if (!Number.isInteger(need) || !Number.isInteger(min)) return '';
+  if ((need as number) < 10) {
+    return '. It does not fit there at any allowed scale (10–100 %).';
+  }
+  // US-048 AC-6 (#214): a record with `minOf: 'picture'` names that picture's
+  // own floor; without it the US-047 "for this run" text stays.
+  const whose = minOf === 'picture' ? 'this picture' : 'this run';
+  return `. It needs ${String(need)} % to fit there; minScale for ${whose} is ${String(min)} %.`;
+}
+
+/**
+ * US-048 AC-7 (#214): the warning of a `kind <name>` piece whose name is not
+ * in `images.kinds`. Pure; the caller reports it. `defined` lists the kinds as
+ * the preset names them, `min` is the fallback preset minScale (whole %).
+ */
+export function imageKindWarning(rec: {
+  line: number;
+  name: string;
+  kind: string;
+  defined: readonly string[];
+  min: number;
+}): Warning {
+  const list =
+    rec.defined.length > 0
+      ? `defined: ${rec.defined.join(', ')}`
+      : 'no kinds defined';
+  return {
+    code: 'IMAGE_KIND_UNDEFINED',
+    message: `Image "${rec.name}" names kind "${rec.kind}", which is not defined in images.kinds (${list}); using the preset minScale ${String(rec.min)} %.`,
+    line: rec.line,
+  };
+}
+
+/**
+ * US-048 AC-7 (#214): the `IMAGE_KIND_UNDEFINED` warnings of the fit-decision
+ * records, read after a compile like `fitDecisionWarnings`, so strict mode
+ * reports them but never stops. A record with a text `kind` that did not
+ * supply the min (`minOf` is not `'picture'` — the kind is not in
+ * `images.kinds`; an override wins silently, R1-8) warns once per picture
+ * (line + name + kind), with the record's `min` as the fallback preset
+ * minScale. Records without a `kind` (older engines, plain pictures) and
+ * records whose kind is defined give none.
+ */
+export function fitKindWarnings(
+  values: readonly unknown[],
+  defined: readonly string[],
+): Warning[] {
+  const out: Warning[] = [];
+  const seen = new Set<string>();
+  for (const value of values) {
+    if (typeof value !== 'object' || value === null) continue;
+    const {line, name, kind, min, minOf} = value as Record<string, unknown>;
+    if (
+      typeof line !== 'number' ||
+      !Number.isInteger(line) ||
+      typeof name !== 'string' ||
+      typeof kind !== 'string' ||
+      !Number.isInteger(min) ||
+      minOf === 'picture'
+    ) {
+      continue;
+    }
+    const key = `${String(line)} ${name} ${kind}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(
+      imageKindWarning({
+        line,
+        name,
+        kind,
+        defined,
+        min: min as number,
+      }),
+    );
+  }
+  return out;
+}
+
+type EmbedNode = WikilinkNode & {kind: 'embed'};
+
+/** An image node of either kind (`![alt](path)` or `![[file|…]]`). */
+export type AnyImageNode = ImageNode | EmbedNode;
+
+interface Size {
+  width: number;
+  height: number | null;
+}
+
+/**
+ * US-048 #211 (AC-1, AC-2, AC-9, AC-10): the recognized pieces of one image
+ * reference's `|`-split parts, taken out before the caption is formed, so a
+ * recognized piece never reaches the caption in any context (fit, heading,
+ * table, cover, footnote, link). Pure (SCAR-031). `min` is the whole percent
+ * of an accepted `min N%` piece (`min 40%`, `min 40`, `min40%`; whitespace
+ * flexible; N whole 10–100; anything else stays in `rest`), `kind` the name
+ * of an accepted `kind <name>` piece as written (letters, digits, hyphens).
+ * The first recognized piece of each kind wins.
+ */
+export interface ImageRefPieces {
+  min: number | null;
+  kind: string | null;
+  rest: string[];
+}
+
+export function parseImagePieces(parts: readonly string[]): ImageRefPieces {
+  let min: number | null = null;
+  let kind: string | null = null;
+  const rest: string[] = [];
+  for (const part of parts) {
+    const t = part.trim();
+    const m = /^min\s*(\d{1,3})\s*%?$/i.exec(t);
+    if (m !== null) {
+      const n = Number(m[1]);
+      if (n >= 10 && n <= 100) {
+        if (min === null) min = n;
+        continue;
+      }
+    }
+    const k = /^kind\s+([A-Za-z0-9][A-Za-z0-9-]*)$/i.exec(t);
+    if (k !== null) {
+      if (kind === null) kind = k[1] as string;
+      continue;
+    }
+    rest.push(part);
+  }
+  return {min, kind, rest};
+}
+
+/** US-048 #213 (AC-5): where the effective min came from. */
+export type MinSource = 'picture' | 'run';
+
+/**
+ * US-048 #211/#213 (AC-4, AC-5): the effective min of one picture as a
+ * fraction — its own `min N%` override, else its kind's value in
+ * `images.kinds` (case-insensitive; an undefined kind falls back), else the
+ * call's preset `min` — with `kind` (as written, or null) and `minOf`
+ * (`'picture'` when the override or a defined kind supplied the min,
+ * `'run'` when the preset did), so the records and the warnings can name the
+ * floor that applied (R1-7, R1-8).
+ */
+export interface EffectiveMin {
+  min: number;
+  kind: string | null;
+  minOf: MinSource;
+}
+
+export function effectiveMinOf(
+  pieces: ImageRefPieces,
+  fit: Pick<ImageFit, 'min' | 'kinds'>,
+): EffectiveMin {
+  if (pieces.min !== null)
+    return {min: pieces.min / 100, kind: pieces.kind, minOf: 'picture'};
+  if (pieces.kind !== null && fit.kinds !== undefined) {
+    const wanted = pieces.kind.toLowerCase();
+    for (const [name, value] of Object.entries(fit.kinds)) {
+      if (name.toLowerCase() === wanted)
+        return {min: value / 100, kind: pieces.kind, minOf: 'picture'};
+    }
+  }
+  return {min: fit.min, kind: pieces.kind, minOf: 'run'};
+}
+
+/** US-003 AC-2c: `N` or `NxM` with whole numbers; null when not a size. */
+function sizeOf(part: string): Size | null | 'ignored' {
+  const match = /^(\d+)(?:x(\d+))?$/.exec(part);
+  if (match === null) return null;
+  const width = Number(match[1]);
+  const height = match[2] === undefined ? null : Number(match[2]);
+  return width > 0 && (height === null || height > 0)
+    ? {width, height}
+    : 'ignored';
+}
+
+/**
+ * US-003 AC-1b: a standard image's alt text as its caption (the part before
+ * the first pipe, trimmed) and the parts after it. Amended 2026-12-08 (#234):
+ * an alt text without a pipe that is a size (`![500](…)`, as Obsidian reads
+ * it and as the Vault Compiler writes a sized embed) is the size, not a
+ * caption; a zero size is then ignored (AC-2c). The one place that splits a
+ * standard image's alt text (SCAR-017): the caption here, the entry
+ * illustration's credit (US-048).
+ */
+export function altPieces(alt: string): {caption: string; parts: string[]} {
+  const pieces = alt.split('|');
+  const first = (pieces[0] ?? '').trim();
+  if (pieces.length === 1 && sizeOf(first) !== null) {
+    return {caption: '', parts: [first]};
+  }
+  return {caption: first, parts: pieces.slice(1)};
+}
+
+/** Pixels to points (1 px = 0.75 pt), without trailing zeros. */
+const points = (pixels: number): string =>
+  `${Number((pixels * 0.75).toFixed(4))}pt`;
+
+/** URL-decodes a path; a sequence that is not valid UTF-8 keeps it as written. */
+function decode(path: string): string {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
+
+/** True for `scheme:` with at least two letters (a drive letter is a path). */
+const isRemote = (path: string): boolean =>
+  /^[A-Za-z][A-Za-z0-9+.-]+:/.test(path);
+
+const PLACEHOLDER = (shown: string): string =>
+  `rect(width: 100%, height: 4cm, stroke: 1pt + red)[Missing image: ${escapeMarkup(shown, {atBlockStart: false})}]`;
+
+/**
+ * US-003 | AC-2, AC-6 | US-022 AC-3: What the emitter asks the asset resolver
+ * for `node`: the request, or why there is none — a remote address
+ * (`![](https://…)`) or a type outside `SUPPORTED_IMAGE_EXTENSIONS`. An image's
+ * path is URL-decoded first; an embed's file is taken as written. The one
+ * place that decides which image nodes are vault files (SCAR-017).
+ */
+export function imageRequest(
+  node: AnyImageNode,
+):
+  | {request: AssetRequest}
+  | {refused: 'remote' | 'unsupported'; target: string} {
+  const target = node.kind === 'image' ? decode(node.src) : node.file;
+  if (node.kind === 'image' && isRemote(target)) {
+    return {refused: 'remote', target};
+  }
+  if (!SUPPORTED_IMAGE_EXTENSIONS.includes(extensionOf(target))) {
+    return {refused: 'unsupported', target};
+  }
+  return {
+    request: {
+      source: node.kind === 'image' ? 'image' : 'embed',
+      target,
+      line: node.line,
+    },
+  };
+}
+
+/**
+ * US-003 AC-2c, AC-5, US-030 AC-7: the vault path of the file of `node`, or
+ * null when there is none; asks `assets` once (never for a remote address or
+ * an unsupported type) and reports `ASSET_REMOTE`, `ASSET_TYPE_UNSUPPORTED`,
+ * `ASSET_MISSING`, `ASSET_INVALID` or `ASSET_AMBIGUOUS` at `node.line`. The
+ * one place for these messages (SCAR-017): the image emitter and the entry
+ * illustration use it.
+ */
+export function findImage(
+  node: AnyImageNode,
+  ctx: EmitContext,
+  assets: AssetResolver,
+): string | null {
+  const asked = imageRequest(node);
+  const target = 'refused' in asked ? asked.target : asked.request.target;
+  const extension = extensionOf(target);
+  const missing = (code: string, message: string): null => {
+    ctx.warn(code, message, node.line);
+    return null;
+  };
+  if ('refused' in asked && asked.refused === 'remote') {
+    return missing('ASSET_REMOTE', `Remote image is not downloaded: ${target}`);
+  }
+  if ('refused' in asked) {
+    return missing(
+      'ASSET_TYPE_UNSUPPORTED',
+      extension === ''
+        ? `Image type is not supported: ${target}`
+        : `Image type .${extension} is not supported: ${target}`,
+    );
+  }
+  const result = assets.resolve(asked.request);
+  if (result.status === 'missing') {
+    return missing('ASSET_MISSING', `Image file not found: ${target}`);
+  }
+  if (result.status === 'invalid') {
+    return missing(
+      'ASSET_INVALID',
+      `Image file is not a valid .${extension} image: ${target}`,
+    );
+  }
+  if (result.status === 'ambiguous') {
+    ctx.warn(
+      'ASSET_AMBIGUOUS',
+      `"${target}" matches ${result.count} files; the first is used`,
+      node.line,
+    );
+  }
+  return result.path;
+}
+
+/**
+ * US-003 | AC-2c: `N` or `NxM` with whole numbers (an Obsidian size, never a
+ * caption or credit). Exported for US-030 AC-7.
+ */
+export function isImageSize(part: string): boolean {
+  return /^\d+(?:x\d+)?$/.test(part.trim());
+}
+
+/**
+ * US-003 AC-1 to AC-7: the Typst for one image, with its warnings reported
+ * into `ctx`. Asks `assets` once for a file (never for a remote or an
+ * unsupported type). The result is one block, written as `#...`.
+ *
+ * US-028 | AC-2, AC-3, AC-7: with `fit` a found image is written as two
+ * lines, the probe and the `#fit-flow(…)` call (path, label, source line,
+ * the link target as written, `min`, `sides`, `floats`, `reserve`, the
+ * Obsidian size, the caption); a missing or refused image is written as
+ * today (its placeholder). The label number is taken only for a call.
+ */
+export function emitImage(
+  node: AnyImageNode,
+  ctx: EmitContext,
+  assets: AssetResolver,
+  fit?: ImageFit,
+): string {
+  let target: string;
+  let caption: string;
+  let size: Size | null = null;
+  let parts: string[];
+  if (node.kind === 'image') {
+    target = decode(node.src);
+    ({caption, parts} = altPieces(node.alt));
+  } else {
+    target = node.file;
+    caption = '';
+    parts = (node.alias ?? '').split('|');
+  }
+  // US-048 #211: the `min N%` / `kind <name>` pieces leave the caption in
+  // every context (fit or not); unrecognized pieces stay caption as today.
+  const ref = parseImagePieces(parts);
+  parts = ref.rest;
+  let alt: string | null = null;
+  for (const part of parts) {
+    const found = sizeOf(part.trim());
+    if (found === 'ignored') continue;
+    if (found === null) {
+      if (node.kind === 'embed' && alt === null && part.trim() !== '') {
+        alt = part.trim();
+      }
+    } else if (size === null) {
+      size = found;
+    }
+  }
+  if (node.kind === 'embed') caption = alt ?? '';
+
+  const place = (call: string): string => {
+    if (caption === '') return `#${call}`;
+    const text = escapeMarkup(caption, {atBlockStart: true});
+    return `#figure(${call}, caption: [${text}], numbering: none)`;
+  };
+  const found = findImage(node, ctx, assets);
+  if (found === null) return place(PLACEHOLDER(target));
+  const path = typstString(found);
+  if (fit !== undefined) {
+    const label = `o2t-fit-${ctx.nextFitLabel()}`;
+    // US-048 #213 (AC-5): the effective min goes into the call's `min:`, and
+    // the record's `kind`/`minOf` arguments are written only when the
+    // picture has them (a plain picture's call stays as US-028 wrote it).
+    const eff = effectiveMinOf(ref, fit);
+    const args = [
+      path,
+      `<${label}>`,
+      String(node.line),
+      typstString(target),
+      `min: ${eff.min}`,
+      `sides: ${fit.sides}`,
+      `floats: ${fit.floats}`,
+    ];
+    if (eff.kind !== null) args.push(`kind: ${typstString(eff.kind)}`);
+    if (eff.minOf === 'picture') args.push(`minof: "picture"`);
+    if (fit.reserve !== null) args.push(`reserve: ${fit.reserve}`);
+    if (size !== null) {
+      args.push(`width: ${points(size.width)}`);
+      if (size.height !== null) args.push(`height: ${points(size.height)}`);
+    }
+    if (caption !== '') {
+      args.push(`caption: [${escapeMarkup(caption, {atBlockStart: true})}]`);
+    }
+    return `${fitProbe(label)}\n#fit-flow(${args.join(', ')})`;
+  }
+  if (size === null) {
+    ctx.markFitImagePlaced();
+    return place(`fit-image(${path})`);
+  }
+  // US-034 AC-2: the width written is the width drawn (1 px = 0.75 pt).
+  ctx.fixedImage(found, (size.width * 0.75 * MM_PER_INCH) / 72);
+  const dimensions = [`width: ${points(size.width)}`];
+  if (size.height !== null) dimensions.push(`height: ${points(size.height)}`);
+  return place(`image(${path}, ${dimensions.join(', ')})`);
+}

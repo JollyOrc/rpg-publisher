@@ -1,0 +1,66 @@
+# Architecture
+
+Written with #1 (2026-12-10). The plugin is one Obsidian plugin made of three
+**parts** and the new publish code.
+
+## Layout
+
+| Folder | What | Since |
+|---|---|---|
+| `parts/compile/` | Obsidian Vault Compiler, its whole repository as of `c67655a` (= 0.30.0 + scars pointer); code in `plugin/src/`, tests in `tests/` | #1 |
+| `parts/book/` | Obsidian2Typst, whole repository as of `07144da` (= 0.27.2 + manual check M49 + scars pointer); `src/core` pure, `src/plugin` Obsidian | #1 |
+| `parts/cards/` | Game Card Creator, whole repository as of `50f75cd` (= 0.7.0 + internal tickets #59–#62 + scars pointers) | #1 |
+| `src/plugin/` | the shell: `main.ts` (one plugin, the parts as children), `part-store.ts` (one `data.json`, a key per part) | #1 |
+| `src/core/merge/`, `src/core/publish/` | new pure code (no Obsidian, Node or I/O; lint rule) | #2, #3, #5 |
+| `build/` | the one build (`build-plugin.mjs`), `link-parts.mjs` | #1 |
+| `tests/unit`, `tests/integration` | the new tests | G2 |
+
+Why whole repositories and not `src/<part>`: every old test finds its files
+relative to its own repository (fixtures, `node_modules/…wasm`, `scars/`,
+`manifest.json`). Kept whole, the ~6,500 old tests run unchanged from their
+part folder (`npm run test:book` …) and every copied file was proved
+byte-equal to its source (1,460 files, 2026-12-10). The parts' docs, manuals
+and release tooling come along as they were; they are retired or merged by
+later tickets (the manual: #7).
+
+## How the parts start
+
+`src/plugin/main.ts` creates each part's old plugin class with the one
+manifest, its own id `rpg-publisher-<part>` (Obsidian keys commands and
+settings tabs by id; #2 sets the final command ids) and its own key in
+`data.json` (`loadData`/`saveData` replaced per part, `part-store.ts`), and
+adds it as a child: it loads and unloads with RPG Publisher.
+
+Known gaps until their tickets: the creature statblock lookup of Cards goes
+through `app.plugins.plugins['obsidian2typst']`, which is not there inside
+RPG Publisher (creature cards without statblocks until #7); three settings
+tabs (#3); the old plugins enabled at the same time are not paused (#2);
+two compilers in `main.js` (#4); Cards' `data-before-settings-screen.json`
+copies the whole shared `data.json` (#3).
+
+## Build
+
+`npm run build`: type check of the shell, then `esbuild.config.mjs` →
+`build/build-plugin.mjs` (Obsidian2Typst's build as the base): `main.js`
+(CommonJS, desktop) with the compiler WASM, workers and fonts embedded as
+text — an `embedded:` import is answered from the set of the part that
+imports it (`partOf`) — the yaml licence banner (Vault Compiler), and the
+licence check of every bundled package from the metafiles (Game Card
+Creator's `licences.mjs`). `styles.css` is written from the three parts'
+styles.
+
+## Checks
+
+| Command | Covers |
+|---|---|
+| `npm run typecheck:shell` | `src/plugin` and everything it imports, with options all parts compile under |
+| `npm run typecheck:parts` | each part with its own `tsconfig.json`, unchanged |
+| `npm run typecheck` | `src/core`, `tests` (strict) — green from #5 (SCAR-044) |
+| `npm run lint`, `lint:parts` | new code (purity rule for `src/core`) / each part with its own config |
+| `npm test`, `test:integration` | the new tests |
+| `npm run test:compile`, `test:book`, `test:cards` (+ `:integration`) | the old suites, from their part folder |
+
+`npm install` runs `build/link-parts.mjs`: each part gets a `node_modules/`
+of links to the root packages and a copy of `scars/` (both git-ignored; real
+folders, because Obsidian2Typst's published-files walk reads a folder link
+as a file).

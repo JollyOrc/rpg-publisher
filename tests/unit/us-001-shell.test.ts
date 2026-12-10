@@ -8,15 +8,47 @@ import {pauseNotice} from '../../src/core/merge/pause';
 describe('US-001 AC-2: every old command has its new one', () => {
   it('the table of the story, in this order', () => {
     expect(COMMANDS.map((c) => [c.was, c.id, c.name])).toEqual([
-      ['obsidian-vault-compiler:compile-vault', 'compile-vault', 'Compile vault'],
-      ['obsidian-vault-compiler:compile-vault-dialog', 'compile-vault-dialog', 'Compile vault…'],
-      ['obsidian2typst:export-current-note', 'book-export-current-note', 'Export current note as book'],
+      [
+        'obsidian-vault-compiler:compile-vault',
+        'compile-vault',
+        'Compile vault',
+      ],
+      [
+        'obsidian-vault-compiler:compile-vault-dialog',
+        'compile-vault-dialog',
+        'Compile vault…',
+      ],
+      [
+        'obsidian2typst:export-current-note',
+        'book-export-current-note',
+        'Export current note as book',
+      ],
       ['obsidian2typst:export-dialog', 'book-export-dialog', 'Export book…'],
-      ['obsidian2typst:open-style-panel', 'book-open-style-panel', 'Open book style panel'],
-      ['obsidian2typst:check-compiler', 'check-compiler', 'Check compiler (developer)'],
-      ['game-card-creator:create-cards-dialog', 'cards-dialog', 'Create cards…'],
-      ['game-card-creator:create-cards-from-saved-selection', 'cards-from-saved-selection', 'Create cards from the saved selection'],
-      ['game-card-creator:create-cards-from-deck-note', 'cards-from-deck-note', 'Create cards from this deck note'],
+      [
+        'obsidian2typst:open-style-panel',
+        'book-open-style-panel',
+        'Open book style panel',
+      ],
+      [
+        'obsidian2typst:check-compiler',
+        'check-compiler',
+        'Check compiler (developer)',
+      ],
+      [
+        'game-card-creator:create-cards-dialog',
+        'cards-dialog',
+        'Create cards…',
+      ],
+      [
+        'game-card-creator:create-cards-from-saved-selection',
+        'cards-from-saved-selection',
+        'Create cards from the saved selection',
+      ],
+      [
+        'game-card-creator:create-cards-from-deck-note',
+        'cards-from-deck-note',
+        'Create cards from this deck note',
+      ],
       [null, 'publish-game', 'Publish game…'],
     ]);
   });
@@ -31,7 +63,13 @@ describe('US-001 AC-3 (D2): one ribbon icon with a menu', () => {
     expect(RIBBON).toEqual({
       icon: 'book-open-check',
       title: 'RPG Publisher',
-      items: ['Publish game…', 'Compile vault…', 'Export book…', 'Create cards…', 'Open book style panel'],
+      items: [
+        'Publish game…',
+        'Compile vault…',
+        'Export book…',
+        'Create cards…',
+        'Open book style panel',
+      ],
     });
   });
 });
@@ -43,12 +81,21 @@ describe('US-001 AC-7 (D3): jump links', () => {
     );
   });
 
-  it.each(['rpg-publisher-goto', 'obsidian2typst-goto'])('%s is answered', (action) => {
-    expect(parseGoto(action, {file: 'Book/Ch 1.md', line: '7'})).toEqual({file: 'Book/Ch 1.md', line: 7});
-  });
+  it.each(['rpg-publisher-goto', 'obsidian2typst-goto'])(
+    '%s is answered',
+    (action) => {
+      expect(parseGoto(action, {file: 'Book/Ch 1.md', line: '7'})).toEqual({
+        file: 'Book/Ch 1.md',
+        line: 7,
+      });
+    },
+  );
 
   it('a link without a line opens the file at line 1', () => {
-    expect(parseGoto('rpg-publisher-goto', {file: 'Book/Ch 1.md'})).toEqual({file: 'Book/Ch 1.md', line: 1});
+    expect(parseGoto('rpg-publisher-goto', {file: 'Book/Ch 1.md'})).toEqual({
+      file: 'Book/Ch 1.md',
+      line: 1,
+    });
   });
 
   it.each([
@@ -63,7 +110,12 @@ describe('US-001 AC-7 (D3): jump links', () => {
 
   it('round trip: what gotoLink writes, parseGoto reads', () => {
     const url = new URL(gotoLink('Book/Ch #1 [draft].md', 12));
-    expect(parseGoto(url.hostname || url.pathname.replace(/^\/+/, ''), Object.fromEntries(url.searchParams))).toEqual({
+    expect(
+      parseGoto(
+        url.hostname || url.pathname.replace(/^\/+/, ''),
+        Object.fromEntries(url.searchParams),
+      ),
+    ).toEqual({
       file: 'Book/Ch #1 [draft].md',
       line: 12,
     });
@@ -77,10 +129,23 @@ describe('US-001 AC-9 (D5): paused while old plugins are enabled', () => {
 
   it.each([
     [['obsidian2typst'], 'Obsidian2Typst'],
-    [['game-card-creator', 'obsidian2typst'], 'Obsidian2Typst, Game Card Creator'],
+    [
+      ['game-card-creator', 'obsidian2typst'],
+      'Obsidian2Typst, Game Card Creator',
+    ],
     [['obsidian-vault-compiler'], 'Obsidian Vault Compiler'],
-    [['dataview', 'game-card-creator', 'obsidian2typst', 'obsidian-vault-compiler'], 'Obsidian Vault Compiler, Obsidian2Typst, Game Card Creator'],
+    [
+      [
+        'dataview',
+        'game-card-creator',
+        'obsidian2typst',
+        'obsidian-vault-compiler',
+      ],
+      'Obsidian Vault Compiler, Obsidian2Typst, Game Card Creator',
+    ],
   ])('%o → names exactly those, in a fixed order', (enabled, names) => {
-    expect(pauseNotice(enabled)).toBe(`RPG Publisher is paused: disable ${names} first (they register the same note blocks).`);
+    expect(pauseNotice(enabled)).toBe(
+      `RPG Publisher is paused: disable ${names} first (they register the same note blocks).`,
+    );
   });
 });

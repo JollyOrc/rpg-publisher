@@ -20,7 +20,15 @@ const mac = {
   vaultPath: VAULT,
   platform: 'darwin' as const,
   kindOf: absKinds(
-    ['/Users/x/Releases/LC', '/Users/x/Releases', '/Users/x/Desktop/Test', '/Users/x/Vaults/LC-releases', VAULT, `${VAULT}/Out`, `${VAULT}/.obsidian/x`],
+    [
+      '/Users/x/Releases/LC',
+      '/Users/x/Releases',
+      '/Users/x/Desktop/Test',
+      '/Users/x/Vaults/LC-releases',
+      VAULT,
+      `${VAULT}/Out`,
+      `${VAULT}/.obsidian/x`,
+    ],
     ['/Users/x/Releases/LC/notes.txt'],
   ),
 };
@@ -54,25 +62,39 @@ describe('US-005 AC-2: publish-folder (macOS)', () => {
   });
 
   it('a folder that does not exist inside the vault is refused as inside, not as missing', () => {
-    expect(checkPublishFolder(`${VAULT}/New`, '', mac)).toEqual({ok: false, message: OUTSIDE});
+    expect(checkPublishFolder(`${VAULT}/New`, '', mac)).toEqual({
+      ok: false,
+      message: OUTSIDE,
+    });
   });
 });
 
 describe('US-005 AC-2: publish-folder, setting vs game note (SCAR-019)', () => {
   it('uses the setting when the game note has none', () => {
-    expect(checkPublishFolder(undefined, '/Users/x/Releases', mac)).toEqual({ok: true, path: '/Users/x/Releases'});
-    expect(checkPublishFolder('', '/Users/x/Releases', mac)).toEqual({ok: true, path: '/Users/x/Releases'});
+    expect(checkPublishFolder(undefined, '/Users/x/Releases', mac)).toEqual({
+      ok: true,
+      path: '/Users/x/Releases',
+    });
+    expect(checkPublishFolder('', '/Users/x/Releases', mac)).toEqual({
+      ok: true,
+      path: '/Users/x/Releases',
+    });
   });
 
   it('the game note wins over the setting', () => {
-    expect(checkPublishFolder('/Users/x/Desktop/Test', '/Users/x/Releases', mac)).toEqual({
+    expect(
+      checkPublishFolder('/Users/x/Desktop/Test', '/Users/x/Releases', mac),
+    ).toEqual({
       ok: true,
       path: '/Users/x/Desktop/Test',
     });
   });
 
   it('a bad setting is refused like a bad game-note value', () => {
-    expect(checkPublishFolder(undefined, 'Releases', mac)).toEqual({ok: false, message: OUTSIDE});
+    expect(checkPublishFolder(undefined, 'Releases', mac)).toEqual({
+      ok: false,
+      message: OUTSIDE,
+    });
   });
 });
 
@@ -84,27 +106,44 @@ describe('US-005 AC-2: publish-folder (Windows)', () => {
   };
 
   it('accepts C:\\Releases\\LC, backslash as separator', () => {
-    expect(checkPublishFolder('C:\\Releases\\LC', '', win)).toEqual({ok: true, path: 'C:/Releases/LC'});
+    expect(checkPublishFolder('C:\\Releases\\LC', '', win)).toEqual({
+      ok: true,
+      path: 'C:/Releases/LC',
+    });
   });
 
   it('refuses a folder inside the vault written with backslashes', () => {
-    expect(checkPublishFolder('C:\\Users\\x\\Vaults\\LC\\Out', '', win)).toEqual({ok: false, message: OUTSIDE});
+    expect(
+      checkPublishFolder('C:\\Users\\x\\Vaults\\LC\\Out', '', win),
+    ).toEqual({ok: false, message: OUTSIDE});
   });
 
   it('refuses a relative folder', () => {
-    expect(checkPublishFolder('Releases', '', win)).toEqual({ok: false, message: OUTSIDE});
+    expect(checkPublishFolder('Releases', '', win)).toEqual({
+      ok: false,
+      message: OUTSIDE,
+    });
   });
 });
 
 const INSIDE = 'vault-folder: must be a folder inside the vault';
 
-function vaultEnv(over: Partial<{compileOutputFolder: string; platform: 'darwin' | 'win32'}> = {}) {
+function vaultEnv(
+  over: Partial<{
+    compileOutputFolder: string;
+    platform: 'darwin' | 'win32';
+  }> = {},
+) {
   return {
     compileOutputFolder: 'Export',
     configDir: '.obsidian',
     platform: 'darwin' as const,
     kindOf: (p: string): PathKind =>
-      ['Out', 'Export', 'Handouts'].includes(p) ? 'dir' : p === 'Out/Map.png' ? 'file' : 'none',
+      ['Out', 'Export', 'Handouts'].includes(p)
+        ? 'dir'
+        : p === 'Out/Map.png'
+          ? 'file'
+          : 'none',
     ...over,
   };
 }
@@ -133,35 +172,54 @@ describe('US-005 AC-2: vault-folder (macOS)', () => {
     ['Out/Map.png', 'vault-folder: is a file'],
     ['Out\\Sub', 'vault-folder: use / between folders'],
   ])('refuses %j', (value, message) => {
-    expect(checkVaultFolder(value, '', vaultEnv())).toEqual({ok: false, message});
+    expect(checkVaultFolder(value, '', vaultEnv())).toEqual({
+      ok: false,
+      message,
+    });
   });
 
   it('a folder named like the config folder but longer is fine', () => {
-    expect(checkVaultFolder('.obsidian-notes', '', vaultEnv())).toEqual({ok: true, path: '.obsidian-notes'});
+    expect(checkVaultFolder('.obsidian-notes', '', vaultEnv())).toEqual({
+      ok: true,
+      path: '.obsidian-notes',
+    });
   });
 });
 
 describe('US-005 AC-2: vault-folder defaults and overrides (SCAR-019)', () => {
   it('empty everywhere → the Compile output folder', () => {
-    expect(checkVaultFolder(undefined, '', vaultEnv())).toEqual({ok: true, path: 'Export'});
+    expect(checkVaultFolder(undefined, '', vaultEnv())).toEqual({
+      ok: true,
+      path: 'Export',
+    });
   });
 
   it('setting Handouts, game note without → Handouts', () => {
-    expect(checkVaultFolder(undefined, 'Handouts', vaultEnv())).toEqual({ok: true, path: 'Handouts'});
+    expect(checkVaultFolder(undefined, 'Handouts', vaultEnv())).toEqual({
+      ok: true,
+      path: 'Handouts',
+    });
   });
 
   it('setting Handouts, game note Out → Out', () => {
-    expect(checkVaultFolder('Out', 'Handouts', vaultEnv())).toEqual({ok: true, path: 'Out'});
+    expect(checkVaultFolder('Out', 'Handouts', vaultEnv())).toEqual({
+      ok: true,
+      path: 'Out',
+    });
   });
 
   it('a Compile output folder at the vault root is refused as the root', () => {
-    expect(checkVaultFolder(undefined, '', vaultEnv({compileOutputFolder: ''}))).toEqual({
+    expect(
+      checkVaultFolder(undefined, '', vaultEnv({compileOutputFolder: ''})),
+    ).toEqual({
       ok: false,
       message: 'vault-folder: name a folder, not the vault root',
     });
   });
 
   it('Windows: Out\\Sub is Out/Sub', () => {
-    expect(checkVaultFolder('Out\\Sub', '', vaultEnv({platform: 'win32'}))).toEqual({ok: true, path: 'Out/Sub'});
+    expect(
+      checkVaultFolder('Out\\Sub', '', vaultEnv({platform: 'win32'})),
+    ).toEqual({ok: true, path: 'Out/Sub'});
   });
 });

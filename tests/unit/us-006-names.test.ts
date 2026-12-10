@@ -21,54 +21,88 @@ describe('US-006 AC-2: defaults', () => {
   });
 
   it.each([
-    ['releaseBookName', {preset: 'A5 Lantern Print'}, 'Lantern Coast 1.2.0 - A5 Lantern Print.pdf'],
-    ['releaseBookName', {preset: 'A4 Lantern Screen'}, 'Lantern Coast 1.2.0 - A4 Lantern Screen.pdf'],
-    ['releaseCardsName', {deck: 'Spell Deck'}, 'Lantern Coast 1.2.0 - Spell Deck cards.pdf'],
-    ['releaseCardsName', {deck: 'Creatures'}, 'Lantern Coast 1.2.0 - Creatures cards.pdf'],
-    ['vaultBookName', {preset: 'A5 Lantern Print'}, 'Lantern Coast - A5 Lantern Print.pdf'],
+    [
+      'releaseBookName',
+      {preset: 'A5 Lantern Print'},
+      'Lantern Coast 1.2.0 - A5 Lantern Print.pdf',
+    ],
+    [
+      'releaseBookName',
+      {preset: 'A4 Lantern Screen'},
+      'Lantern Coast 1.2.0 - A4 Lantern Screen.pdf',
+    ],
+    [
+      'releaseCardsName',
+      {deck: 'Spell Deck'},
+      'Lantern Coast 1.2.0 - Spell Deck cards.pdf',
+    ],
+    [
+      'releaseCardsName',
+      {deck: 'Creatures'},
+      'Lantern Coast 1.2.0 - Creatures cards.pdf',
+    ],
+    [
+      'vaultBookName',
+      {preset: 'A5 Lantern Print'},
+      'Lantern Coast - A5 Lantern Print.pdf',
+    ],
     ['vaultCardsName', {deck: 'Spell Deck'}, 'Spell Deck cards.pdf'],
   ] as const)('%s with %o gives %s', (key, extra, expected) => {
-    expect(fillTemplate(DEFAULT_TEMPLATES[key], {...LC, ...extra})).toBe(expected);
+    expect(fillTemplate(DEFAULT_TEMPLATES[key], {...LC, ...extra})).toBe(
+      expected,
+    );
   });
 });
 
 describe('US-006 AC-2: non-default templates', () => {
   it.each([
-    ['<version> <title> - <preset>', '1.2.0 Lantern Coast - A5 Lantern Print.pdf'],
+    [
+      '<version> <title> - <preset>',
+      '1.2.0 Lantern Coast - A5 Lantern Print.pdf',
+    ],
     ['<title> - <preset>', 'Lantern Coast - A5 Lantern Print.pdf'],
     ['<preset>', 'A5 Lantern Print.pdf'],
     ['<title> <version>', 'Lantern Coast 1.2.0.pdf'],
     ['Book <preset> (<version>)', 'Book A5 Lantern Print (1.2.0).pdf'],
   ])('book template %s', (template, expected) => {
-    expect(fillTemplate(template, {...LC, preset: 'A5 Lantern Print'})).toBe(expected);
-  });
-
-  it('vault cards template with the version', () => {
-    expect(fillTemplate('<deck> cards <version>', {...LC, deck: 'Spell Deck'})).toBe(
-      'Spell Deck cards 1.2.0.pdf',
+    expect(fillTemplate(template, {...LC, preset: 'A5 Lantern Print'})).toBe(
+      expected,
     );
   });
 
+  it('vault cards template with the version', () => {
+    expect(
+      fillTemplate('<deck> cards <version>', {...LC, deck: 'Spell Deck'}),
+    ).toBe('Spell Deck cards 1.2.0.pdf');
+  });
+
   it('a placeholder used twice is filled twice', () => {
-    expect(fillTemplate('<title>-<title>', {...LC})).toBe('Lantern Coast-Lantern Coast.pdf');
+    expect(fillTemplate('<title>-<title>', {...LC})).toBe(
+      'Lantern Coast-Lantern Coast.pdf',
+    );
   });
 });
 
 describe('US-006 AC-2/AC-1: cleaning the result', () => {
   it('removes / \\ : * ? " < > | from filled values', () => {
     expect(
-      fillTemplate('<title> <version>', {title: 'A/B\\C:D*E?F"G<H>I|J', version: '1'}),
+      fillTemplate('<title> <version>', {
+        title: 'A/B\\C:D*E?F"G<H>I|J',
+        version: '1',
+      }),
     ).toBe('ABCDEFGHIJ 1.pdf');
   });
 
   it('removes leading dots', () => {
-    expect(fillTemplate('<title>', {title: '..hidden', version: '1'})).toBe('hidden.pdf');
+    expect(fillTemplate('<title>', {title: '..hidden', version: '1'})).toBe(
+      'hidden.pdf',
+    );
   });
 
   it('turns runs of spaces into one and trims the ends', () => {
-    expect(fillTemplate('  <title>   - <preset>  ', {...LC, preset: ' A5 '})).toBe(
-      'Lantern Coast - A5.pdf',
-    );
+    expect(
+      fillTemplate('  <title>   - <preset>  ', {...LC, preset: ' A5 '}),
+    ).toBe('Lantern Coast - A5.pdf');
   });
 
   it('a value with angle brackets is not read as a placeholder', () => {

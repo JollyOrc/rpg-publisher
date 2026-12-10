@@ -1,0 +1,334 @@
+/* US-012: the style panel (Obsidian2Typst). */
+.o2t-panel .o2t-status {
+  margin: 8px 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.o2t-panel .o2t-range-message {
+  color: var(--text-error);
+  font-size: var(--font-ui-small);
+  min-height: 1em;
+}
+
+.o2t-panel .o2t-owned {
+  color: var(--text-faint);
+}
+
+.o2t-panel .o2t-preview-area {
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--background-secondary);
+}
+
+.o2t-panel .o2t-preview-area.o2t-preview-greyed {
+  opacity: 0.4;
+}
+
+.o2t-panel .o2t-preview-page {
+  width: 100%;
+  margin-bottom: 8px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px var(--background-modifier-border);
+}
+
+.o2t-panel .o2t-preview-page canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* US-029 AC-1, AC-7: a collapsible section; its heading row is the summary,
+   with a chevron that turns when the section is open. */
+.o2t-section > summary {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+}
+
+.o2t-section > summary::-webkit-details-marker {
+  display: none;
+}
+
+.o2t-section > summary::before {
+  content: '›';
+  width: 1em;
+  flex: none;
+  transition: transform 100ms ease-in-out;
+}
+
+.o2t-section[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.o2t-section > summary > .setting-item {
+  flex: 1;
+}
+
+/* US-029 AC-2: a feature row without a gear keeps the gear's space, so the
+   toggles of a section line up (checked by eye in M19). */
+.o2t-no-gear .setting-item-control::after {
+  content: '';
+  flex: none;
+  width: calc(var(--icon-size) + 2 * var(--size-2-2));
+}
+
+/*
+ * US-035 AC-3: the o2t-entry statblock in reading view and live preview.
+ * Colours, widths, fonts and sizes come from the preset as custom
+ * properties on .o2t-sb (set by the processor); this file holds the layout
+ * only and loads nothing.
+ */
+.o2t-sb {
+  max-width: 32em;
+  margin: 0.5em 0;
+  padding: 0.4em 0.6em;
+  background: var(--o2t-sb-fill, transparent);
+  border: var(--o2t-sb-frame-width, 0.75pt) solid
+    var(--o2t-sb-frame, currentColor);
+  font-family: var(--o2t-sb-font-text, inherit);
+  font-size: var(--o2t-sb-size-text, 1em);
+}
+
+.o2t-sb > * + * {
+  margin-top: 0.35em;
+  padding-top: 0.35em;
+  border-top: var(--o2t-sb-rule-width, 0.5pt) solid
+    var(--o2t-sb-rule, currentColor);
+}
+
+/* US-041 AC-6: a centred row of the left mark, the name and the right mark; the
+   marks are level with the middle of the name block and the name wraps between
+   them. The gap is 0.25 em (CSS has no "the width of a space"). When a word is
+   too wide the marks wrap with the name: CSS cannot measure it (decision D3). */
+.o2t-sb-band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.25em;
+  text-align: center;
+  color: var(--o2t-sb-accent);
+  font-family: var(--o2t-sb-font-band, inherit);
+  font-size: var(--o2t-sb-size-band, 1.1em);
+}
+
+.o2t-sb-name {
+  text-align: center;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.o2t-sb-mark {
+  flex: none;
+}
+
+/* US-044 AC-6: a filled band (the processor adds .o2t-sb-filled and the two
+   colours). It reaches the frame: its margins undo the statblock's padding,
+   which needs the band at the statblock's font size; the name and the marks
+   take the band size instead, and the gap stays 0.25 of it (US-041 AC-6). The
+   band's lower edge divides, so the part below it has no rule. */
+.o2t-sb-filled > .o2t-sb-band {
+  margin: -0.4em -0.6em 0;
+  padding: 0.4em 0.6em 0.35em;
+  background: var(--o2t-sb-band-fill);
+  color: var(--o2t-sb-band-color);
+  font-size: inherit;
+  column-gap: calc(0.25 * var(--o2t-sb-size-band, 1.1em));
+}
+
+.o2t-sb-filled > .o2t-sb-band > * {
+  font-size: var(--o2t-sb-size-band, 1.1em);
+}
+
+.o2t-sb-filled > .o2t-sb-band + * {
+  border-top: none;
+}
+
+/* US-035 AC-12: minmax(0, 1fr) columns and no margins, so the box row
+   shrinks with the statblock and never runs past its frame */
+.o2t-sb-boxrow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5em;
+  align-items: center;
+}
+
+.o2t-sb-boxlabel {
+  display: flex;
+  flex-direction: column;
+  color: var(--o2t-sb-accent);
+  font-size: var(--o2t-sb-size-label, 0.8em);
+}
+
+.o2t-sb-boxvalue {
+  font-family: var(--o2t-sb-font-values, inherit);
+  font-size: var(--o2t-sb-size-value, 1em);
+}
+
+.o2t-sb-boxes {
+  display: grid;
+  grid-template-columns:
+    repeat(5, minmax(0, 1fr)) 0.2em repeat(5, minmax(0, 1fr)) 0.2em
+    repeat(5, minmax(0, 1fr));
+  gap: 0.15em;
+}
+
+.o2t-sb-box {
+  min-width: 0;
+  aspect-ratio: 1;
+  background: var(--o2t-sb-box-fill, transparent);
+  border: 0.5pt solid var(--o2t-sb-frame, currentColor);
+}
+
+/* groups of five, as in the PDF: boxes 6 and 11 of each row of 15 skip
+   the narrow gap columns 6 and 12 */
+.o2t-sb-box:nth-child(15n + 6) {
+  grid-column: 7;
+}
+
+.o2t-sb-box:nth-child(15n + 11) {
+  grid-column: 13;
+}
+
+.o2t-sb-tracklabel {
+  color: var(--o2t-sb-accent);
+  font-size: var(--o2t-sb-size-label, 0.8em);
+}
+
+.o2t-sb-cells {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 0.25em;
+}
+
+.o2t-sb-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.8em;
+  background: var(--o2t-sb-box-fill, transparent);
+  border: 0.5pt solid var(--o2t-sb-frame, currentColor);
+}
+
+.o2t-sb-icon {
+  height: 80%;
+  opacity: 0.75;
+}
+
+.o2t-sb-attributes,
+.o2t-sb-traits,
+.o2t-sb-tags {
+  text-align: center;
+  font-family: var(--o2t-sb-font-values, inherit);
+}
+
+.o2t-sb-tags {
+  color: var(--o2t-sb-accent);
+  font-family: var(--o2t-sb-font-tags, inherit);
+}
+
+.o2t-sb-attacks {
+  font-size: var(--o2t-sb-size-attacks, 1em);
+}
+
+.o2t-sb-attack {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5em;
+  padding-left: 1em;
+  text-indent: -1em;
+}
+
+/* US-035 AC-2: an attack without dice is highlighted */
+.o2t-sb-nodice .o2t-sb-attackname {
+  background: var(--text-highlight-bg);
+}
+
+.o2t-sb-skills {
+  font-family: var(--o2t-sb-font-skills, inherit);
+  font-size: var(--o2t-sb-size-skills, 1em);
+}
+
+.o2t-sb-notice {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+/* US-038 AC-14: the detail row — one row of badges (an icon and a label each)
+   that wraps. The colour and the size come from the preset as custom
+   properties (1 pt = 1/10.5 em, as the statblock); the icon is 0.95 em and
+   sits 0.15 em below the baseline, the gap between badges is 1.1 em. An item
+   may shrink (min-width: 0) and its text breaks anywhere when a word is
+   longer than the line, so the row never passes its container (SCAR-025). */
+.o2t-dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 1.1em;
+  row-gap: 0.2em;
+  margin: 0 0 0.45em;
+  color: var(--o2t-dt-color);
+  font-size: var(--o2t-dt-size);
+}
+.o2t-dt-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  min-width: 0;
+  max-width: 100%;
+}
+.o2t-dt-icon {
+  width: 0.95em;
+  height: 0.95em;
+  flex: none;
+  position: relative;
+  top: 0.15em;
+}
+.o2t-dt-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.o2t-dt a {
+  color: inherit;
+}
+
+/* US-042 AC-4, AC-5: the export dialog's red and grey lines. */
+.o2t-export-error {
+  color: var(--color-red);
+  font-size: var(--font-ui-smaller);
+}
+
+.o2t-export-info {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+/* US-042 AC-7, AC-8: the progress tab. */
+.o2t-progress-bar {
+  width: 100%;
+}
+
+.o2t-progress-warnings {
+  list-style: none;
+  padding-left: 0;
+}
+
+.o2t-progress-warning {
+  border-left: 5px solid var(--color-yellow);
+  padding-left: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+.o2t-progress-warning strong {
+  display: block;
+}
+
+/* US-053 AC-18: an o2t-keep / o2t-break block in the reading view. */
+.o2t-marker-block {
+  color: var(--text-faint);
+  font-size: var(--font-smallest);
+  font-style: italic;
+}

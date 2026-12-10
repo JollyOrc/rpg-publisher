@@ -1,0 +1,8 @@
+node_modules/
+parts/
+main.js
+styles.css
+package-lock.json
+scars/
+docs
+*.md

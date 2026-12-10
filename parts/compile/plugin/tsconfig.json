@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {"*": ["node_modules/*", "node_modules/@types/*"]},
+    "inlineSourceMap": true,
+    "inlineSources": true,
+    "module": "ESNext",
+    "target": "ES2021",
+    "allowJs": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "moduleResolution": "node",
+    "importHelpers": true,
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "lib": ["DOM", "ES2021"],
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts", "../tests/**/*.ts", "vitest.config.ts"],
+  "exclude": ["../tests/fixtures/**"]
+}

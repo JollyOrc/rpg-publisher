@@ -1,0 +1,12 @@
+node_modules
+main.js
+package-lock.json
+spikes
+The Rules
+releases
+scars
+docs
+*.md
+tests/fixtures/sample
+dist
+tests/fixtures/contract
