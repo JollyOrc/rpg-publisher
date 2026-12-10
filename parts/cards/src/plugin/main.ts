@@ -10,7 +10,7 @@ import {createDiskWriter} from './disk-writer';
 import {enabledPlugins, pluginApi, vaultAccess} from './obsidian-deps';
 import {runDialogDeps, selectionFollowers} from './run-dialog/deps';
 import {openRunDialog, runSavedSelection} from './run-dialog/dialog';
-import {createCardsRunner} from './runner';
+import {createCardsRunner, type PublishingCardsRunner} from './runner';
 import {readSettingsFile} from './settings-file';
 import {createSettingsStore} from './settings/store';
 import {GameCardCreatorSettingTab} from './settings/tab';
@@ -29,6 +29,8 @@ export default class GameCardCreatorPlugin extends Plugin {
   keepSettingsBackup = true;
   /** RPG Publisher #3: More options opens its tab; unset: this plugin's own tab (US-013 AC-2). */
   openOwnSettings: (() => void) | undefined = undefined;
+  /** RPG Publisher #6: the runner, for Publish Game (null before `onload`). */
+  runner: PublishingCardsRunner | null = null;
 
   /** US-008 | AC-4 to AC-6: builds the runner's dependencies and registers. */
   override onload(): void {
@@ -63,7 +65,7 @@ export default class GameCardCreatorPlugin extends Plugin {
         toClipboard: (text) => navigator.clipboard.writeText(text),
       }),
     );
-    const runner = createCardsRunner({
+    const runner = (this.runner = createCardsRunner({
       ...access,
       // Read when a run starts (never at load), through the store.
       settings: async () => {
@@ -81,7 +83,7 @@ export default class GameCardCreatorPlugin extends Plugin {
       writerFor: createDiskWriter,
       confirmReplace: (files) => confirmReplaceWith(Modal)(this.app, files),
       notice: (text) => void new Notice(text),
-    });
+    }));
     const commands = createCardCommands(runner);
     // US-013 AC-1 to AC-6: the run dialog, its two entry points and the saved selection.
     const dialogDeps = runDialogDeps({

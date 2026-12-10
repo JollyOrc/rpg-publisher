@@ -17,12 +17,16 @@ the full ones. Until the code tickets, the quick tests are **red by design**
 | US-004 | AC-2, AC-3 | `tests/integration/merge.test.ts` (source checks; the look and the scroll: M1) | green (#3) |
 | US-005 | D6, AC-1, AC-2 (refusals, defaults) | `tests/unit/us-005-game-note.test.ts` | green (#5) |
 | US-005 | AC-2 (path tables) | `tests/unit/us-005-paths.test.ts` | green (#5) |
-| US-005 | AC-3, AC-4 | integration (publish ticket) | #6 |
+| US-005 | AC-3 (menus, chooser list) | `tests/unit/us-005-006-wiring.test.ts`; keys of the chooser and the question: M2 | green (#6) |
+| US-005 | AC-4 (game note unchanged) | `tests/integration/publish.test.ts` | green (#6) |
 | US-006 | AC-2 (names, templates) | `tests/unit/us-006-names.test.ts` | green (#3, written early for the Publish section) |
 | US-006 | AC-1, AC-2, AC-7 (plan, clashes) | `tests/unit/us-006-plan.test.ts` | green (#5) |
 | US-006 | step 2, AC-4, AC-5, AC-7, AC-8, AC-11 | `tests/unit/us-006-run.test.ts` (fake parts) | green (#5) |
 | US-006 | AC-6, step 3 | `tests/unit/us-006-zip-index.test.ts` (`unzip -l/-p/-t`) | green (#5) |
-| US-006 | AC-6, AC-9, AC-10, AC-11, step 3 | `tests/integration/publish.test.ts` | todo (#6) |
+| US-006 | AC-3, AC-4, AC-9, AC-10, AC-11, step 3 | `tests/integration/publish.test.ts` (parts' real logic, real compiler) | green (#6) |
+| US-006 | AC-6 (two publishes a second apart, same zip; no `/CreationDate`) | `tests/integration/publish.test.ts`, `tests/unit/us-006-publish-entries.test.ts` (`withoutDate` moves no line) | green (#6) |
+| US-006 | AC-4, AC-8, AC-11 (busy, date, link, progress) | `tests/unit/us-005-006-wiring.test.ts` | green (#6) |
+| US-006 | AC-10 (no part entry writes settings, SCAR-017) | `tests/unit/us-006-publish-entries.test.ts` | green (#6) |
 
 Counts: 189 quick tests in 8 files; 26 full tests as todos.
 
@@ -132,3 +136,47 @@ mutant (a timeout pushed below zero) made the fake clock run backwards and
 hung its run; it was replaced by a timeout 600 ms too late, which is caught.
 Found by the tests before the check: the zip's central directory size was
 counted 12 bytes too long (`unzip` complained; fixed).
+
+## #6 (2026-12-10): Publish Game in the plugin
+
+`tests/integration/publish.test.ts` runs the plugin's own flow
+(`createPublisher`), ports (`publishParts`, `publishDisk`, `existingOf`) and
+`data.json` store (`partStore`) over the parts' real logic in Node: Book's
+`exportBookForPublish` + `publishExportRun` with the real compiler through
+its loopback worker; Cards' runner (`runForPublish`) with its compiler
+service through the one worker core and the build's fonts; Compile's
+`InMemoryVaultCompiler` (loaded at run time: the part type-checks under its
+own config). Only Obsidian is stood in for (vault, index, dialogs, progress
+tab); Compile's Obsidian glue (`compileForPublish`) is checked as text
+(`us-006-publish-entries`) and run in M2. Fixture: the invented vault
+*Lantern Coast* from `tests/fixtures/lantern-coast/generate.ts` (two book
+presets A5/A4, a spell deck, a skills folder, a one-page PDF extra), each
+test in its own temporary folder; it has no encounters, so the encounter
+sheet stays with the core tests.
+
+Checked inside the outputs (SCAR-015): both book PDFs hold two known
+sentences, Libertinus, the page count of the report and the page size of
+their own preset (A5 420×595, A4 595×842 — the active preset is the A4 one,
+so the A5 size proves the entry's preset); the card PDFs hold their own
+card's sentence and not the other's; the zip lists exactly the five files
+(`unzip -Z1`), tests clean (`unzip -t`), and each entry is byte-equal to its
+release file; vault copies are byte-equal to the release files; the report
+note equals the `_build` report; each warnings link opens an existing file.
+
+Time (SCAR-030): the file takes ~20 s (17 tests, 14 publishes); one publish
+~1.8 s warm. Limit 240 s per test.
+
+Mutation check: 8 planted bugs (+1 for AC-6 below) in the wiring — "don't ask again" saving
+the whole settings, the reset removing the publish folder, the index wait
+always true, the active preset instead of the entry's, no vault copies in
+the question, cancel ignored, no busy check, no cards warnings link: **all
+caught**.
+
+Finding (AC-6): Book's PDFs carry their creation time to the second
+(`/CreationDate`, and the PDF ID made from it); Cards' sources set
+`#set document(date: none)`. Two publishes in different seconds therefore
+differ in both book PDFs and in the zip (seen in 2 of 5 runs). Owner's
+decision (2026-12-10): publish PDFs carry no date (`withoutDate` in
+`publish-export.ts`; normal exports unchanged); US-006 AC-6 amended. The test
+now waits 1.1 s between the two publishes; a ninth mutant (the rule dropped)
+is caught.

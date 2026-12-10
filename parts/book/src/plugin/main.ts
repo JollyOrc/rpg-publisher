@@ -102,6 +102,12 @@ import {createPageRenderer} from './preview/renderer';
 import {preparePreview} from './preview/request';
 import type {ExportRequest} from './export-command';
 import {createExportLock, runExport, type ExportResult} from './run-export';
+import {
+  exportBookForPublish,
+  publishExportRun,
+  type PublishExportOutcome,
+  type PublishExportRequest,
+} from './publish-export';
 import {createPresetStore, type PresetStore} from './presets/store';
 import {PresetDetailsModal} from './settings/details-modal';
 import {NameModal} from './settings/name-modal';
@@ -625,6 +631,14 @@ export default class Obsidian2TypstPlugin extends Plugin {
   }
 
   /**
+   * RPG Publisher #6 (its US-006 AC-11): the progress tab for Publish Game,
+   * the export's own tab; `cancel` is what its Cancel button calls.
+   */
+  openPublishProgress(cancel: () => void): {show(state: ProgressState): void} {
+    return this.openProgressTab(cancel);
+  }
+
+  /**
    * US-042 | AC-7, AC-10 (P5, M32): Opens the progress tab in the background
    * (`active: false`, measured in M32: drawn at once, updated through the
    * compile), or reuses an open one; shows the latest state once the view is
@@ -697,6 +711,47 @@ export default class Obsidian2TypstPlugin extends Plugin {
     } finally {
       this.preview.exportFinished();
     }
+  }
+
+  /** RPG Publisher #6 (its US-006 AC-11): true while an export runs. */
+  isExporting(): boolean {
+    const release = this.exportLock.tryAcquire();
+    if (release === null) return true;
+    release();
+    return false;
+  }
+
+  /**
+   * RPG Publisher #6 (its US-006 step 4, AC-3, AC-10): one book export for
+   * Publish Game, with the named preset into the named folder; asks nothing,
+   * saves no setting, shows no notice (they become the reason), and writes
+   * the warnings note into that folder instead of the vault.
+   */
+  exportForPublish(
+    request: PublishExportRequest,
+  ): Promise<PublishExportOutcome> {
+    return exportBookForPublish(
+      {
+        notes: this.actionDeps.notes,
+        vault: this.actionDeps.vault,
+        presets: this.presets,
+        fonts: this.fontSet,
+        settings: this.pluginSettings,
+        run: async (r, notice) => {
+          this.preview.exportStarted();
+          try {
+            return await publishExportRun({
+              compiler: this.compiler,
+              bundledFonts: embeddedFonts,
+              lock: this.exportLock,
+            })(r, notice);
+          } finally {
+            this.preview.exportFinished();
+          }
+        },
+      },
+      request,
+    );
   }
 
   /**

@@ -124,6 +124,11 @@ HTML web export (the vault copies, linked from notes).
   Names are stored as UTF-8 and marked as made on Unix — marked as DOS,
   macOS's `unzip` shows `Küste` as `K++ste` (found at G2). Checked by
   listing the zip with the system's `unzip -l` and `unzip -t` (SCAR-040).
+  Book PDFs made by a publish carry **no creation date** (`#set
+  document(date: none)` in front of the source's first line, so no line
+  number moves), as Card sheets already do: without it Book writes the time
+  to the second and two publishes differ (found at #6; owner's decision
+  2026-12-10). Normal book exports keep their date.
 - **AC-7 (vault copies — owner's addition 2026-12-10, D10).** Every file of
   an entry with `vault: true` is **also** written to `vault-folder`, under
   its vault name (AC-2; by default **unversioned**, so links from notes stay

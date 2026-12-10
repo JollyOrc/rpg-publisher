@@ -79,11 +79,43 @@ export interface RunnerDeps {
   settingsFile?(): string;
 }
 
+/** RPG Publisher #6 (its US-006 step 5): one card run for Publish Game. */
+export interface PublishCardsRequest {
+  /** A deck note, or the items of a folder run. */
+  deck?: {path: string; name: string};
+  items?: readonly SelectedItem[];
+  /** The name of the files (`<name> cards.pdf`). */
+  name: string;
+  /** Absolute folder replacing the `outputFolder` setting for this run. */
+  outputFolder: string;
+}
+
+/** RPG Publisher #6: how a publish card run ended. */
+export type PublishCardsOutcome =
+  | {
+      ok: true;
+      pdf: string;
+      warningsFile: string;
+      pages: number;
+      warnings: number;
+    }
+  | {ok: false; reason: string};
+
 /** US-005 AC-9: the runner. */
 export interface CardsRunner {
   runDeck(deck: {path: string; name: string}): Promise<void>;
   runSelection(items: readonly SelectedItem[]): Promise<void>;
   isRunning(): boolean;
+}
+
+/** RPG Publisher #6: the runner with the publish entry (the commands need only `CardsRunner`). */
+export interface PublishingCardsRunner extends CardsRunner {
+  /**
+   * RPG Publisher #6 (its US-006 step 5, AC-10): a run into `outputFolder`
+   * that asks nothing (the folder is the release's fresh `_build/cards`),
+   * shows no notice (they become the reason) and saves no setting.
+   */
+  runForPublish(request: PublishCardsRequest): Promise<PublishCardsOutcome>;
 }
 
 /** A path in `folder`, with the separator the folder uses. */
@@ -95,67 +127,86 @@ const inFolder = (folder: string, name: string): string =>
  * with the refusals (settings, output folder), then the replace question, and
  * only then reads a note; a run that gives no PDF writes nothing.
  */
-export function createCardsRunner(deps: RunnerDeps): CardsRunner {
+export function createCardsRunner(deps: RunnerDeps): PublishingCardsRunner {
   let running = false;
 
   /**
    * US-008 AC-4, US-013 AC-11: a refusal for a setting, naming the section that holds the
    * problem and the settings file when the file is known.
    */
-  const refuse = (text: string, section: SectionId): void =>
-    deps.notice(
+  const refuse = (
+    text: string,
+    section: SectionId,
+    say: (text: string) => void = deps.notice,
+  ): PublishCardsOutcome => {
+    say(
       deps.settingsFile
         ? RUN.seeSettings(text, sectionTitle(section), deps.settingsFile())
         : text,
     );
+    return {ok: false, reason: text};
+  };
 
   /** The notes of a run and the warnings of finding them. */
   type Plan = {notes: string[]; warnings: CardWarning[]};
 
-  async function go(name: string, plan: () => Promise<Plan>): Promise<void> {
-    if (running) {
-      deps.notice(RUN.busy);
-      return;
-    }
+  /** RPG Publisher #6: the publish run's folder and its notice sink. */
+  type Publish = {outputFolder: string; say: (text: string) => void};
+
+  async function go(
+    name: string,
+    plan: () => Promise<Plan>,
+    publish?: Publish,
+  ): Promise<PublishCardsOutcome> {
+    const say = publish?.say ?? deps.notice;
+    const fail = (text: string): PublishCardsOutcome => {
+      say(text);
+      return {ok: false, reason: text};
+    };
+    if (running) return fail(RUN.busy);
     running = true;
     try {
-      const settings = await deps.settings();
+      const saved = await deps.settings();
+      const settings =
+        publish === undefined
+          ? saved
+          : {...saved, outputFolder: publish.outputFolder};
       const issues = checkCardsSettings(settings, deps.vaultRoot());
       if (issues.length > 0) {
-        refuse(
+        return refuse(
           RUN.cannot(issues.join('; ')),
           firstProblemSection(settings, deps.vaultRoot()) ?? 'output',
+          say,
         );
-        return;
       }
       const checked = checkOutputFolder(
         settings.outputFolder,
         deps.vaultRoot(),
       );
       if (!checked.ok) {
-        refuse(RUN.cannot(checked.message), 'output');
-        return;
+        return refuse(RUN.cannot(checked.message), 'output', say);
       }
       const folder = checked.folder;
       if (await deps.isFile(folder)) {
-        refuse(RUN.cannot(RUN.outputIsFile(folder)), 'output');
-        return;
+        return refuse(RUN.cannot(RUN.outputIsFile(folder)), 'output', say);
       }
 
       const names = outputNames(name);
       const pdfPath = inFolder(folder, names.pdf);
       const reportPath = inFolder(folder, names.warnings);
       const writer = deps.writerFor(folder);
-      const exists = await Promise.all([
-        writer.exists(pdfPath),
-        writer.exists(reportPath),
-      ]);
-      if (
-        exists.some(Boolean) &&
-        !(await deps.confirmReplace([pdfPath, reportPath]))
-      ) {
-        deps.notice(RUN.cancelled);
-        return;
+      // RPG Publisher #6: a publish run writes into a fresh build folder; no question.
+      if (publish === undefined) {
+        const exists = await Promise.all([
+          writer.exists(pdfPath),
+          writer.exists(reportPath),
+        ]);
+        if (
+          exists.some(Boolean) &&
+          !(await deps.confirmReplace([pdfPath, reportPath]))
+        ) {
+          return fail(RUN.cancelled);
+        }
       }
 
       const planned = await plan();
@@ -177,38 +228,58 @@ export function createCardsRunner(deps: RunnerDeps): CardsRunner {
             }),
       });
       if (!result.ok) {
-        deps.notice(RUN.failed(result.message));
-        return;
+        say(RUN.failed(result.message));
+        return {ok: false, reason: result.message};
       }
       const warnings = [...planned.warnings, ...result.warnings];
       await writer.ensureFolder();
       await writer.writeBytes(pdfPath, result.pdf);
       await writer.writeText(reportPath, warningsFile(name, warnings));
-      deps.notice(
-        RUN.done(result.cards, result.pages, warnings.length, folder),
-      );
+      say(RUN.done(result.cards, result.pages, warnings.length, folder));
+      return {
+        ok: true,
+        pdf: pdfPath,
+        warningsFile: reportPath,
+        pages: result.pages,
+        warnings: warnings.length,
+      };
     } catch (error) {
-      const reason = errorMessage(error);
-      deps.notice(RUN.failed(reason));
+      const message = errorMessage(error);
+      say(RUN.failed(message));
+      return {ok: false, reason: message};
     } finally {
       running = false;
     }
   }
 
+  /** The plan of a deck note's run. */
+  const deckPlan = (deck: {path: string}) => async (): Promise<Plan> => {
+    const text = await deps.readNote(deck.path);
+    return planDeck(deck.path, text, {
+      resolve: (target, from) => deps.resolve(target, from),
+      notesNamed: (n) => deps.notesNamed(n),
+    });
+  };
+  /** The plan of a run over files and folders. */
+  const selectionPlan =
+    (items: readonly SelectedItem[]) => async (): Promise<Plan> => ({
+      notes: expandSelection(items, (folder) => deps.notesBelow(folder)),
+      warnings: [],
+    });
+
   return {
     isRunning: () => running,
-    runDeck: (deck) =>
-      go(deck.name, async () => {
-        const text = await deps.readNote(deck.path);
-        return planDeck(deck.path, text, {
-          resolve: (target, from) => deps.resolve(target, from),
-          notesNamed: (n) => deps.notesNamed(n),
-        });
-      }),
-    runSelection: (items) =>
-      go(runName(items), async () => ({
-        notes: expandSelection(items, (folder) => deps.notesBelow(folder)),
-        warnings: [],
-      })),
+    runDeck: async (deck) => void (await go(deck.name, deckPlan(deck))),
+    runSelection: async (items) =>
+      void (await go(runName(items), selectionPlan(items))),
+    runForPublish: (request) => {
+      const publish: Publish = {
+        outputFolder: request.outputFolder,
+        say: () => undefined,
+      };
+      if (request.deck !== undefined)
+        return go(request.name, deckPlan(request.deck), publish);
+      return go(request.name, selectionPlan(request.items ?? []), publish);
+    },
   };
 }

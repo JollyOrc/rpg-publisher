@@ -1,41 +1,509 @@
-// US-006: the whole run with the real parts and the real compiler on the
-// invented game Lantern Coast (SCAR-015: look inside, not only "no error").
-// Named todos until the merge and the publish ticket exist (SCAR-044).
-// Each test writes into its own temporary folder (SCAR-047); limit measured
-// at the ticket (SCAR-030).
-import {describe, it} from 'vitest';
+// US-006, US-005 AC-4 (#6): the whole run with the parts' real logic and
+// the real compiler on the invented game Lantern Coast (SCAR-015: look
+// inside, not only "no error"). Each test has its own vault, publish folder
+// and data.json in a temporary folder (SCAR-047). The fixture has no
+// encounters, so no encounter sheet: the sheet rows are covered by the core
+// tests (us-006-run).
+import {execFileSync} from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from 'node:fs';
+import {join} from 'node:path';
+import {afterAll, beforeAll, describe, expect, it} from 'vitest';
+import {openPdf} from '../../parts/book/src/core/pdf/reader';
+import {readPdfPages} from '../../parts/book/tests/support/pdf';
+import {GAME_NOTE, SENTENCES} from '../fixtures/lantern-coast/generate';
+import {publishRig} from '../support/publish-rig';
+
+/** SCAR-030: set after the first measured run (see tests.md). */
+const HEAVY = 240_000;
+
+const RELEASE_FILES = [
+  'Character Sheet - Lantern Coast.pdf',
+  'Lantern Coast 1.2.0 - A4 Lantern Screen.pdf',
+  'Lantern Coast 1.2.0 - A5 Lantern Print.pdf',
+  'Lantern Coast 1.2.0 - Skills cards.pdf',
+  'Lantern Coast 1.2.0 - Spell Deck cards.pdf',
+];
+
+const squeeze = (t: string): string => t.replace(/\s+/g, '');
+const pdfText = (path: string): string =>
+  squeeze(
+    readPdfPages(new Uint8Array(readFileSync(path)))
+      .map((p) => `${p.header}${p.text}${p.footer}`)
+      .join(''),
+  );
+const pageCount = (path: string): number =>
+  readPdfPages(new Uint8Array(readFileSync(path))).length;
+/** The base font names a PDF embeds (subset tag removed), sorted. */
+const pdfFonts = (path: string): string[] => {
+  const {text} = openPdf(new Uint8Array(readFileSync(path)));
+  return [
+    ...new Set(
+      [...text.matchAll(/\/BaseFont\s*\/(?:[A-Z]{6}\+)?([^\s/>]+)/g)].map(
+        (m) => m[1] as string,
+      ),
+    ),
+  ].sort();
+};
+/** The first page's size in points, rounded. */
+const pageSize = (path: string): number[] => {
+  const {text} = openPdf(new Uint8Array(readFileSync(path)));
+  const box = /\/MediaBox\s*\[\s*([\d.\s-]+)\]/.exec(text)?.[1] ?? '';
+  const [, , w, h] = box.trim().split(/\s+/).map(Number);
+  return [Math.round(w ?? 0), Math.round(h ?? 0)];
+};
+const unzip = (...args: string[]): string =>
+  execFileSync('unzip', args, {encoding: 'utf8'});
+const zipNames = (zip: string): string[] =>
+  unzip('-Z1', zip).trim().split('\n').sort();
+const firstLines = (path: string, n: number): string[] =>
+  readFileSync(path, 'utf8').split('\n').slice(0, n);
 
 describe('US-006 AC-9: publishing Lantern Coast', () => {
-  it.todo('release folder holds exactly the six release files plus _build/');
-  it.todo('each PDF: a known sentence, the expected fonts, the page count');
-  it.todo('the zip: exactly the six files by unzip -l, unzip -t clean');
-  it.todo(
-    'vault copies in Out/ under unversioned names; the report note in Out/',
-  );
+  let rig: Awaited<ReturnType<typeof publishRig>>;
+  let end: Awaited<ReturnType<typeof rig.publish>>;
+  beforeAll(async () => {
+    rig = await publishRig();
+    end = await rig.publish();
+  }, HEAVY);
+  afterAll(() => rig.dispose());
+
+  it('runs complete: 5 of 5 artefacts, one notice, no question on a first publish', () => {
+    expect(end).toMatchObject({kind: 'published', result: {complete: true}});
+    expect(rig.questions).toEqual([]);
+    expect(rig.notices).toEqual([
+      expect.stringMatching(
+        /^✅ Published Lantern Coast 1\.2\.0: 5 files, \d+ warnings?\. Report in Out\/\.$/,
+      ),
+    ]);
+    expect(
+      firstLines(join(rig.release, '_build', 'publish report.md'), 1),
+    ).toEqual(['Complete: 5 of 5 artefacts']);
+  });
+
+  it('release folder holds exactly the five release files plus _build/', () => {
+    expect(readdirSync(rig.release).sort()).toEqual(
+      [...RELEASE_FILES, '_build'].sort(),
+    );
+    // AC-3: the parts' own files stay in _build (book: .typ, warnings notes).
+    const book = join(rig.release, '_build', 'book', 'A5 Lantern Print');
+    expect(readdirSync(book)).toEqual(
+      expect.arrayContaining([
+        'Lantern Coast Book.typ',
+        'Lantern Coast Book.pdf',
+        'export-warnings.md',
+        'Lantern Coast Book export warnings.md',
+      ]),
+    );
+    expect(readdirSync(join(rig.release, '_build', 'cards')).sort()).toEqual([
+      'Skills cards warnings.md',
+      'Skills cards.pdf',
+      'Spell Deck cards warnings.md',
+      'Spell Deck cards.pdf',
+    ]);
+  });
+
+  it('each PDF: a known sentence, the expected fonts, the page count and size', () => {
+    const report = readFileSync(
+      join(rig.release, '_build', 'publish report.md'),
+      'utf8',
+    );
+    const pagesInReport = (name: string): number =>
+      Number(
+        new RegExp(`\\| ${name} \\| \\w+ \\| (\\d+) pages? \\|`).exec(
+          report,
+        )?.[1],
+      );
+    for (const preset of ['A5 Lantern Print', 'A4 Lantern Screen']) {
+      const pdf = join(rig.release, `Lantern Coast 1.2.0 - ${preset}.pdf`);
+      const text = pdfText(pdf);
+      expect(text).toContain(squeeze(SENTENCES.harbour));
+      expect(text).toContain(squeeze(SENTENCES.lighthouse));
+      expect(pdfFonts(pdf)).toContain('LibertinusSerif-Regular');
+      expect(pageCount(pdf)).toBeGreaterThan(0);
+      expect(pageCount(pdf)).toBe(
+        pagesInReport(`Lantern Coast 1.2.0 - ${preset}.pdf`),
+      );
+    }
+    // The entry's preset, not the active one (A4 Lantern Screen).
+    expect(
+      pageSize(join(rig.release, 'Lantern Coast 1.2.0 - A5 Lantern Print.pdf')),
+    ).toEqual([420, 595]);
+    expect(
+      pageSize(
+        join(rig.release, 'Lantern Coast 1.2.0 - A4 Lantern Screen.pdf'),
+      ),
+    ).toEqual([595, 842]);
+    const spells = join(
+      rig.release,
+      'Lantern Coast 1.2.0 - Spell Deck cards.pdf',
+    );
+    expect(pdfText(spells)).toContain(squeeze(SENTENCES.tideWhisper));
+    expect(pdfText(spells)).not.toContain(squeeze(SENTENCES.ropeSwing));
+    expect(pdfFonts(spells).length).toBeGreaterThan(0);
+    expect(pageCount(spells)).toBe(
+      pagesInReport('Lantern Coast 1.2.0 - Spell Deck cards.pdf'),
+    );
+    const skills = join(rig.release, 'Lantern Coast 1.2.0 - Skills cards.pdf');
+    expect(pdfText(skills)).toContain(squeeze(SENTENCES.ropeSwing));
+    expect(
+      pageCount(join(rig.release, 'Character Sheet - Lantern Coast.pdf')),
+    ).toBe(1);
+  });
+
+  it('the zip: exactly the five files by unzip, unzip -t clean, same bytes', () => {
+    expect(zipNames(rig.zip)).toEqual(RELEASE_FILES);
+    expect(unzip('-t', rig.zip)).toMatch(/No errors detected/);
+    for (const name of RELEASE_FILES)
+      expect(
+        Buffer.compare(
+          execFileSync('unzip', ['-p', rig.zip, name]),
+          readFileSync(join(rig.release, name)),
+        ),
+      ).toBe(0);
+  });
+
+  it('vault copies in Out/ under unversioned names; the report note in Out/', () => {
+    expect(readdirSync(rig.at('Out')).sort()).toEqual([
+      'Lantern Coast - A5 Lantern Print.pdf',
+      'Lantern Coast publish report.md',
+      'Spell Deck cards.pdf',
+    ]);
+    expect(
+      Buffer.compare(
+        readFileSync(rig.at('Out/Spell Deck cards.pdf')),
+        readFileSync(
+          join(rig.release, 'Lantern Coast 1.2.0 - Spell Deck cards.pdf'),
+        ),
+      ),
+    ).toBe(0);
+    expect(
+      readFileSync(rig.at('Out/Lantern Coast publish report.md'), 'utf8'),
+    ).toBe(
+      readFileSync(join(rig.release, '_build', 'publish report.md'), 'utf8'),
+    );
+  });
+
+  it('the report links each part warnings file in _build by file:// URL', () => {
+    const report = readFileSync(
+      rig.at('Out/Lantern Coast publish report.md'),
+      'utf8',
+    );
+    const links = [...report.matchAll(/\[warnings\]\(file:\/\/([^)]+)\)/g)].map(
+      (m) => decodeURIComponent(m[1] ?? ''),
+    );
+    expect(links).toHaveLength(4);
+    for (const path of links) expect(existsSync(path)).toBe(true);
+  });
+
+  it('progress: one line per step, Done at the end', () => {
+    expect(rig.shown[rig.shown.length - 1]).toEqual({
+      heading: 'Done',
+      running: false,
+      rows: [
+        'Compile Lantern Coast Book.md',
+        'Book A5 Lantern Print',
+        'Book A4 Lantern Screen',
+        'Cards Spell Deck',
+        'Cards Skills',
+        'Extra Character Sheet - Lantern Coast.pdf',
+        'Release files',
+        'Vault copies',
+        'Zip',
+        'Report',
+      ],
+    });
+  });
 });
 
 describe('US-006 AC-6: same input, same zip', () => {
-  it.todo('two publishes of the same vault give byte-identical zips');
+  // Finding 2026-12-10: Book's PDFs carried their creation time to the
+  // second; owner's decision: publish PDFs carry no date (as Cards').
+  it(
+    'two publishes of the same vault, seconds apart, give byte-identical zips',
+    async () => {
+      const rig = await publishRig();
+      try {
+        await rig.publish();
+        const first = readFileSync(rig.zip);
+        const entries = (zip: string) =>
+          new Map(
+            RELEASE_FILES.map((n) => [
+              n,
+              execFileSync('unzip', ['-p', zip, n]),
+            ]),
+          );
+        const before = entries(rig.zip);
+        // Into the next second, so a clock in the output would show.
+        await new Promise((r) => setTimeout(r, 1100));
+        await rig.publish();
+        expect(rig.questions).toHaveLength(1);
+        const after = entries(rig.zip);
+        // The entries that differ are named, so a failure says which part.
+        expect(
+          RELEASE_FILES.filter(
+            (n) => Buffer.compare(before.get(n)!, after.get(n)!) !== 0,
+          ),
+        ).toEqual([]);
+        expect(Buffer.compare(readFileSync(rig.zip), first)).toBe(0);
+        for (const n of RELEASE_FILES)
+          expect(after.get(n)!.toString('latin1')).not.toMatch(
+            /\/CreationDate/,
+          );
+      } finally {
+        rig.dispose();
+      }
+    },
+    HEAVY,
+  );
 });
 
 describe('US-006 step 3 (SCAR-022): fresh text', () => {
-  it.todo(
+  it(
     'a sentence added to a chapter just before publishing is in the book PDF',
+    async () => {
+      const fresh = 'Bells on the breakwater warn of the copper fog tonight.';
+      const rig = await publishRig({
+        beforeCompile: (root) =>
+          writeFileSync(
+            join(root, 'Chapters', 'The Harbour.md'),
+            `## The Harbour\n\n${fresh}\n`,
+          ),
+      });
+      try {
+        await rig.publish();
+        expect(
+          pdfText(
+            join(rig.release, 'Lantern Coast 1.2.0 - A5 Lantern Print.pdf'),
+          ),
+        ).toContain(squeeze(fresh));
+      } finally {
+        rig.dispose();
+      }
+    },
+    HEAVY,
+  );
+
+  it(
+    'a compiled note the index never shows: books skipped with the reason, no zip',
+    async () => {
+      let now = 0;
+      const rig = await publishRig({
+        indexed: false,
+        clock: {now: () => now, sleep: async (ms) => void (now += ms)},
+      });
+      try {
+        const end = await rig.publish();
+        expect(end).toMatchObject({
+          kind: 'published',
+          result: {complete: false},
+        });
+        expect(now).toBe(10_000);
+        expect(existsSync(rig.zip)).toBe(false);
+        const report = readFileSync(
+          rig.at('Out/Lantern Coast publish report.md'),
+          'utf8',
+        );
+        expect(report.split('\n')[0]).toBe(
+          'Incomplete: 2 of 5 artefacts failed',
+        );
+        expect(report).toContain(
+          '| books[1] A5 Lantern Print | Book | skipped: compiled note not indexed in time | | | |',
+        );
+      } finally {
+        rig.dispose();
+      }
+    },
+    HEAVY,
   );
 });
 
 describe('US-006 AC-10: nothing else changes', () => {
-  it.todo('data.json byte-equal before and after a publish');
-  it.todo(
+  it(
+    'data.json byte-equal before and after a publish',
+    async () => {
+      const rig = await publishRig();
+      try {
+        const before = readFileSync(rig.dataPath);
+        await rig.publish();
+        await rig.publish(); // with the question, answered Publish
+        expect(rig.questions).toHaveLength(1);
+        expect(Buffer.compare(readFileSync(rig.dataPath), before)).toBe(0);
+      } finally {
+        rig.dispose();
+      }
+    },
+    HEAVY,
+  );
+
+  it(
     'after "Publish, don\'t ask again" only publish.confirmReplace differs',
+    async () => {
+      const rig = await publishRig();
+      try {
+        await rig.publish();
+        type Data = {publish: Record<string, unknown>};
+        const before = JSON.parse(readFileSync(rig.dataPath, 'utf8')) as Data;
+        rig.answers.push('publish-dont-ask');
+        await rig.publish();
+        const after = JSON.parse(readFileSync(rig.dataPath, 'utf8')) as Data;
+        expect(after).toEqual({
+          ...before,
+          publish: {...before.publish, confirmReplace: false},
+        });
+        // The next publish replaces without asking (AC-4) and says so.
+        await rig.publish();
+        expect(rig.questions).toHaveLength(1);
+        expect(
+          firstLines(rig.at('Out/Lantern Coast publish report.md'), 2)[1],
+        ).toMatch(
+          /^Replaced: Lantern Coast 1\.2\.0 from \d{4}-\d\d-\d\d \d\d:\d\d; 2 vault copies$/,
+        );
+      } finally {
+        rig.dispose();
+      }
+    },
+    HEAVY,
+  );
+});
+
+describe('US-005 AC-4: no writes to the game note', () => {
+  it(
+    'the game note is byte-equal after a publish',
+    async () => {
+      const rig = await publishRig();
+      try {
+        const before = readFileSync(rig.at(GAME_NOTE));
+        await rig.publish();
+        expect(Buffer.compare(readFileSync(rig.at(GAME_NOTE)), before)).toBe(0);
+      } finally {
+        rig.dispose();
+      }
+    },
+    HEAVY,
   );
 });
 
 describe('US-006 AC-4, AC-11 with real files', () => {
-  it.todo(
+  it(
     'Lantern Coast 1.1.0 next to 1.2.0 stays untouched when 1.2.0 is replaced',
+    async () => {
+      const rig = await publishRig();
+      try {
+        const old = join(rig.releases, 'Lantern Coast 1.1.0');
+        mkdirSync(old);
+        writeFileSync(
+          join(old, 'Lantern Coast 1.1.0 - A5 Lantern Print.pdf'),
+          'old',
+        );
+        writeFileSync(join(rig.releases, 'Lantern Coast 1.1.0.zip'), 'old zip');
+        await rig.publish();
+        writeFileSync(join(rig.release, 'stray.txt'), 'left from before');
+        await rig.publish();
+        expect(rig.questions[0]?.lines).toEqual([
+          `Publish Lantern Coast 1.2.0 to ${rig.releases}?`,
+          expect.stringMatching(
+            /^Lantern Coast 1\.2\.0 exists \(from \d{4}-\d\d-\d\d \d\d:\d\d\) and will be replaced\.$/,
+          ),
+          'Out/Lantern Coast - A5 Lantern Print.pdf will be replaced.',
+          'Out/Spell Deck cards.pdf will be replaced.',
+        ]);
+        expect(rig.questions[0]?.focus).toBe('Cancel');
+        expect(readdirSync(rig.release)).not.toContain('stray.txt');
+        expect(
+          readFileSync(
+            join(old, 'Lantern Coast 1.1.0 - A5 Lantern Print.pdf'),
+            'utf8',
+          ),
+        ).toBe('old');
+        expect(
+          readFileSync(join(rig.releases, 'Lantern Coast 1.1.0.zip'), 'utf8'),
+        ).toBe('old zip');
+      } finally {
+        rig.dispose();
+      }
+    },
+    HEAVY,
   );
-  it.todo(
+
+  it(
+    'Cancel on the question writes nothing',
+    async () => {
+      const rig = await publishRig();
+      try {
+        await rig.publish();
+        writeFileSync(join(rig.release, 'stray.txt'), 'kept');
+        rig.answers.push('cancel');
+        expect(await rig.publish()).toEqual({kind: 'cancelled'});
+        expect(readFileSync(join(rig.release, 'stray.txt'), 'utf8')).toBe(
+          'kept',
+        );
+      } finally {
+        rig.dispose();
+      }
+    },
+    HEAVY,
+  );
+
+  it(
     'a second publish while one runs is refused; also while a book export runs',
+    async () => {
+      const rig = await publishRig();
+      try {
+        const first = rig.publish();
+        expect(await rig.publish()).toEqual({
+          kind: 'busy',
+          reason: 'A publish is already running.',
+        });
+        await first;
+        const release = rig.bookLock.tryAcquire();
+        expect(await rig.publish()).toEqual({
+          kind: 'busy',
+          reason: 'A book export is running; publish when it has finished.',
+        });
+        release?.();
+      } finally {
+        rig.dispose();
+      }
+    },
+    HEAVY,
+  );
+
+  it(
+    'Cancel during the run: made files go to the release; no vault copies, no zip; report incomplete',
+    async () => {
+      const rig = await publishRig();
+      try {
+        rig.cancelWhen('Book A4 Lantern Screen');
+        const end = await rig.publish();
+        expect(end).toMatchObject({
+          kind: 'published',
+          result: {complete: false, zip: false},
+        });
+        expect(readdirSync(rig.release).sort()).toEqual([
+          'Lantern Coast 1.2.0 - A4 Lantern Screen.pdf',
+          'Lantern Coast 1.2.0 - A5 Lantern Print.pdf',
+          '_build',
+        ]);
+        expect(existsSync(rig.zip)).toBe(false);
+        expect(readdirSync(rig.at('Out'))).toEqual([
+          'Lantern Coast publish report.md',
+        ]);
+        expect(
+          firstLines(rig.at('Out/Lantern Coast publish report.md'), 1),
+        ).toEqual(['Incomplete: cancelled; 2 of 5 artefacts made']);
+        expect(rig.notices).toEqual([
+          '⚠️ Lantern Coast 1.2.0 cancelled: 2 of 5 artefacts made, no zip. Report in Out/.',
+        ]);
+      } finally {
+        rig.dispose();
+      }
+    },
+    HEAVY,
   );
 });

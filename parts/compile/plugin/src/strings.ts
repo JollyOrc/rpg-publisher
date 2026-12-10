@@ -34,6 +34,10 @@ export const STRINGS = {
     clear: 'Clear',
     cancel: 'Cancel',
   },
+  /** RPG Publisher #6: why Publish Game cannot use the compiled note. */
+  publish: {
+    outsideVault: 'the compiled note is written outside the vault',
+  },
   notices: {
     compileTargetSet: (note: string, path: string): string =>
       `✅ Compile target of "${note}": ${path}`,

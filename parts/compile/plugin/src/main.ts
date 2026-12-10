@@ -63,6 +63,12 @@ interface RemoteDialog {
   }): Promise<{canceled: boolean; filePaths?: string[]}>;
 }
 
+/** RPG Publisher #6: how a compile ended (the notices are unchanged). */
+export type CompileOutcome =
+  | {ok: true; notePath: string; kind: 'vault' | 'outside'}
+  | {ok: false; reason: string};
+type Compiled = Promise<CompileOutcome>;
+
 export default class VaultCompilerPlugin extends Plugin {
   // Set in onload() (loadSettings) before any use; Obsidian constructs the plugin.
   settings!: VaultCompilerSettings;
@@ -243,11 +249,14 @@ export default class VaultCompilerPlugin extends Plugin {
    * `compile-file` in front of them; `refusal` names the property whose value
    * the settings' rules refuse (or whose type is wrong).
    */
-  private async runFromNote(): Promise<{
+  private async runFromNote(
+    startingFile: string = this.settings.startingFile,
+  ): Promise<{
     run: CompileRun;
     refusal: string | null;
   }> {
-    const saved = this.settingsRun();
+    // RPG Publisher #6: Publish Game names its own starting note.
+    const saved = {...this.settingsRun(), startingFile};
     const target = await this.readStartingNoteTarget(saved.startingFile);
     const {outputFolder, outputFile} = effectiveTarget(saved, target);
     return {
@@ -260,11 +269,34 @@ export default class VaultCompilerPlugin extends Plugin {
   }
 
   /**
+   * RPG Publisher #6 (its US-006 step 3, AC-10): the compile of Publish
+   * Game — the plain command's run (settings and the note's keys) with
+   * `startingFile` as its starting note; saves no setting. The notices are
+   * the command's; the outcome names the compiled note's vault path, or why
+   * there is none (also when Compile writes outside the vault: the book
+   * export reads vault notes).
+   */
+  async compileForPublish(startingFile: string): Promise<CompileOutcome> {
+    const {run, refusal} = await this.runFromNote(startingFile);
+    if (refusal !== null) {
+      // As `compileVault` refuses a note's keys (US-7.5 AC-2).
+      const text = STRINGS.notices.notStarted(refusal);
+      new Notice(text, 5000);
+      return {ok: false, reason: text};
+    }
+    const outcome = await this.compileVault(run);
+    if (outcome.ok && outcome.kind !== 'vault')
+      return {ok: false, reason: STRINGS.publish.outsideVault};
+    return outcome;
+  }
+
+  /**
    * US-0.3, US-8.1, US-7.5 | AC-OL-1 to AC-OL-6, AC-8.1-W: Compiles the vault
    * into the resolved output location. A refused location stops before anything is
    * read, confirmed or written; every write goes through `OutputWriter`.
    */
-  async compileVault(run: CompileRun | undefined = undefined) {
+  // RPG Publisher #6: returns how it ended (`CompileOutcome`).
+  async compileVault(run: CompileRun | undefined = undefined): Compiled {
     // US-7.5 | AC-1: no run (the plain command) takes the settings and the
     // note's keys; the dialog passes the values it shows.
     let refusal: string | null = null;
@@ -272,8 +304,9 @@ export default class VaultCompilerPlugin extends Plugin {
     const resolved = this.resolveOutputLocation(run);
     if (refusal === null && !resolved.ok) refusal = resolved.reason;
     if (refusal !== null || !resolved.ok) {
-      new Notice(STRINGS.notices.notStarted(refusal ?? ''), 5000);
-      return;
+      const text = STRINGS.notices.notStarted(refusal ?? '');
+      new Notice(text, 5000);
+      return {ok: false, reason: text};
     }
     const location = resolved.location;
     const writer = new OutputWriter(location, this.app.vault, this.getNodeFs());
@@ -281,7 +314,7 @@ export default class VaultCompilerPlugin extends Plugin {
     const startingFile = this.app.vault.getAbstractFileByPath(run.startingFile);
     if (!(startingFile instanceof TFile)) {
       new Notice(STRINGS.notices.noStartingFile, 5000);
-      return;
+      return {ok: false, reason: STRINGS.notices.noStartingFile};
     }
 
     // US-7.4 AC-3: the tool replaces its own output; no question, no start notice.
@@ -470,8 +503,10 @@ export default class VaultCompilerPlugin extends Plugin {
         completionNotice(result, warningsName, location.outputPath),
         5000,
       );
+      return {ok: true, notePath: outputFile, kind: location.kind};
     } catch (error) {
       new Notice(failedNotice((error as Error).message), 5000);
+      return {ok: false, reason: (error as Error).message};
     }
   }
 

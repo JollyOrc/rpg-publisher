@@ -28,7 +28,7 @@ export interface CompileDialogHost {
   outputModified(result: OutputLocationResult): Date | null;
   pickOutputFolder(current: string): Promise<string | null>;
   saveSettings(): Promise<void>;
-  compileVault(run: CompileRun): Promise<void>;
+  compileVault(run: CompileRun): Promise<unknown>;
 }
 
 /** US-7.4 | AC-2: the modal `Compile vault`. */

@@ -7,6 +7,8 @@
 // the parts' settings tabs are drawn inside one tab instead of three; their
 // "More options" open that tab at their heading. Each part keeps its own
 // manifest id (`rpg-publisher-<part>`), no longer seen by the user.
+// #6 (US-005 AC-3, US-006): the command "Publish game…" and the file-menu
+// item "Publish this game…" (`publish/command.ts`).
 import {
   Menu,
   Notice,
@@ -26,6 +28,7 @@ import {pauseNotice} from '../core/merge/pause';
 import {partStore} from './part-store';
 import {importOnce, localToday} from './settings-import';
 import {RpgPublisherSettingTab, type TabPart} from './settings-tab';
+import {registerPublish} from './publish/command';
 
 type PartClass = new (app: Plugin['app'], manifest: PluginManifest) => Plugin;
 
@@ -64,6 +67,8 @@ interface CommandRegistry {
 
 export default class RpgPublisherPlugin extends Plugin {
   private book: Obsidian2TypstPlugin | null = null;
+  private compile: VaultCompilerPlugin | null = null;
+  private cards: GameCardCreatorPlugin | null = null;
 
   override async onload(): Promise<void> {
     // US-001 AC-9: nothing is registered while an old plugin is enabled.
@@ -130,7 +135,18 @@ export default class RpgPublisherPlugin extends Plugin {
       if (part instanceof GameCardCreatorPlugin)
         part.keepSettingsBackup = false;
       if (part instanceof Obsidian2TypstPlugin) this.book = part;
+      if (part instanceof VaultCompilerPlugin) this.compile = part;
+      if (part instanceof GameCardCreatorPlugin) this.cards = part;
       this.addChild(part);
+    }
+    // #6 (US-005 AC-3, US-006): Publish Game over the three parts.
+    if (this.compile !== null && this.book !== null && this.cards !== null) {
+      registerPublish(this, {
+        compile: this.compile,
+        book: this.book,
+        cards: this.cards,
+        store,
+      });
     }
     this.addSettingTab(tab);
     this.addRibbonIcon(RIBBON.icon, RIBBON.title, (evt) =>

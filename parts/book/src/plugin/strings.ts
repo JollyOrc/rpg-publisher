@@ -6,6 +6,11 @@
 import {CORE_STRINGS} from '../core/strings';
 
 export const STRINGS = {
+  /** RPG Publisher #6: why a publish export made no book (its report's reason). */
+  publish: {
+    busy: 'a book export is running',
+    strict: 'stopped by strict mode',
+  },
   /** The core's notice texts (`src/core/strings.ts`), carried here. */
   core: CORE_STRINGS,
   empty: '',

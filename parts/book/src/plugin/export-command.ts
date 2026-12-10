@@ -219,8 +219,9 @@ async function exportWith(
 /**
  * US-007 AC-1 | US-042 AC-7: Hands a converted note to the run, with the
  * folder, the settings of now and the progress (when there is one).
+ * Exported for RPG Publisher #6 (publish export with an explicit preset).
  */
-function runPrepared(
+export function runPrepared(
   deps: ExportCommandDeps,
   job: {
     path: string;

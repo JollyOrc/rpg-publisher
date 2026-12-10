@@ -119,6 +119,39 @@ report (SCAR-038), `zip.ts` writes a stored, fixed-date, UTF-8, Unix-marked
 zip, `index-wait.ts` waits for Obsidian's index. The wiring to the real
 parts, the disk and the menus is #6.
 
+## Publish Game in the plugin (#6)
+
+- **Part entries (AC-10).** Each part got one entry for publishing that asks
+  nothing and saves no setting (measured first: only Book's export dialog
+  and Compile's dialog and tab write settings): Compile `compileForPublish`
+  (the plain command's run with the game's starting note; returns the
+  compiled note's vault path or the reason; refused when Compile writes
+  outside the vault), Book `exportForPublish` (`publish-export.ts`: the
+  export command's `convertNote` + `runPrepared` with the entry's preset and
+  folder; warnings counted through the run's progress hook, notices become
+  the reason, the warnings note goes into `_build` instead of the vault,
+  AC-3) and `isExporting`, `openPublishProgress`; Cards `runner.runForPublish`
+  (an output-folder override, no question, no notice). The old entry points
+  behave as before (old suites unchanged).
+- **Ports** (`src/plugin/publish/`, no Obsidian import except `command.ts`
+  and `modals.ts`): `parts.ts` binds the core's `Parts` to those entries
+  (pages read with Book's PDF reader; warnings links as `file://` URLs);
+  `disk.ts` is the one writer (release folder and zip with Node's fs, vault
+  copies and the report through `VaultWrites`), refuses any other release
+  folder, and says what exists (`existingOf`); `flow.ts` is one publish
+  (refuse before asking, the question asked again when what exists changed
+  while it was open, SCAR-016; busy check again after it; progress rows;
+  only `publish.confirmReplace` may be written).
+- **Obsidian** (`command.ts`, `modals.ts`): the command `publish-game` and
+  "Publish this game…" in the file menu of a game note (Obsidian's
+  frontmatter index decides the menus; the run reads the file's text,
+  US-005 AC-1); the chooser is a fuzzy suggest; the question a modal with
+  Cancel focused; progress in Book's progress tab (one row per step).
+- **Gap until #7:** creature cards need Book's statblocks, which Cards
+  still asks through the old public API; `cards-preset` (D9) is in the
+  core's Cards request, but `parts.ts` does not hand it on: no effect until
+  #7.
+
 ## Build
 
 `npm run build`: type check of the shell, then `esbuild.config.mjs` →
