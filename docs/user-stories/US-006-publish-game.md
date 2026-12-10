@@ -74,6 +74,15 @@ HTML web export (the vault copies, linked from notes).
   | `<title> <version>` (no preset, two books) | refused at step 1: `books[2]: same file name as books[1] ("Lantern Coast 1.2.0.pdf"); add <preset> to the name template` |
   | vault `<deck> cards <version>` | `Spell Deck cards 1.2.0.pdf` (links then change with each version — the author's choice) |
 
+  Clashes (G2, all compared ignoring case, as the disk does; SCAR-011):
+  release names, encounter-sheet names and extras against each other; vault
+  copy names among entries with `vault: true`; the report note's name
+  (`<title> publish report.md`) is reserved in the vault folder. The hint
+  after the message: `add <preset>`/`add <deck> to the name template` when
+  the template lacks it, `the same preset twice`, or `set name:` for cards.
+  Example: `extras[1]: same file name as books[2] ("Lantern Coast 1.2.0 -
+  A4 Lantern Screen.pdf")`.
+
   With the defaults, for the example game note of US-005:
 
   | Artefact | Release name |
@@ -90,9 +99,11 @@ HTML web export (the vault copies, linked from notes).
 - **AC-3 (`_build`).** Everything the parts write besides the release files
   stays in `<release>/_build/`: Typst sources, assets, each part's own
   warnings file. It is not in the zip.
-- **AC-4 (existing release, D8).** If the release folder exists, step 2
-  says `Lantern Coast 1.2.0 exists (from 2026-12-10 14:02) and will be
-  replaced`. Publish deletes only that release folder's contents and that
+- **AC-4 (existing release, D8).** The question reads, one line each:
+  `Publish Lantern Coast 1.2.0 to /Users/x/Releases/Lantern Coast?`,
+  `Lantern Coast 1.2.0 exists (from 2026-12-10 14:02) and will be
+  replaced.`, then `Out/Spell Deck cards.pdf will be replaced.` per vault
+  copy in name order (an extra that already lives there is not listed). Publish deletes only that release folder's contents and that
   zip, nothing else in the publish folder (other versions stay).
   `Publish, don't ask again` publishes and turns the setting "Ask before
   replacing a release or vault copy" off; it is turned on again in Settings
@@ -109,8 +120,10 @@ HTML web export (the vault copies, linked from notes).
   applies to publish exports as to normal exports.
 - **AC-6 (zip).** `<publish-folder>/<title> <version>.zip` holds the release
   files at its root (no `_build`, no folder level), in name order, with a
-  fixed file date (rule 7: same input, same zip bytes). Checked by listing
-  the zip with the system's `unzip -l` (SCAR-040).
+  fixed file date, 1980-01-01 00:00 (rule 7: same input, same zip bytes).
+  Names are stored as UTF-8 and marked as made on Unix — marked as DOS,
+  macOS's `unzip` shows `Küste` as `K++ste` (found at G2). Checked by
+  listing the zip with the system's `unzip -l` and `unzip -t` (SCAR-040).
 - **AC-7 (vault copies — owner's addition 2026-12-10, D10).** Every file of
   an entry with `vault: true` is **also** written to `vault-folder`, under
   its vault name (AC-2; by default **unversioned**, so links from notes stay
@@ -136,9 +149,22 @@ HTML web export (the vault copies, linked from notes).
   run): first line complete/incomplete, then one row per artefact — name,
   part, pages, size, warnings count, link to that part's warnings (vault
   links use `obsidian://rpg-publisher-goto` where a line is known).
-  Example row: `| Lantern Coast 1.2.0 - A5 Lantern Print.pdf | Book | 212
-  pages | 38.4 MB | 3 warnings |`. The notice: `✅ Published Lantern Coast
-  1.2.0: 6 files, 5 warnings. Report in Out/.`
+  An *artefact* here is one entry of the game note (a book with its
+  encounter sheet counts once); *files* are the release files written.
+  First line: `Complete: 5 of 5 artefacts`, `Incomplete: 1 of 5 artefacts
+  failed` or `Incomplete: cancelled; 1 of 5 artefacts made`; then, if
+  anything was replaced, `Replaced: Lantern Coast 1.2.0 from 2026-12-10
+  14:02; 2 vault copies`. Rows (empty cells as `| |`):
+  `| Lantern Coast 1.2.0 - A5 Lantern Print.pdf | Book | 212 pages | 38.4 MB
+  | 3 warnings | <warnings file> |`; an extra already there: `… | Extra | 1
+  page | 120 KB | already in Out/ | |`; a failure: `| books[2] A4 Lantern
+  Screen | Book | failed: <reason> | | | |`, a skipped book `skipped:
+  compile failed (<reason>)` or `skipped: compiled note not indexed in time`.
+  Sizes: under 1 MB in whole KB (1000 bytes), else MB with one decimal.
+  Notices: `✅ Published Lantern Coast 1.2.0: 6 files, 8 warnings. Report in
+  Out/.` · `⚠️ Lantern Coast 1.2.0 incomplete: 1 of 5 artefacts failed, no
+  zip. Report in Out/.` · `⚠️ Lantern Coast 1.2.0 cancelled: 1 of 5
+  artefacts made, no zip. Report in Out/.`
 - **AC-9 (content, SCAR-015).** The integration test publishes the fixture
   game and checks inside each PDF a known sentence, the fonts and the page
   count, and in the zip the exact file list — not only "no error".
@@ -149,5 +175,6 @@ HTML web export (the vault copies, linked from notes).
   by `Publish, don't ask again` (AC-4; test: only that key differs).
 - **AC-11 (one at a time, progress, cancel).** One publish at a time, and
   not while a book export or card run is running. Progress in the existing
-  progress tab, one line per step; Cancel stops after the current artefact
-  and writes the report (incomplete, no zip).
+  progress tab, one line per step; Cancel stops after the current artefact,
+  puts what was made into the release folder, writes **no vault copies** and
+  no zip, and writes the report (incomplete).

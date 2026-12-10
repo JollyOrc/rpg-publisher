@@ -1,0 +1,38 @@
+// US-001 … US-004: checks that need the merged plugin (old code moved in).
+// Written at G2 as named todos; each is filled in by the ticket that makes
+// it possible (assigned at G3, SCAR-044). Invented fixtures only (SCAR-035).
+import {describe, it} from 'vitest';
+
+describe('US-002 AC-6: the old suites come along', () => {
+  it.todo('VC core + integration tests run against the merged code; count reported (last: unit 644, integration 1221)');
+  it.todo('O2T core + integration tests run against the merged code; count reported (last: ~2838 / 692)');
+  it.todo('GCC core + integration tests run against the merged code; count reported (last: 995 / 133)');
+});
+
+describe('US-002 AC-5 / US-001 AC-6: same output as the old plugins', () => {
+  it.todo('O2T fixtures: same page count, text per page and fonts as O2T 0.27.2 (existing PDF readers, clock fields removed)');
+  it.todo('GCC fixtures: same page count, text per page and fonts as GCC 0.7.0');
+  it.todo('VC fixture vc-o2t-sample.md: compiled note byte-equal to VC 0.30.0 (hash)');
+});
+
+describe('US-002 AC-1, AC-2: one compiler', () => {
+  it.todo('main.js embeds the compiler WASM once and the renderer WASM once; size ≤ 18,364,590 + 1,000,000 bytes');
+  it.todo('a book export without card icons embeds no RPGAwesome (PDF font list); a card run with icons does');
+});
+
+describe('US-001 AC-4, AC-8, AC-10', () => {
+  it.todo('file, editor and image menus: every old item, in the rpg-publisher section, under the old conditions');
+  it.todo('creature cards get the statblock from the Book part; answer equals fixture o2t-statblock-answer.json');
+  it.todo('text check: write calls only in the one writer per target root (SCAR-017, SCAR-033)');
+});
+
+describe('US-003 AC-1, AC-2: import once, old files untouched', () => {
+  it.todo('first start with the three old data.json files: imported; old files checksum-equal afterwards (SCAR-018)');
+  it.todo('second start: no import, even when an old file changed');
+  it.todo('GCC data-before-settings-screen.json is never read');
+});
+
+describe('US-004 AC-2, AC-3', () => {
+  it.todo('each part keeps its save behaviour (VC/O2T on Enter or blur, GCC on change)');
+  it.todo('"More options" in compile, export and card dialogs scrolls the tab to that part');
+});

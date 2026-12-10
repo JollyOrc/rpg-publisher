@@ -35,8 +35,9 @@ Proposal and estimate: Jeeves vault `Projects/RPG Publisher/Proposal 2026-12-10.
 
 ## Status
 
-Step 0 (SCAR review) and step 1 (user stories) — stories are **Draft** until
-the owner's decisions in [docs/OPEN-QUESTIONS.md](docs/OPEN-QUESTIONS.md).
-No code, no git repository yet (on the owner's word).
+Stories US-001 … US-006 **Ready** (G1, 2026-12-10; decisions in
+[docs/OPEN-QUESTIONS.md](docs/OPEN-QUESTIONS.md)). Test plan in plain
+language: [docs/technical/test-plan.md](docs/technical/test-plan.md), waiting
+for the owner's OK. No code yet.
 
 Stories: [docs/user-stories/README.md](docs/user-stories/README.md).

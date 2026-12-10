@@ -1,0 +1,23 @@
+{
+  "name": "rpg-publisher",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Obsidian plugin that turns a game written in a vault into its published files: compiled text, book PDFs, card sheets, one versioned release.",
+  "license": "MIT",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run tests/unit",
+    "test:ref": "RPG_REF=1 vitest run tests/unit",
+    "test:integration": "vitest run tests/integration"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "obsidian": "1.14.4",
+    "typescript": "5.9.3",
+    "vitest": "5.0.5"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  }
+}

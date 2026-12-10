@@ -67,12 +67,23 @@ produces (US-006 AC-7); default `false`. A note with no `books`, `cards` or
   | `books: - preset: A5 Nope` | `books[1].preset: no preset "A5 Nope"` |
   | `cards: - deck: "[[Gone]]"` | `cards[1].deck: no note "Gone"` |
   | `cards: - deck: … folder: …` | `cards[1]: deck or folder, not both` |
-  | two cards entries giving the same file name | `cards[2]: same file name as cards[1] ("Spell Deck cards.pdf"); set name:` |
+| a cards entry with neither | `cards[1]: deck or folder needed` |
+| `folder: Cards/Gone` | `cards[1].folder: no folder "Cards/Gone"` |
+| `cards-preset: Nope` | `cards-preset: no preset "Nope"` |
+| `compile.start: "[[Gone Book]]"` | `compile.start: no note "Gone Book"` |
+| `books: A5` (not a list) | `books: must be a list` |
+| `vault: yes` | `cards[1].vault: true or false` |
+| broken YAML | `frontmatter: <the parser's first line>` |
+| no books, cards or extras | `nothing to publish (no books, cards or extras)` |
+  | two cards entries giving the same file name | `cards[2]: same file name as cards[1] ("Lantern Coast 1.2.0 - Spell Deck cards.pdf"); set name:` (more clash cases in US-006 AC-2) |
   | `extras: - file: "[[Map.png]]"`, file missing | `extras[1].file: no file "Map.png"` |
   | `publish-folder: Releases` (relative) | `publish-folder: must be an absolute folder outside the vault` |
   | `publish-folder` inside the vault | same refusal |
   | `vault-folder: ../x`, `~`, `.obsidian/…`, absolute | `vault-folder: must be a folder inside the vault` |
   | `vault-folder: Out`, the Compile output folder | allowed (the owner's case: `Export`) |
+
+  All problems are reported at once, in the order of the fields above.
+  `vault-folder: ~` is YAML for "empty", so the default applies (G2).
 
   Full path table (SCAR-033), vault at `/Users/x/Vaults/LC`, config folder
   `.obsidian`. Paths are normalised (`.`/`..` resolved, trailing `/` dropped)

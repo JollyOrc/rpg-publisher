@@ -1,0 +1,86 @@
+// US-001: the shell — commands (AC-2), ribbon menu (AC-3, D2), jump links
+// (AC-7, D3), the pause while old plugins are enabled (AC-9, D5).
+import {describe, expect, it} from 'vitest';
+import {COMMANDS, RIBBON} from '../../src/core/merge/commands';
+import {gotoLink, parseGoto} from '../../src/core/merge/goto-link';
+import {pauseNotice} from '../../src/core/merge/pause';
+
+describe('US-001 AC-2: every old command has its new one', () => {
+  it('the table of the story, in this order', () => {
+    expect(COMMANDS.map((c) => [c.was, c.id, c.name])).toEqual([
+      ['obsidian-vault-compiler:compile-vault', 'compile-vault', 'Compile vault'],
+      ['obsidian-vault-compiler:compile-vault-dialog', 'compile-vault-dialog', 'Compile vault…'],
+      ['obsidian2typst:export-current-note', 'book-export-current-note', 'Export current note as book'],
+      ['obsidian2typst:export-dialog', 'book-export-dialog', 'Export book…'],
+      ['obsidian2typst:open-style-panel', 'book-open-style-panel', 'Open book style panel'],
+      ['obsidian2typst:check-compiler', 'check-compiler', 'Check compiler (developer)'],
+      ['game-card-creator:create-cards-dialog', 'cards-dialog', 'Create cards…'],
+      ['game-card-creator:create-cards-from-saved-selection', 'cards-from-saved-selection', 'Create cards from the saved selection'],
+      ['game-card-creator:create-cards-from-deck-note', 'cards-from-deck-note', 'Create cards from this deck note'],
+      [null, 'publish-game', 'Publish game…'],
+    ]);
+  });
+
+  it('ids are unique', () => {
+    expect(new Set(COMMANDS.map((c) => c.id)).size).toBe(COMMANDS.length);
+  });
+});
+
+describe('US-001 AC-3 (D2): one ribbon icon with a menu', () => {
+  it('icon, title and the fixed menu items before the presets', () => {
+    expect(RIBBON).toEqual({
+      icon: 'book-open-check',
+      title: 'RPG Publisher',
+      items: ['Publish game…', 'Compile vault…', 'Export book…', 'Create cards…', 'Open book style panel'],
+    });
+  });
+});
+
+describe('US-001 AC-7 (D3): jump links', () => {
+  it('new links use rpg-publisher-goto, file and line encoded', () => {
+    expect(gotoLink('Book/Lantern Coast & more.md', 42)).toBe(
+      'obsidian://rpg-publisher-goto?file=Book%2FLantern%20Coast%20%26%20more.md&line=42',
+    );
+  });
+
+  it.each(['rpg-publisher-goto', 'obsidian2typst-goto'])('%s is answered', (action) => {
+    expect(parseGoto(action, {file: 'Book/Ch 1.md', line: '7'})).toEqual({file: 'Book/Ch 1.md', line: 7});
+  });
+
+  it('a link without a line opens the file at line 1', () => {
+    expect(parseGoto('rpg-publisher-goto', {file: 'Book/Ch 1.md'})).toEqual({file: 'Book/Ch 1.md', line: 1});
+  });
+
+  it.each([
+    ['other-plugin-goto', {file: 'a.md', line: '1'}],
+    ['rpg-publisher-goto', {line: '3'}],
+    ['rpg-publisher-goto', {file: '', line: '3'}],
+    ['rpg-publisher-goto', {file: 'a.md', line: 'x'}],
+    ['rpg-publisher-goto', {file: 'a.md', line: '0'}],
+  ])('%s %o is not answered', (action, params) => {
+    expect(parseGoto(action, params)).toBeNull();
+  });
+
+  it('round trip: what gotoLink writes, parseGoto reads', () => {
+    const url = new URL(gotoLink('Book/Ch #1 [draft].md', 12));
+    expect(parseGoto(url.hostname || url.pathname.replace(/^\/+/, ''), Object.fromEntries(url.searchParams))).toEqual({
+      file: 'Book/Ch #1 [draft].md',
+      line: 12,
+    });
+  });
+});
+
+describe('US-001 AC-9 (D5): paused while old plugins are enabled', () => {
+  it('none enabled → no pause', () => {
+    expect(pauseNotice(['dataview', 'rpg-publisher'])).toBeNull();
+  });
+
+  it.each([
+    [['obsidian2typst'], 'Obsidian2Typst'],
+    [['game-card-creator', 'obsidian2typst'], 'Obsidian2Typst, Game Card Creator'],
+    [['obsidian-vault-compiler'], 'Obsidian Vault Compiler'],
+    [['dataview', 'game-card-creator', 'obsidian2typst', 'obsidian-vault-compiler'], 'Obsidian Vault Compiler, Obsidian2Typst, Game Card Creator'],
+  ])('%o → names exactly those, in a fixed order', (enabled, names) => {
+    expect(pauseNotice(enabled)).toBe(`RPG Publisher is paused: disable ${names} first (they register the same note blocks).`);
+  });
+});
