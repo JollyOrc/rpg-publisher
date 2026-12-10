@@ -36,8 +36,18 @@ Proposal and estimate: Jeeves vault `Projects/RPG Publisher/Proposal 2026-12-10.
 ## Status
 
 Stories US-001 … US-006 **Ready** (G1, 2026-12-10; decisions in
-[docs/OPEN-QUESTIONS.md](docs/OPEN-QUESTIONS.md)). Test plan in plain
-language: [docs/technical/test-plan.md](docs/technical/test-plan.md), waiting
-for the owner's OK. No code yet.
+[docs/OPEN-QUESTIONS.md](docs/OPEN-QUESTIONS.md)). Tests written (G2):
+[docs/technical/tests.md](docs/technical/tests.md). Tickets (G3) are the
+GitHub issues with the label `ticket`, in this order of work:
 
-Stories: [docs/user-stories/README.md](docs/user-stories/README.md).
+| Issue | Ticket | Gate after it |
+|---|---|---|
+| #1 | Bring the three code bases into one repository and one build | old suites green, build green |
+| #2 | The shell: commands, ribbon menu, menus, views, jump links, pause | + `us-001-shell` |
+| #3 | Settings: import once, one store, one tab | + `us-003-004-settings` |
+| #4 | One Typst compiler | + same-output checks; manual check M1 |
+| #5 | Publish core | **whole tree green** (SCAR-044) |
+| #6 | Publish Game in the plugin | + publish integration; manual check M2 |
+| #7 | One manual; Cards using Book directly | release candidate |
+
+No code yet.

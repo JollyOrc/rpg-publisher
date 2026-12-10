@@ -9,20 +9,20 @@ the full ones. Until the code tickets, the quick tests are **red by design**
 | Story | AC | Test | State |
 |---|---|---|---|
 | US-001 | AC-2, AC-3, AC-7, AC-9 | `tests/unit/us-001-shell.test.ts` (commands, ribbon, jump links, pause) | red until code |
-| US-001 | AC-4, AC-6, AC-8, AC-10 | `tests/integration/merge.test.ts` | todo (merge ticket) |
-| US-002 | AC-1, AC-2, AC-5, AC-6 | `tests/integration/merge.test.ts` (+ the old suites) | todo (merge ticket) |
+| US-001 | AC-4, AC-6, AC-8, AC-10 | `tests/integration/merge.test.ts` | todo (#1, #2, #4, #7) |
+| US-002 | AC-1, AC-2, AC-5, AC-6 | `tests/integration/merge.test.ts` (+ the old suites) | todo (#1, #2, #4, #7) |
 | US-003 | AC-3, AC-4, AC-5 | `tests/unit/us-003-004-settings.test.ts` | red until code |
 | US-003 | AC-1, AC-2 | `tests/integration/merge.test.ts` | todo |
 | US-004 | AC-4 | `tests/unit/us-003-004-settings.test.ts` | red until code |
 | US-004 | AC-2, AC-3 | `tests/integration/merge.test.ts` | todo |
 | US-005 | D6, AC-1, AC-2 (refusals, defaults) | `tests/unit/us-005-game-note.test.ts` | red until code |
 | US-005 | AC-2 (path tables) | `tests/unit/us-005-paths.test.ts` | red until code |
-| US-005 | AC-3, AC-4 | integration (publish ticket) | to be written at G3 with the menu code |
+| US-005 | AC-3, AC-4 | integration (publish ticket) | #6 |
 | US-006 | AC-2 (names, templates) | `tests/unit/us-006-names.test.ts` | red until code |
 | US-006 | AC-1, AC-2, AC-7 (plan, clashes) | `tests/unit/us-006-plan.test.ts` | red until code |
 | US-006 | step 2, AC-4, AC-5, AC-7, AC-8, AC-11 | `tests/unit/us-006-run.test.ts` (fake parts) | red until code |
 | US-006 | AC-6, step 3 | `tests/unit/us-006-zip-index.test.ts` (`unzip -l/-p/-t`) | red until code |
-| US-006 | AC-6, AC-9, AC-10, AC-11, step 3 | `tests/integration/publish.test.ts` | todo (publish ticket) |
+| US-006 | AC-6, AC-9, AC-10, AC-11, step 3 | `tests/integration/publish.test.ts` | todo (#6) |
 
 Counts: 189 quick tests in 8 files; 26 full tests as todos.
 
