@@ -135,6 +135,21 @@ export default class VaultCompilerPlugin extends Plugin {
     this.settingTab?.flushAll();
   }
 
+  /**
+   * US-7.4 | AC-2: "More options" opens this plugin's settings tab
+   * (`app.setting`, private: a structural type). RPG Publisher #3 replaces
+   * it to open its one tab at the Compile heading.
+   */
+  openOwnSettings(): void {
+    const setting = (
+      this.app as unknown as {
+        setting?: {open(): void; openTabById(id: string): void};
+      }
+    ).setting;
+    setting?.open();
+    setting?.openTabById(this.manifest.id);
+  }
+
   /** US-7.2 | AC-3: the run values stored in the settings. */
   settingsRun(): CompileRun {
     return {

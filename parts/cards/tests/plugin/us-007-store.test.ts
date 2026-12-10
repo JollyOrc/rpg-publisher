@@ -14,7 +14,7 @@ const BACKUP = `${DIR}/data-before-settings-screen.json`;
 /** A vault adapter with a set of existing paths; `copy` and `exists` are logged. */
 function fake(
   existing: string[],
-  over: {copyFails?: boolean; loaded?: unknown} = {},
+  over: {copyFails?: boolean; loaded?: unknown; backup?: boolean} = {},
 ) {
   const files = new Set(existing);
   const log: string[] = [];
@@ -31,6 +31,7 @@ function fake(
         files.add(to);
       },
     },
+    ...(over.backup === undefined ? {} : {backup: over.backup}),
   });
   return {store, log, saved, files};
 }
@@ -66,6 +67,13 @@ describe('US-007 AC-10: the backup before the first write', () => {
     const {store, log, saved} = fake([DATA, BACKUP]);
     await store.write({a: 1});
     expect(log.filter((l) => l.startsWith('copy'))).toEqual([]);
+    expect(saved).toEqual([{a: 1}]);
+  });
+  // RPG Publisher #3: its data.json is shared by all parts; no copy of it.
+  it('backup switched off: nothing asked, nothing copied, the data saved', async () => {
+    const {store, log, saved} = fake([DATA], {backup: false});
+    await store.write({a: 1});
+    expect(log).toEqual(['save']);
     expect(saved).toEqual([{a: 1}]);
   });
   it('no data.json: no copy, and the data is still saved', async () => {

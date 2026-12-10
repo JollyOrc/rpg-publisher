@@ -19,6 +19,8 @@ export interface StoreDeps {
   loadData(): Promise<unknown>;
   saveData(data: unknown): Promise<void>;
   adapter: AdapterLike;
+  /** RPG Publisher #3: false skips the backup copy (default true). */
+  backup?: boolean;
 }
 
 /**
@@ -33,7 +35,7 @@ export interface StoreDeps {
 export function createSettingsStore(deps: StoreDeps): SettingsStore {
   const data = `${deps.pluginDir}/data.json`;
   const backup = `${deps.pluginDir}/data-before-settings-screen.json`;
-  let backupChecked = false;
+  let backupChecked = deps.backup === false;
   return {
     read: () => deps.loadData(),
     async write(value) {

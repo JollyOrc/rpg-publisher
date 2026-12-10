@@ -25,6 +25,11 @@ import {
 export default class GameCardCreatorPlugin extends Plugin {
   private readonly compiler = createCompiler(embeddedCompilerDeps());
 
+  /** RPG Publisher #3: no `data-before-settings-screen.json` of its shared data.json (US-007 D14). */
+  keepSettingsBackup = true;
+  /** RPG Publisher #3: More options opens its tab; unset: this plugin's own tab (US-013 AC-2). */
+  openOwnSettings: (() => void) | undefined = undefined;
+
   /** US-008 | AC-4 to AC-6: builds the runner's dependencies and registers. */
   override onload(): void {
     // US-007 AC-10: the settings screen is the only writer of data.json, through the store.
@@ -33,6 +38,7 @@ export default class GameCardCreatorPlugin extends Plugin {
       loadData: () => this.loadData(),
       saveData: (data) => this.saveData(data),
       adapter: this.app.vault.adapter,
+      backup: this.keepSettingsBackup,
     });
     const access = vaultAccess(this.app);
     this.addSettingTab(
@@ -83,6 +89,7 @@ export default class GameCardCreatorPlugin extends Plugin {
       store,
       vaultRoot: () => access.vaultRoot(),
       pluginId: this.manifest.id,
+      openSettings: this.openOwnSettings,
       run: (items) => runner.runSelection(items),
       notice: (text) => void new Notice(text),
     });

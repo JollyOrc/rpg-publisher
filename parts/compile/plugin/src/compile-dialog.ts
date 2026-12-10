@@ -19,6 +19,8 @@ import {STRINGS} from './strings.ts';
 /** What the dialog needs of the plugin. */
 export interface CompileDialogHost {
   manifest: {id: string};
+  /** RPG Publisher #3 (its US-004 AC-3): opens the settings at this part. */
+  openOwnSettings(): void;
   settings: CompileRun;
   resolveOutputLocation(run: CompileRun): OutputLocationResult;
   locationRequest(startingFile: string): NoteTargetRequest;
@@ -108,13 +110,7 @@ export class CompileDialog extends Modal {
       .addExtraButton((b) =>
         b.setIcon('gear').onClick(() => {
           this.close();
-          const setting = (
-            this.app as unknown as {
-              setting?: {open(): void; openTabById(id: string): void};
-            }
-          ).setting;
-          setting?.open();
-          setting?.openTabById(this.host.manifest.id);
+          this.host.openOwnSettings();
         }),
       );
     contentEl.addEventListener('keydown', (event) => {

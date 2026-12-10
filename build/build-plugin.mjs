@@ -119,12 +119,13 @@ function readPackage(dir) {
   }
 }
 
-/** styles.css: the three parts' styles, one after the other. */
+/** styles.css: the three parts' styles, one after the other, then the shell's (#3). */
 export function writeStyles(outfile) {
   const parts = [
     ['Compile', 'parts/compile/plugin/styles.css'],
     ['Book', 'parts/book/styles.css'],
     ['Cards', 'parts/cards/styles.css'],
+    ['Shell', 'src/plugin/styles.css'],
   ];
   writeFileSync(
     outfile,

@@ -25,6 +25,8 @@ export function runDialogDeps(input: {
   store: SettingsStore;
   vaultRoot(): string;
   pluginId: string;
+  /** RPG Publisher #3: opens the settings; default: the tab of `pluginId`. */
+  openSettings?: () => void;
   run(items: SelectedItem[]): Promise<void>;
   notice(text: string): void;
 }): RunDialogDeps {
@@ -36,7 +38,10 @@ export function runDialogDeps(input: {
     folderEnv: windowEnv,
     home: () => homeFolder(windowEnv()),
     exists: (path) => createDiskWriter(path).exists(path),
-    openSettings: () => openSettingsTab(input.app, input.pluginId),
+    openSettings: () =>
+      input.openSettings === undefined
+        ? openSettingsTab(input.app, input.pluginId)
+        : input.openSettings(),
     run: (items) => input.run(items),
     notice: (text) => input.notice(text),
   };

@@ -663,8 +663,9 @@ export default class Obsidian2TypstPlugin extends Plugin {
    * US-042 | AC-3: the dialog's gear opens this plugin's settings tab
    * (`app.setting`, private: reached through a structural type; measured for
    * Game Card Creator in its M11 on the same Obsidian, checked here in T7).
+   * Public: RPG Publisher #3 replaces it to open its one tab at Book.
    */
-  private openOwnSettings(): void {
+  openOwnSettings(): void {
     const setting = (
       this.app as unknown as {
         setting?: {open(): void; openTabById(id: string): void};

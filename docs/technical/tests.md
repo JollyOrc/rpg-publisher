@@ -11,14 +11,14 @@ the full ones. Until the code tickets, the quick tests are **red by design**
 | US-001 | AC-2, AC-3, AC-7, AC-9 | `tests/unit/us-001-shell.test.ts` (commands, ribbon, jump links, pause) | green (#2) |
 | US-001 | AC-4, AC-6, AC-8, AC-10 | `tests/integration/merge.test.ts` | AC-4 green (#2); rest todo (#4, #5, #7) |
 | US-002 | AC-1, AC-2, AC-5, AC-6 | `tests/integration/merge.test.ts` (+ the old suites) | todo (#1, #2, #4, #7) |
-| US-003 | AC-3, AC-4, AC-5 | `tests/unit/us-003-004-settings.test.ts` | red until code |
-| US-003 | AC-1, AC-2 | `tests/integration/merge.test.ts` | todo |
-| US-004 | AC-4 | `tests/unit/us-003-004-settings.test.ts` | red until code |
-| US-004 | AC-2, AC-3 | `tests/integration/merge.test.ts` | todo |
+| US-003 | AC-3, AC-4, AC-5 | `tests/unit/us-003-004-settings.test.ts` | green (#3) |
+| US-003 | AC-1, AC-2 | `tests/integration/merge.test.ts` | green (#3) |
+| US-004 | AC-4 | `tests/unit/us-003-004-settings.test.ts` | green (#3) |
+| US-004 | AC-2, AC-3 | `tests/integration/merge.test.ts` (source checks; the look and the scroll: M1) | green (#3) |
 | US-005 | D6, AC-1, AC-2 (refusals, defaults) | `tests/unit/us-005-game-note.test.ts` | red until code |
 | US-005 | AC-2 (path tables) | `tests/unit/us-005-paths.test.ts` | red until code |
 | US-005 | AC-3, AC-4 | integration (publish ticket) | #6 |
-| US-006 | AC-2 (names, templates) | `tests/unit/us-006-names.test.ts` | red until code |
+| US-006 | AC-2 (names, templates) | `tests/unit/us-006-names.test.ts` | green (#3, written early for the Publish section) |
 | US-006 | AC-1, AC-2, AC-7 (plan, clashes) | `tests/unit/us-006-plan.test.ts` | red until code |
 | US-006 | step 2, AC-4, AC-5, AC-7, AC-8, AC-11 | `tests/unit/us-006-run.test.ts` (fake parts) | red until code |
 | US-006 | AC-6, step 3 | `tests/unit/us-006-zip-index.test.ts` (`unzip -l/-p/-t`) | red until code |
@@ -73,3 +73,19 @@ new names (jump-link action, view types, `Book: ` prefix from the string
 table, menu sections recorded by the Cards fakes). Old suites unchanged in
 count: VC 644 + 1221, O2T 3270 (+1 baseline failure, 5 skipped, 1 todo) +
 783, GCC 1311 + 189.
+
+## #3 (2026-12-10): settings
+
+`us-003-004-settings` 19/19 and `us-006-names` 22/22 green (`names.ts`
+written here because the Publish section checks and shows the templates; the
+rest of `src/core/publish` stays with #5). `merge.test.ts`: the five US-003 /
+US-004 todos filled in — the import runs on real files in a private temp
+folder (old files checksum-equal, second start reads nothing, GCC's backup
+never read); AC-2 pins the parts' tab code by hash (unchanged since #1);
+AC-3 checks every dialog's path to `openAt`. Mutants (no once-check, reading
+the backup, dropping Cards' `selection`) each caught; file restored by hash.
+Part tests moved to the new contract: VC `us-7.4-wiring` (More options goes
+through `openOwnSettings`), GCC `us-007-store` +1 (backup switched off).
+Old suites: VC 644 + 1221, O2T 3270 (+1 baseline failure, 5 skipped, 1 todo)
++ 783, GCC 1312 + 189.
+

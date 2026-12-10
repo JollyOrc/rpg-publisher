@@ -1,0 +1,11 @@
+/* US-004 AC-1: the one tab. The parts' own first rows (version, help link,
+   Copy debug info) are replaced by the tab's top row. */
+.rpgp-tab .rpgp-part-compile .vc-tab-header,
+.rpgp-tab .rpgp-part-book .o2t-tab-header,
+.rpgp-tab .rpgp-part-cards > .setting-item:first-child {
+  display: none;
+}
+
+.rpgp-tab .rpgp-heading {
+  margin-top: 1.5em;
+}

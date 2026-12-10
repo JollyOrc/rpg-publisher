@@ -71,11 +71,17 @@ describe('US-7.4 AC-2 to AC-4: the dialog (compile-dialog.ts)', () => {
     );
     assert.doesNotMatch(choose, /saveSettings\(/);
   });
+  // RPG Publisher #3 (its US-004 AC-3): the dialog asks the host, which RPG
+  // Publisher replaces to open its one tab at the Compile heading.
   it('the gear of More options opens the settings tab of this plugin', () => {
     const dialog = flat(read('compile-dialog.ts'));
     assert.match(
       dialog,
-      /STRINGS\.dialog\.moreOptions[\s\S]{0,500}\.openTabById\(this\.host\.manifest\.id\)/,
+      /STRINGS\.dialog\.moreOptions[\s\S]{0,500}this\.host\.openOwnSettings\(\)/,
+    );
+    assert.match(
+      flat(read('main.ts')),
+      /openOwnSettings\(\): void \{[\s\S]{0,300}\.openTabById\(this\.manifest\.id\)/,
     );
   });
 });

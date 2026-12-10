@@ -10,7 +10,7 @@ Written with #1 (2026-12-10). The plugin is one Obsidian plugin made of three
 | `parts/compile/` | Obsidian Vault Compiler, its whole repository as of `c67655a` (= 0.30.0 + scars pointer); code in `plugin/src/`, tests in `tests/` | #1 |
 | `parts/book/` | Obsidian2Typst, whole repository as of `07144da` (= 0.27.2 + manual check M49 + scars pointer); `src/core` pure, `src/plugin` Obsidian | #1 |
 | `parts/cards/` | Game Card Creator, whole repository as of `50f75cd` (= 0.7.0 + internal tickets #59–#62 + scars pointers) | #1 |
-| `src/plugin/` | the shell: `main.ts` (one plugin, the parts as children), `part-store.ts` (one `data.json`, a key per part) | #1 |
+| `src/plugin/` | the shell: `main.ts` (one plugin, the parts as children), `part-store.ts` (one `data.json`, a key per part), `settings-import.ts`, `settings-tab.ts`, `styles.css` | #1, #3 |
 | `src/core/merge/`, `src/core/publish/` | new pure code (no Obsidian, Node or I/O; lint rule) | #2, #3, #5 |
 | `build/` | the one build (`build-plugin.mjs`), `link-parts.mjs` | #1 |
 | `tests/unit`, `tests/integration` | the new tests | G2 |
@@ -53,11 +53,34 @@ adds it as a child: it loads and unloads with RPG Publisher.
   (`src/core/merge/goto-link.ts`) that the Book part imports; a missing or
   invalid line opens line 1, as Obsidian2Typst did.
 
+#3 (US-003, US-004) gives one settings store and one tab:
+
+- **Import once (US-003).** Before any part starts, `settings-import.ts`
+  checks for RPG Publisher's own `data.json`; without one it reads the three
+  old plugins' `data.json` and `manifest.json` (fixed ids under
+  `configDir/plugins/`, never written) and writes the result of
+  `src/core/merge/import-settings.ts`: each part's defaults, the known keys
+  over them, the record `imported`, one notice. Book presets are notes and
+  stay where they are.
+- **One store (US-004 AC-4).** `part-store.ts` keeps the file's text and
+  changes one key per save (`src/core/merge/settings-store.ts`); writes run
+  in order, a failed write does not block the next.
+- **One tab (US-004 AC-1, AC-2).** Each part's `addSettingTab` is replaced:
+  its tab object is kept and drawn by its own `display()` into a box under
+  its heading in `settings-tab.ts` (the parts' first rows — version, help,
+  debug — hidden by `src/plugin/styles.css`; the tab's top row replaces
+  them). The Publish section is the shell's own (`src/core/publish/settings.ts`,
+  templates checked by `names.ts`).
+- **More options (AC-3).** Each part has an `openOwnSettings` (VC: new, used
+  by its dialog; O2T: made public; GCC: a field its dialog deps use); the
+  shell sets it to `openAt(part)`, which opens the tab and scrolls to the
+  heading. Cards' `keepSettingsBackup` is set false: no
+  `data-before-settings-screen.json` of the shared file.
+
 Known gaps until their tickets: the creature statblock lookup of Cards goes
 through `app.plugins.plugins['obsidian2typst']`, which is not there inside
-RPG Publisher (creature cards without statblocks until #7); three settings
-tabs (#3); two compilers in `main.js` (#4); Cards' `data-before-settings-screen.json`
-copies the whole shared `data.json` (#3).
+RPG Publisher (creature cards without statblocks until #7); two compilers in
+`main.js` (#4).
 
 ## Build
 
