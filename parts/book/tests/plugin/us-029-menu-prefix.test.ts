@@ -62,10 +62,10 @@ describe('US-029 AC-10 the drawn title', () => {
       },
     ],
   ] as const)(
-    'US-029 AC-10: %s gets the O2T: prefix in a shared menu',
+    'US-029 AC-10: %s gets the Book: prefix in a shared menu',
     async (title, entry) => {
       const {menuItemTitle} = await load();
-      expect(menuItemTitle(entry, true)).toBe(`O2T: ${title}`);
+      expect(menuItemTitle(entry, true)).toBe(`Book: ${title}`);
     },
   );
 
@@ -103,18 +103,20 @@ describe('US-029 AC-10 one place adds the prefix (text checks, SCAR-017)', () =>
   it('US-029 AC-10: the file and editor menus pass the section; the ribbon menu does not', () => {
     const calls = main.split('this.showEntries(').slice(1);
     const withSection = calls.filter((c) =>
-      c.slice(0, c.indexOf(');')).includes("'obsidian2typst'"),
+      c.slice(0, c.indexOf(');')).includes('MENU_SECTION'),
     );
     // ribbon; file menu: note items, image item; editor menu: note items,
-    // line items (read 2026-10-31)
-    expect(calls.length).toBe(5);
+    // line items (read 2026-10-31); RPG Publisher #2: the presets for its
+    // one ribbon menu (no section)
+    expect(calls.length).toBe(6);
     expect(withSection.length).toBe(4);
     const ribbon = main.slice(main.indexOf('addRibbonIcon('));
     const ribbonCall = ribbon.slice(0, ribbon.indexOf('menu.showAtMouseEvent'));
-    expect(ribbonCall).not.toContain("'obsidian2typst'");
+    expect(ribbonCall).not.toContain('MENU_SECTION');
   });
 
-  it('US-029 AC-10: the prefix text O2T: stands in src/ only in menus.ts, once (no title carries it)', () => {
+  // RPG Publisher #2: the prefix is `Book: `, in the string table (US-042 AC-14).
+  it('US-029 AC-10: the prefix text Book: stands in src/ only in the string table, once (no title carries it)', () => {
     const files: string[] = [];
     const walk = (dir: string): void => {
       for (const entry of readdirSync(dir, {withFileTypes: true})) {
@@ -126,9 +128,10 @@ describe('US-029 AC-10 one place adds the prefix (text checks, SCAR-017)', () =>
     walk('src');
     // `O2T_BLANK_HELPER` and `O2T_PART_HELPER` (core/emit) are Typst helper
     // names, not menu text: the search is for the prefix with its colon.
-    const hits = files.filter((f) => readFileSync(f, 'utf8').includes('O2T:'));
-    expect(hits).toEqual([join('src', 'plugin', 'menus.ts')]);
-    const menus = readFileSync('src/plugin/menus.ts', 'utf8');
-    expect(menus.split("'O2T: '").length - 1).toBe(1);
+    const hits = files.filter((f) => readFileSync(f, 'utf8').includes("'Book: '"));
+    expect(hits).toEqual([join('src', 'plugin', 'strings.ts')]);
+    const table = readFileSync('src/plugin/strings.ts', 'utf8');
+    expect(table.split("'Book: '").length - 1).toBe(1);
+    expect(files.filter((f) => readFileSync(f, 'utf8').includes('O2T:'))).toEqual([]);
   });
 });

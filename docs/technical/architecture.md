@@ -31,11 +31,32 @@ settings tabs by id; #2 sets the final command ids) and its own key in
 `data.json` (`loadData`/`saveData` replaced per part, `part-store.ts`), and
 adds it as a child: it loads and unloads with RPG Publisher.
 
+#2 (US-001) makes them one plugin to the user:
+
+- **Pause (AC-9).** If Vault Compiler, Obsidian2Typst or Game Card Creator
+  is enabled, `onload` shows a lasting notice (`src/core/merge/pause.ts`)
+  and starts no part: they register the same note blocks.
+- **Commands (AC-2).** Each part's `addCommand` is replaced: the old id is
+  looked up in `src/core/merge/commands.ts` (`COMMANDS`) and the command is
+  registered on RPG Publisher with the new id and name. An unmapped command
+  throws, so a new part command cannot slip in unnamed.
+- **Ribbon (AC-3, D2).** The parts' ribbon icons are dropped; one icon opens
+  a menu of the fixed items (`RIBBON`, only those whose command exists),
+  then the Book part's preset entries (`showPresetEntries`).
+- **Menus (AC-4).** Every file, files and editor menu item of the parts is
+  in the section `MENU_SECTION` (`rpg-publisher`); Book items keep their
+  `Book: ` prefix (from its string table).
+- **Views and jump links (AC-5, AC-7).** Book's view types are
+  `rpg-publisher-export-progress` and `rpg-publisher-style-panel`. Warnings
+  notes link with `rpg-publisher-goto`; the old `obsidian2typst-goto` is
+  still answered. Writer and reader are one module
+  (`src/core/merge/goto-link.ts`) that the Book part imports; a missing or
+  invalid line opens line 1, as Obsidian2Typst did.
+
 Known gaps until their tickets: the creature statblock lookup of Cards goes
 through `app.plugins.plugins['obsidian2typst']`, which is not there inside
 RPG Publisher (creature cards without statblocks until #7); three settings
-tabs (#3); the old plugins enabled at the same time are not paused (#2);
-two compilers in `main.js` (#4); Cards' `data-before-settings-screen.json`
+tabs (#3); two compilers in `main.js` (#4); Cards' `data-before-settings-screen.json`
 copies the whole shared `data.json` (#3).
 
 ## Build

@@ -6,7 +6,7 @@ import {drawProgress} from './draw';
 import {STRINGS} from '../strings';
 
 /** US-042 AC-7: the view type of the progress tab. */
-export const VIEW_TYPE_EXPORT_PROGRESS = 'o2t-export-progress';
+export const VIEW_TYPE_EXPORT_PROGRESS = 'rpg-publisher-export-progress';
 
 /** US-042 | AC-7 to AC-10: the progress tab. */
 export class ExportProgressView extends ItemView {

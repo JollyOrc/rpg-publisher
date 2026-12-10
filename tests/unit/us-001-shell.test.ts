@@ -102,10 +102,27 @@ describe('US-001 AC-7 (D3): jump links', () => {
     ['other-plugin-goto', {file: 'a.md', line: '1'}],
     ['rpg-publisher-goto', {line: '3'}],
     ['rpg-publisher-goto', {file: '', line: '3'}],
-    ['rpg-publisher-goto', {file: 'a.md', line: 'x'}],
-    ['rpg-publisher-goto', {file: 'a.md', line: '0'}],
   ])('%s %o is not answered', (action, params) => {
     expect(parseGoto(action, params)).toBeNull();
+  });
+
+  // #2 (SCAR-027): Obsidian2Typst's rule, which users rely on (its US-006
+  // AC-2b): an invalid line opens the note at line 1. The G2 version of this
+  // test refused such links; corrected when the code met the old contract.
+  it.each(['x', '0', '-3', '1.5', ''])(
+    'an invalid line %j opens at line 1',
+    (line) => {
+      expect(parseGoto('rpg-publisher-goto', {file: 'a.md', line})).toEqual({
+        file: 'a.md',
+        line: 1,
+      });
+    },
+  );
+
+  it('parentheses in the file are encoded (safe inside a Markdown link)', () => {
+    expect(gotoLink('Book/Ch (draft).md', 3)).toBe(
+      'obsidian://rpg-publisher-goto?file=Book%2FCh%20%28draft%29.md&line=3',
+    );
   });
 
   it('round trip: what gotoLink writes, parseGoto reads', () => {

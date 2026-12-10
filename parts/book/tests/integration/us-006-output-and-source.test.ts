@@ -176,7 +176,7 @@ describe('US-006 AC-7 the source stays untouched (real files)', () => {
     ).toBe(buildReport(out.warnings));
     expect(
       readFileSync(join(vault, 'Reports/Book export warnings.md'), 'utf8'),
-    ).toContain('obsidian://obsidian2typst-goto?file=sample%2FBook.md&line=');
+    ).toContain('obsidian://rpg-publisher-goto?file=sample%2FBook.md&line=');
     expect(notices).toHaveLength(1);
     expect(notices[0]).toMatch(
       // US-042 AC-11 (amended): the finished notice.

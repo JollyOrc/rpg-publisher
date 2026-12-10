@@ -34,12 +34,12 @@ export interface MenuEntry {
 }
 
 /** US-029 AC-10: marks the plugin's items in menus shared with others. */
-const PLUGIN_PREFIX = 'O2T: ';
+const PLUGIN_PREFIX = STRINGS.menus.partPrefix;
 
 /**
  * US-029 | AC-10: The title drawn for `entry`. In a menu shared with Obsidian
  * and other plugins (`marked`: the file explorer and editor menus) an item's
- * title gets the prefix `O2T: `; a label keeps its title; the ribbon menu
+ * title gets the prefix `Book: ` (RPG Publisher #2; was the Obsidian2Typst prefix); a label keeps its title; the ribbon menu
  * (not marked, decision 1) keeps every title. The entries themselves keep
  * their titles (US-020, US-022, US-027).
  */
@@ -91,6 +91,19 @@ export function ribbonMenuEntries(
       run: () => actions.previewNote(),
     },
   ];
+  return [...entries, ...presetMenuEntries(actions, presets)];
+}
+
+/**
+ * US-020 | AC-4, AC-5: the presets part of the ribbon menu — a separator, a
+ * heading per group, one checked item per preset. Split out in RPG
+ * Publisher #2, whose one ribbon menu (its US-001 AC-3) ends with it.
+ */
+export function presetMenuEntries(
+  actions: Actions,
+  presets: PresetsView,
+): MenuEntry[] {
+  const entries: MenuEntry[] = [];
   if (presets.names.length === 0) {
     entries.push(
       {separator: true},

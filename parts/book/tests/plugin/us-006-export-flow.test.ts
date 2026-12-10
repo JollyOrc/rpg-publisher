@@ -185,7 +185,7 @@ describe('US-006 AC-2 / AC-2b / AC-3 what a finished export writes', () => {
       buildReport(TWO, {linkFile: SOURCE.path}),
     );
     expect(host.vaultFiles.get('compiledtext export warnings.md')).toContain(
-      '[412](obsidian://obsidian2typst-goto?file=Sample%2Fcompiledtext.md&line=412)',
+      '[412](obsidian://rpg-publisher-goto?file=Sample%2Fcompiledtext.md&line=412)',
     );
   });
 
@@ -196,7 +196,7 @@ describe('US-006 AC-2 / AC-2b / AC-3 what a finished export writes', () => {
     });
     const note = host.vaultFiles.get('compiledtext export warnings.md');
     expect(note).toBe(buildReport(TWO, {linkFile: null}));
-    expect(note).not.toContain('obsidian2typst-goto');
+    expect(note).not.toContain('rpg-publisher-goto');
   });
 
   it("US-006 AC-2b: overwrites the vault note with 'No warnings.' when there are none", async () => {
@@ -281,7 +281,7 @@ describe('US-006 AC-7 the source is never written', () => {
   });
 });
 
-describe('US-006 AC-2b the obsidian2typst-goto handler', () => {
+describe('US-006 AC-2b the rpg-publisher-goto handler (and the old obsidian2typst-goto)', () => {
   it('US-006 AC-2b: reads file and line from the link', () => {
     expect(gotoTarget({file: 'Sample/compiledtext.md', line: '412'})).toEqual({
       file: 'Sample/compiledtext.md',
@@ -310,7 +310,7 @@ describe('US-006 AC-2b the obsidian2typst-goto handler', () => {
     const opened: [string, number][] = [];
     for (const file of ['Sample/compiledtext.md', 'ü & x=1/a b#c.md']) {
       const url = new URL(
-        `obsidian://obsidian2typst-goto?file=${encodeURIComponent(file)}&line=412`,
+        `obsidian://rpg-publisher-goto?file=${encodeURIComponent(file)}&line=412`,
       );
       handleGoto(Object.fromEntries(url.searchParams), (f, l) =>
         opened.push([f, l]),
@@ -331,10 +331,12 @@ describe('US-006 AC-9 the report builder and the flow stay free of the host', ()
 
   // US-042 AC-14 (amended at T6): the notice texts come from the core's string
   // table, which imports nothing (us-042-string-table); the builder stays pure.
-  it('US-006 AC-9: core/report imports only the warning type of core/emit and the core string table', () => {
+  // RPG Publisher #2: plus its one jump-link writer (pure, src/core/merge).
+  it('US-006 AC-9: core/report imports only the warning type of core/emit, the core string table and the jump-link writer', () => {
     expect(imports('src/core/report/index.ts')).toEqual([
       '../emit',
       '../strings',
+      '../../../../../src/core/merge/goto-link',
     ]);
   });
 

@@ -240,13 +240,14 @@ describe('US-008 AC-5: the command and the menus', () => {
       onFilesMenu(c: unknown): (menu: unknown, f: unknown[]) => void;
     }>(UI);
     const {log, commands} = runner();
-    const items: {title: string; click: (() => void) | null}[] = [];
+    const items: {title: string; section: string; click: (() => void) | null}[] = [];
     const menu = {
       addItem: (cb: (item: unknown) => void) => {
-        const rec = {title: '', click: null as (() => void) | null};
+        const rec = {title: '', section: '', click: null as (() => void) | null};
         const item = {
           setTitle: (t: string) => ((rec.title = t), item),
           setIcon: () => item,
+            setSection: (s: string) => ((rec.section = s), item),
           onClick: (f: () => void) => ((rec.click = f), item),
         };
         cb(item);
@@ -256,6 +257,8 @@ describe('US-008 AC-5: the command and the menus', () => {
     onFileMenu(commands)(menu, folder('Skills', []));
     onFilesMenu(commands)(menu, [file('A.md'), file('B.md')]);
     expect(items.map((i) => i.title)).toEqual(['Create cards', 'Create cards']);
+    // RPG Publisher #2 (its US-001 AC-4): one section for its items.
+    expect(items.map((i) => i.section)).toEqual(['rpg-publisher', 'rpg-publisher']);
     expect(log.selections).toEqual([]); // nothing ran while building
     items[0]!.click!();
     items[1]!.click!();

@@ -10,6 +10,7 @@ import {
 } from '../core/run/confirm';
 import type {SelectedItem} from '../core/run/select';
 import type {createCardCommands, DeckFile} from './commands';
+import {MENU_SECTION} from '../../../../src/core/merge/commands';
 
 type Commands = ReturnType<typeof createCardCommands>;
 
@@ -50,6 +51,7 @@ export function selectionOf(files: readonly {path: string}[]): SelectedItem[] {
 interface ItemLike {
   setTitle(title: string): ItemLike;
   setIcon(icon: string): ItemLike;
+  setSection(section: string): ItemLike;
   onClick(click: () => void): ItemLike;
 }
 /** The part of a menu the entries use (Obsidian's `Menu`). */
@@ -68,6 +70,8 @@ function addEntries(
       item
         .setTitle(entry.title)
         .setIcon('layout-grid')
+        // RPG Publisher #2 (its US-001 AC-4): one section for its items.
+        .setSection(MENU_SECTION)
         .onClick(() => void entry.run()),
     );
   }

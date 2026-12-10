@@ -47,15 +47,12 @@ export function summarize(warnings: readonly Warning[]): CodeCount[] {
 }
 
 /**
- * US-006 AC-2b: the address that opens `file` at `line`. The file is
- * percent-encoded, parentheses included, so that it is safe in a Markdown link.
+ * US-006 AC-2b: the address that opens `file` at `line`. RPG Publisher #2
+ * (its US-001 AC-7): the one link writer is RPG Publisher's, with the action
+ * `rpg-publisher-goto`.
  */
-export function gotoLink(file: string, line: number): string {
-  const encoded = encodeURIComponent(file)
-    .replace(/\(/g, '%28')
-    .replace(/\)/g, '%29');
-  return `obsidian://obsidian2typst-goto?file=${encoded}&line=${line}`;
-}
+import {gotoLink} from '../../../../../src/core/merge/goto-link';
+export {gotoLink};
 
 /** The source line cell: `-` without a line, a link when `linkFile` is set. */
 function lineCell(line: number, linkFile: string | null): string {

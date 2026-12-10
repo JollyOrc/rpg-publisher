@@ -284,7 +284,7 @@ describe('US-045 AC-5 the preview panel’s preset list', () => {
     ).toEqual({
       value: 'A4 digital',
       locked: true,
-      hint: "Set by this note's properties (O2T: Preset for this note…)",
+      hint: "Set by this note's properties (Book: Preset for this note…)",
     });
     expect(
       previewPresetControl({active: 'A5 print', notePreset: null}),

@@ -4,6 +4,7 @@
 import {describe, expect, it} from 'vitest';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import {COMMANDS} from '../../src/core/merge/commands';
 
 const sha256 = (path: string) =>
   createHash('sha256').update(readFileSync(path)).digest('hex');
@@ -53,9 +54,44 @@ describe('US-002 AC-1, AC-2: one compiler', () => {
 });
 
 describe('US-001 AC-4, AC-8, AC-10', () => {
-  it.todo(
-    'file, editor and image menus: every old item, in the rpg-publisher section, under the old conditions',
-  );
+  // #2: the parts' own suites pin the old conditions (run-menu-deck,
+  // us-008-adapters, us-029-menu-prefix); this pins the section everywhere.
+  it('file, editor and image menus: every item of every part is in the rpg-publisher section', () => {
+    const sites: [string, number][] = [
+      ['parts/compile/plugin/src/main.ts', 2],
+      ['parts/cards/src/plugin/ui.ts', 1],
+    ];
+    for (const [file, items] of sites) {
+      const src = readFileSync(file, 'utf8');
+      expect(src.match(/\.addItem\(/g)?.length, file).toBe(items);
+      expect(src.match(/\.setSection\(MENU_SECTION\)/g)?.length, file).toBe(
+        items,
+      );
+    }
+    const book = readFileSync('parts/book/src/plugin/main.ts', 'utf8');
+    expect(book).not.toMatch(/'obsidian2typst'/);
+    expect(book.match(/MENU_SECTION/g)?.length).toBeGreaterThanOrEqual(5);
+  });
+  it('every command a part registers has an entry in COMMANDS (US-001 AC-2)', () => {
+    const ids = (file: string, re: RegExp) =>
+      [...readFileSync(file, 'utf8').matchAll(re)].map((m) => m[1]);
+    const registered = [
+      ...ids(
+        'parts/compile/plugin/src/main.ts',
+        /addCommand\(\{\s*id: '([^']+)'/g,
+      ).map((id) => `obsidian-vault-compiler:${id}`),
+      ...ids(
+        'parts/book/src/plugin/main.ts',
+        /addCommand\(\{\s*id: '([^']+)'/g,
+      ).map((id) => `obsidian2typst:${id}`),
+      ...ids('parts/cards/src/plugin/commands.ts', /\bid: '([^']+)'/g).map(
+        (id) => `game-card-creator:${id}`,
+      ),
+    ];
+    expect(registered).toHaveLength(9);
+    const known = COMMANDS.map((c) => c.was);
+    for (const was of registered) expect(known, was).toContain(was);
+  });
   it.todo(
     'creature cards get the statblock from the Book part; answer equals fixture o2t-statblock-answer.json',
   );

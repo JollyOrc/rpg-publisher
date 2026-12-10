@@ -5,8 +5,9 @@
 import {STRINGS} from './strings';
 import {handleGoto, type GotoParams} from './warning-flow';
 
-/** US-006 AC-2b: the action of the links the warnings note writes. */
-export const GOTO_ACTION = 'obsidian2typst-goto';
+/** US-006 AC-2b: the action of the links the warnings note writes (RPG Publisher #2: `rpg-publisher-goto`; the old action is answered too). */
+export {GOTO_ACTION, GOTO_ACTIONS} from '../../../../src/core/merge/goto-link';
+import {GOTO_ACTIONS} from '../../../../src/core/merge/goto-link';
 
 /** A position in a note: `line` counts from 0, `ch` is the column. */
 interface Pos {
@@ -66,7 +67,8 @@ export async function openNoteAt(
 }
 
 /**
- * US-006 | AC-2b: registers the handler of `obsidian://obsidian2typst-goto`:
+ * US-006 | AC-2b: registers the handler of `obsidian://rpg-publisher-goto`
+ * and of the old `obsidian://obsidian2typst-goto` (RPG Publisher #2, D3):
  * `handleGoto` reads `file` and `line`, `openNoteAt` opens the note. The
  * handler gives the promise of the opening (none without a file).
  */
@@ -77,7 +79,9 @@ export function registerGoto(
   ) => void,
   deps: GotoDeps,
 ): void {
-  register(GOTO_ACTION, (params) =>
-    handleGoto(params, (file, line) => openNoteAt(deps, file, line)),
-  );
+  for (const action of GOTO_ACTIONS) {
+    register(action, (params) =>
+      handleGoto(params, (file, line) => openNoteAt(deps, file, line)),
+    );
+  }
 }

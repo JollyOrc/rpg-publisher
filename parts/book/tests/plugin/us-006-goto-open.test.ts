@@ -114,9 +114,11 @@ describe('US-006 AC-2b registerGoto', () => {
     return {actions, handler: handler!};
   }
 
-  it('registers the obsidian2typst-goto action, once', () => {
-    expect(GOTO_ACTION).toBe('obsidian2typst-goto');
-    expect(registered(fakeDeps([], null)).actions).toEqual([GOTO_ACTION]);
+  // RPG Publisher #2 (its US-001 AC-7, D3): the new action, and the old one
+  // for the warnings notes written before.
+  it('registers the rpg-publisher-goto and the old obsidian2typst-goto action, once each', () => {
+    expect(GOTO_ACTION).toBe('rpg-publisher-goto');
+    expect(registered(fakeDeps([], null)).actions).toEqual(['rpg-publisher-goto', 'obsidian2typst-goto']);
   });
 
   it('a link with file and line opens that note at that line', async () => {

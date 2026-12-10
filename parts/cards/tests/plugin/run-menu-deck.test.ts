@@ -76,15 +76,16 @@ describe('US-005 AC-9 (D7): the entries that stay as they were', () => {
 describe('US-008 AC-5 (D7): the menus add one item per entry', () => {
   /** A menu that records the items added and lets the test click them. */
   function menu() {
-    const items: {title: string; click: (() => void) | null}[] = [];
+    const items: {title: string; section: string; click: (() => void) | null}[] = [];
     return {
       items,
       menu: {
         addItem: (cb: (item: unknown) => void) => {
-          const rec = {title: '', click: null as (() => void) | null};
+          const rec = {title: '', section: '', click: null as (() => void) | null};
           const item = {
             setTitle: (t: string) => ((rec.title = t), item),
             setIcon: () => item,
+            setSection: (s: string) => ((rec.section = s), item),
             onClick: (f: () => void) => ((rec.click = f), item),
           };
           cb(item);
@@ -101,6 +102,8 @@ describe('US-008 AC-5 (D7): the menus add one item per entry', () => {
       'Create cards',
       'Create cards from this deck note',
     ]);
+    // RPG Publisher #2 (its US-001 AC-4): one section for its items.
+    expect(items.map((i) => i.section)).toEqual(['rpg-publisher', 'rpg-publisher']);
     expect(log).toEqual([]);
     items[0]!.click!();
     items[1]!.click!();

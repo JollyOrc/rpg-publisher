@@ -5,7 +5,7 @@ import {groupPresets} from '../../core/presets';
 import {statusLine, type StatusState} from '../../core/preview/status';
 
 /** The view type of the style panel. */
-export const VIEW_TYPE_STYLE_PANEL = 'obsidian2typst-style-panel';
+export const VIEW_TYPE_STYLE_PANEL = 'rpg-publisher-style-panel';
 
 /** The part of a workspace leaf that opening uses. */
 export interface PanelLeaf {

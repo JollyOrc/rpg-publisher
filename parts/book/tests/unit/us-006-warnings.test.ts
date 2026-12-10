@@ -149,9 +149,9 @@ describe('US-006 AC-2b the vault note', () => {
     expect(warningsNotePath(SOURCE, '/')).toBe(name);
   });
 
-  it('US-006 AC-2b: makes each source line an obsidian://obsidian2typst-goto?file=...&line=... link', () => {
+  it('US-006 AC-2b: makes each source line an obsidian://rpg-publisher-goto?file=...&line=... link', () => {
     expect(gotoLink(SOURCE, 412)).toBe(
-      'obsidian://obsidian2typst-goto?file=Sample%2Fcompiledtext.md&line=412',
+      'obsidian://rpg-publisher-goto?file=Sample%2Fcompiledtext.md&line=412',
     );
     expect(
       buildReport(
@@ -161,7 +161,7 @@ describe('US-006 AC-2b the vault note', () => {
         },
       ),
     ).toContain(
-      '| LINK_UNRESOLVED | No heading matches "\\[\\[Nowhere\\]\\]" | [412](obsidian://obsidian2typst-goto?file=Sample%2Fcompiledtext.md&line=412) |',
+      '| LINK_UNRESOLVED | No heading matches "\\[\\[Nowhere\\]\\]" | [412](obsidian://rpg-publisher-goto?file=Sample%2Fcompiledtext.md&line=412) |',
     );
   });
 
@@ -184,13 +184,13 @@ describe('US-006 AC-2b the vault note', () => {
       linkFile: null,
     });
     expect(text).toContain('| LINK_UNRESOLVED | x | 412 |');
-    expect(text).not.toContain('obsidian2typst-goto');
+    expect(text).not.toContain('rpg-publisher-goto');
   });
 
   it('US-006 AC-2b: shows - and no link for a warning without a line', () => {
     const text = buildReport([w('FONT_MISSING', 'x', 0)], {linkFile: SOURCE});
     expect(text).toContain('| FONT_MISSING | x | - |');
-    expect(text).not.toContain('obsidian2typst-goto');
+    expect(text).not.toContain('rpg-publisher-goto');
   });
 });
 

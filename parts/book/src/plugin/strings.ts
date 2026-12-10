@@ -210,6 +210,8 @@ export const STRINGS = {
     preview: 'Preview',
     // US-045 AC-6
     notePreset: 'Preset for this note…',
+    /** US-029 AC-10: the prefix in shared menus (RPG Publisher #2, its US-001 AC-4; was the Obsidian2Typst prefix). */
+    partPrefix: 'Book: ',
     withoutPreset: (title: string): string => `${title} (no preset)`,
     withInvalidPreset: (title: string, name: string): string =>
       `${title} (preset "${name}" is invalid)`,

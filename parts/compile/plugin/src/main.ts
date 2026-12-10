@@ -43,6 +43,7 @@ import {
   prepareMapFont,
   renderTextMapperBlock,
 } from './textmapper.ts';
+import {MENU_SECTION} from '../../../../src/core/merge/commands.ts';
 
 /**
  * US-0.3 | AC-OL-2: true in the desktop app, where Node's `require` exists.
@@ -99,6 +100,8 @@ export default class VaultCompilerPlugin extends Plugin {
             item
               .setTitle(STRINGS.menus.compileFromFile)
               .setIcon('document')
+              // RPG Publisher #2 (its US-001 AC-4): one section for its items.
+              .setSection(MENU_SECTION)
               .onClick(() => {
                 // US-7.2 | AC-3, US-7.4 AC-1: the dialog; the note is this run's starting file.
                 new CompileDialog(
@@ -114,6 +117,7 @@ export default class VaultCompilerPlugin extends Plugin {
             item
               .setTitle(STRINGS.menus.compileTarget)
               .setIcon('target')
+              .setSection(MENU_SECTION)
               .onClick(() =>
                 new CompileTargetDialog(this.app, this, file).open(),
               );

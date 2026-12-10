@@ -8,8 +8,8 @@ the full ones. Until the code tickets, the quick tests are **red by design**
 
 | Story | AC | Test | State |
 |---|---|---|---|
-| US-001 | AC-2, AC-3, AC-7, AC-9 | `tests/unit/us-001-shell.test.ts` (commands, ribbon, jump links, pause) | red until code |
-| US-001 | AC-4, AC-6, AC-8, AC-10 | `tests/integration/merge.test.ts` | todo (#1, #2, #4, #7) |
+| US-001 | AC-2, AC-3, AC-7, AC-9 | `tests/unit/us-001-shell.test.ts` (commands, ribbon, jump links, pause) | green (#2) |
+| US-001 | AC-4, AC-6, AC-8, AC-10 | `tests/integration/merge.test.ts` | AC-4 green (#2); rest todo (#4, #5, #7) |
 | US-002 | AC-1, AC-2, AC-5, AC-6 | `tests/integration/merge.test.ts` (+ the old suites) | todo (#1, #2, #4, #7) |
 | US-003 | AC-3, AC-4, AC-5 | `tests/unit/us-003-004-settings.test.ts` | red until code |
 | US-003 | AC-1, AC-2 | `tests/integration/merge.test.ts` | todo |
@@ -61,3 +61,15 @@ because their local inputs (O2T's own `docs/state`, its private-word list)
 are git-ignored and not copied. Counts: VC 644 + 1221, O2T 3277 (1 baseline
 failure, 1 todo, 5 skipped) + 783, GCC 1311 + 189 — 7,425 tests.
 `tests/integration/merge.test.ts`: the VC contract fixture hash, green.
+
+## #2 (2026-12-10): the shell
+
+`tests/unit/us-001-shell.test.ts` green (22; G2 test corrected: an invalid
+`line` opens line 1, Obsidian2Typst's contract — SCAR-027).
+`merge.test.ts`: every menu item of every part in the `rpg-publisher`
+section, and every command a part registers has a `COMMANDS` entry (9);
+both proven red by a planted mutant. The parts' own tests were moved to the
+new names (jump-link action, view types, `Book: ` prefix from the string
+table, menu sections recorded by the Cards fakes). Old suites unchanged in
+count: VC 644 + 1221, O2T 3270 (+1 baseline failure, 5 skipped, 1 todo) +
+783, GCC 1311 + 189.

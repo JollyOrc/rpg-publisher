@@ -8,6 +8,7 @@ import {
   strictNotice,
   warningsNotePath,
 } from '../core/report';
+import {GOTO_ACTION, parseGoto} from '../../../../src/core/merge/goto-link';
 
 /** The settings of US-006 (the screen that edits them is US-008). */
 export interface WarningSettings {
@@ -108,18 +109,13 @@ export interface GotoTarget {
   line: number;
 }
 
-/** The parameters of `obsidian://obsidian2typst-goto`. */
+/** The parameters of `obsidian://rpg-publisher-goto` (and the old `obsidian2typst-goto`). */
 export type GotoParams = Readonly<Record<string, string | undefined>>;
 
 /** US-006 AC-2b: file and line of a link; null without a file; line 1 if invalid. */
 export function gotoTarget(params: GotoParams): GotoTarget | null {
-  const file = params['file'];
-  if (file === undefined || file === '') return null;
-  const line = params['line'];
-  return {
-    file,
-    line: line !== undefined && /^[1-9]\d*$/.test(line) ? Number(line) : 1,
-  };
+  // RPG Publisher #2: the one reader of the link (its US-001 AC-7), same rules.
+  return parseGoto(GOTO_ACTION, params);
 }
 
 /**

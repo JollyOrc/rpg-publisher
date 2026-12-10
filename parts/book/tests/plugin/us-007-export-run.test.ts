@@ -216,7 +216,7 @@ describe('US-007 AC-1: what an export writes', () => {
       'LINK_UNRESOLVED',
     );
     expect(host.vault.get('Rules export warnings.md')).toContain(
-      'obsidian://obsidian2typst-goto',
+      'obsidian://rpg-publisher-goto',
     );
     expect(host.notices).toEqual([
       '✅ Exported Rules.pdf to /out/run1, 2 warnings (see export-warnings.md)',

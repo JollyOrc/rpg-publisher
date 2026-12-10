@@ -25,6 +25,7 @@ import {
   menuItemTitle,
   noteMenuEntries,
   presetEditEntries,
+  presetMenuEntries,
   ribbonMenuEntries,
   type MenuEntry,
 } from './menus';
@@ -77,6 +78,7 @@ import {
   createExportProgress,
   type ProgressState,
 } from '../core/export-progress';
+import {MENU_SECTION} from '../../../../src/core/merge/commands';
 import {ExportProgressView, VIEW_TYPE_EXPORT_PROGRESS} from './progress/view';
 import {debugInfo} from './debug-info';
 import {pickNotePreset} from './note-preset-chooser';
@@ -472,13 +474,13 @@ export default class Obsidian2TypstPlugin extends Plugin {
             {path: file.path, folder},
             this.pluginSettings.data.presetsFolder,
           ),
-          'obsidian2typst',
+          MENU_SECTION,
         );
         if (folder) return;
         this.showEntries(
           menu,
           imageFileEntries(this.actions, file.path, this.activeView()),
-          'obsidian2typst',
+          MENU_SECTION,
         );
       }),
     );
@@ -504,7 +506,7 @@ export default class Obsidian2TypstPlugin extends Plugin {
             {path: file.path, folder: false},
             this.pluginSettings.data.presetsFolder,
           ),
-          'obsidian2typst',
+          MENU_SECTION,
         );
         // US-022 AC-1, AC-3, AC-9, AC-11: the line of the cursor, from what
         // is in memory now (no file is read: the menu is built synchronously).
@@ -522,8 +524,22 @@ export default class Obsidian2TypstPlugin extends Plugin {
         this.showEntries(
           menu,
           presetEditEntries(actions, context, view),
-          'obsidian2typst',
+          MENU_SECTION,
         );
+      }),
+    );
+  }
+
+  /**
+   * RPG Publisher #2 (its US-001 AC-3): the book presets for the one ribbon
+   * menu, read when the menu opens (SCAR-016), drawn into `menu`.
+   */
+  showPresetEntries(menu: Menu): void {
+    this.showEntries(
+      menu,
+      presetMenuEntries(this.actions, {
+        names: this.presets.entries(),
+        stored: this.pluginSettings.data.activePreset,
       }),
     );
   }
