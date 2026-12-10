@@ -15,13 +15,13 @@ the full ones. Until the code tickets, the quick tests are **red by design**
 | US-003 | AC-1, AC-2 | `tests/integration/merge.test.ts` | green (#3) |
 | US-004 | AC-4 | `tests/unit/us-003-004-settings.test.ts` | green (#3) |
 | US-004 | AC-2, AC-3 | `tests/integration/merge.test.ts` (source checks; the look and the scroll: M1) | green (#3) |
-| US-005 | D6, AC-1, AC-2 (refusals, defaults) | `tests/unit/us-005-game-note.test.ts` | red until code |
-| US-005 | AC-2 (path tables) | `tests/unit/us-005-paths.test.ts` | red until code |
+| US-005 | D6, AC-1, AC-2 (refusals, defaults) | `tests/unit/us-005-game-note.test.ts` | green (#5) |
+| US-005 | AC-2 (path tables) | `tests/unit/us-005-paths.test.ts` | green (#5) |
 | US-005 | AC-3, AC-4 | integration (publish ticket) | #6 |
 | US-006 | AC-2 (names, templates) | `tests/unit/us-006-names.test.ts` | green (#3, written early for the Publish section) |
-| US-006 | AC-1, AC-2, AC-7 (plan, clashes) | `tests/unit/us-006-plan.test.ts` | red until code |
-| US-006 | step 2, AC-4, AC-5, AC-7, AC-8, AC-11 | `tests/unit/us-006-run.test.ts` (fake parts) | red until code |
-| US-006 | AC-6, step 3 | `tests/unit/us-006-zip-index.test.ts` (`unzip -l/-p/-t`) | red until code |
+| US-006 | AC-1, AC-2, AC-7 (plan, clashes) | `tests/unit/us-006-plan.test.ts` | green (#5) |
+| US-006 | step 2, AC-4, AC-5, AC-7, AC-8, AC-11 | `tests/unit/us-006-run.test.ts` (fake parts) | green (#5) |
+| US-006 | AC-6, step 3 | `tests/unit/us-006-zip-index.test.ts` (`unzip -l/-p/-t`) | green (#5) |
 | US-006 | AC-6, AC-9, AC-10, AC-11, step 3 | `tests/integration/publish.test.ts` | todo (#6) |
 
 Counts: 189 quick tests in 8 files; 26 full tests as todos.
@@ -107,3 +107,28 @@ one first hung: a failing compare of megabyte buffers; fonts are now compared
 by checksum). Old suites unchanged: VC 644 + 1221, O2T 3270 (+1 baseline) +
 783, GCC 1312 + 189.
 
+## #5 (2026-12-10): the publish core
+
+`npm test` all green for the first time: **193 passed in 8 files** (the 189
+of G2 plus the tests added with #2 and #3). The whole tree type-checks
+(`npm run typecheck`, SCAR-044): the root config now reads the parts'
+declaration files and allows `.ts` imports as `tsconfig.build.json` does;
+`build/build-plugin.d.mts` types the build for the tests; `DEFAULT_TEMPLATES`
+is typed as `Templates`, not as its literal values. Modules in
+`src/core/publish/`: `paths`, `game-note`, `plan`, `run`, `zip`,
+`index-wait`; `names` gained `cleanName` (its four transforms in its header,
+SCAR-001), now also used for each filled value.
+
+Mutation check of the real modules: 31 planted bugs, one at a time, each
+restored and checked by hash — path normalising, inside check, `~`, config
+folder, Windows separator, version as a number, deck and folder, the vault
+flag, CRLF, preset check, clash case, sheet-name clash, reserved report
+name, extra already in the folder, the "same preset" hint, cleaning, zip on
+failure, vault copies on cancel, compile without books, the index result
+ignored, an extra copied onto itself, cancel, the confirm switch, an own
+extra listed as replaced, a sheet when there is none, the size unit, zip
+order, zip date, zip host, index size, index timeout: **all caught**. One
+mutant (a timeout pushed below zero) made the fake clock run backwards and
+hung its run; it was replaced by a timeout 600 ms too late, which is caught.
+Found by the tests before the check: the zip's central directory size was
+counted 12 bytes too long (`unzip` complained; fixed).

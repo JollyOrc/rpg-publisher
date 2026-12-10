@@ -8,7 +8,15 @@
     "noImplicitOverride": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "isolatedModules": true
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true
   },
-  "include": ["src/core/**/*.ts", "tests/**/*.ts", "vitest.config.ts"]
+  "include": [
+    "src/core/**/*.ts",
+    "tests/**/*.ts",
+    "vitest.config.ts",
+    "parts/book/src/embedded.d.ts",
+    "parts/cards/src/embedded.d.ts",
+    "parts/book/src/core/parse/plugins.d.ts"
+  ]
 }

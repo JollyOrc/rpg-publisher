@@ -4,15 +4,16 @@
 // Publish section of the settings tab checks and shows the templates); the
 // rest of the publish core comes with #5.
 
-export const DEFAULT_TEMPLATES = {
+export type TemplateKey =
+  'releaseBookName' | 'releaseCardsName' | 'vaultBookName' | 'vaultCardsName';
+export type Templates = Record<TemplateKey, string>;
+
+export const DEFAULT_TEMPLATES: Readonly<Templates> = {
   releaseBookName: '<title> <version> - <preset>',
   releaseCardsName: '<title> <version> - <deck> cards',
   vaultBookName: '<title> - <preset>',
   vaultCardsName: '<deck> cards',
-} as const;
-
-export type TemplateKey = keyof typeof DEFAULT_TEMPLATES;
-export type Templates = Record<TemplateKey, string>;
+};
 export type TemplateKind = 'book' | 'cards';
 
 /** Which kind of file each template names. */
@@ -46,6 +47,14 @@ const tidy = (text: string): string =>
   text.replace(/\s+/g, ' ').trim().replace(/^\.+/, '').trim();
 
 /**
+ * US-006 | AC-1: one value (a title, a version, a preset or deck name) made
+ * safe for a file or folder name (SCAR-001), by four transforms in this
+ * order: removes `/\:*?"<>|`; turns runs of white space into one space;
+ * trims both ends; removes leading dots (and trims again).
+ */
+export const cleanName = (text: string): string => tidy(clean(text));
+
+/**
  * US-006 | AC-2: the file name from `template` and `values`, with `.pdf`.
  * Filled values are cleaned before they are put in, so a value is never read
  * as a placeholder (SCAR-009); the joined name is tidied as a whole (SCAR-010).
@@ -58,7 +67,7 @@ export function fillTemplate(template: string, values: NameValues): string {
       const value = (values as unknown as Record<string, string | undefined>)[
         piece
       ];
-      return clean(value ?? '');
+      return cleanName(value ?? '');
     })
     .join('');
   return `${tidy(filled)}.pdf`;

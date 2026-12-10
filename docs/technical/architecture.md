@@ -107,6 +107,18 @@ answers; mapping one onto the other would change one part's behaviour
 (AC-3/AC-4). Routing by worker keeps both exactly, and the compiler, its
 WASM and the fonts are still one.
 
+## Publish core (#5)
+
+`src/core/publish/` decides a release without touching anything:
+`game-note.ts` reads the game note's text (YAML through `yaml`; a number
+`version` refused) and checks every field, `paths.ts` the two folders (as
+segments: normalised, then "inside" by whole segments, case ignored on macOS
+and Windows), `plan.ts` names every file and refuses clashes,
+`run.ts` runs a plan over injected `Parts` and `Disk` and alone writes the
+report (SCAR-038), `zip.ts` writes a stored, fixed-date, UTF-8, Unix-marked
+zip, `index-wait.ts` waits for Obsidian's index. The wiring to the real
+parts, the disk and the menus is #6.
+
 ## Build
 
 `npm run build`: type check of the shell, then `esbuild.config.mjs` →
