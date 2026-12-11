@@ -128,3 +128,39 @@ describe('US-009 (SCAR-017): the scheme codes have no second copy', () => {
     expect(hits).toEqual([]);
   });
 });
+
+// RPG Publisher US-008 AC-6 (owner's decision 8, 2026-12-11, at #23 G4):
+// given-up named blocks warn as Instincts and Skills do; Signs still do not.
+describe('RPG Publisher US-008 AC-6: given-up named blocks are reported', () => {
+  it('US-008 AC-6: dropped Blocks, Signs, Instincts, Skills → part-dropped for Blocks, Instincts, Skills, in that order', () => {
+    const creature = {
+      ...card('creatures/Fen Witch.md'),
+      kind: 'creature',
+    } as unknown as Parameters<typeof fitWarnings>[1][number];
+    const facts = [
+      {
+        i: 0,
+        size: 7,
+        fits: true,
+        dropped: ['Blocks', 'Signs', 'Instincts', 'Skills'],
+      },
+    ];
+    expect(fitWarnings(facts, [creature])).toEqual([
+      {
+        code: 'CREATURE_PART_DROPPED',
+        path: 'creatures/Fen Witch.md',
+        detail: 'Blocks',
+      },
+      {
+        code: 'CREATURE_PART_DROPPED',
+        path: 'creatures/Fen Witch.md',
+        detail: 'Instincts',
+      },
+      {
+        code: 'CREATURE_PART_DROPPED',
+        path: 'creatures/Fen Witch.md',
+        detail: 'Skills',
+      },
+    ]);
+  });
+});

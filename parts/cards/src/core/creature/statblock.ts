@@ -59,7 +59,7 @@ export function parseAnswer(raw: unknown): StatblockAnswer {
   });
   if (!isObject(raw)) return refused(MALFORMED);
   if (raw.ok === true) {
-    const {prelude, data, files, credit, warnings} = raw;
+    const {prelude, data, files, credit, warnings, blocks} = raw;
     if (
       typeof prelude !== 'string' ||
       typeof data !== 'string' ||
@@ -67,7 +67,12 @@ export function parseAnswer(raw: unknown): StatblockAnswer {
       !files.every(isFile) ||
       !(credit === null || typeof credit === 'string') ||
       !Array.isArray(warnings) ||
-      !warnings.every(isWarning)
+      !warnings.every(isWarning) ||
+      // RPG Publisher US-008 AC-6: optional, a list of texts when given.
+      !(
+        blocks === undefined ||
+        (Array.isArray(blocks) && blocks.every((b) => typeof b === 'string'))
+      )
     ) {
       return refused(MALFORMED);
     }
@@ -78,6 +83,7 @@ export function parseAnswer(raw: unknown): StatblockAnswer {
       files: files.map((f) => ({path: f.path, bytes: f.bytes})),
       credit,
       warnings: warnings.map((w) => ({code: w.code, message: w.message})),
+      ...(blocks === undefined ? {} : {blocks: [...blocks]}),
     };
   }
   if (

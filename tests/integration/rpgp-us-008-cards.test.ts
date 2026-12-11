@@ -8,7 +8,8 @@
 // values come from the story. Cards' Typst helper reads the fonts relative to
 // the working folder, so the folder is `parts/cards` while the file runs.
 // Source of truth: docs/user-stories/US-008-statblock-layouts.md (repo root).
-// Red until the US-008 code tickets (G2, 2026-12-11).
+// Red until the US-008 code tickets (G2, 2026-12-11). Corrected at #23
+// (G4): the band is looked for without its space, as the text it is found in.
 import {join} from 'node:path';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {parse} from 'yaml';
@@ -115,7 +116,7 @@ describe('US-008 AC-6: the card draws the same parts in the same order', () => {
       expect(m.diagnostics).toEqual([]);
       const text = tight(m.textOf(0));
       const at = [
-        'Fen Witch',
+        tight('Fen Witch'),
         MARK.attributes,
         MARK.abilities,
         MARK.defence,
@@ -140,7 +141,7 @@ describe('US-008 AC-6: the card draws the same parts in the same order', () => {
       expect(m.diagnostics).toEqual([]);
       const text = tight(m.textOf(0));
       const at = [
-        'Fen Witch',
+        tight('Fen Witch'),
         MARK.abilities,
         // the boxes row has the label HP alone: the first HP after the table
         text.indexOf('HP', text.indexOf('CHA')),

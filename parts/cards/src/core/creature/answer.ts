@@ -10,6 +10,12 @@ export interface StatblockOk {
   files: {path: string; bytes: Uint8Array}[];
   credit: string | null;
   warnings: {code: string; message: string}[];
+  /**
+   * RPG Publisher US-008 AC-6: the keys of the named blocks the statblock
+   * draws (Book adds it only for a preset with US-008's keys); a card gives
+   * them up first, all together, as `Blocks`.
+   */
+  blocks?: string[];
 }
 
 /** US-004 AC-3: the answer for a note that has none (`no-settings`, `no-statblock`). */

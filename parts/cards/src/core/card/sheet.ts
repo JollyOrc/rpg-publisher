@@ -503,7 +503,10 @@ function creatureBuildCode(
       equal
         ? `  let sizes = d0.look.sizes.pairs().map(p => (p.at(0), if p.at(0) == "band" { ${EQUAL_CREATURE_T} } else { p.at(1) * f })).to-dict()`
         : '  let sizes = d0.look.sizes.pairs().map(p => (p.at(0), p.at(1) * f)).to-dict()',
-      '  let d = (..d0, look: (..d0.look, sizes: sizes), skills: if drop.contains("Skills") { none } else { d0.skills })',
+      // RPG Publisher US-008 AC-6: given up, the named blocks are none.
+      (card.statblock?.blocks?.length ?? 0) > 0
+        ? '  let d = (..d0, look: (..d0.look, sizes: sizes), skills: if drop.contains("Skills") { none } else { d0.skills }, blocks: if drop.contains("Blocks") { () } else { d0.blocks })'
+        : '  let d = (..d0, look: (..d0.look, sizes: sizes), skills: if drop.contains("Skills") { none } else { d0.skills })',
       '  o2t-sb-box(d)',
       `  v(${GAP_PT}pt)`,
     );
@@ -546,6 +549,9 @@ function creatureBuildCode(
  */
 function creaturePartsCode(card: CreatureCard, i: number): string {
   const lines = ['{', '  let p = ()'];
+  // RPG Publisher US-008 AC-6 (owner, 2026-12-11): the named blocks go first,
+  // all together, before Signs.
+  if ((card.statblock?.blocks?.length ?? 0) > 0) lines.push('  p.push("Blocks")');
   if (card.signs.length > 0) lines.push('  p.push("Signs")');
   if (card.instincts.length > 0) lines.push('  p.push("Instincts")');
   if (card.statblock !== null) {

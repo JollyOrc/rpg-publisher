@@ -54,6 +54,12 @@ export type StatblockTypstAnswer =
       files: TypstFile[];
       credit: string | null;
       warnings: TypstWarning[];
+      /**
+       * RPG Publisher US-008 AC-6: the keys of the named blocks the data
+       * draws, so a card can give them up first; only with US-008's keys
+       * (an older preset's answer is unchanged).
+       */
+      blocks?: string[];
     }
   | {ok: false; reason: 'no-settings' | 'no-statblock'; message: string};
 
@@ -182,6 +188,9 @@ export function createStatblockTypstApi(deps: TypstApiDeps): StatblockTypstApi {
         files: used.files,
         credit: credit === undefined || credit === '' ? null : credit,
         warnings,
+        ...(statblockExtended(entries)
+          ? {blocks: model.blocks.map((b) => b.key)}
+          : {}),
       };
     }
   };

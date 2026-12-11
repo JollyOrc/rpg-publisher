@@ -181,7 +181,9 @@ is not drawn. Items keep Markdown emphasis as skills items do today.
 A creature card draws the same parts in the same order, its sizes scaled as
 today (s / 7). When the card is too full, the named blocks are given up
 first, all together, before Signs (owner, 2026-12-11); then Signs,
-Instincts, the skills line, as now. A table row on a card fits its 7.5 mm
+Instincts, the skills line, as now. Given-up blocks give
+`CREATURE_PART_DROPPED` with the detail `Blocks`, as Instincts and the
+skills line do (owner, 2026-12-11, at #23). A table row on a card fits its 7.5 mm
 columns by AC-3's rule. The card answer's shape (fixture
 `o2t-statblock-answer.json`) stays valid: new fields are added, none
 removed or renamed.
@@ -285,6 +287,9 @@ with gaps). Generic labels only; no product's names, colours or trade dress.
    order.
 7. On a creature card that is too full, the named blocks are given up
    first, before Signs.
+8. (2026-12-11, at #23) Given-up named blocks warn as Instincts and Skills do
+   (`CREATURE_PART_DROPPED`, detail `Blocks`); the cards' report of
+   `STATBLOCK_VALUE_TOO_WIDE` (AC-3, "Book and cards") is built in #24.
 
 ## Manual check (at G4)
 

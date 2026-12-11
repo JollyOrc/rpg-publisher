@@ -193,3 +193,20 @@ describe('US-004 AC-3, AC-12a: the other warnings and the files of several answe
     if (!r.ok) expect(r.message).toMatch(/malformed/);
   });
 });
+
+// RPG Publisher US-008 AC-6 (#23, added at G4): the answer may name its named
+// blocks; the reader keeps the list (a card gives them up first) and refuses a
+// list that is not texts. An answer without it is taken as before.
+describe('RPG Publisher US-008 AC-6: the named blocks of an answer', () => {
+  it('US-008 AC-6: a list of block keys is kept', () => {
+    const r = parseAnswer({...FEN_HARE_ANSWER, blocks: ['spells']});
+    expect(r).toEqual({...FEN_HARE_ANSWER, blocks: ['spells']});
+  });
+  it('US-008 AC-6: blocks that are not a list of texts make the answer not understood', () => {
+    expect(parseAnswer({...FEN_HARE_ANSWER, blocks: 'spells'}).ok).toBe(false);
+    expect(parseAnswer({...FEN_HARE_ANSWER, blocks: [3]}).ok).toBe(false);
+  });
+  it('US-008 AC-7: an answer without blocks has no blocks field', () => {
+    expect('blocks' in parseAnswer(FEN_HARE_ANSWER)).toBe(false);
+  });
+});

@@ -41,7 +41,8 @@ function asFact(value: unknown): FitFact | null {
  * US-004 AC-5: the parts whose loss is warned of. The Signs section is the
  * lowest priority by design and gives no warning.
  */
-const WARNED_PARTS: readonly string[] = ['Instincts', 'Skills'];
+// RPG Publisher US-008 AC-6 (owner, 2026-12-11): given-up named blocks warn too.
+const WARNED_PARTS: readonly string[] = ['Blocks', 'Instincts', 'Skills'];
 
 /**
  * US-002 AC-6, AC-8, US-004 AC-5: the warnings for `cards`, in card order.
@@ -49,8 +50,8 @@ const WARNED_PARTS: readonly string[] = ['Instincts', 'Skills'];
  * A card whose fact says it does not fit gets the overflow warning with the
  * size in pt; a card without a valid fact gets the fit-unknown warning, because
  * the fit is never assumed. A creature card's fact must also name the parts
- * given up (`dropped`, else fit-unknown); each given-up Instincts section or
- * Skills line gives the part-dropped warning (detail: the part), in the order
+ * given up (`dropped`, else fit-unknown); each given-up Instincts section,
+ * Skills line or named blocks (`Blocks`, RPG Publisher US-008 AC-6) gives the part-dropped warning (detail: the part), in the order
  * given up, before the overflow warning. The codes carry the card's kind (a
  * card without a kind is a skill card, `cardCode`). The first valid fact of a
  * card counts.

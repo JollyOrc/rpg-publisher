@@ -231,7 +231,8 @@ classes, the pinned messages).
 | AC-1–5, 9, 10 (PDF) | `parts/book/tests/integration/rpgp-us-008-statblock-pdf.test.ts` (19) | green (#21, 7 mutants caught; AC-10's parts list corrected: the Fen Witch's `skills` is drawn) |
 | AC-3, 9 (report wiring) | `parts/book/tests/plugin/rpgp-us-008-statblock-report.test.ts` (4; export report, worker query, marker only in the extended helper) | green (#21, added at G4) |
 | AC-11 (item 32) | `parts/book/tests/integration/rpgp-us-008-manual-example.test.ts` (10) | 9 red, 1 green |
-| AC-6 (item 27) | `tests/integration/rpgp-us-008-cards.test.ts` (5; Book's real answer on Cards' sheet) | 5 red |
+| AC-6 (item 27) | `tests/integration/rpgp-us-008-cards.test.ts` (5; Book's real answer on Cards' sheet) | green (#23, 4 mutants caught; two lookups of the band corrected to the spaceless text they search) |
+| AC-6, AC-7 (answer reader) | `parts/cards/tests/unit/creature-statblock.test.ts` (3 added at #23 G4: `blocks` kept, a bad list refused, absent without it) | green (#23) |
 
 Totals: 107 tests, 93 red, 14 green. Each green one holds today for its own
 reason: the old behaviour the story keeps (`Skills:` without a label, a
