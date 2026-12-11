@@ -1,6 +1,6 @@
 # US-004 — One settings tab in four parts
 
-**Status:** Ready (G1 2026-12-10)
+**Status:** Done (release 1.0.0, 2026-12-11; G1 2026-12-10)
 
 **As** the author **I want** one settings tab **so that** I find every
 setting in one place, in the same groups I know.

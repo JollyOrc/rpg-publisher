@@ -1,6 +1,6 @@
 # US-001 — One plugin: everything the three plugins did, under one name
 
-**Status:** Ready (G1 2026-12-10) — D1–D5 decided by the owner 2026-12-10
+**Status:** Done (release 1.0.0, 2026-12-11; G1 2026-12-10) — D1–D5 decided by the owner 2026-12-10
 
 **As** the author of a game **I want** one plugin that does what the Vault
 Compiler, Obsidian2Typst and Game Card Creator did **so that** I install,

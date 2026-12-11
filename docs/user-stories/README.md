@@ -10,13 +10,13 @@ plugin does exactly what the three did), then US-005 → US-006 (Publish Game).
 
 | Story | Title | Status |
 |---|---|---|
-| US-001 | One plugin: everything the three plugins did, under one name | Ready (G1 2026-12-10) |
-| US-002 | One Typst compiler for books, previews and cards | Ready (G1 2026-12-10) |
-| US-003 | Settings carried over from the three plugins | Ready (G1 2026-12-10) |
-| US-004 | One settings tab in four parts | Ready (G1 2026-12-10) |
-| US-005 | The game note: what a release contains | Ready (G1 2026-12-10) |
-| US-006 | Publish Game: one run from the vault to a release folder | Ready (G1 2026-12-10) |
-| US-007 | Ready for the community directory | Ready (G1 2026-12-11) |
+| US-001 | One plugin: everything the three plugins did, under one name | Done (1.0.0, 2026-12-11) |
+| US-002 | One Typst compiler for books, previews and cards | Done (1.0.0, 2026-12-11) |
+| US-003 | Settings carried over from the three plugins | Done (1.0.0, 2026-12-11) |
+| US-004 | One settings tab in four parts | Done (1.0.0, 2026-12-11) |
+| US-005 | The game note: what a release contains | Done (1.0.0, 2026-12-11) |
+| US-006 | Publish Game: one run from the vault to a release folder | Done (1.0.0, 2026-12-11) |
+| US-007 | Ready for the community directory | Done (1.0.0, 2026-12-11) |
 
 ## Terms (used in every story)
 

@@ -1,6 +1,6 @@
 # US-002 — One Typst compiler for books, previews and cards
 
-**Status:** Ready (G1 2026-12-10)
+**Status:** Done (release 1.0.0, 2026-12-11; G1 2026-12-10)
 
 **As** the author **I want** the plugin to carry one Typst compiler **so
 that** it is half the size of the two old plugins together and a fix to the

@@ -1,6 +1,6 @@
 # US-006 — Publish Game: one run from the vault to a release folder
 
-**Status:** Ready (G1 2026-12-10) — D7–D11 decided 2026-12-10 (D7 and D8 with the owner's changes)
+**Status:** Done (release 1.0.0, 2026-12-11; G1 2026-12-10) — D7–D11 decided 2026-12-10 (D7 and D8 with the owner's changes)
 
 **As** the author **I want** one command that makes every file of a release
 from my game note **so that** a release is complete, named the same way

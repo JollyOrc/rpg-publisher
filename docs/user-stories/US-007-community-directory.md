@@ -1,6 +1,6 @@
 # US-007 — Ready for the community directory
 
-**Status:** Ready (G1 2026-12-11) — the three open points decided by the owner 2026-12-11
+**Status:** Done (release 1.0.0, 2026-12-11; G1 2026-12-11) — the three open points decided by the owner 2026-12-11
 
 **As** the author **I want** RPG Publisher to meet Obsidian's plugin
 guidelines and its automatic review **so that** it can be listed in the

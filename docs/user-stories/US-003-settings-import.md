@@ -1,6 +1,6 @@
 # US-003 — Settings carried over from the three plugins
 
-**Status:** Ready (G1 2026-12-10) — D5 decided 2026-12-10
+**Status:** Done (release 1.0.0, 2026-12-11; G1 2026-12-10) — D5 decided 2026-12-10
 
 **As** the author **I want** my settings from the three old plugins to be
 there when RPG Publisher first starts **so that** nothing needs setting up

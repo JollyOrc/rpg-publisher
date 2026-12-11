@@ -1,6 +1,6 @@
 # US-005 — The game note: what a release contains
 
-**Status:** Ready (G1 2026-12-10) — D6, D7, D9, D10 decided 2026-12-10
+**Status:** Done (release 1.0.0, 2026-12-11; G1 2026-12-10) — D6, D7, D9, D10 decided 2026-12-10
 
 **As** the author **I want** to describe a release once, in a note, **so
 that** Publish Game (US-006) produces the same set of files every time and I
