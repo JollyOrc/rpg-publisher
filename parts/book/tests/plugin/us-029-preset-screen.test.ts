@@ -3,6 +3,7 @@
 // SCAR-014: Close has the focus, Delete asks first), a rename that the
 // pop-up follows (decision 6) and a delete that closes it. Source of truth:
 // docs/user-stories/US-029-settings-screen-and-menu-marking.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {createPresetStore} from '../../src/plugin/presets/store';
 import {
@@ -14,7 +15,7 @@ import {FakeVault} from '../support/fake-vault';
 
 vi.mock('obsidian', async () => await import('../support/fake-obsidian'));
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const fm = (...lines: string[]): string =>
   ['---', 'schemaVersion: 1', ...lines, '---', ''].join('\n');
 

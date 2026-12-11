@@ -20,6 +20,7 @@ import {memoryStore} from '../support/memory-store';
 const deps = (store: ReturnType<typeof memoryStore>) => ({
   store,
   vaultRoot: () => '/v',
+  configDir: () => '.obsidian',
 });
 const def = (id: string) => {
   const d = FIELDS.find((f) => f.id === id);

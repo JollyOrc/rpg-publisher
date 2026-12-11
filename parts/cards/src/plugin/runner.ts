@@ -31,6 +31,8 @@ export interface RunnerDeps {
   settings(): Promise<CardsSettings> | CardsSettings;
   /** The vault's own folder on disk (never an output folder). */
   vaultRoot(): string;
+  /** The vault's config folder (`Vault#configDir`). */
+  configDir(): string;
   /** The text of a note; rejects when it cannot be read. */
   readNote(path: string): Promise<string>;
   /** Obsidian's lookup of a link target from a note. */
@@ -146,7 +148,7 @@ export function createCardsRunner(deps: RunnerDeps): PublishingCardsRunner {
   const refuse = (
     text: string,
     section: SectionId,
-    say: (text: string) => void = deps.notice,
+    say: (text: string) => void = (t) => deps.notice(t),
   ): PublishCardsOutcome => {
     say(
       deps.settingsFile
@@ -171,7 +173,7 @@ export function createCardsRunner(deps: RunnerDeps): PublishingCardsRunner {
     plan: () => Promise<Plan>,
     publish?: Publish,
   ): Promise<PublishCardsOutcome> {
-    const say = publish?.say ?? deps.notice;
+    const say = publish?.say ?? ((t: string) => deps.notice(t));
     const fail = (text: string): PublishCardsOutcome => {
       say(text);
       return {ok: false, reason: text};
@@ -184,17 +186,23 @@ export function createCardsRunner(deps: RunnerDeps): PublishingCardsRunner {
         publish === undefined
           ? saved
           : {...saved, outputFolder: publish.outputFolder};
-      const issues = checkCardsSettings(settings, deps.vaultRoot());
+      const issues = checkCardsSettings(
+        settings,
+        deps.vaultRoot(),
+        deps.configDir(),
+      );
       if (issues.length > 0) {
         return refuse(
           RUN.cannot(issues.join('; ')),
-          firstProblemSection(settings, deps.vaultRoot()) ?? 'output',
+          firstProblemSection(settings, deps.vaultRoot(), deps.configDir()) ??
+            'output',
           say,
         );
       }
       const checked = checkOutputFolder(
         settings.outputFolder,
         deps.vaultRoot(),
+        deps.configDir(),
       );
       if (!checked.ok) {
         return refuse(RUN.cannot(checked.message), 'output', say);

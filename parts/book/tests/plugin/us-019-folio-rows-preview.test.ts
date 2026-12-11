@@ -5,6 +5,7 @@
 // (SCAR-016: draw, change, use), and a preset edit reaches the next preview
 // request. Source of truth:
 // docs/user-stories/US-019-folios-and-running-headers.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {describe, expect, it, vi} from 'vitest';
 import {validateFields} from '../../src/core/presets';
 import {type PrepareDeps} from '../../src/plugin/prepare-note';
@@ -73,7 +74,7 @@ describe('US-019 AC-2 the Defaults rows', () => {
   });
 });
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const PRESET = `${FOLDER}/Book.md`;
 const NOTE = 'Sample/Rules.md';
 const SOURCE = '# Rules\n\n## Tessera\n\nText.\n';

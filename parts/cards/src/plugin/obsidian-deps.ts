@@ -18,6 +18,8 @@ export interface AppLike {
     getAbstractFileByPath(path: string): {path: string} | null;
     /** Obsidian's `DataAdapter`; only a desktop one has `getBasePath`. */
     adapter: object;
+    /** `Vault#configDir`. */
+    configDir: string;
   };
   metadataCache: {
     getFirstLinkpathDest(linkpath: string, sourcePath: string): FileLike | null;
@@ -34,6 +36,8 @@ export interface VaultAccess {
   notesNamed(name: string): string[];
   notesBelow(folder: string): string[];
   vaultRoot(): string;
+  /** `Vault#configDir`, the vault's config folder. */
+  configDir(): string;
 }
 
 const isFile = (entry: object): entry is FileLike => 'extension' in entry;
@@ -83,6 +87,9 @@ export function vaultAccess(app: AppLike): VaultAccess {
       };
       walk(root.children);
       return out;
+    },
+    configDir() {
+      return app.vault.configDir;
     },
     vaultRoot() {
       const adapter = app.vault.adapter as {getBasePath?: () => string};

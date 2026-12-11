@@ -26,8 +26,14 @@
   opacity: 0.4;
 }
 
+.o2t-preview-canvas {
+  width: 100%;
+  aspect-ratio: var(--rpg-publisher-page-ratio);
+}
+
 .o2t-panel .o2t-preview-page {
   width: 100%;
+  aspect-ratio: var(--rpg-publisher-page-ratio);
   margin-bottom: 8px;
   background: #ffffff;
   box-shadow: 0 0 0 1px var(--background-modifier-border);

@@ -11,6 +11,7 @@ import {
 } from '@myriaddreamin/typst.ts/dist/esm/compiler.mjs';
 import {TypstSnippet} from '@myriaddreamin/typst.ts/dist/esm/contrib/snippet.mjs';
 import {loadFonts} from '@myriaddreamin/typst.ts/dist/esm/options.init.mjs';
+import type {WebAssemblyModuleRef} from '@myriaddreamin/typst.ts/dist/esm/wasm.mjs';
 import {FIT_LABEL} from '../../core/skill/fit';
 import {decodeWasm} from './wasm-codec';
 
@@ -84,6 +85,15 @@ function sourceOfRange(range: string, source: string): string {
 const text = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
+
+/**
+ * RPG Publisher US-007: typst.ts 0.7 hands `getModule()`'s result straight to
+ * the wasm-bindgen loader, which reads `{module_or_path}` first and logs a
+ * "deprecated parameters" warning for bare bytes.
+ */
+const wasmRef = (bytes: Uint8Array): WebAssemblyModuleRef =>
+  ({module_or_path: bytes});
+
 /**
  * US-008 | AC-1: The worker logic; `handle` takes the messages of the plugin
  * one at a time and answers through `post`.
@@ -136,7 +146,7 @@ export function createWorkerCore(post: Post): {
   ): TypstSnippet => {
     const snippet = new TypstSnippet();
     snippet.setCompilerInitOptions({
-      getModule: () => wasm,
+      getModule: () => wasmRef(wasm),
       // assets: false = never fetch the default fonts (AC-2).
       beforeBuild: [loadFonts([...fonts, ...extra], {assets: false})],
     });
@@ -172,7 +182,7 @@ export function createWorkerCore(post: Post): {
       if (!Array.isArray(values)) {
         throw new Error('the fit facts of the sheet could not be read');
       }
-      return values;
+      return values as unknown[];
     });
 
   /**
@@ -254,7 +264,7 @@ export function createWorkerCore(post: Post): {
     const wasm = held.wasm;
     if (driver === null) {
       const started = new TypstFontBuilderDriver();
-      await started.init({getModule: () => wasm} as never);
+      await started.init({getModule: () => wasmRef(wasm)});
       driver = started;
     }
     const faces: {family: string; coverage: number[]}[] = [];

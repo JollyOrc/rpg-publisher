@@ -20,7 +20,7 @@ This manual describes version 0.7.0.
 
 ## Installation
 
-The plugin runs on desktop Obsidian only (version 1.6.6 or later). It brings
+The plugin runs on desktop Obsidian only (version 1.7.2 or later). It brings
 its own [Typst](https://typst.app) compiler and fonts, so you do not need to
 install Typst, and it works offline.
 

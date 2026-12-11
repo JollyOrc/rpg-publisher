@@ -9,6 +9,7 @@
 // every place listed by the check itself); comments are not read. A text built
 // in a variable first is out of its reach and was moved by reading the files.
 // Source of truth: docs/user-stories/US-042-ui-standard.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {readFileSync, readdirSync, statSync} from 'node:fs';
 import {join} from 'node:path';
 import {describe, expect, it} from 'vitest';
@@ -292,7 +293,7 @@ const NOT_SCREEN_TEXT: Record<string, string> = {
     'a programming fault',
   'preview/renderer.ts: The document has no page ${number}':
     'a programming fault',
-  'settings/data.ts: Obsidian2Typst/presets':
+  'settings/data.ts: RPG Publisher/presets':
     'a value: the default presets folder',
   'settings/details.ts: Defaults':
     'a type tag (`DetailSource`); shown through STRINGS.details.sources',

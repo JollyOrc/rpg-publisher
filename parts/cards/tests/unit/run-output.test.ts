@@ -22,7 +22,10 @@ describe('US-005 AC-5: checkOutputFolder', () => {
     ['C:/out/', 'C:/out'],
     ['D:\\Cards\\Decks\\', 'D:\\Cards\\Decks'],
   ])('%j is accepted as %j', (text, folder) => {
-    expect(checkOutputFolder(text, VAULT)).toEqual({ok: true, folder});
+    expect(checkOutputFolder(text, VAULT, '.obsidian')).toEqual({
+      ok: true,
+      folder,
+    });
   });
   it.each([
     [''],
@@ -42,16 +45,39 @@ describe('US-005 AC-5: checkOutputFolder', () => {
     ['C:\\'],
     ['C:/'],
   ])('%j is refused, naming the setting and the value', (text) => {
-    const r = checkOutputFolder(text, VAULT);
+    const r = checkOutputFolder(text, VAULT, '.obsidian');
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.message).toMatch(/output folder/i);
     if (text.trim() !== '') expect(r.message).toContain(text);
   });
   it('the vault root is compared with its trailing slash too', () => {
-    expect(checkOutputFolder('/v', '/v/').ok).toBe(false);
-    expect(checkOutputFolder('/v/', '/v/').ok).toBe(false);
-    expect(checkOutputFolder('/v/Cards', '/v/').ok).toBe(true);
+    expect(checkOutputFolder('/v', '/v/', '.obsidian').ok).toBe(false);
+    expect(checkOutputFolder('/v/', '/v/', '.obsidian').ok).toBe(false);
+    expect(checkOutputFolder('/v/Cards', '/v/', '.obsidian').ok).toBe(true);
+  });
+});
+
+describe('US-007 AC-4: the config folder comes from Vault#configDir', () => {
+  const dir = '.config-x';
+  it.each(['/v/.config-x', '/v/.config-x/plugins/x'])(
+    '%j is refused, naming the vault config folder',
+    (text) => {
+      const r = checkOutputFolder(text, VAULT, dir);
+      expect(r).toEqual({
+        ok: false,
+        message: `Output folder "${text}" is inside ${dir}`,
+      });
+    },
+  );
+  it('the default folder name is an ordinary folder when the vault configures another', () => {
+    expect(checkOutputFolder('/v/.obsidian/x', VAULT, dir)).toEqual({
+      ok: true,
+      folder: '/v/.obsidian/x',
+    });
+  });
+  it('a name that only starts like the config folder is accepted', () => {
+    expect(checkOutputFolder('/v/.config-xy', VAULT, dir).ok).toBe(true);
   });
 });
 

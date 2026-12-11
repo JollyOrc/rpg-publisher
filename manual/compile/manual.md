@@ -23,7 +23,7 @@ This manual describes version 0.27.0.
 
 ## Installation
 
-The plugin needs Obsidian 1.6.6 or later. It runs in the desktop app and on
+The plugin needs Obsidian 1.7.2 or later. It runs in the desktop app and on
 phones and tablets; only the desktop app can save the document to a folder
 outside the vault. For hex maps, the community plugin **Text Mapper** must be
 installed and switched on in the same vault; without it, everything else

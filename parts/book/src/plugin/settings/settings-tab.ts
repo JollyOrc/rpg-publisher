@@ -19,7 +19,7 @@ import {
   noOwner,
   type RowsEnv,
 } from './rows';
-import {captureScroll, type ScrollNode} from './scroll';
+import {captureScroll} from './scroll';
 import {createSectionState} from './sections';
 import {STRINGS} from '../strings';
 import {ConfirmModal} from './rows';
@@ -71,7 +71,7 @@ export class Obsidian2TypstSettingTab extends PluginSettingTab {
     );
     const {containerEl} = this;
     // US-008 AC-19: a redraw must not throw the user back to the top.
-    this.restoreScroll = captureScroll(containerEl as unknown as ScrollNode);
+    this.restoreScroll = captureScroll(containerEl);
     containerEl.empty();
     // US-042 AC-12: the version and Copy debug info in the first line.
     const header = containerEl.createDiv({cls: 'o2t-tab-header'});

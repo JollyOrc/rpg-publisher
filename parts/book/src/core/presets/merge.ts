@@ -118,9 +118,7 @@ export function resolveFields(
   >(
     key: K,
   ): NonNullable<PresetFields[K]> | (typeof BUILTIN_DEFAULTS)[K] =>
-    (preset[key] ?? defaults[key] ?? BUILTIN_DEFAULTS[key]) as NonNullable<
-      PresetFields[K]
-    >;
+    (preset[key] ?? defaults[key] ?? BUILTIN_DEFAULTS[key]);
   const {folios, runningHeader, runningHeaderLevel, ...geometry} =
     BUILTIN_DEFAULTS.page;
   const page: PageSettingsInput = {
@@ -185,13 +183,13 @@ export function resolveFields(
   overlayPage(page, defaults.page);
   overlayPage(page, preset.page);
   return {
-    highlightColor: pick('highlightColor') as string,
-    headingNumbering: pick('headingNumbering') as string,
-    externalLinkFootnotes: pick('externalLinkFootnotes') as boolean,
-    linkPageNumbers: pick('linkPageNumbers') as boolean,
-    linkPageLevel: pick('linkPageLevel') as number,
-    linkPageWord: pick('linkPageWord') as string,
-    template: pick('template') as string | null,
+    highlightColor: pick('highlightColor'),
+    headingNumbering: pick('headingNumbering'),
+    externalLinkFootnotes: pick('externalLinkFootnotes'),
+    linkPageNumbers: pick('linkPageNumbers'),
+    linkPageLevel: pick('linkPageLevel'),
+    linkPageWord: pick('linkPageWord'),
+    template: pick('template'),
     page,
     pageFurniture,
     breakBefore,

@@ -321,7 +321,9 @@ export class BlockBuilder {
         const head = cut < 0 ? children : children.slice(0, cut);
         const rest = cut < 0 ? [] : children.slice(cut + 1);
         const stripped = Object.assign(
-          Object.create(Object.getPrototypeOf(firstText)) as Token,
+          Object.create(
+            Object.getPrototypeOf(firstText) as object | null,
+          ) as Token,
           firstText,
           {
             content: firstText.content.slice(marker[0].length),
@@ -381,7 +383,15 @@ export class BlockBuilder {
 function propertyText(value: unknown): {text: string | null; list: boolean} {
   if (value === null || value === undefined) return {text: null, list: false};
   if (typeof value === 'object') return {text: null, list: true};
-  const text = linkText(String(value)).trim();
+  // A YAML value that is not an object is a string, number, boolean or bigint.
+  const plain =
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean' ||
+    typeof value === 'bigint'
+      ? String(value)
+      : '';
+  const text = linkText(plain).trim();
   return {text: text === '' ? null : text, list: false};
 }
 

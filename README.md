@@ -1,53 +1,65 @@
 # RPG Publisher
 
-An Obsidian plugin (desktop only) that turns a game written in a vault into
-its published files: the compiled book text, the book PDFs, the card sheets
-and extra files such as character sheets, collected into one versioned
-release by one command, **Publish Game**.
+Turns a tabletop roleplaying game written in your Obsidian vault into its
+published files: the compiled book text, print-ready book PDFs, sheets of game
+cards, and extra files such as character sheets. **Publish Game** makes all of
+them in one run and collects them into one versioned release folder and zip.
 
-It replaces three plugins by the same author and keeps everything they do:
+Desktop only.
 
-| Was | Becomes the part | Last version merged |
-|---|---|---|
-| Obsidian Vault Compiler (`obsidian-vault-compiler`) | Compile | 0.30.0 |
-| Obsidian2Typst (`obsidian2typst`) | Book | 0.27.2 |
-| Game Card Creator (`game-card-creator`) | Cards | 0.7.0 |
+## What it does
 
-## Brief (owner, 2026-12-10)
+- **Compile** many notes into one book note, following the links of a
+  starting note, with chapters, headings and maps tidied for print.
+- **Book**: turn a note into a print-ready PDF with presets for page size,
+  fonts, colours, statblocks and detail boxes, with a live preview. Built on
+  the [Typst](https://typst.app) typesetting engine, which is bundled.
+- **Cards**: make sheets of game cards (spells, skills, creatures) from your
+  notes or from a deck note.
+- **Publish Game**: one note describes a release (its version, which book
+  presets, which card decks, which extra files). One command makes every file,
+  writes the release folder, a zip and a report, and can put copies into a
+  vault folder so your notes can link to them.
 
-- **Why:** one install, one Typst compiler instead of two copies, one step
-  from vault to release; later uploads to itch.io and DriveThruRPG. Replaces
-  the plan to rename the three plugins for the community list.
-- **What (this round, steps 1–3 of the proposal):**
-  1. the three plugins merged into one, everything they do kept, settings
-     imported;
-  2. a *game note* that describes a release;
-  3. *Publish Game*: compile → books → cards → extras → one versioned
-     release folder and zip, with one warnings report — and, for every
-     artefact, the option to have it **also** in a vault folder (the owner's
-     `Export` folder), so the HTML web export can link to it.
-- **Not now:** uploads (itch.io via butler, DriveThruRPG), retiring the old
-  plugins, the community submission.
-- **Accepted loss:** the Vault Compiler no longer runs on mobile (owner,
-  2026-12-10: "I'm not using it there anyway").
+## Getting started
 
-Proposal and estimate: Jeeves vault `Projects/RPG Publisher/Proposal 2026-12-10.md`.
+1. Install RPG Publisher from Community plugins and enable it.
+2. Open **Settings → RPG Publisher**. The settings are grouped under Compile,
+   Book, Cards, Publish and Advanced.
+3. Read the [manual](manual/manual.md), then [Publish Game](manual/publish-game.md)
+   for the game note and a first release.
 
-## Status
+### Moving from Obsidian Vault Compiler, Obsidian2Typst or Game Card Creator
 
-Stories US-001 … US-006 **Ready** (G1, 2026-12-10; decisions in
-[docs/OPEN-QUESTIONS.md](docs/OPEN-QUESTIONS.md)). Tests written (G2):
-[docs/technical/tests.md](docs/technical/tests.md). Tickets (G3) are the
-GitHub issues with the label `ticket`, in this order of work:
+RPG Publisher is the merge of these three plugins by the same author and does
+everything they did. Switch the old plugins off and RPG Publisher on: it
+imports their settings once and says what it imported. Your notes, frontmatter
+keys and presets stay as they are. Details:
+[Moving from the three old plugins](manual/manual.md#moving-from-the-three-old-plugins).
 
-| Issue | Ticket | Gate after it |
-|---|---|---|
-| #1 | Bring the three code bases into one repository and one build | old suites green, build green |
-| #2 | The shell: commands, ribbon menu, menus, views, jump links, pause | + `us-001-shell` |
-| #3 | Settings: import once, one store, one tab | + `us-003-004-settings` |
-| #4 | One Typst compiler | + same-output checks; manual check M1 |
-| #5 | Publish core | **whole tree green** (SCAR-044) |
-| #6 | Publish Game in the plugin | + publish integration; manual check M2 |
-| #7 | One manual; Cards using Book directly | release candidate |
+## Privacy and files
 
-No code yet.
+- **Files outside your vault.** RPG Publisher writes files outside the vault
+  only where you tell it to: the release folder of Publish Game, and any export
+  or card folder you choose outside the vault. Publish Game replaces only an
+  earlier run of the same version, and asks first (unless you switched the
+  question off).
+- **Files inside your vault.** It writes the compiled book note, warnings
+  notes, the publish report and the vault copies you ask for, in the folders
+  you set. It changes your own notes only where a command says so.
+- **Network.** RPG Publisher sends nothing. The only download: when a map is
+  compiled with a font that your own CSS (a theme or snippet) loads from the
+  web, that font file is fetched so it can be embedded in the map.
+- **No telemetry, no ads, no account, no payment.** *Copy debug info* in the
+  settings copies versions and settings to your clipboard; nothing is sent.
+- **Size.** The plugin is large (about 18 MB) because it carries the Typst
+  compiler and the fonts it needs to typeset offline.
+
+## Support and source
+
+- Help: the [manual](manual/manual.md).
+- Problems and ideas: [GitHub issues](https://github.com/JollyOrc/rpg-publisher/issues).
+- Licence: [MIT](LICENSE). Third-party components and their licences:
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- How it was built and tested: [docs/](docs/), starting with the
+  [brief](docs/brief.md) and the [user stories](docs/user-stories/README.md).

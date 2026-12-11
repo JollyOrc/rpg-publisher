@@ -380,7 +380,7 @@ export function createTypstCompiler(
       }
       const stop = stopped();
       if (stop !== null) return {result: failure(stop), retry: false};
-      const current = worker as WorkerLike;
+      const current = worker;
       const id = `session-${++counter}`;
       return outcome(
         await exchange(id, () =>

@@ -5,6 +5,7 @@
 // and writes (SCAR-031).
 import {statSync} from 'node:fs';
 import {
+  FileSystemAdapter,
   Notice,
   TFile,
   TFolder,
@@ -15,7 +16,6 @@ import {
 import type VaultCompilerPlugin from '../../../parts/compile/plugin/src/main';
 import type Obsidian2TypstPlugin from '../../../parts/book/src/plugin/main';
 import type GameCardCreatorPlugin from '../../../parts/cards/src/plugin/main';
-import type {Warning} from '../../../parts/book/src/core/emit';
 import {MENU_SECTION} from '../../core/merge/commands';
 import type {PathKind, Platform} from '../../core/publish/paths';
 import {gameNoteChoices, isGameFrontmatter} from '../../core/publish/wiring';
@@ -41,8 +41,12 @@ const platform = (): Platform =>
       : 'linux';
 
 /** The vault's folder on disk (desktop only; the plugin is desktop-only). */
-const vaultRoot = (app: App): string =>
-  (app.vault.adapter as unknown as {getBasePath(): string}).getBasePath();
+function vaultRoot(app: App): string {
+  const adapter = app.vault.adapter;
+  if (!(adapter instanceof FileSystemAdapter))
+    throw new Error('This vault has no folder on disk: desktop only');
+  return adapter.getBasePath();
+}
 
 /** Folders of `path` created one by one, as Book's export host does. */
 async function ensureFolders(app: App, path: string): Promise<void> {
@@ -181,7 +185,7 @@ export function registerPublish(plugin: Plugin, hosts: PublishHosts): void {
             title: view.title,
             heading: view.heading,
             // Book's tab lists rows as warnings: code, text, no line.
-            warnings: view.rows as unknown as Warning[],
+            warnings: view.rows,
             running,
           }),
       };

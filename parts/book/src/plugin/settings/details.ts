@@ -11,6 +11,7 @@ import {
   type PresetFields,
 } from '../../core/presets';
 import {builtinValue, ownerNote, shownValue} from '../../core/presets/owner';
+import {scalarText} from '../../core/presets/scalar-text';
 import type {PresetStore} from '../presets/store';
 import {layoutRowOrder} from './layout';
 import {DEFAULT_ROWS, FONT_ROWS} from './row-data';
@@ -89,7 +90,7 @@ function text(value: unknown, empty: string): string {
   if (value === undefined || value === null) return empty;
   if (typeof value === 'object' && !Array.isArray(value))
     return kindsValueToText(value);
-  return String(value);
+  return scalarText(value);
 }
 
 /** US-021 AC-6: one row of a Defaults or font field, by the rule of owner.ts. */
@@ -234,7 +235,7 @@ function entryText(value: unknown): string {
     );
     return parts.length === 0 ? '' : parts.join(', ');
   }
-  return String(value);
+  return scalarText(value);
 }
 
 /**

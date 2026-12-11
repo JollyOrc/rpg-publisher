@@ -5,6 +5,7 @@
 // (its page line, SCAR-015), not from the decision alone. Names are invented
 // (SCAR-035). Source of truth: docs/user-stories/US-045-note-preset.md.
 // Red until US-045 is implemented (G2, 2026-11-26).
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {exportCurrentNote} from '../support/export-open-note';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {BUILTIN_PRESET_TEXTS} from '../../src/core/presets';
@@ -22,7 +23,7 @@ import {
 import {COMPOSED_NOTE, standIn} from '../support/convert';
 import {FakeVault} from '../support/fake-vault';
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const A5 = `${FOLDER}/A5 print.md`;
 const A4 = `${FOLDER}/A4 digital.md`;
 const BROKEN = `${FOLDER}/Broken.md`;

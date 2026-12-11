@@ -14,6 +14,7 @@ import {memoryStore} from '../support/memory-store';
 const deps = (store: ReturnType<typeof memoryStore>) => ({
   store,
   vaultRoot: () => '/v',
+  configDir: () => '.obsidian',
 });
 const src = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 

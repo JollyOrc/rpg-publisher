@@ -5,6 +5,7 @@
 // refusals end with a full stop. The real preset store runs over a fake vault; the
 // run is a fake (its own tests: us-042-export-run). Source of truth:
 // docs/user-stories/US-042-ui-standard.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {readFileSync} from 'node:fs';
 import {describe, expect, it, vi} from 'vitest';
 import {BUILTIN_PRESET_TEXTS} from '../../src/core/presets';
@@ -27,7 +28,7 @@ import {STRINGS} from '../../src/plugin/strings';
 
 vi.mock('obsidian', async () => await import('../support/fake-obsidian'));
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const A5 = `${FOLDER}/A5 print.md`;
 const A4 = `${FOLDER}/A4 digital.md`;
 const NOTE = 'Sample/Rules.md';

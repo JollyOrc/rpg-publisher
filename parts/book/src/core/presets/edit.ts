@@ -49,7 +49,7 @@ export function withField(
     else node[key] = group;
   };
   put(copy, path);
-  return copy as PresetFields;
+  return copy;
 }
 
 /**

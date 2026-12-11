@@ -69,6 +69,7 @@ describe('US-009 AC-1: the scheme note path', () => {
           kindRules: [{folder: 'a', kind: 'skill'}],
         },
         '/v',
+        '.obsidian',
       ),
     ).toEqual([MSG('x.txt')]);
   });

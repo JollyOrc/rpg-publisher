@@ -72,10 +72,10 @@ export interface ExportCommandDeps {
   };
   vault: {
     /** Every file of the vault by path. */
-    files(): string[];
+    files: () => string[];
     /** The first `length` bytes (default 16) of a file (US-015 `AssetIndex.readHead`). */
-    readHead(path: string, length?: number): Promise<Uint8Array>;
-    readBytes(path: string): Promise<Uint8Array>;
+    readHead: (path: string, length?: number) => Promise<Uint8Array>;
+    readBytes: (path: string) => Promise<Uint8Array>;
     /** The text of a file, or null when it does not exist. */
     readText(path: string): Promise<string | null>;
   };
@@ -97,7 +97,7 @@ export interface ExportCommandDeps {
   /** US-042 AC-7: starts the progress of an export (optional). */
   startProgress?(noteName: string): ExportProgress;
   run(request: ExportRequest): Promise<ExportResult>;
-  notice(text: string): void;
+  notice: (text: string) => void;
 }
 
 /** US-042 AC-11: a refusal reads as a sentence (a full stop at its end). */

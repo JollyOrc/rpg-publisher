@@ -377,11 +377,11 @@ export const ENTRIES_API_VERSION = 1;
 /** US-035 AC-11: the drawing API the author's vault views call. */
 export interface EntriesApi {
   version: number;
-  renderStatblock(
+  renderStatblock: (
     el: unknown,
     data: Record<string, unknown>,
     options?: {heading?: string},
-  ): Promise<{boxes: unknown[]; cells: unknown[]}>;
+  ) => Promise<{boxes: unknown[]; cells: unknown[]}>;
   /** Forgets the icons read (a preset change). */
   clearIconCache(): void;
 }

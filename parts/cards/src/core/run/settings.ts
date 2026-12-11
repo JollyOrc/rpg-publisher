@@ -70,14 +70,15 @@ export function checkCardSettings(settings: CardsSettings): string[] {
 /**
  * US-005 AC-9: checks all the settings a command needs; one message per
  * problem, empty when the run can start. The output folder is classified
- * against `vaultRoot` (AC-5); at least one kind rule is needed (AC-3).
+ * against `vaultRoot` and the config folder `configDir` (AC-5); at least one kind rule is needed (AC-3).
  */
 export function checkCardsSettings(
   settings: CardsSettings,
   vaultRoot: string,
+  configDir: string,
 ): string[] {
   const issues: string[] = [];
-  const folder = checkOutputFolder(settings.outputFolder, vaultRoot);
+  const folder = checkOutputFolder(settings.outputFolder, vaultRoot, configDir);
   if (!folder.ok) issues.push(folder.message);
   if (settings.kindRules.length === 0) {
     issues.push('Kind rules: add at least one rule (a folder and a kind)');

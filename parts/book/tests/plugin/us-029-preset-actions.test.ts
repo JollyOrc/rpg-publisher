@@ -6,6 +6,7 @@
 // whether the preset was deleted (SCAR-014). The name dialog tells when it
 // closes. Source of truth:
 // docs/user-stories/US-029-settings-screen-and-menu-marking.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {readFileSync} from 'node:fs';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {createPresetStore} from '../../src/plugin/presets/store';
@@ -19,7 +20,7 @@ import {FakeVault} from '../support/fake-vault';
 
 vi.mock('obsidian', async () => await import('../support/fake-obsidian'));
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const fm = (...lines: string[]): string =>
   ['---', 'schemaVersion: 1', ...lines, '---', ''].join('\n');
 

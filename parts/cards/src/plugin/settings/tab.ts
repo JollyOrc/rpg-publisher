@@ -161,7 +161,13 @@ export class GameCardCreatorSettingTab extends PluginSettingTab {
     this.pending = null;
     this.open = new Set();
     void this.current().then((settings) => {
-      this.open.add(initiallyOpen(settings, this.deps.vaultRoot()));
+      this.open.add(
+        initiallyOpen(
+          settings,
+          this.deps.vaultRoot(),
+          this.app.vault.configDir,
+        ),
+      );
       return this.draw();
     });
   }
@@ -346,7 +352,9 @@ export class GameCardCreatorSettingTab extends PluginSettingTab {
   /** US-007 | AC-2, AC-8: the status line and the grid line follow the file after every change. */
   private async refresh(): Promise<void> {
     const settings = await this.current();
-    this.statusEl?.setText(statusLine(settings, this.deps.vaultRoot()));
+    this.statusEl?.setText(
+      statusLine(settings, this.deps.vaultRoot(), this.app.vault.configDir),
+    );
     this.gridEl?.setText(gridLine(settings.sheet));
     // US-009 AC-11: the vault is asked now, at every draw and every change (SCAR-016).
     const path = settings.schemeNote.trim();
@@ -391,7 +399,11 @@ export class GameCardCreatorSettingTab extends PluginSettingTab {
     error: HTMLElement,
   ): Promise<CommitResult> {
     const result = await commitSetting(
-      {store: this.deps.store, vaultRoot: () => this.deps.vaultRoot()},
+      {
+        store: this.deps.store,
+        vaultRoot: () => this.deps.vaultRoot(),
+        configDir: () => this.app.vault.configDir,
+      },
       id,
       raw,
     );
@@ -540,6 +552,7 @@ export class GameCardCreatorSettingTab extends PluginSettingTab {
     return {
       store: this.deps.store,
       vaultRoot: () => this.deps.vaultRoot(),
+      configDir: () => this.app.vault.configDir,
       folderExists: (folder: string) => this.deps.folderExists(folder),
     };
   }

@@ -264,6 +264,7 @@ export async function publishRig(options: RigOptions = {}) {
   const runner = createCardsRunner({
     settings: async () => readSettingsFile(await store.load('cards')).settings,
     vaultRoot: () => root,
+    configDir: () => '.obsidian',
     readNote: async (p) => readFileSync(at(p), 'utf8'),
     resolve: (target) => {
       const p = resolveLink(target);

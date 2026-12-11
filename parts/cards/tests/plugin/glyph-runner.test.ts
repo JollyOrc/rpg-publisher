@@ -33,6 +33,7 @@ function setup(coverage?: (fonts: readonly Uint8Array[]) => Promise<Coverage>) {
   const deps = {
     settings: async () => SETTINGS,
     vaultRoot: () => '/v',
+    configDir: () => '.obsidian',
     readNote: async (p: string) =>
       p === 'skills/Chinese.md' ? 'A 漢 and a 😀.\n' : 'Plain text.\n',
     resolve: () => null,
@@ -120,6 +121,7 @@ describe("US-010 AC-3, AC-4: a creature sheet: the answer's fonts reach the cove
         outputFolder: '/out',
       }),
       vaultRoot: () => '/v',
+      configDir: () => '.obsidian',
       readNote: async () => EXAMPLE_CREATURE_NOTE.replace('Flat', 'Flat ✓'),
       resolve: () => null,
       notesNamed: () => [],

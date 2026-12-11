@@ -66,7 +66,8 @@ its reason. The old plugins' tests come along unchanged where they test
   `o2t-keep`, `o2t-break` (reading-view processors for the first two and the
   muted line for the last two, as before); `%% keep %%` markers;
   `[!encounter]` callouts; the presets folder default
-  `Obsidian2Typst/presets`. Example: a note compiled by VC 0.30.0 and one
+  `Obsidian2Typst/presets` (changed by US-007 AC-12: new vaults get
+  `RPG Publisher/presets`; vaults that used Obsidian2Typst keep theirs). Example: a note compiled by VC 0.30.0 and one
   compiled by RPG Publisher from the same vault are byte-equal
   (contract fixture `vc-o2t-sample.md`, both copies hash-equal).
 - **AC-7 (jump links, D3).** New warnings notes link with

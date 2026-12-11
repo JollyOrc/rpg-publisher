@@ -34,7 +34,7 @@ works offline.
 3.  In Obsidian, open **Settings → Community plugins**, reload the list and
     switch **Obsidian2Typst** on.
 
-On its first start the plugin creates the folder `Obsidian2Typst/presets` with
+On its first start the plugin creates the folder `RPG Publisher/presets` with
 two presets, `A5 print` and `A4 digital`. If the folder already exists, nothing
 is created, so presets you deleted do not come back.
 
@@ -389,7 +389,7 @@ These three settings belong to the plugin, not to a preset.
 
 The export folder is not a setting of this tab: it is remembered per preset
 when you export (see [The export dialog](#the-export-dialog)).
-| Presets folder | `Obsidian2Typst/presets` | Vault folder of the preset notes. If it does not exist, it is created with the two built-in presets. |
+| Presets folder | `RPG Publisher/presets` | Vault folder of the preset notes. If it does not exist, it is created with the two built-in presets. A vault that used Obsidian2Typst keeps `Obsidian2Typst/presets`. |
 | Warnings note folder | empty (vault root) | Where the `<note> export warnings.md` note is written. |
 
 ## What the converter understands

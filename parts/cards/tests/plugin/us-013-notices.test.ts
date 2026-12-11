@@ -23,6 +23,7 @@ function runnerWith(over: {
     settings: async () => over.settings ?? READY,
     settingsFile: () => FILE,
     vaultRoot: () => '/v',
+    configDir: () => '.obsidian',
     readNote: async () => '---\ntags: []\n---\nText.\n',
     resolve: () => ({path: 'skills/A.md', isNote: true}),
     notesNamed: () => [],

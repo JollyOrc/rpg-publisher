@@ -9,6 +9,7 @@ import {DEFAULT_PLUGIN_DATA as BOOK_DEFAULTS} from '../../parts/book/src/plugin/
 import {readSettingsFile} from '../../parts/cards/src/plugin/settings-file';
 import {
   IMPORTED_PARTS,
+  LEGACY_PRESETS_FOLDER,
   importSettings,
   type OldFile,
   type OldFiles,
@@ -81,6 +82,7 @@ export async function importOnce(io: ImportIo): Promise<boolean> {
     partDefaults(),
     io.today(),
     EXTRA_KEYS,
+    await io.exists(LEGACY_PRESETS_FOLDER),
   );
   await io.save(data);
   io.notice(notice);

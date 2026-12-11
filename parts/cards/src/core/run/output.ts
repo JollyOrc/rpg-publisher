@@ -13,14 +13,15 @@ const compare = (path: string): string =>
 /**
  * US-005 AC-5: classifies the setting `text`. Refused, with a message that names
  * the setting and the value: empty, a relative path (`~/out` is one), a `..` segment,
- * the filesystem root, the vault's own folder, `.obsidian` or anything below
- * it. An absolute path starts with `/` or with a drive letter, `:` and `\` or
+ * the filesystem root, the vault's own folder, the config folder (`configDir`, the vault's
+ * `Vault#configDir`) or anything below it. An absolute path starts with `/` or with a drive letter, `:` and `\` or
  * `/`. The accepted folder has no trailing separator and no `//` or `/./`:
  * `/tmp//out/` is `/tmp/out`; a folder inside the vault is allowed.
  */
 export function checkOutputFolder(
   text: string,
   vaultRoot: string,
+  configDir: string,
 ): OutputFolder {
   const refuse = (reason: string): OutputFolder => ({
     ok: false,
@@ -47,11 +48,9 @@ export function checkOutputFolder(
   const vault = compare(vaultRoot);
   if (vault !== '' && here === vault)
     return refuse("is the vault's own folder");
-  if (
-    vault !== '' &&
-    (here === `${vault}/.obsidian` || here.startsWith(`${vault}/.obsidian/`))
-  ) {
-    return refuse('is inside .obsidian');
+  const config = `${vault}/${compare(configDir)}`;
+  if (vault !== '' && (here === config || here.startsWith(`${config}/`))) {
+    return refuse(`is inside ${configDir}`);
   }
   return {ok: true, folder};
 }

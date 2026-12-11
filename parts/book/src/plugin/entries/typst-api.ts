@@ -58,11 +58,11 @@ export type StatblockTypstAnswer =
 
 /** US-039: the part of the plugin's API that hands Typst to another plugin. */
 export interface StatblockTypstApi {
-  statblockTypst(
+  statblockTypst: (
     data: Record<string, unknown>,
     options?: {heading?: string},
-  ): Promise<StatblockTypstAnswer>;
-  compileFonts(): Promise<Uint8Array[]>;
+  ) => Promise<StatblockTypstAnswer>;
+  compileFonts: () => Promise<Uint8Array[]>;
   /** Forgets the icons read (a preset change). */
   clearIconCache(): void;
 }

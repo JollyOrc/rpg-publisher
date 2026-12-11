@@ -1,4 +1,11 @@
-import {Notice, Plugin, TFile, apiVersion, normalizePath} from 'obsidian';
+import {
+  FileSystemAdapter,
+  Notice,
+  Plugin,
+  TFile,
+  apiVersion,
+  normalizePath,
+} from 'obsidian';
 import {InMemoryVaultCompiler} from './compiler.ts';
 import {completionNotice, parseListSetting} from './entries.ts';
 import {ObsidianLinkResolver} from './resolver.ts';
@@ -35,6 +42,7 @@ import {
   type VaultCompilerSettings,
 } from './settings-layout.ts';
 import {VaultCompilerSettingTab} from './settings-tab.ts';
+import {askText} from './prompt-modal.ts';
 import {STRINGS} from './strings.ts';
 import {
   getTextMapperPlugin,
@@ -166,7 +174,8 @@ export default class VaultCompilerPlugin extends Plugin {
   }
 
   async loadSettings() {
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    const saved = (await this.loadData()) as Partial<VaultCompilerSettings> | null;
+    this.settings = Object.assign({}, DEFAULT_SETTINGS, saved);
   }
 
   async saveSettings() {
@@ -186,11 +195,9 @@ export default class VaultCompilerPlugin extends Plugin {
    * `null` on mobile.
    */
   private getVaultRoot(): string | null {
-    // Only the desktop FileSystemAdapter has getBasePath; checked before the call.
-    const adapter = this.app.vault.adapter as {getBasePath?: () => string};
-    return typeof adapter.getBasePath === 'function'
-      ? adapter.getBasePath()
-      : null;
+    // Only the desktop FileSystemAdapter has a folder on disk.
+    const adapter = this.app.vault.adapter;
+    return adapter instanceof FileSystemAdapter ? adapter.getBasePath() : null;
   }
 
   /**
@@ -566,7 +573,7 @@ export default class VaultCompilerPlugin extends Plugin {
       }
       return null;
     }
-    return window.prompt(STRINGS.dialog.outputFolder, current);
+    return askText(this.app, STRINGS.dialog.outputFolder, current);
   }
 
   /**

@@ -7,6 +7,7 @@ import {
 } from '@myriaddreamin/typst.ts/dist/esm/compiler.mjs';
 import {TypstSnippet} from '@myriaddreamin/typst.ts/dist/esm/contrib/snippet.mjs';
 import {loadFonts} from '@myriaddreamin/typst.ts/dist/esm/options.init.mjs';
+import type {WebAssemblyModuleRef} from '@myriaddreamin/typst.ts/dist/esm/wasm.mjs';
 import {scanWordGaps, type EntryPages} from '../../core/checks/word-gaps';
 import {layoutSettled} from '../../core/compile';
 import {
@@ -292,6 +293,15 @@ export async function readLayoutFacts(
   }
 }
 
+
+/**
+ * RPG Publisher US-007: typst.ts 0.7 hands `getModule()`'s result straight to
+ * the wasm-bindgen loader, which reads `{module_or_path}` first and logs a
+ * "deprecated parameters" warning for bare bytes.
+ */
+const wasmRef = (bytes: Uint8Array): WebAssemblyModuleRef =>
+  ({module_or_path: bytes});
+
 /** The worker logic: `handle` takes the messages of the plugin, one at a time. */
 export function createWorkerCore(post: Post): {
   handle(message: unknown): Promise<void>;
@@ -304,7 +314,7 @@ export function createWorkerCore(post: Post): {
     const wasm = new Uint8Array(message.compilerWasm);
     wasmBytes = wasm;
     snippet.setCompilerInitOptions({
-      getModule: () => wasm,
+      getModule: () => wasmRef(wasm),
       // assets: false = never fetch the default fonts (offline, US-007 AC-2).
       beforeBuild: [
         loadFonts(
@@ -355,7 +365,7 @@ export function createWorkerCore(post: Post): {
     // US-028 AC-14: every compile reads Typst's warnings; AC-5: only a
     // document with image fit decisions is queried for them.
     const fit = await readLayoutFacts(
-      compiler as unknown as QueryCompiler,
+      compiler,
       main,
       message.source.includes(FIT_DECISION_LABEL),
       // US-036 AC-3, AC-5: the A4 sheet has its facts without entries.
@@ -379,7 +389,7 @@ export function createWorkerCore(post: Post): {
     if (wasmBytes === null) throw new Error('font-info before init');
     const wasm = wasmBytes;
     const driver = new TypstFontBuilderDriver();
-    await driver.init({getModule: () => wasm});
+    await driver.init({getModule: () => wasmRef(wasm)});
     const faces: (FaceInfo[] | null)[] = [];
     for (const buffer of message.fonts) {
       try {

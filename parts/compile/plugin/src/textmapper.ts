@@ -183,7 +183,7 @@ export function prepareMapSvg(svg: string, font: string, faceCss = ''): string {
     );
     if (isWhite && covers) {
       out =
-        out.slice(0, firstRect.index!) +
+        out.slice(0, firstRect.index) +
         out.slice(firstRect.index! + firstRect[0].length);
     }
   }
@@ -441,11 +441,15 @@ export async function prepareMapFont(setting: string): Promise<MapFont> {
   const family = resolveMapFont(setting, readObsidianNoteFont);
   const {css, failed} = await embedFontFaces(
     family,
-    collectFontFaces(document),
+    collectFontFaces(activeDocument),
     async (url) => {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return response.arrayBuffer();
+      // Loaded on use: the module is also read by tests outside Obsidian.
+      const {requestUrl} = await import('obsidian');
+      // `throw: false`: requestUrl throws on 400 and above by default.
+      const response = await requestUrl({url, throw: false});
+      if (response.status < 200 || response.status > 299)
+        throw new Error(`HTTP ${response.status}`);
+      return response.arrayBuffer;
     },
   );
   return {family, css, key: mapFontKey(family), failed};
@@ -456,8 +460,9 @@ export async function prepareMapFont(setting: string): Promise<MapFont> {
  * `.markdown-rendered` probe element that is added for the reading only.
  */
 export function readObsidianNoteFont(): string | null {
-  const probe = document.body.createDiv({cls: 'markdown-rendered'});
-  probe.setCssStyles({position: 'absolute', visibility: 'hidden'});
+  const probe = activeDocument.body.createDiv({
+    cls: 'markdown-rendered vc-measure-probe',
+  });
   try {
     return getComputedStyle(probe).fontFamily || null;
   } finally {
@@ -486,7 +491,7 @@ export async function renderTextMapperBlock(
   skippedDirectives: string[];
 }> {
   let svg = await renderMapSvg(getTextMapperPlugin(app), code, {
-    createContainer: () => document.createElement('div'),
+    createContainer: () => createDiv(),
     serialize: (element) => new XMLSerializer().serializeToString(element),
   });
   let report = {skipped: [] as string[], unbreakable: false};
@@ -907,7 +912,7 @@ export function applyMapDirectives(
 function canvasMeasure(
   family: string,
 ): (text: string, fontSize: number) => number {
-  const context = document.createElement('canvas').getContext('2d');
+  const context = createEl('canvas').getContext('2d');
   return (text, fontSize) => {
     if (!context) return text.length * fontSize * 0.5;
     context.font = `${fontSize}px ${family}`;
@@ -931,6 +936,17 @@ async function writePngFromSvg(
   await writer.writeBinaryIfAbsent(destinationPath, bytes);
 }
 
+/**
+ * US-4.5 | AC-8.1-W: The UTF-8 bytes of `text` as a binary string (one char
+ * per byte), for `btoa`; the same as the deprecated
+ * `unescape(encodeURIComponent(text))`.
+ */
+export function utf8BinaryString(text: string): string {
+  return encodeURIComponent(text).replace(/%([0-9A-F]{2})/g, (_match, hex) =>
+    String.fromCharCode(parseInt(hex as string, 16)),
+  );
+}
+
 async function svgToPngBytes(
   svg: string,
   width: number,
@@ -940,7 +956,7 @@ async function svgToPngBytes(
     const img = new Image();
     img.onload = () => {
       try {
-        const canvas = document.createElement('canvas');
+        const canvas = createEl('canvas');
         canvas.width = width;
         canvas.height = height;
         const ctx = canvas.getContext('2d');
@@ -954,10 +970,10 @@ async function svgToPngBytes(
           blob.arrayBuffer().then(resolve).catch(reject);
         }, 'image/png');
       } catch (error) {
-        reject(error);
+        reject(error instanceof Error ? error : new Error(String(error)));
       }
     };
     img.onerror = () => reject(new Error('SVG load failed'));
-    img.src = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg)))}`;
+    img.src = `data:image/svg+xml;base64,${btoa(utf8BinaryString(svg))}`;
   });
 }

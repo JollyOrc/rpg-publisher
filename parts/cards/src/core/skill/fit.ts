@@ -32,7 +32,7 @@ function asFact(value: unknown): FitFact | null {
   }
   const list =
     Array.isArray(dropped) && dropped.every((d) => typeof d === 'string')
-      ? (dropped as string[])
+      ? dropped
       : null;
   return {i, size, fits, dropped: list};
 }

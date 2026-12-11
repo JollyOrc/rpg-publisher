@@ -5,6 +5,7 @@
 // change, use), and a preset edit of linkPageLevel reaches the next preview
 // request. Source of truth:
 // docs/user-stories/US-018-page-numbers-for-internal-links.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {describe, expect, it, vi} from 'vitest';
 import {validateFields} from '../../src/core/presets';
 import {type PrepareDeps} from '../../src/plugin/prepare-note';
@@ -82,7 +83,7 @@ describe('US-018 AC-8 the Defaults rows', () => {
   });
 });
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const PRESET = `${FOLDER}/Book.md`;
 const NOTE = 'Sample/Rules.md';
 const SOURCE =

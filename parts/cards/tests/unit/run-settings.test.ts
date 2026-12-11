@@ -35,16 +35,20 @@ describe('US-005 settings table: the defaults', () => {
 
 describe('US-005 AC-9: checkCardsSettings', () => {
   it('valid settings give no message', () => {
-    expect(checkCardsSettings(ok, VAULT)).toEqual([]);
+    expect(checkCardsSettings(ok, VAULT, '.obsidian')).toEqual([]);
   });
   it('the defaults are refused, naming the output folder and the kind rules', () => {
-    const issues = checkCardsSettings(DEFAULT_CARDS, VAULT);
+    const issues = checkCardsSettings(DEFAULT_CARDS, VAULT, '.obsidian');
     expect(issues).toHaveLength(2);
     expect(issues.join(' ')).toMatch(/output folder/i);
     expect(issues.join(' ')).toMatch(/kind rules/i);
   });
   it('a refused output folder is named with its value', () => {
-    const issues = checkCardsSettings({...ok, outputFolder: 'out'}, VAULT);
+    const issues = checkCardsSettings(
+      {...ok, outputFolder: 'out'},
+      VAULT,
+      '.obsidian',
+    );
     expect(issues).toHaveLength(1);
     expect(issues[0]).toMatch(/output folder/i);
     expect(issues[0]).toContain('out');
@@ -53,6 +57,7 @@ describe('US-005 AC-9: checkCardsSettings', () => {
     const issues = checkCardsSettings(
       {...ok, kindRules: [{folder: '', kind: 'skill'}]},
       VAULT,
+      '.obsidian',
     );
     expect(issues).toHaveLength(1);
   });
@@ -61,18 +66,21 @@ describe('US-005 AC-9: checkCardsSettings', () => {
       checkCardsSettings(
         {...ok, sheet: {...DEFAULT_SHEET, margin: 51}},
         VAULT,
+        '.obsidian',
       ).join(' '),
     ).toMatch(/margin/i);
     expect(
       checkCardsSettings(
         {...ok, skill: {...DEFAULT_SKILL, kindProperty: 'timing'}},
         VAULT,
+        '.obsidian',
       ).join(' '),
     ).toMatch(/timing/);
     expect(
       checkCardsSettings(
         {...ok, spell: {...ok.spell, tagsProperty: ' '}},
         VAULT,
+        '.obsidian',
       ).join(' '),
     ).toMatch(/tags/i);
   });
@@ -80,6 +88,7 @@ describe('US-005 AC-9: checkCardsSettings', () => {
     const issues = checkCardsSettings(
       {...ok, skill: {...DEFAULT_SKILL, maxSize: 4}},
       VAULT,
+      '.obsidian',
     );
     expect(issues).toHaveLength(1);
   });

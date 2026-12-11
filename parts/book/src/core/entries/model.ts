@@ -259,7 +259,7 @@ export function statblockModel(
     const raw = sb.sum.of.map((k) => fields.get(lower(k)));
     const parts = raw.map(asNumber);
     if (total !== null && parts.every((p) => p !== null)) {
-      const sum = (parts as number[]).reduce((a, b) => a + b, 0);
+      const sum = (parts).reduce((a, b) => a + b, 0);
       if (Math.abs(sum - total) > 1e-9) {
         checks.push({
           code: 'STAT_SUM_MISMATCH',

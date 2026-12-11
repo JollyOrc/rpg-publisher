@@ -59,6 +59,19 @@ export interface ImportResult<D extends SettingsDefaults> {
 
 type Group = Record<string, unknown>;
 
+/** US-007 AC-12: Obsidian2Typst's preset folder, kept for vaults that used it. */
+export const LEGACY_PRESETS_FOLDER = 'Obsidian2Typst/presets';
+
+/** True when `text` is a JSON object that has `key`. */
+function hasKey(text: string, key: string): boolean {
+  try {
+    const raw: unknown = JSON.parse(text);
+    return isGroup(raw) && Object.hasOwn(raw, key);
+  } catch {
+    return false;
+  }
+}
+
 const isGroup = (value: unknown): value is Group =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -103,6 +116,7 @@ export function importSettings<D extends SettingsDefaults>(
   defaults: D,
   date: string,
   extraKeys: Partial<Record<ImportedPart, readonly string[]>> = {},
+  legacyPresets = false,
 ): ImportResult<D> {
   const data = clone(defaults) as D & {imported: ImportRecord};
   const imported: ImportRecord = {
@@ -136,12 +150,26 @@ export function importSettings<D extends SettingsDefaults>(
     notImported.push(...outcome.unknown.map((key) => `${part}.${key}`));
   }
   data.imported = imported;
+  // US-007 AC-12: Obsidian2Typst wrote its data.json only after a change, so
+  // a vault can hold its preset notes without a saved folder. When that
+  // folder exists and none was imported, Book keeps it.
+  const book = old.book;
+  const folderImported =
+    book !== null &&
+    imported.book !== 'none' &&
+    !imported.book.startsWith('failed') &&
+    hasKey(book.text, 'presetsFolder');
+  let kept = '';
+  if (legacyPresets && !folderImported) {
+    (data.book as Group)['presetsFolder'] = LEGACY_PRESETS_FOLDER;
+    kept = ` Book presets stay in ${LEGACY_PRESETS_FOLDER}.`;
+  }
   const unknown =
     notImported.length === 0
       ? ''
       : ` Not imported (unknown): ${notImported.join(', ')}.`;
   return {
     data,
-    notice: `RPG Publisher imported settings: ${said.join(', ')}.${unknown}`,
+    notice: `RPG Publisher imported settings: ${said.join(', ')}.${unknown}${kept}`,
   };
 }

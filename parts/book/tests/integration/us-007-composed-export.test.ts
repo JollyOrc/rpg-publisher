@@ -4,6 +4,7 @@
 // the files of AC-1, the PDF has the cover as page 1 and the vault font, and
 // the log of warnings is empty (SCAR-015: content, not only success). Source of
 // truth: docs/user-stories/US-007-in-plugin-typst-compilation.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {
   mkdtempSync,
   readFileSync,
@@ -49,7 +50,7 @@ const BUNDLED = [
   'DejaVuSansMono.ttf',
 ].map(bundledFontFile);
 
-const PRESETS = 'Obsidian2Typst/presets';
+const PRESETS = 'RPG Publisher/presets';
 const NOTE = 'Sample/Rules.md';
 const SOURCE = [
   '![](assets/cover.png)',

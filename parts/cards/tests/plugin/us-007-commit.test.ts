@@ -13,6 +13,7 @@ const VAULT = '/v';
 const deps = (store: ReturnType<typeof memoryStore>) => ({
   store,
   vaultRoot: () => VAULT,
+  configDir: () => '.obsidian',
 });
 
 /** The AC-8 table: the id, the label the message uses, examples that commit and values just outside. */
@@ -400,7 +401,7 @@ describe('US-007 (SCAR-019): non-default values committed one by one are what th
       tagsProperty: 'labels',
     });
     // only the kind rules are missing now
-    expect(checkCardsSettings(read.settings, VAULT)).toEqual([
+    expect(checkCardsSettings(read.settings, VAULT, '.obsidian')).toEqual([
       'Kind rules: add at least one rule (a folder and a kind)',
     ]);
   });

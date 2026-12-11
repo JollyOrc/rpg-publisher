@@ -1026,7 +1026,8 @@ describe('US-039 AC-10: composed with the rest of the API', () => {
     expect(block).toMatch(
       /settings: async \(\) => \{\s*const v = view\(\);\s*if \(!v\.valid \|\| v\.fields === null\) return null;\s*return \{entries: v\.fields\.entries, colorMode: v\.fields\.colorMode\};/,
     );
-    expect(block).toMatch(/adapter\.readBinary\(/);
+    // RPG Publisher US-007 AC-4: through the Vault API.
+    expect(block).toMatch(/vault\.readBinary\(/);
     expect(block).toMatch(
       /mergeFonts\(\s*view\(\)\.fields\?\.fonts,\s*this\.pluginSettings\.data\.defaults\.fonts,?\s*\)\.folder/,
     );

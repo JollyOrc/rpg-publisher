@@ -125,7 +125,7 @@ describe('US-007 AC-10 with a commit: a refused backup is a message, and the fil
   it('commitSetting reports the failed backup and writes nothing', async () => {
     const {store, saved} = fake([DATA], {copyFails: true});
     const r = await commitSetting(
-      {store, vaultRoot: () => '/v'},
+      {store, vaultRoot: () => '/v', configDir: () => '.obsidian'},
       'sheet.margin',
       '15',
     );

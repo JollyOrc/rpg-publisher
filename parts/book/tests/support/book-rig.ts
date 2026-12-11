@@ -2,6 +2,7 @@
 // the stand-in for Obsidian (as tests/plugin/us-012-rows.test.ts draws them)
 // and a preview rig over a preset note (as US-019 AC-10 does). The caller
 // mocks `obsidian` with tests/support/fake-obsidian.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {ownerNote, shownValue} from '../../src/core/presets/owner';
 import type {FieldPath} from '../../src/core/presets';
 import type {FontSet} from '../../src/plugin/fonts';
@@ -65,7 +66,7 @@ export async function rowsRig(preset: Record<string, unknown> | null = null) {
   return {settings, env, row};
 }
 
-export const PRESET_FOLDER = 'Obsidian2Typst/presets';
+export const PRESET_FOLDER = 'RPG Publisher/presets';
 export const PRESET_PATH = `${PRESET_FOLDER}/Book.md`;
 export const RIG_NOTE = 'Sample/Rules.md';
 

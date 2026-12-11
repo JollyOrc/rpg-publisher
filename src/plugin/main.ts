@@ -23,7 +23,9 @@ import VaultCompilerPlugin from '../../parts/compile/plugin/src/main';
 import Obsidian2TypstPlugin from '../../parts/book/src/plugin/main';
 import GameCardCreatorPlugin from '../../parts/cards/src/plugin/main';
 import {RIBBON, RIBBON_COMMANDS, commandFor} from '../core/merge/commands';
+import {setDebugLogging} from '../../parts/book/src/plugin/debug-log';
 import {debugInfoText} from '../core/merge/about';
+import {readAdvanced} from '../core/merge/advanced';
 import {pauseNotice} from '../core/merge/pause';
 import {partStore} from './part-store';
 import {importOnce, localToday} from './settings-import';
@@ -101,8 +103,11 @@ export default class RpgPublisherPlugin extends Plugin {
       () => this.loadData() as Promise<unknown>,
       (d) => this.saveData(d),
     );
+    // US-007 AC-2: debug lines only while the switch is on (off by default).
+    setDebugLogging(readAdvanced(await store.load('advanced')).debugLogging);
     const tab = new RpgPublisherSettingTab(this.app, this, {
       store,
+      setDebugLogging,
       copyDebugInfo: async () => {
         const text = debugInfoText({
           version: this.manifest.version,
@@ -133,7 +138,7 @@ export default class RpgPublisherPlugin extends Plugin {
         return this.addCommand({...command, id: entry.id, name: entry.name});
       };
       // US-001 AC-3: the parts' own ribbon icons are replaced by the one below.
-      part.addRibbonIcon = (): HTMLElement => document.createElement('div');
+      part.addRibbonIcon = (): HTMLElement => createDiv();
       // US-004 AC-1: the part's tab is drawn inside the one tab.
       part.addSettingTab = (partTab: PluginSettingTab): void =>
         tab.addPart(key, partTab);

@@ -26,8 +26,12 @@ export function gridLine(sheet: SheetSettings): string {
  * with `- `, in the order of the checks. A sheet on which no card fits is a problem too
  * (a run would refuse it), added once and only when the sheet's own values are valid.
  */
-export function statusLine(settings: CardsSettings, vaultRoot: string): string {
-  const problems = checkCardsSettings(settings, vaultRoot);
+export function statusLine(
+  settings: CardsSettings,
+  vaultRoot: string,
+  configDir: string,
+): string {
+  const problems = checkCardsSettings(settings, vaultRoot, configDir);
   if (checkSettings(settings.sheet).length === 0) {
     const grid = sheetGrid(settings.sheet);
     if (!grid.ok) problems.push(grid.message);
@@ -35,7 +39,11 @@ export function statusLine(settings: CardsSettings, vaultRoot: string): string {
   if (problems.length > 0) {
     return `Not ready:\n${problems.map((p) => `- ${p}`).join('\n')}`;
   }
-  const checked = checkOutputFolder(settings.outputFolder, vaultRoot);
+  const checked = checkOutputFolder(
+    settings.outputFolder,
+    vaultRoot,
+    configDir,
+  );
   const folder = checked.ok ? checked.folder : settings.outputFolder;
   const n = settings.kindRules.length;
   return `Ready: ${n} kind rule${n === 1 ? '' : 's'}, output folder ${folder}`;

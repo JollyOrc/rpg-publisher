@@ -48,6 +48,7 @@ function setup(
       return state.settings;
     },
     vaultRoot: () => '/v',
+    configDir: () => '.obsidian',
     readNote: async (p: string) => {
       log.reads.push(p);
       if (state.release !== null)

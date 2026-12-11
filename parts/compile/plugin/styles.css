@@ -6,3 +6,8 @@
 .vc-dialog-info {
   color: var(--text-muted);
 }
+/* US-4.8 AC-2: the hidden element the map font is read from. */
+.vc-measure-probe {
+  position: absolute;
+  visibility: hidden;
+}

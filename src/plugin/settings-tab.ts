@@ -11,6 +11,7 @@ import {
   type TextComponent,
 } from 'obsidian';
 import {importRecordText} from '../core/merge/about';
+import {readAdvanced} from '../core/merge/advanced';
 import {
   DEFAULT_TEMPLATES,
   TEMPLATE_KIND,
@@ -26,11 +27,14 @@ import type {PartStore} from './part-store';
 
 export type TabPart = 'compile' | 'book' | 'cards';
 
-const HEADINGS: Record<TabPart | 'publish', string> = {
+type Heading = TabPart | 'publish' | 'advanced';
+
+const HEADINGS: Record<Heading, string> = {
   compile: 'Compile',
   book: 'Book',
   cards: 'Cards',
   publish: 'Publish',
+  advanced: 'Advanced',
 };
 
 const HELP_URL = 'https://github.com/JollyOrc/rpg-publisher#readme';
@@ -53,6 +57,8 @@ const TEMPLATE_ROWS: [TemplateKey, string, string][] = [
 export interface TabDeps {
   store: PartStore;
   copyDebugInfo(): Promise<void>;
+  /** US-007 AC-2: switches the parts' debug lines on or off. */
+  setDebugLogging(on: boolean): void;
 }
 
 /** A text field that saves on Enter or when it loses focus (as VC and O2T). */
@@ -68,7 +74,7 @@ function onCommit(text: TextComponent, commit: () => void): void {
 
 export class RpgPublisherSettingTab extends PluginSettingTab {
   private readonly parts = new Map<TabPart, PluginSettingTab>();
-  private readonly headings = new Map<TabPart | 'publish', HTMLElement>();
+  private readonly headings = new Map<Heading, HTMLElement>();
   private publish: PublishSettings = readPublishSettings(null);
   private drawn = 0;
 
@@ -108,12 +114,20 @@ export class RpgPublisherSettingTab extends PluginSettingTab {
       this.publish = readPublishSettings(raw);
       this.drawPublish(box);
     });
+    this.heading(containerEl, 'advanced');
+    const advanced = containerEl.createDiv({
+      cls: 'rpgp-part rpgp-part-advanced',
+    });
+    void this.deps.store.load('advanced').then((raw) => {
+      if (token !== this.drawn) return;
+      this.drawAdvanced(advanced, readAdvanced(raw).debugLogging);
+    });
   }
 
   override hide(): void {
     for (const tab of this.parts.values()) tab.hide();
     // A value typed just before closing is saved (the fields commit on blur).
-    (document.activeElement as HTMLElement | null)?.blur?.();
+    (activeDocument.activeElement as HTMLElement | null)?.blur?.();
   }
 
   /** US-004 | AC-3: opens Obsidian's settings at this tab, scrolled to `part`. */
@@ -127,12 +141,12 @@ export class RpgPublisherSettingTab extends PluginSettingTab {
     setting.open();
     setting.openTabById(this.plugin.manifest.id);
     // The tab is drawn by openTabById; the parts may draw a moment later.
-    requestAnimationFrame(() =>
+    window.requestAnimationFrame(() =>
       this.headings.get(part)?.scrollIntoView({block: 'start'}),
     );
   }
 
-  private heading(el: HTMLElement, part: TabPart | 'publish'): void {
+  private heading(el: HTMLElement, part: Heading): void {
     const row = new Setting(el).setName(HEADINGS[part]).setHeading();
     row.settingEl.addClass('rpgp-heading');
     this.headings.set(part, row.settingEl);
@@ -169,6 +183,28 @@ export class RpgPublisherSettingTab extends PluginSettingTab {
         `Could not save the settings: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
+  }
+
+  /** US-007 | AC-2: the Advanced section, the debug switch. */
+  private drawAdvanced(box: HTMLElement, debugLogging: boolean): void {
+    box.empty();
+    new Setting(box)
+      .setName('Debug logging')
+      .setDesc(
+        'Writes diagnostic lines to the developer console. Off: only errors are shown.',
+      )
+      .addToggle((t) =>
+        t.setValue(debugLogging).onChange((value) => {
+          this.deps.setDebugLogging(value);
+          void this.deps.store
+            .save('advanced', {debugLogging: value})
+            .catch((error: unknown) => {
+              new Notice(
+                `Could not save the settings: ${error instanceof Error ? error.message : String(error)}`,
+              );
+            });
+        }),
+      );
   }
 
   /** US-004 | AC-1: the Publish section (US-006's defaults). */

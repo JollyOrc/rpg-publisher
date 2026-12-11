@@ -53,6 +53,7 @@ import {
 } from './compiler/embedded-wasm';
 import {startWorker} from './compiler/start-worker';
 import {createDiskWriter} from './disk-writer';
+import {inVault, vaultModifiedAt, vaultPathOf} from './in-vault';
 import {
   createEntriesApi,
   createEntryProcessor,
@@ -197,9 +198,9 @@ export default class Obsidian2TypstPlugin extends Plugin {
       return {entries: view.fields.entries, colorMode: view.fields.colorMode};
     },
     readIcon: async (path) => {
-      const at = normalizePath(path);
-      const adapter = this.app.vault.adapter;
-      return (await adapter.exists(at)) ? adapter.read(at) : null;
+      // RPG Publisher US-007 AC-4: through the Vault API.
+      const file = this.app.vault.getFileByPath(normalizePath(path));
+      return file === null ? null : this.app.vault.cachedRead(file);
     },
     heading: (handle) => {
       const place = this.blockPlace(handle);
@@ -249,11 +250,10 @@ export default class Obsidian2TypstPlugin extends Plugin {
         return {entries: v.fields.entries, colorMode: v.fields.colorMode};
       },
       readIconBytes: async (path) => {
-        const at = normalizePath(path);
-        const adapter = this.app.vault.adapter;
-        return (await adapter.exists(at))
-          ? new Uint8Array(await adapter.readBinary(at))
-          : null;
+        const file = this.app.vault.getFileByPath(normalizePath(path));
+        return file === null
+          ? null
+          : new Uint8Array(await this.app.vault.readBinary(file));
       },
       fonts: async () => {
         const folder = mergeFonts(
@@ -319,6 +319,9 @@ export default class Obsidian2TypstPlugin extends Plugin {
         pathApi: {isAbsolute},
         join,
         modifiedAt: async (path) => {
+          // RPG Publisher US-007 AC-4: inside the vault, from the vault.
+          const inside = vaultPathOf(this.app, path);
+          if (inside !== null) return vaultModifiedAt(this.app, inside);
           try {
             return (await stat(path)).mtime;
           } catch {
@@ -740,7 +743,10 @@ export default class Obsidian2TypstPlugin extends Plugin {
     try {
       return await runExport({
         ...request,
-        host: createExportHost(this.app, createDiskWriter(request.exportDir)),
+        host: createExportHost(
+          this.app,
+          createDiskWriter(request.exportDir, inVault(this.app)),
+        ),
         compiler: this.compiler,
         fonts: compileFonts(await embeddedFonts(), request.fonts),
         lock: this.exportLock,
@@ -908,10 +914,10 @@ export default class Obsidian2TypstPlugin extends Plugin {
       ? `PDF ${new TextDecoder().decode(result.pdf.subarray(0, 5))}, ${result.pdf.length} bytes`
       : result.error;
     const line = `${new Date().toISOString()}: ${outcome}; ${seconds} s; longest gap ${Math.round(longestGap)} ms`;
-    const adapter = this.app.vault.adapter;
     const path = 'o2t-check.md';
-    const before = (await adapter.exists(path)) ? await adapter.read(path) : '';
-    await adapter.write(path, `${before}${line}\n`);
+    const file = this.app.vault.getFileByPath(path);
+    if (file === null) await this.app.vault.create(path, `${line}\n`);
+    else await this.app.vault.process(file, (before) => `${before}${line}\n`);
     new Notice(line, 10000);
   }
 }

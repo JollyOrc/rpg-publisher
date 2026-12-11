@@ -4,6 +4,7 @@
 // preset note (SCAR-016: draw, change, use). The screens in the app are
 // checked by hand (AC-11). Source of truth:
 // docs/user-stories/US-021-preset-groups-and-details.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {readFileSync} from 'node:fs';
 import {describe, expect, it, vi} from 'vitest';
 import {createPresetStore} from '../../src/plugin/presets/store';
@@ -92,7 +93,7 @@ const MENUS = '../../src/plugin/menus';
 const load = async <T>(path: string): Promise<T> =>
   (await import(/* @vite-ignore */ path)) as T;
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const fm = (...lines: string[]): string =>
   ['---', 'schemaVersion: 1', ...lines, '---', ''].join('\n');
 

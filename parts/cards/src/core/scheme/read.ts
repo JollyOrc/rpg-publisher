@@ -101,17 +101,24 @@ export function readScheme(
   const reading = new Reading(path, 'skill');
   const entries = headerEntries(header, reading);
   if (reading.warnings.length > 0) warn('UNSUPPORTED', 'front matter: yaml');
+  // What `String(value)` gives, without the object default (`[object Object]`).
+  const asText = (value: unknown): string =>
+    Array.isArray(value)
+      ? value.join(',')
+      : typeof value === 'object' && value !== null
+        ? '[object Object]'
+        : String(value);
   const prop = (key: string): unknown => entries.find(([k]) => k === key)?.[1];
   const credit = prop('credit');
   if (typeof credit === 'string') scheme.credit = credit;
   const version = prop('schemeVersion');
-  if (version !== undefined && String(version) !== '1') {
-    warn('UNSUPPORTED', `schemeVersion: ${String(version)}`);
+  if (version !== undefined && asText(version) !== '1') {
+    warn('UNSUPPORTED', `schemeVersion: ${asText(version)}`);
     return {scheme, warnings};
   }
   const iconSet = prop('iconSet');
-  if (iconSet !== undefined && String(iconSet) !== 'rpg-awesome') {
-    warn('UNSUPPORTED', `iconSet: ${String(iconSet)}`);
+  if (iconSet !== undefined && asText(iconSet) !== 'rpg-awesome') {
+    warn('UNSUPPORTED', `iconSet: ${asText(iconSet)}`);
     return {scheme, warnings};
   }
 

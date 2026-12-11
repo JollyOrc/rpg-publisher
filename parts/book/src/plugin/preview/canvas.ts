@@ -1,13 +1,15 @@
 // US-012 AC-7, AC-12: the one helper that makes a canvas, for the pages of the
 // preview and for the scratch canvas of the image downsampler (SCAR-008: no
-// other file creates a canvas). Every step logs to the console so that a blank
-// or missing page leaves a trace on the tester's machine.
+// other file creates a canvas). Every step writes a debug line (RPG Publisher
+// US-007 AC-2: only while Debug logging is on), so that a blank or missing
+// page leaves a trace on the tester's machine.
 import {isBlankPage, nonWhiteShare} from '../../core/preview/canvas';
+import {debugLog} from '../debug-log';
 
 /** The longest side of a page canvas in pixels; larger pages are drawn smaller. */
 export const MAX_CANVAS_SIDE = 8192;
 
-const log = (text: string): void => console.log(`[o2t preview] ${text}`);
+const log = (text: string): void => debugLog(`[o2t preview] ${text}`);
 
 /** A canvas with its 2D context. */
 export interface DrawingCanvas {
@@ -59,8 +61,11 @@ export function makePageCanvas(
   const width = Math.max(1, Math.round(widthPt * effective));
   const height = Math.max(1, Math.round(heightPt * effective));
   const made = makeCanvas(width, height);
-  made.canvas.style.width = '100%';
-  made.canvas.style.aspectRatio = `${widthPt} / ${heightPt}`;
+  // RPG Publisher US-007 AC-3: the CSS size through a class and a property.
+  made.canvas.addClass('o2t-preview-canvas');
+  made.canvas.setCssProps({
+    '--rpg-publisher-page-ratio': `${widthPt} / ${heightPt}`,
+  });
   log(`canvas ${width}×${height} px (${effective.toFixed(2)} px/pt)`);
   return Object.assign(made, {pixelPerPt: effective});
 }

@@ -1,6 +1,9 @@
 // US-012 AC-7, AC-12: the one canvas helper (size, limit, CSS size, release,
-// pixel check, log lines) with a stand-in for the DOM canvas.
+// pixel check, log lines) with a stand-in for the DOM canvas. RPG Publisher
+// US-007: the CSS size is a class and a custom property (AC-3), and the lines
+// are debug lines, written only while Debug logging is on (AC-2).
 import {afterEach, describe, expect, it, vi} from 'vitest';
+import {setDebugLogging} from '../../src/plugin/debug-log';
 import {
   MAX_CANVAS_SIDE,
   inspectPage,
@@ -12,7 +15,14 @@ class FakeCanvas {
   width = 0;
   height = 0;
   removed = 0;
-  style: Record<string, string> = {};
+  classes: string[] = [];
+  props: Record<string, string> = {};
+  addClass(cls: string) {
+    this.classes.push(cls);
+  }
+  setCssProps(props: Record<string, string>) {
+    Object.assign(this.props, props);
+  }
   pixels = new Uint8ClampedArray(0);
   getContext() {
     return {
@@ -33,11 +43,13 @@ vi.stubGlobal('document', {
     return canvas;
   },
 });
-vi.spyOn(console, 'log').mockImplementation(() => undefined);
+vi.spyOn(console, 'debug').mockImplementation(() => undefined);
+setDebugLogging(true);
 
 afterEach(() => {
   made.length = 0;
-  vi.mocked(console.log).mockClear();
+  vi.mocked(console.debug).mockClear();
+  setDebugLogging(true);
 });
 
 describe('US-012 AC-7 page canvas', () => {
@@ -45,8 +57,10 @@ describe('US-012 AC-7 page canvas', () => {
     const page = makePageCanvas(419.5, 595.3, 2);
     expect([page.width, page.height]).toEqual([839, 1191]);
     expect(page.pixelPerPt).toBe(2);
-    expect(made[0]?.style.aspectRatio).toBe('419.5 / 595.3');
-    expect(made[0]?.style.width).toBe('100%');
+    expect(made[0]?.classes).toEqual(['o2t-preview-canvas']);
+    expect(made[0]?.props).toEqual({
+      '--rpg-publisher-page-ratio': '419.5 / 595.3',
+    });
   });
 
   it('US-012 AC-7: a page that would be longer than the limit is drawn smaller and reports the scale to draw with', () => {
@@ -73,9 +87,18 @@ describe('US-012 AC-7 page canvas', () => {
   it('US-012 AC-7: the helper logs every canvas with [o2t preview]', () => {
     makePageCanvas(100, 100, 2);
     makeScratchCanvas(30, 20);
-    const lines = vi.mocked(console.log).mock.calls.map((c) => String(c[0]));
+    const lines = vi.mocked(console.debug).mock.calls.map((c) => String(c[0]));
     expect(lines).toHaveLength(2);
-    expect(lines.every((l) => l.startsWith('[o2t preview] '))).toBe(true);
+    expect(
+      lines.every((l) => l.startsWith('[rpg-publisher] [o2t preview] ')),
+    ).toBe(true);
+  });
+
+  it('RPG Publisher US-007 AC-2: no line while Debug logging is off', () => {
+    setDebugLogging(false);
+    makePageCanvas(100, 100, 2);
+    makeScratchCanvas(30, 20);
+    expect(vi.mocked(console.debug)).not.toHaveBeenCalled();
   });
 });
 
@@ -97,7 +120,7 @@ describe('US-012 AC-7 the pixel check of a drawn page', () => {
   it('US-012 AC-7: a white page is blank and the log line says so with the page number', () => {
     const result = draw(0, 1000);
     expect(result.blank).toBe(true);
-    const line = String(vi.mocked(console.log).mock.calls.at(-1)?.[0]);
+    const line = String(vi.mocked(console.debug).mock.calls.at(-1)?.[0]);
     expect(line).toContain('page 3');
     expect(line).toContain('(blank)');
   });

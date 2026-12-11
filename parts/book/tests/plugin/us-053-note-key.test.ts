@@ -5,6 +5,7 @@
 // block is not read (SCAR-034). Rig as tests/plugin/us-051-note-key.test.ts.
 // Source of truth: docs/user-stories/US-053-keep-together-reliably.md.
 // Red until US-053 is implemented (G2, 2026-12-08).
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {exportCurrentNote} from '../support/export-open-note';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {BUILTIN_PRESET_TEXTS} from '../../src/core/presets';
@@ -17,7 +18,7 @@ import {
 import {standIn} from '../support/convert';
 import {FakeVault} from '../support/fake-vault';
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const A5 = `${FOLDER}/A5 print.md`;
 const NOTE = 'Sample/Reed Sheets.md';
 

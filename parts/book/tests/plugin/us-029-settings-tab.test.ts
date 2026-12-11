@@ -5,6 +5,7 @@
 // (chevrons, the gear's kept space) and the keys of a section are checked in
 // M19. Source of truth:
 // docs/user-stories/US-029-settings-screen-and-menu-marking.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {createFontCatalog} from '../../src/core/fonts';
 import {createPresetStore} from '../../src/plugin/presets/store';
@@ -29,7 +30,7 @@ vi.stubGlobal('requestAnimationFrame', (fn: () => void) => {
   return 0;
 });
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const fm = (...lines: string[]): string =>
   ['---', 'schemaVersion: 1', ...lines, '---', ''].join('\n');
 

@@ -5,6 +5,7 @@
 // conversion and to the export run. The real compiler is used in
 // tests/integration/us-010-fonts-pdf.test.ts. Source of truth:
 // docs/user-stories/US-010-fonts.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {exportCurrentNote} from '../support/export-open-note';
 import {describe, expect, it} from 'vitest';
 import {createFontCatalog, type FaceInfo} from '../../src/core/fonts';
@@ -337,7 +338,7 @@ describe('US-010 AC-1 the Defaults hold fonts in data.json', () => {
 });
 
 describe('US-010 AC-7 the export command and the fonts', () => {
-  const FOLDER = 'Obsidian2Typst/presets';
+  const FOLDER = 'RPG Publisher/presets';
   const A5 = `${FOLDER}/A5 print.md`;
   const NOTE = 'Sample/Rules.md';
   const SOURCE = '# ☠ Title\n\nBody ☠ text.\n';

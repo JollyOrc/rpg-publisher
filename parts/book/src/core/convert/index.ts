@@ -945,7 +945,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     pageRefs,
     fonts: input.fonts,
     assets: resolver,
-    mark: marks.mark,
+    mark: (line) => marks.mark(line),
     breaks,
     book: pageLines,
     unlistNested: contents !== null,

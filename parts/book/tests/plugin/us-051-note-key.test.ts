@@ -4,6 +4,7 @@
 // the export. Without the key nothing changes. Source of truth:
 // docs/user-stories/US-051-section-break-from-note-frontmatter.md.
 // Red until US-051 is implemented (G2, 2026-12-05).
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {exportCurrentNote} from '../support/export-open-note';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {BUILTIN_PRESET_TEXTS} from '../../src/core/presets';
@@ -16,7 +17,7 @@ import {
 import {standIn} from '../support/convert';
 import {FakeVault} from '../support/fake-vault';
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const A5 = `${FOLDER}/A5 print.md`;
 const NOTE = 'Sample/Reed Sheets.md';
 const RIGHT = '#pagebreak(to: "odd", weak: true)';

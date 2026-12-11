@@ -35,6 +35,7 @@ shared with the sibling plugins:
 ```bash
 npm run typecheck:shell && npm run typecheck:parts   # + npm run typecheck from #5
 npm run lint && npm run lint:parts
+npm run lint:obsidian   # US-007: the community review's rules, 0 errors
 npm run build
 npm test && npm run test:integration                 # red by design until #5 / todos
 npm run test:compile && npm run test:compile:integration

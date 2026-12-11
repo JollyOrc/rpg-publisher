@@ -77,7 +77,7 @@ async function draw(
       '--o2t-dt-size': em(look.size),
     });
     const svgs = await Promise.all(
-      model.badges.map((b) => (b.icon === null ? null : icon(b.icon))),
+      model.badges.map((b) => (b.icon === null ? Promise.resolve(null) : icon(b.icon))),
     );
     model.badges.forEach((badge, i) => {
       const item = root.createEl('span', {cls: 'o2t-dt-item'});
@@ -164,11 +164,11 @@ export function createDetailsProcessor(deps: DetailsDeps): {
 
 /** US-038 AC-15: the row part of the drawing API. */
 export interface DetailsApi {
-  renderDetails(
+  renderDetails: (
     el: unknown,
     data: Record<string, unknown>,
     options?: {heading?: string},
-  ): Promise<{badges: unknown[]}>;
+  ) => Promise<{badges: unknown[]}>;
   /** Forgets the icons read (a preset change). */
   clearIconCache(): void;
 }

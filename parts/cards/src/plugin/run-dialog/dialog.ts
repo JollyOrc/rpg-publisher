@@ -50,6 +50,8 @@ export interface DialogModalLike {
 export interface RunDialogDeps {
   store: SettingsStore;
   vaultRoot(): string;
+  /** The vault's config folder (`Vault#configDir`). */
+  configDir(): string;
   /** The vault's file paths now. */
   paths(): string[];
   /** The modification time of a file on disk, or null (`modifiedAt` of the disk writer). */
@@ -126,22 +128,26 @@ export async function openRunDialog<App>(
   const boxes = new Map<string, {box: HTMLInputElement; node: TreeNode}>();
   let panel: HTMLElement | null = null;
 
-  const field = document.createElement('input');
+  const field = createEl('input');
   field.type = 'text';
   field.className = 'gcc-dest-input';
   field.placeholder = DIALOG.folderPlaceholder;
   field.value = settings.outputFolder;
-  const runButton = document.createElement('button');
+  const runButton = createEl('button');
   runButton.className = 'mod-cta';
   runButton.textContent = DIALOG.run;
-  const error = document.createElement('div');
+  const error = createDiv();
   error.className = 'gcc-error';
-  const line = document.createElement('div');
+  const line = createDiv();
   line.className = 'setting-item-description gcc-dest-line';
 
   /** US-013 | AC-2, AC-3 (SCAR-016): the button, the red line and the grey line from now. */
   const update = (): void => {
-    const folder = checkOutputFolder(field.value, deps.vaultRoot());
+    const folder = checkOutputFolder(
+      field.value,
+      deps.vaultRoot(),
+      deps.configDir(),
+    );
     error.textContent = folder.ok ? '' : folder.message;
     enabled = canRun(folder, runItems(checked, tree).length);
     runButton.disabled = !enabled;
@@ -172,7 +178,7 @@ export async function openRunDialog<App>(
   };
 
   const checkbox = (node: TreeNode, into: HTMLElement): HTMLInputElement => {
-    const box = document.createElement('input');
+    const box = createEl('input');
     box.type = 'checkbox';
     box.disabled = !node.isFolder && node.kind === null;
     box.addEventListener('change', () => {
@@ -188,25 +194,25 @@ export async function openRunDialog<App>(
   /** US-013 | AC-4: one entry of the tree; folders start collapsed. */
   const drawNode = (node: TreeNode, into: HTMLElement): void => {
     if (node.isFolder) {
-      const details = document.createElement('details');
+      const details = createEl('details');
       details.className = 'gcc-tree-folder';
-      const summary = document.createElement('summary');
+      const summary = createEl('summary');
       checkbox(node, summary);
-      summary.appendChild(document.createTextNode(` ${node.name}`));
+      summary.appendChild(activeDocument.createTextNode(` ${node.name}`));
       details.appendChild(summary);
-      const children = document.createElement('div');
+      const children = createDiv();
       children.className = 'gcc-tree-children';
       for (const child of node.children) drawNode(child, children);
       details.appendChild(children);
       into.appendChild(details);
       return;
     }
-    const row = document.createElement('label');
+    const row = createEl('label');
     row.className =
       node.kind === null ? 'gcc-tree-note gcc-no-kind' : 'gcc-tree-note';
     checkbox(node, row);
-    row.appendChild(document.createTextNode(` ${node.name} `));
-    const tag = document.createElement('span');
+    row.appendChild(activeDocument.createTextNode(` ${node.name} `));
+    const tag = createSpan();
     tag.className = 'gcc-kind-tag';
     tag.textContent = node.kind ?? DIALOG.noKind;
     row.appendChild(tag);
@@ -215,22 +221,22 @@ export async function openRunDialog<App>(
 
   /** US-013 | AC-4: the panel beside the dialog: title, Select all, the tree, Save selection. */
   const drawPanel = (): HTMLElement => {
-    const el = document.createElement('div');
+    const el = createDiv();
     el.className = 'modal gcc-selection-panel';
-    const title = document.createElement('div');
+    const title = createDiv();
     title.className = 'gcc-panel-title';
     title.textContent = DIALOG.treeTitle;
     el.appendChild(title);
-    const scroll = document.createElement('div');
+    const scroll = createDiv();
     scroll.className = 'gcc-tree';
-    const all = document.createElement('label');
+    const all = createEl('label');
     all.className = 'gcc-tree-note gcc-select-all';
     checkbox(tree, all);
-    all.appendChild(document.createTextNode(` ${DIALOG.selectAll}`));
+    all.appendChild(activeDocument.createTextNode(` ${DIALOG.selectAll}`));
     scroll.appendChild(all);
     for (const child of tree.children) drawNode(child, scroll);
     el.appendChild(scroll);
-    const save = document.createElement('button');
+    const save = createEl('button');
     save.textContent = DIALOG.saveSelection;
     save.addEventListener('click', () => {
       void saveSelection({store: deps.store}, saveForm(checked, tree)).then(
@@ -250,7 +256,11 @@ export async function openRunDialog<App>(
     const chosen = saveForm(checked, tree);
     modal.close();
     const saved = await saveRunChoices(
-      {store: deps.store, vaultRoot: () => deps.vaultRoot()},
+      {
+        store: deps.store,
+        vaultRoot: () => deps.vaultRoot(),
+        configDir: () => deps.configDir(),
+      },
       {outputFolder: field.value, selection: chosen},
     );
     if (!saved.ok) {

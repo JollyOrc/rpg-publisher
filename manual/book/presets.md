@@ -23,7 +23,8 @@ can edit them by hand.
 
 ## A preset is a note
 
-Presets live in the presets folder (default `Obsidian2Typst/presets`; change
+Presets live in the presets folder (default `RPG Publisher/presets`; a vault
+that used Obsidian2Typst keeps `Obsidian2Typst/presets`; change
 it in the settings tab under **Export**). Each `.md` file there
 is one preset:
 

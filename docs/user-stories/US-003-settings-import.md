@@ -35,7 +35,9 @@ again.
 
   Book presets are notes in the vault (`Obsidian2Typst/presets` by default)
   and are not copied: `book.presetsFolder` points at the same folder, so the
-  presets are simply there.
+  presets are simply there. (US-007 AC-12: the new default is
+  `RPG Publisher/presets`; a vault holding `Obsidian2Typst/presets` keeps
+  it when the old data.json does not name a folder.)
 - **AC-4 (each case).**
   - no old file → that part gets its defaults, `imported.<part>: "none"`;
   - a valid file → imported, `imported.<part>: "<old id> <version from its manifest.json>"`;

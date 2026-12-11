@@ -19,6 +19,7 @@ import {
   type FieldPath,
 } from '../../core/presets';
 import {builtinValue} from '../../core/presets/owner';
+import {scalarText} from '../../core/presets/scalar-text';
 import type {FontSet} from '../fonts';
 import type {PresetStore} from '../presets/store';
 import {
@@ -389,7 +390,7 @@ function addDefaultRow(
     setting.addDropdown((d) => {
       d.addOption('', '—');
       for (const option of options) d.addOption(option, option);
-      d.setValue(current === undefined ? '' : String(current));
+      d.setValue(current === undefined ? '' : scalarText(current));
       if (owner !== null) d.setDisabled(true);
       d.onChange(async (value) => {
         if (value === '') await save(undefined);
@@ -426,7 +427,7 @@ function addDefaultRow(
     });
   } else {
     setting.addText((t) => {
-      t.setValue(current === undefined ? '' : String(current));
+      t.setValue(current === undefined ? '' : scalarText(current));
       if (owner !== null) t.setDisabled(true);
       if (key === 'page.gutter') {
         const enabled = gutterEnabled(settings.data.defaults.page);
@@ -536,7 +537,7 @@ export async function addFontRows(
       }
     } else {
       setting.addText((t) => {
-        t.setValue(current === undefined ? '' : String(current));
+        t.setValue(current === undefined ? '' : scalarText(current));
         if (owner !== null) t.setDisabled(true);
         // The folder decides the families of the dropdowns: draw again when
         // the field is left (not on every key, which would drop the cursor).
@@ -684,7 +685,7 @@ export class FeatureModal extends Modal {
     const {contentEl, host} = this;
     contentEl.empty();
     this.pending.clear();
-    const settings: SettingsStore = Object.create(host.settings, {
+    const settings = Object.create(host.settings, {
       setDefaults: {
         value: async (fields: Parameters<SettingsStore['setDefaults']>[0]) => {
           this.ownSave = true;
@@ -695,7 +696,7 @@ export class FeatureModal extends Modal {
           }
         },
       },
-    });
+    }) as SettingsStore;
     const env: RowsEnv = {
       ...host,
       settings,

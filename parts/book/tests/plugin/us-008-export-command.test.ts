@@ -4,6 +4,7 @@
 // over a fake vault; the compiler and the disk are not involved (plugin logic;
 // the real run in Obsidian is the manual check M3). Source of truth:
 // docs/user-stories/US-008-presets-and-settings.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {exportCurrentNote} from '../support/export-open-note';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {IMAGE_SIZE_READ_BYTES} from '../../src/core/assets';
@@ -18,7 +19,7 @@ import type {ExportResult} from '../../src/plugin/run-export';
 import {COMPOSED_NOTE, standIn} from '../support/convert';
 import {FakeVault} from '../support/fake-vault';
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const A5 = `${FOLDER}/A5 print.md`;
 const A4 = `${FOLDER}/A4 digital.md`;
 const NOTE = 'Sample/Rules.md';
@@ -168,8 +169,8 @@ describe('US-008 AC-15 what the command refuses', () => {
     ]);
     expect(r.requests).toEqual([]);
 
-    r.texts.set('Obsidian2Typst/presets-old/Note.md', '# Old');
-    r.openNote.path = 'Obsidian2Typst/presets-old/Note.md';
+    r.texts.set('RPG Publisher/presets-old/Note.md', '# Old');
+    r.openNote.path = 'RPG Publisher/presets-old/Note.md';
     expect((await r.command()).status).toBe('exported');
   });
 

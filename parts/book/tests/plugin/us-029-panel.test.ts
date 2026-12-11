@@ -3,6 +3,7 @@
 // rows owned by the active preset on a feature row and in its modal, and a
 // preset note changed on disk while a modal is open (SCAR-016). Source of
 // truth: docs/user-stories/US-029-settings-screen-and-menu-marking.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {createPresetStore} from '../../src/plugin/presets/store';
 import {
@@ -25,7 +26,7 @@ vi.stubGlobal('requestAnimationFrame', (fn: () => void) => {
   return 0;
 });
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const fm = (...lines: string[]): string =>
   ['---', 'schemaVersion: 1', ...lines, '---', ''].join('\n');
 

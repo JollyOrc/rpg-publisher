@@ -17,7 +17,8 @@ export function importRecordText(record: unknown): string {
   const r = record as Record<string, unknown>;
   const date = typeof r.date === 'string' ? r.date : 'an unknown date';
   const parts = PART_LABELS.map(([key, label]) => {
-    const value = typeof r[key] === 'string' ? (r[key] as string) : 'unknown';
+    const raw = r[key];
+    const value = typeof raw === 'string' ? raw : 'unknown';
     if (value === 'none') return `${label}: none`;
     if (value.startsWith('failed')) return `${label}: ${value}`;
     return `${label} from ${value}`;

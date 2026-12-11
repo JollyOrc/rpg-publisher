@@ -7,6 +7,7 @@
 import {isMap, parseDocument} from 'yaml';
 import {parseInline, visibleText} from '../parse';
 import {altPieces, parseImagePieces} from '../emit/image';
+import {scalarText} from '../presets/scalar-text';
 import {headingRuleKey, type HeadingRule} from './heading-rules';
 import type {
   BlockNode,
@@ -717,7 +718,7 @@ export function placeEntries(
   for (const entry of entries.values()) {
     const value = entry.fields.get('layout');
     const written =
-      value === undefined || value === null ? null : String(value).trim();
+      value === undefined || value === null ? null : scalarText(value).trim();
     if (entry.place === undefined) {
       entry.place = {
         chapter: null,

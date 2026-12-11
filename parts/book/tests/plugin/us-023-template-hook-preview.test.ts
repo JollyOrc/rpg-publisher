@@ -4,6 +4,7 @@
 // report top-level rules, and hand the same document and template copy to
 // the preview (SCAR-016: the template is read when it is used).
 // Source of truth: docs/user-stories/US-023-templates-that-style-the-document.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {describe, expect, it} from 'vitest';
 import {prepareNote, type PrepareDeps} from '../../src/plugin/prepare-note';
 import {preparePreview} from '../../src/plugin/preview/request';
@@ -15,7 +16,7 @@ import {
 import {standIn} from '../support/convert';
 import {FakeVault} from '../support/fake-vault';
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const PRESET = `${FOLDER}/MU.md`;
 const NOTE = 'Sample/Rules.md';
 const SOURCE = '# Rules\n\n## Tessera\n\nText.\n';

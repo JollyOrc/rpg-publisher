@@ -8,6 +8,7 @@ import {createCardsRunner} from '../../src/plugin/runner';
 
 const NOTE_DEPS = {
   vaultRoot: () => '/v',
+  configDir: () => '.obsidian',
   readNote: async () => '',
   resolve: () => null,
   notesNamed: () => [],

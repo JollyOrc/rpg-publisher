@@ -118,7 +118,7 @@ function startsWithImage(nodes: readonly InlineNode[]): boolean {
     if (node.kind === 'image') return true;
     if (node.kind === 'embed') return !isNoteEmbed(node.file);
     if ('children' in node && Array.isArray(node.children)) {
-      return startsWithImage(node.children as InlineNode[]);
+      return startsWithImage(node.children);
     }
     return false;
   }
@@ -186,7 +186,7 @@ export function findGlossary(
 
   root.forEach((block, position) => {
     if (block.kind !== 'heading') {
-      const open = section as Section | null;
+      const open = section;
       // US-026 AC-1: a block of a book part.
       if (open !== null && open.part !== null) {
         open.part.blocks.push(block);
@@ -198,9 +198,9 @@ export function findGlossary(
     }
     const info = headings.byNode.get(block);
     if (info === undefined) return;
-    const open = section as Section | null;
+    const open = section;
     if (open !== null && block.depth <= open.level) close();
-    const current = section as Section | null;
+    const current = section;
     // US-022 AC-1: a heading inside an open section never opens a rule.
     if (current !== null) inSection.add(block);
     // US-026 AC-1: a heading inside a part belongs to it and opens nothing.

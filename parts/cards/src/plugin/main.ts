@@ -6,7 +6,7 @@ import {createCardCommands, RIBBON} from './commands';
 import {gatherDebugFacts} from './debug-info';
 import {embeddedCompilerDeps} from './compiler/embedded-assets';
 import {createCompiler} from './compiler/index';
-import {createDiskWriter} from './disk-writer';
+import {vaultDisk} from './in-vault';
 import {enabledPlugins, vaultAccess} from './obsidian-deps';
 import {runDialogDeps, selectionFollowers} from './run-dialog/deps';
 import {openRunDialog, runSavedSelection} from './run-dialog/dialog';
@@ -55,7 +55,7 @@ export default class GameCardCreatorPlugin extends Plugin {
         // US-009 AC-11: the vault's answer only; the tab decides what it means.
         noteExists: (path) => this.app.vault.getFileByPath(path) !== null,
         confirm: (dialog) => confirmDialogWith(Modal)(this.app, dialog),
-        exists: (path) => createDiskWriter(path).exists(path),
+        exists: (path) => vaultDisk(this.app)(path).exists(path),
         // US-013 AC-8: gathered at the click; nothing is sent.
         debugFacts: () =>
           gatherDebugFacts({
@@ -81,8 +81,8 @@ export default class GameCardCreatorPlugin extends Plugin {
       statblockApi: (preset) => this.statblockSource?.(preset),
       compile: (source, extra) => this.compiler.compile(source, extra),
       coverage: (fonts) => this.compiler.coverage(fonts),
-      isFile: (path) => createDiskWriter(path).isFile(path),
-      writerFor: createDiskWriter,
+      isFile: (path) => vaultDisk(this.app)(path).isFile(path),
+      writerFor: vaultDisk(this.app),
       confirmReplace: (files) => confirmReplaceWith(Modal)(this.app, files),
       notice: (text) => void new Notice(text),
     }));

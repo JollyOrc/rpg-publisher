@@ -5,6 +5,7 @@
 // The note texts are tested in tests/unit/us-022-preset-edits.test.ts; the
 // menus in the app by hand (AC-12). Source of truth:
 // docs/user-stories/US-022-heading-and-image-menus.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {readFileSync, readdirSync, statSync} from 'node:fs';
 import {join} from 'node:path';
 import {describe, expect, it, vi} from 'vitest';
@@ -64,7 +65,7 @@ const ACTIONS = '../../src/plugin/actions';
 const load = async <T>(path: string): Promise<T> =>
   (await import(/* @vite-ignore */ path)) as T;
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const FOLIOS = `${FOLDER}/Folios.md`;
 const fm = (...lines: string[]): string =>
   ['---', 'schemaVersion: 1', ...lines, '---', ''].join('\n');
@@ -514,6 +515,8 @@ describe('US-022 AC-10 one writer of preset fields (SCAR-017)', () => {
       [
         join('src', 'plugin', 'actions.ts'),
         join('src', 'plugin', 'obsidian', 'vault-port.ts'),
+        // RPG Publisher US-007 AC-4: "Check compiler" appends to o2t-check.md.
+        join('src', 'plugin', 'main.ts'),
       ].sort(),
     );
   });

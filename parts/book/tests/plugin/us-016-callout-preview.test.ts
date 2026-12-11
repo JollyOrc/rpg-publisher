@@ -3,6 +3,7 @@
 // edit of `callouts` in that note reaches the next preview request (SCAR-016:
 // the state when it is used, not when the panel was drawn). Source of truth:
 // docs/user-stories/US-016-callout-styles.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {describe, expect, it} from 'vitest';
 import {type PrepareDeps} from '../../src/plugin/prepare-note';
 import {preparePreview} from '../../src/plugin/preview/request';
@@ -14,7 +15,7 @@ import {
 import {standIn} from '../support/convert';
 import {FakeVault} from '../support/fake-vault';
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const PRESET = `${FOLDER}/Book.md`;
 const NOTE = 'Sample/Rules.md';
 const SOURCE = '# Rules\n\n> [!example] Rolling dice\n> Roll 6d6.\n';

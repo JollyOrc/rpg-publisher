@@ -10,6 +10,7 @@ const folders = new Set(['Skills', 'Spells', 'Skills/Combat']);
 const deps = (store: ReturnType<typeof memoryStore>) => ({
   store,
   vaultRoot: () => '/v',
+  configDir: () => '.obsidian',
   folderExists: (folder: string) => folders.has(folder),
 });
 
@@ -239,7 +240,11 @@ describe('US-007 AC-6, AC-10, AC-11: the file', () => {
         index: 0,
         rule: {folder: 'Skills', kind: 'skill'},
       }),
-      commitSetting({store, vaultRoot: () => '/v'}, 'sheet.gap', '2'),
+      commitSetting(
+        {store, vaultRoot: () => '/v', configDir: () => '.obsidian'},
+        'sheet.gap',
+        '2',
+      ),
     ]);
     expect([a.ok, b.ok]).toEqual([true, true]);
     expect(store.file()).toEqual({

@@ -16,6 +16,7 @@ plugin does exactly what the three did), then US-005 → US-006 (Publish Game).
 | US-004 | One settings tab in four parts | Ready (G1 2026-12-10) |
 | US-005 | The game note: what a release contains | Ready (G1 2026-12-10) |
 | US-006 | Publish Game: one run from the vault to a release folder | Ready (G1 2026-12-10) |
+| US-007 | Ready for the community directory | Ready (G1 2026-12-11) |
 
 ## Terms (used in every story)
 

@@ -2,7 +2,7 @@
 // Obsidian's `App` it needs (read structurally; this file imports no Obsidian module), so
 // `main.ts` only hands over and registers.
 import type {SelectedItem} from '../../core/run/select';
-import {createDiskWriter, modifiedAt} from '../disk-writer';
+import {vaultDisk, vaultModifiedAt, type VaultApp} from '../in-vault';
 import {openSettingsTab} from '../obsidian-deps';
 import type {SettingsStore} from '../settings/commit';
 import {homeFolder, windowEnv} from '../settings/folder-dialog';
@@ -12,7 +12,7 @@ import {followDelete, followRename} from './selection';
 
 /** The part of Obsidian's `App` the dialog reads. */
 export interface DialogAppLike {
-  vault: {getFiles(): {path: string}[]};
+  vault: {getFiles(): {path: string}[]; configDir: string};
 }
 
 /**
@@ -33,11 +33,13 @@ export function runDialogDeps(input: {
   return {
     store: input.store,
     vaultRoot: () => input.vaultRoot(),
+    configDir: () => input.app.vault.configDir,
     paths: () => input.app.vault.getFiles().map((f) => f.path),
-    modifiedAt,
+    modifiedAt: vaultModifiedAt(input.app as unknown as VaultApp),
     folderEnv: windowEnv,
     home: () => homeFolder(windowEnv()),
-    exists: (path) => createDiskWriter(path).exists(path),
+    exists: (path) =>
+      vaultDisk(input.app as unknown as VaultApp)(path).exists(path),
     openSettings: () =>
       input.openSettings === undefined
         ? openSettingsTab(input.app, input.pluginId)
@@ -54,8 +56,8 @@ export function runDialogDeps(input: {
  * event loop.
  */
 export function selectionFollowers(deps: {store: SettingsStore}): {
-  onRename(file: {path: string}, oldPath: string): void;
-  onDelete(file: {path: string}): void;
+  onRename: (file: {path: string}, oldPath: string) => void;
+  onDelete: (file: {path: string}) => void;
 } {
   return {
     onRename: (file, oldPath) => {

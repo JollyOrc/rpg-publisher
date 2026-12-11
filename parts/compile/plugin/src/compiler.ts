@@ -599,7 +599,7 @@ export class InMemoryVaultCompiler {
       last = m.index + m[0].length;
     }
     parts.push(content.slice(last));
-    return (await Promise.all(parts)).join('');
+    return (await Promise.all(parts.map((p) => Promise.resolve(p)))).join('');
   }
 
   // Maps assetRef → original code block source so compileAsync can invoke the renderer.
@@ -1219,9 +1219,12 @@ export class InMemoryVaultCompiler {
    */
   private entryImage(value: unknown, notePath: string, line: number): unknown {
     if (value === null) return value;
+    // A frontmatter scalar (text, number, boolean; a date or other object is
+    // written with String() as before).
+    const scalar = value as string | number | boolean;
     const written = Array.isArray(value)
       ? JSON.stringify(value)
-      : String(value);
+      : String(scalar);
     const invalid = (reason: string) => {
       this.report(
         `Entry image is not a local image (${reason})`,
@@ -1233,7 +1236,7 @@ export class InMemoryVaultCompiler {
     };
     if (Array.isArray(value)) return invalid('list');
     const {path, credit} = imageLink(
-      String(value),
+      String(scalar),
       (raw) => parseEmbedDestination(raw).path,
     );
     if (isWebAddress(path)) return invalid('web address');
@@ -1317,7 +1320,7 @@ export class InMemoryVaultCompiler {
       ));
     try {
       // Basic readability check.
-      // eslint-disable-next-line no-control-regex
+      // eslint-disable-next-line no-control-regex -- the binary check looks for control characters on purpose
       if (content.match(/[\x00-\x08]/)) {
         throw new Error('binary');
       }
@@ -2180,7 +2183,7 @@ export class InMemoryVaultCompiler {
     const inCode = codeBlockMask(lines);
     // KD-3: lines inside code blocks are never headings and never shifted.
     const headings = lines.map((l, i) => (inCode[i] ? null : matchHeading(l)));
-    const levels = headings.filter((h) => h !== null).map((h) => h!.level);
+    const levels = headings.filter((h) => h !== null).map((h) => h.level);
     if (levels.length === 0) return section;
 
     const shift = depth - Math.min(...levels);
@@ -2574,7 +2577,7 @@ export class InMemoryVaultCompiler {
   ): string {
     return content.replace(
       /!\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g,
-      (_m, rawLink, display) => {
+      (_m, rawLink: string, display: string | undefined) => {
         const link = rawLink.trim();
         if (isWebAddress(link)) {
           // US-2.6 | AC-2: the alias becomes the alt text, as for local images.
@@ -2718,7 +2721,7 @@ export class InMemoryVaultCompiler {
     currentFile: string,
     context: EmbedContext,
   ): string {
-    return content.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_m, alt, rawPath) => {
+    return content.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_m, alt: string, rawPath: string) => {
       // Already-processed asset references (e.g. assets/shared.png from a prior embed pass) — pass through
       // without re-resolving, so the same source is not re-registered by the magic basename search.
       if (/^(?:\.\.\/|\.\/)?assets\//.test(rawPath)) {
@@ -2835,13 +2838,13 @@ export class InMemoryVaultCompiler {
     let code = codeRanges(content, isProvenanceLine);
     let result = content.replace(
       /<a\s+href="([^"]+)"/g,
-      (_m, target, offset, source) => {
-        if (inRanges(code, offset as number)) return _m;
+      (_m, target: string, offset: number, source: string) => {
+        if (inRanges(code, offset)) return _m;
         const clean = target.trim();
         if (portable(clean)) return _m;
         const message = 'Invalid output link';
         this.warnings.push(`Warning: ${message}`);
-        const loc = this.findSourceLocation(source as string, offset as number);
+        const loc = this.findSourceLocation(source, offset);
         this.warningDetails.push({
           message,
           link: clean,
@@ -2854,13 +2857,13 @@ export class InMemoryVaultCompiler {
     code = codeRanges(result, isProvenanceLine);
     result = result.replace(
       /(?<!!)\[([^\]]*)\]\(([^)]+)\)/g,
-      (_m, text, target, offset, source) => {
-        if (inRanges(code, offset as number)) return _m;
+      (_m, text: string, target: string, offset: number, source: string) => {
+        if (inRanges(code, offset)) return _m;
         const clean = target.trim().replace(/^<|>$/g, '');
         if (portable(clean)) return _m;
         const message = 'Invalid markdown link';
         this.warnings.push(`Warning: ${message}`);
-        const loc = this.findSourceLocation(source as string, offset as number);
+        const loc = this.findSourceLocation(source, offset);
         this.warningDetails.push({
           message,
           link: clean,

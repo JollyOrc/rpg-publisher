@@ -47,13 +47,30 @@ describe('US-005 AC-10: no change to the vault', () => {
   // (checked in us-007-wiring). Every other file still calls none of these.
   const WRITES =
     /\b(vault|adapter)\.(modify|create|createBinary|createFolder|delete|rename|trash|append|appendBinary|process|copy|write|writeBinary|remove|rmdir|mkdir)\s*\(/;
-  it('no file but the settings store calls a write, delete or rename on the vault or its adapter', () => {
+  // RPG Publisher US-007 AC-4 (2026-12-11): an output folder inside the vault is
+  // written through the Vault API (plugin/in-vault.ts) instead of Node's file
+  // system: the same card files, now seen by the vault's index. That file may
+  // only create folders and create or replace binary files; it changes no note.
+  it('no file but the settings store and the vault route calls a write, delete or rename on the vault or its adapter', () => {
     expect(
       files
         .filter((f) => rel(f) !== 'plugin/settings/store.ts')
+        .filter((f) => rel(f) !== 'plugin/in-vault.ts')
         .filter((f) => WRITES.test(code(f)))
         .map(rel),
     ).toEqual([]);
+  });
+  it('RPG Publisher US-007 AC-4: the vault route only creates folders and creates or replaces binary files', () => {
+    const route = files.find((f) => rel(f) === 'plugin/in-vault.ts');
+    expect(route).toBeDefined();
+    const text = code(route!).replace(
+      /\bvault\.(createFolder|createBinary|modifyBinary)\s*\(/g,
+      '',
+    );
+    expect(text).not.toMatch(WRITES);
+    expect(text).not.toMatch(
+      /\bvault\.\w*(delete|rename|trash|process|modify)\w*\s*\(/,
+    );
   });
   it('the settings store calls only adapter.copy on the vault or its adapter, nothing else', () => {
     const store = files.find((f) => rel(f) === 'plugin/settings/store.ts');

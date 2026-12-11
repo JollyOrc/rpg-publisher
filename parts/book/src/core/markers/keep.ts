@@ -126,7 +126,7 @@ const stripInline = (
     if ('children' in c) {
       const inner = stripInline(c.children, warn);
       if (!same(inner, c.children)) {
-        out.push({...c, children: inner} as InlineNode);
+        out.push({...c, children: inner});
         changed = true;
         continue;
       }

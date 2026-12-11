@@ -103,7 +103,11 @@ export async function save(
  * id is refused without reading.
  */
 export function commitSetting(
-  deps: {store: SettingsStore; vaultRoot(): string},
+  deps: {
+    store: SettingsStore;
+    vaultRoot(): string;
+    configDir(): string;
+  },
   id: string,
   raw: string | boolean,
 ): Promise<CommitResult> {
@@ -127,7 +131,11 @@ export function commitSetting(
     } else {
       value = String(raw).trim();
       if (id === 'outputFolder') {
-        const checked = checkOutputFolder(value, deps.vaultRoot());
+        const checked = checkOutputFolder(
+          value,
+          deps.vaultRoot(),
+          deps.configDir(),
+        );
         if (checked.ok) value = checked.folder;
       }
     }
@@ -136,10 +144,16 @@ export function commitSetting(
     const [first, second] = id.split('.') as [string, string | undefined];
     if (second === undefined) holder[first] = value;
     else (holder[first] as Record<string, unknown>)[second] = value;
-    const before = checkCardsSettings(current, deps.vaultRoot());
-    const added = checkCardsSettings(candidate, deps.vaultRoot()).filter(
-      (problem) => !before.includes(problem),
+    const before = checkCardsSettings(
+      current,
+      deps.vaultRoot(),
+      deps.configDir(),
     );
+    const added = checkCardsSettings(
+      candidate,
+      deps.vaultRoot(),
+      deps.configDir(),
+    ).filter((problem) => !before.includes(problem));
     if (added.length > 0) return {ok: false, message: added.join('; ')};
     setRaw(file, id, value);
     return save(deps.store, file);

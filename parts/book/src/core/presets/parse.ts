@@ -1291,7 +1291,7 @@ function readValueMap(
     return undefined;
   }
   return Object.fromEntries(
-    Object.entries(value as Group).map(([k, v]) => [k, String(v)]),
+    Object.entries(value).map(([k, v]) => [k, String(v)]),
   );
 }
 

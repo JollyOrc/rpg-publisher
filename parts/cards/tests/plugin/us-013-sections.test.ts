@@ -81,7 +81,7 @@ describe('US-013 AC-7, AC-11: the first section with a problem', () => {
     ],
     ['ready: none', READY, null],
   ])('%s', (_name, settings, section) => {
-    expect(firstProblemSection(settings, '/v')).toBe(section);
+    expect(firstProblemSection(settings, '/v', '.obsidian')).toBe(section);
   });
   it('two problems: the earlier section in the order wins', () => {
     const s = {
@@ -89,13 +89,17 @@ describe('US-013 AC-7, AC-11: the first section with a problem', () => {
       outputFolder: '',
       sheet: {...READY.sheet, cardWidth: 10},
     };
-    expect(firstProblemSection(s, '/v')).toBe('output');
+    expect(firstProblemSection(s, '/v', '.obsidian')).toBe('output');
   });
   it('problems in two of the last three sections: the earlier one wins (T3 mutant)', () => {
     const props = {...READY.skill, tagsProperty: ''};
     const titles = {titleSize: 9, minTitleSize: 15};
     expect(
-      firstProblemSection({...READY, skill: {...props, ...titles}}, '/v'),
+      firstProblemSection(
+        {...READY, skill: {...props, ...titles}},
+        '/v',
+        '.obsidian',
+      ),
     ).toBe('properties');
     expect(
       firstProblemSection(
@@ -105,13 +109,16 @@ describe('US-013 AC-7, AC-11: the first section with a problem', () => {
           skill: {...READY.skill, ...titles},
         },
         '/v',
+        '.obsidian',
       ),
     ).toBe('layout');
   });
   it('the section that opens: the first with a problem, else Output', () => {
-    expect(initiallyOpen({...READY, kindRules: []}, '/v')).toBe('kinds');
-    expect(initiallyOpen(READY, '/v')).toBe('output');
-    expect(initiallyOpen(DEFAULT_CARDS, '/v')).toBe('output');
+    expect(initiallyOpen({...READY, kindRules: []}, '/v', '.obsidian')).toBe(
+      'kinds',
+    );
+    expect(initiallyOpen(READY, '/v', '.obsidian')).toBe('output');
+    expect(initiallyOpen(DEFAULT_CARDS, '/v', '.obsidian')).toBe('output');
   });
 });
 

@@ -7,6 +7,7 @@
 // effective `page.facingPages` to the run. Fake compiler and host; the
 // compiled PDF is the story's AC-1 example (Typst's form).
 // Source of truth: docs/user-stories/US-037-facing-pages-open-as-spreads.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {exportCurrentNote} from '../support/export-open-note';
 import {describe, expect, it} from 'vitest';
 import type {CompileRequest, CompileResult} from '../../src/core/compile';
@@ -260,7 +261,7 @@ describe('US-037 AC-9 when the update cannot be made', () => {
 });
 
 describe('US-037 AC-4 the export command hands over page.facingPages', () => {
-  const FOLDER = 'Obsidian2Typst/presets';
+  const FOLDER = 'RPG Publisher/presets';
   const NOTE = 'Sample/Rules.md';
 
   async function requestFor(

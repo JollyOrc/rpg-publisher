@@ -291,7 +291,7 @@ export function openPdf(bytes: Uint8Array): PdfFile {
     if (known !== undefined) return known;
     const ref = /\/ToUnicode (\d+) 0 R/.exec(object(n));
     const map: Map<number, string> =
-      ref === null ? new Map() : readCMap(stream(Number(ref[1])));
+      ref === null ? new Map<number, string>() : readCMap(stream(Number(ref[1])));
     fonts.set(n, map);
     return map;
   };

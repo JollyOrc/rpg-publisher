@@ -64,11 +64,19 @@ export function runDialogKey(
  * once. Runs in the store's queue, after every earlier change.
  */
 export function saveRunChoices(
-  deps: {store: SettingsStore; vaultRoot(): string},
+  deps: {
+    store: SettingsStore;
+    vaultRoot(): string;
+    configDir(): string;
+  },
   choices: {outputFolder: string; selection: SavedSelection},
 ): Promise<CommitResult> {
   return serial(deps.store, async () => {
-    const folder = checkOutputFolder(choices.outputFolder, deps.vaultRoot());
+    const folder = checkOutputFolder(
+      choices.outputFolder,
+      deps.vaultRoot(),
+      deps.configDir(),
+    );
     if (!folder.ok) return {ok: false, message: folder.message};
     const file = await loadFile(deps.store);
     if (typeof file === 'string') return {ok: false, message: file};

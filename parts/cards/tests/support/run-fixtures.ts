@@ -40,6 +40,7 @@ export function mixedDeps(
   return {
     settings: async () => settings,
     vaultRoot: () => '/v',
+    configDir: () => '.obsidian',
     readNote: async (p: string) => {
       const t = MIXED_NOTES[p];
       if (t === undefined) throw new Error(`no such note ${p}`);

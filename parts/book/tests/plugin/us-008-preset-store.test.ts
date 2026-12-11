@@ -3,6 +3,7 @@
 // rename, delete, and what it never writes (plugin logic with a fake vault;
 // the real vault is checked by the manual check M2). Source of truth:
 // docs/user-stories/US-008-presets-and-settings.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {
   BUILTIN_PRESET_TEXTS,
@@ -15,7 +16,7 @@ import {
 } from '../../src/plugin/presets/store';
 import {FakeVault} from '../support/fake-vault';
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const A5 = `${FOLDER}/A5 print.md`;
 const A4 = `${FOLDER}/A4 digital.md`;
 

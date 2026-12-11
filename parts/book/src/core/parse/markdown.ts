@@ -136,7 +136,7 @@ function tableExtraCells(md: Md): void {
         if (extra > 0) tr.meta = {extraCells: extra};
       }
       return true;
-    }) as TableRule as never,
+    }),
     {alt: entry.alt},
   );
 }
@@ -260,7 +260,7 @@ function htmlBlockStopsAtMarker(md: Md): void {
         break;
       }
       return true;
-    }) as BlockRule as never,
+    }),
     {alt: entry.alt},
   );
 }

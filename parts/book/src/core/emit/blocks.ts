@@ -538,12 +538,12 @@ function stripImages(
     let kept: InlineNode = node;
     if ('children' in node && Array.isArray(node.children)) {
       const before = found.length;
-      const children = stripImages(node.children as InlineNode[], found);
+      const children = stripImages(node.children, found);
       if (found.length > before && children.length === 0) {
         dropped = true;
         continue;
       }
-      kept = {...node, children} as InlineNode;
+      kept = {...node, children};
     }
     const last = out.at(-1);
     if (

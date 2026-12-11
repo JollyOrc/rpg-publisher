@@ -2,6 +2,7 @@
 // is written, assets are read into memory under their export paths, images are
 // made smaller only here, and the Typst text is the text the export writes.
 // Source of truth: docs/user-stories/US-012-style-preview-panel.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {exportCurrentNote} from '../support/export-open-note';
 import {readFileSync, readdirSync} from 'node:fs';
 import {join} from 'node:path';
@@ -22,7 +23,7 @@ import {
 import {COMPOSED_NOTE, standIn} from '../support/convert';
 import {FakeVault} from '../support/fake-vault';
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const NOTE = 'Sample/Rules.md';
 const FILES = [NOTE, 'Sample/assets/map.png', 'Sample/assets/other.png'];
 const NOTE_WITH_COVER = [

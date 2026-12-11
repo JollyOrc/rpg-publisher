@@ -21,8 +21,9 @@ import {
   createTrimState,
   type RowsEnv,
 } from '../settings/rows';
-import {captureScroll, type ScrollNode} from '../settings/scroll';
+import {captureScroll} from '../settings/scroll';
 import {createSectionState} from '../settings/sections';
+import {debugLog} from '../debug-log';
 import {makePageCanvas, inspectPage, type DrawingCanvas} from './canvas';
 import type {PreviewController, PreviewState} from './controller';
 import {
@@ -54,7 +55,7 @@ const PIXEL_PER_POINT = 2;
 /** Space between two pages in the preview, in CSS pixels (see styles.css). */
 const PAGE_GAP = 8;
 
-const log = (text: string): void => console.log(`[o2t preview] ${text}`);
+const log = (text: string): void => debugLog(`[o2t preview] ${text}`);
 
 /** The one view of the style panel. */
 export class StylePanelView extends ItemView {
@@ -108,7 +109,7 @@ export class StylePanelView extends ItemView {
   private rowsEnv(): RowsEnv {
     const {settings, presets, fonts} = this.deps;
     // A change saved from a row must not redraw the row the user is in.
-    const own: SettingsStore = Object.create(settings, {
+    const own = Object.create(settings, {
       setDefaults: {
         value: async (fields: Parameters<SettingsStore['setDefaults']>[0]) => {
           this.ownSave = true;
@@ -119,7 +120,7 @@ export class StylePanelView extends ItemView {
           }
         },
       },
-    });
+    }) as SettingsStore;
     return {
       app: this.app,
       settings: own,
@@ -155,7 +156,7 @@ export class StylePanelView extends ItemView {
     const rows = this.rowsEl;
     if (selector === null || rows === null) return;
     const holder = this.contentEl;
-    this.restoreScroll = captureScroll(holder as unknown as ScrollNode);
+    this.restoreScroll = captureScroll(holder);
     selector.empty();
     rows.empty();
     this.presetSelector(selector);
@@ -207,7 +208,7 @@ export class StylePanelView extends ItemView {
   private coverRows(root: HTMLElement): void {
     const active = this.activeFields();
     const set = getField(
-      (active?.fields ?? {}) as Record<string, unknown>,
+      (active?.fields ?? {}),
       ['cover'] as FieldPath,
     ) as Record<string, unknown> | undefined;
     const rows: [string, string, unknown, unknown][] = [
@@ -388,7 +389,9 @@ export class StylePanelView extends ItemView {
       for (const page of state.shown) {
         const slot = area.createDiv({cls: 'o2t-preview-page'});
         slot.dataset['page'] = String(page);
-        slot.style.aspectRatio = `${state.pages.size.width} / ${state.pages.size.height}`;
+        slot.setCssProps({
+          '--rpg-publisher-page-ratio': `${state.pages.size.width} / ${state.pages.size.height}`,
+        });
       }
     }
     // Nothing is drawn while the pages are greyed (`paintOnce`, AC-11).

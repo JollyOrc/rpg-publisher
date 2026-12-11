@@ -4,6 +4,7 @@
 import {describe, expect, it} from 'vitest';
 import {createHash} from 'node:crypto';
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -483,7 +484,10 @@ function vault(): {root: string; io: ImportIo; reads: string[]} {
   const io: ImportIo = {
     configDir: '.obsidian',
     ownDir: '.obsidian/plugins/rpg-publisher',
+    // RPG Publisher US-007 AC-12: a missing parent answers false, as the
+    // adapter does (the import now asks for Obsidian2Typst/presets).
     exists: async (p) =>
+      existsSync(join(root, p, '..')) &&
       readdirSync(join(root, p, '..')).includes(p.split('/').pop()!),
     read: async (p) => {
       reads.push(p);
@@ -572,6 +576,9 @@ describe('US-004 AC-2, AC-3', () => {
   // The parts' tab code is the old plugins' own, unchanged since #1 (proved
   // byte-equal to the old repositories then): how fields save, the section
   // resets with their Cancel-first question and the dialogs stay as they were.
+  // Re-pinned 2026-12-11 for US-007 (#9, #10): Book's tab lost a type cast,
+  // Cards' tab and commit pass the vault's config folder (AC-4); the diffs
+  // were read, the save behaviour is unchanged.
   it('each part keeps its save behaviour (VC/O2T on Enter or blur, GCC on change)', () => {
     const pinned: [string, string][] = [
       [
@@ -584,15 +591,15 @@ describe('US-004 AC-2, AC-3', () => {
       ],
       [
         'parts/book/src/plugin/settings/settings-tab.ts',
-        '07e7daab038a1fbb7b3737f9a1517ffddccbc9af7f1bfb3afb27d11297d617a5',
+        '4f957b840cc0645d8681083218252f7b04c1cdd22ed8c0e3f0f6f4ab5655cba3',
       ],
       [
         'parts/cards/src/plugin/settings/tab.ts',
-        '6b59f214331ee992f6d4273ef3e64e326d85b5b6b91a9be830a968ab22004e8c',
+        '76fe5de9bef352ec70c00b4429ac6a0c2961322262ae16b8b65e57f7b4fb5fa3',
       ],
       [
         'parts/cards/src/plugin/settings/commit.ts',
-        'f57aebe28335943e58f0beb0d2a6a855bb6783f180d4c6b26274320a51d92d3c',
+        'ca705892139d553fd83626e5e9a664c3479546bb0a672b6e626837be889daabc',
       ],
     ];
     for (const [file, hash] of pinned) expect(sha256(file), file).toBe(hash);
@@ -708,6 +715,7 @@ function creatureRig() {
       outputFolder: '/out',
     }),
     vaultRoot: () => '/v',
+    configDir: () => '.obsidian',
     readNote: async () => FEN_HARE_NOTE,
     resolve: () => null,
     notesNamed: () => [],

@@ -46,6 +46,9 @@ vi.stubGlobal('document', {
     canvases.push(record);
     return {
       style: {} as Record<string, string>,
+      // RPG Publisher US-007 AC-3: the CSS size is a class and a property.
+      addClass: () => undefined,
+      setCssProps: () => undefined,
       width: 0,
       height: 0,
       remove: () => void record.released++,

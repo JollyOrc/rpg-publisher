@@ -178,3 +178,39 @@ styles.
 of links to the root packages and a copy of `scars/` (both git-ignored; real
 folders, because Obsidian2Typst's published-files walk reads a folder link
 as a file).
+
+## Files, the adapter and Node's file system (US-007 AC-4)
+
+Inside the vault, outside its config folder, every read, write, existence
+check and stat goes through the Vault API. Book's export writer and Cards'
+card writer send a path that lies inside the vault through a vault route
+(`parts/book/src/plugin/in-vault.ts`, `parts/cards/src/plugin/in-vault.ts`):
+folders with `createFolder`, files with `createBinary` / `modifyBinary`,
+times from `TFile.stat`. The config folder is always `Vault#configDir`.
+
+What stays, and why:
+
+| Where | What | Why |
+|---|---|---|
+| `src/plugin/main.ts` (settings import) | `adapter.exists` / `read` | the old plugins' `data.json` in the config folder; the Vault API does not see the config folder |
+| `src/plugin/publish/command.ts` `vaultRoot` | `FileSystemAdapter#getBasePath` | the vault's folder on disk, for absolute release paths |
+| `src/plugin/publish/command.ts` `diskStamp` | `adapter.stat` | the index wait (US-006 step 3) compares the file on disk with the index's view; reading the index here would compare it with itself |
+| `parts/compile/plugin/src/main.ts` `getVaultRoot`, `copyDebugInfo` | `getBasePath`; `adapter.read` | the vault's folder on disk; Compile's own `data.json` in the config folder |
+| `parts/book/src/plugin/main.ts` debug info | `adapter.read` | Book's `data.json` in the config folder |
+| `parts/book/src/plugin/in-vault.ts`, `parts/cards/src/plugin/in-vault.ts`, `parts/cards/src/plugin/obsidian-deps.ts` | `getBasePath` | the vault's folder on disk, to tell inside from outside (Cards without an Obsidian import, SCAR-031 of Game Card Creator) |
+| `parts/cards/src/plugin/settings/store.ts` | `adapter.exists` / `copy` | the one-time backup of Cards' `data.json` in the config folder; switched off inside RPG Publisher (US-003 AC-2) |
+| Node `fs`: `src/plugin/publish/{disk,parts,command}.ts`, Book's and Cards' `disk-writer.ts`, Compile's `OutputWriter` | write, read, stat | only for folders **outside** the vault: release folders, exports and card folders chosen outside the vault |
+
+## Lint warnings left on purpose (US-007 AC-1, AC-10)
+
+`npm run lint:obsidian` reports 0 errors. Warnings left:
+
+- `settings-tab/prefer-setting-definitions` (4): the declarative settings
+  API needs Obsidian 1.13; the owner chose to leave it out (AC-10).
+- `no-deprecated` on `setWarning` (2, Compile and Cards): its replacement
+  `setDestructive` exists from Obsidian 1.13.0, above `minAppVersion` 1.7.2.
+- Book's `prefer-create-el` (33) and `prefer-window-timers` (7): Book's
+  tests run in Node with small DOM stand-ins that have no `createSpan` /
+  `createEl` and no `window`; the agent's attempts broke them and were
+  reverted. They matter only for pop-out windows. Follow-up: a shared test
+  setup with those helpers, then the change.

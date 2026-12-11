@@ -71,6 +71,7 @@ describe('US-013 AC-5: the values saved when the run starts', () => {
   const deps = (store: ReturnType<typeof memoryStore>) => ({
     store,
     vaultRoot: () => '/v',
+    configDir: () => '.obsidian',
   });
   it('writes the folder (normal form) and the selection once, keeping every other key', async () => {
     const store = memoryStore({
@@ -173,6 +174,7 @@ describe('US-013 AC-1: runSavedSelection (the command without the dialog, T6)', 
     const deps = {
       store: memoryStore(file),
       vaultRoot: () => '/v',
+      configDir: () => '.obsidian',
       paths: () => paths,
       modifiedAt: async () => null,
       folderEnv: () => ({}),

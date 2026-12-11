@@ -3,6 +3,7 @@
 // only after a confirmation (plugin logic without Obsidian; the dialogs
 // themselves are checked by the manual check M2). Source of truth:
 // docs/user-stories/US-008-presets-and-settings.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {describe, expect, it, vi} from 'vitest';
 import {BUILTIN_PRESET_TEXTS} from '../../src/core/presets';
 import {createPresetStore} from '../../src/plugin/presets/store';
@@ -13,7 +14,7 @@ import {
 } from '../../src/plugin/settings/dialog';
 import {FakeVault} from '../support/fake-vault';
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 
 describe('US-008 AC-17 isConfirmKey', () => {
   it('US-008 AC-17: Enter confirms', () => {

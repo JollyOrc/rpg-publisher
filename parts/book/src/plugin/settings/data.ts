@@ -26,7 +26,9 @@ export interface PluginData {
   lastExportFolders: Record<string, string>;
 }
 
-export const DEFAULT_PRESETS_FOLDER = 'Obsidian2Typst/presets';
+// RPG Publisher US-007 AC-12: the merged plugin's own folder name. Vaults
+// that used Obsidian2Typst keep theirs through the settings import.
+export const DEFAULT_PRESETS_FOLDER = 'RPG Publisher/presets';
 
 export const DEFAULT_PLUGIN_DATA: Readonly<PluginData> = {
   schemaVersion: DATA_SCHEMA_VERSION,
@@ -90,10 +92,10 @@ export function loadPluginData(raw: unknown): {
   reset: boolean;
 } {
   if (raw === null || raw === undefined) {
-    return {data: clone(DEFAULT_PLUGIN_DATA) as PluginData, reset: false};
+    return {data: clone(DEFAULT_PLUGIN_DATA), reset: false};
   }
   const fresh = (): {data: PluginData; reset: boolean} => ({
-    data: clone(DEFAULT_PLUGIN_DATA) as PluginData,
+    data: clone(DEFAULT_PLUGIN_DATA),
     reset: true,
   });
   if (!isGroup(raw)) return fresh();
@@ -170,7 +172,7 @@ export interface SettingsStore {
 }
 
 export function createSettingsStore(storage: SettingsStorage): SettingsStore {
-  let current: PluginData = clone(DEFAULT_PLUGIN_DATA) as PluginData;
+  let current: PluginData = clone(DEFAULT_PLUGIN_DATA);
   const listeners = new Set<() => void>();
   const save = async (): Promise<void> => {
     await storage.save(clone(current));

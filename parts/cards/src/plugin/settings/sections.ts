@@ -94,8 +94,11 @@ function withDefaults(
 export function firstProblemSection(
   settings: CardsSettings,
   vaultRoot: string,
+  configDir: string,
 ): SectionId | null {
-  if (!checkOutputFolder(settings.outputFolder, vaultRoot).ok) return 'output';
+  if (!checkOutputFolder(settings.outputFolder, vaultRoot, configDir).ok) {
+    return 'output';
+  }
   if (
     settings.kindRules.length === 0 ||
     checkKindRules(settings.kindRules).length > 0
@@ -115,8 +118,9 @@ export function firstProblemSection(
 export function initiallyOpen(
   settings: CardsSettings,
   vaultRoot: string,
+  configDir: string,
 ): SectionId {
-  return firstProblemSection(settings, vaultRoot) ?? 'output';
+  return firstProblemSection(settings, vaultRoot, configDir) ?? 'output';
 }
 
 /** US-013 AC-10: the sections with a reset; the output folder and the kind rules never are. */

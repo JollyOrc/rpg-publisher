@@ -60,7 +60,7 @@ export function withoutPaths(
   fields: unknown,
   paths: readonly (readonly string[])[],
 ): unknown {
-  const copy = structuredClone(fields) as unknown;
+  const copy = structuredClone<unknown>(fields);
   if (!isObject(copy)) return copy;
   for (const path of paths) remove(copy, path);
   return copy;

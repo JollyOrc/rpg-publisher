@@ -6,6 +6,7 @@
 // point goes through the actions (SCAR-017). The menus in the app are checked
 // by hand (AC-10). Source of truth:
 // docs/user-stories/US-020-actions-ribbon-and-note-menus.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {readFileSync, readdirSync, statSync} from 'node:fs';
 import {join} from 'node:path';
 import {describe, expect, it, vi} from 'vitest';
@@ -61,7 +62,7 @@ const ACTIONS = '../../src/plugin/actions';
 const load = async <T>(path: string): Promise<T> =>
   (await import(/* @vite-ignore */ path)) as T;
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const presetText = (extra = ''): string =>
   ['---', 'schemaVersion: 1', 'page:', '  trimSize: A5', extra, '---', '']
     .filter((l) => l !== '')

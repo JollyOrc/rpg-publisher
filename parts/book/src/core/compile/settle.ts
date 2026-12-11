@@ -255,12 +255,12 @@ const NOT_CONVERGED = 'layout did not converge';
  */
 export function layoutSettled(diagnostics: readonly unknown[]): boolean {
   return !diagnostics.some((d) => {
+    const message =
+      typeof d === 'object' && d !== null
+        ? (d as {message?: unknown}).message
+        : undefined;
     const text =
-      typeof d === 'string'
-        ? d
-        : typeof d === 'object' && d !== null
-          ? String((d as {message?: unknown}).message ?? '')
-          : '';
+      typeof d === 'string' ? d : typeof message === 'string' ? message : '';
     return text.includes(NOT_CONVERGED);
   });
 }

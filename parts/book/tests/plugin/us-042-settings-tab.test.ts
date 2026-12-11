@@ -3,6 +3,7 @@
 // question, Cancel first) and the rows that offer it. The tab is drawn with the
 // fake `obsidian` as in us-029-settings-tab. Source of truth:
 // docs/user-stories/US-042-ui-standard.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {createFontCatalog} from '../../src/core/fonts';
 import {createPresetStore} from '../../src/plugin/presets/store';
@@ -25,7 +26,7 @@ vi.stubGlobal('requestAnimationFrame', (fn: () => void) => {
   return 0;
 });
 
-const FOLDER = 'Obsidian2Typst/presets';
+const FOLDER = 'RPG Publisher/presets';
 const FONTS = async () => ({
   catalog: createFontCatalog([
     {family: 'Libertinus Serif', coverage: [32, 95]},

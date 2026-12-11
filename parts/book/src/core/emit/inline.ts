@@ -180,7 +180,7 @@ function containsImage(nodes: readonly InlineNode[]): boolean {
       isImageNode(node) ||
       ('children' in node &&
         Array.isArray(node.children) &&
-        containsImage(node.children as InlineNode[])),
+        containsImage(node.children)),
   );
 }
 

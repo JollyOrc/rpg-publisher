@@ -33,6 +33,7 @@ function setupWith(api: (preset: string | null) => unknown) {
   const deps = {
     settings: async () => SETTINGS,
     vaultRoot: () => '/v',
+    configDir: () => '.obsidian',
     readNote: async () => EXAMPLE_CREATURE_NOTE,
     resolve: () => null,
     notesNamed: () => [],

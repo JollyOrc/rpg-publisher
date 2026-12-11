@@ -21,6 +21,8 @@ export const STRINGS = {
     outputFile: 'Output filename',
     chooseFolder: 'Choose folder…',
     pickerTitle: 'Choose output folder',
+    promptOk: 'OK',
+    promptCancel: 'Cancel',
     compile: 'Compile',
     outputFromNote: "Output from the note's properties",
     moreOptions: 'More options',

@@ -4,7 +4,7 @@
 // in order, so two parts saving at the same moment cannot overwrite each other.
 import {readAll, withPart} from '../core/merge/settings-store';
 
-export type PartKey = 'compile' | 'book' | 'cards' | 'publish';
+export type PartKey = 'compile' | 'book' | 'cards' | 'publish' | 'advanced';
 
 export interface PartStore {
   load(part: PartKey): Promise<unknown>;

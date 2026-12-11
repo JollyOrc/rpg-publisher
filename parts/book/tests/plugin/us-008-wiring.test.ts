@@ -53,7 +53,12 @@ describe('US-008 AC-3 and AC-7 the vault port', () => {
     expect(port).not.toMatch(/vault\.(modify|delete|append)\(/);
     expect(port.match(/vault\.process\(/g) ?? []).toHaveLength(1);
     expect(port).not.toMatch(/adapter\.(write|remove|rmdir)\(/);
-    expect(main).not.toMatch(/vault\.(modify|delete|process|append)\(/);
+    // RPG Publisher US-007 AC-4 (2026-12-11): the developer command "Check
+    // compiler" appends its line to `o2t-check.md` through the Vault API
+    // (before: the adapter, which this check did not see); nothing else.
+    expect(main).not.toMatch(/vault\.(modify|delete|append)\(/);
+    expect(main.match(/vault\.process\(/g) ?? []).toHaveLength(1);
+    expect(main).toMatch(/'o2t-check\.md'[\s\S]{0,200}vault\.process\(/);
   });
 
   it('US-008 AC-3: listens to create, modify, delete and rename events', () => {

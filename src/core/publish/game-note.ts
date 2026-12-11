@@ -48,8 +48,8 @@ export interface GameNoteEnv {
   presetExists(name: string): boolean;
   /** A link target or a path (no `[[ ]]`, alias or heading) to a vault path, or null. */
   resolveLink(link: string): string | null;
-  vaultKindOf(path: string): PathKind;
-  absKindOf(path: string): PathKind;
+  vaultKindOf: (path: string) => PathKind;
+  absKindOf: (path: string) => PathKind;
   vaultPath: string;
   platform: Platform;
   configDir: string;
@@ -147,7 +147,7 @@ function vaultFlag(entry: Fields, label: string, errors: string[]): boolean {
 function list(fields: Fields, key: string, errors: string[]): unknown[] | null {
   const value = fields[key];
   if (value === undefined || value === null) return [];
-  if (Array.isArray(value)) return value;
+  if (Array.isArray(value)) return value as unknown[];
   errors.push(`${key}: must be a list`);
   return null;
 }

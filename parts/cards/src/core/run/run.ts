@@ -170,7 +170,11 @@ async function glyphStep(
   if (deps.coverage === undefined) return [];
   try {
     const coverage = createCoverage(await deps.coverage(fonts));
-    return glyphWarnings(cards, coverage.has, settings.creature);
+    return glyphWarnings(
+      cards,
+      (codePoint) => coverage.has(codePoint),
+      settings.creature,
+    );
   } catch (error) {
     const reason = errorMessage(error);
     return [{code: 'GLYPH_CHECK_UNAVAILABLE', path: '', detail: reason}];

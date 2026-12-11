@@ -324,7 +324,11 @@ describe("US-007 AC-5 (found by M04): what the screen does with the dialog's ans
       env: answering(['/v']),
       startAt: async () => '/s',
       commit: (path) =>
-        commitSetting({store, vaultRoot: () => '/v'}, 'outputFolder', path),
+        commitSetting(
+          {store, vaultRoot: () => '/v', configDir: () => '.obsidian'},
+          'outputFolder',
+          path,
+        ),
     });
     expect(outcome).toEqual({
       path: '/v',

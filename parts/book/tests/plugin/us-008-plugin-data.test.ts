@@ -2,6 +2,7 @@
 // data in data.json: what is stored, what survives a restart, what an old or
 // damaged file does (plugin logic with a fake storage). Source of truth:
 // docs/user-stories/US-008-presets-and-settings.md.
+// RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {describe, expect, it} from 'vitest';
 import {
   DATA_SCHEMA_VERSION,
@@ -55,7 +56,7 @@ describe('US-008 AC-8 plugin data', () => {
       defaults: {},
       strictMode: false,
       warningsNoteFolder: '',
-      presetsFolder: 'Obsidian2Typst/presets',
+      presetsFolder: 'RPG Publisher/presets',
       lastExportFolders: {},
     });
     for (const raw of [null, undefined]) {
@@ -173,7 +174,7 @@ describe('US-008 AC-8 plugin data', () => {
     ).toBe('Books/presets');
     const empty = loadPluginData({...FULL, presetsFolder: ''});
     expect(empty.reset).toBe(true);
-    expect(empty.data.presetsFolder).toBe('Obsidian2Typst/presets');
+    expect(empty.data.presetsFolder).toBe('RPG Publisher/presets');
   });
 
   it('US-008 AC-8: writes plain JSON with the schema version, and a copy of the data on every read', async () => {

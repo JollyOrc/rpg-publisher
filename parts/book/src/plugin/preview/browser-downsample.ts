@@ -14,9 +14,10 @@ import {
   scaledDensity,
   withDensity,
 } from '../../core/preview/downsample';
+import {debugLog} from '../debug-log';
 import {makeScratchCanvas} from './canvas';
 
-const log = (text: string): void => console.log(`[o2t preview] ${text}`);
+const log = (text: string): void => debugLog(`[o2t preview] ${text}`);
 
 const MIME: Record<string, string> = {
   png: 'image/png',
