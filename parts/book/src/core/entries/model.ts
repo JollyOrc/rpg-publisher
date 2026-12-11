@@ -4,6 +4,7 @@
 // PDF emitter and the Obsidian preview (SCAR-017); `us-035-model-vs-pdf`
 // proves the PDF draws what it says.
 import {
+  STATBLOCK_PARTS,
   lowerKeys,
   readEntryValues,
   type EntriesSettings,
@@ -72,15 +73,25 @@ export interface StatblockModel {
   cells: TrackCell[];
   /** AC-13: the label line above the cells; null without one. */
   trackLabel: string | null;
-  parts: StatblockPart[];
+  /**
+   * The drawn parts in their drawn order: the built-in ones by name
+   * (`StatblockPart`), RPG Publisher US-008's rows by `name`, blocks by `key`.
+   */
+  parts: string[];
   /** AC-10: `Might 4 · Wits 2 · Speed 5` (with `missing: 'dash'` unset ones as —). */
   attributes: string;
   stats: StatblockValue[];
   traits: string;
   traitValues: StatblockValue[];
   attacks: StatblockAttack[];
-  /** AC-10: `Skills: Quick Step, Keen Nose`; '' without skills. */
+  /** AC-10: `Skills: Quick Step, Keen Nose`; '' without skills (US-008 AC-1: the preset's label). */
   skills: string;
+  /** US-008 AC-1: the skills line's label (`Skills` without the setting). */
+  skillsLabel: string;
+  /** US-008 AC-2, AC-3: the preset's rows with a value set, in preset order. */
+  extraRows: StatblockRowModel[];
+  /** US-008 AC-5: the named blocks with an item, in preset order. */
+  blocks: StatblockBlockModel[];
   skillItems: string[];
   /** AC-14: the labels joined with ` · `; '' without. */
   tags: string;
@@ -89,6 +100,30 @@ export interface StatblockModel {
   checks: StatblockCheck[];
   /** US-035 AC-2: the warnings as `CODE: detail` (value shapes first). */
   notices: string[];
+}
+
+/** RPG Publisher US-008 AC-2, AC-3: one of the preset's further rows. */
+export interface StatblockRowModel {
+  name: string;
+  /** AC-3: drawn as a table (labels above, values below). */
+  table: boolean;
+  /** As the stats line's values (`missing` decides about unset ones). */
+  values: StatblockValue[];
+  /** The line as drawn: `Saves Wis +5, Con +3`. */
+  text: string;
+}
+
+/** US-008 AC-5: a named block and its items. */
+export interface StatblockBlockModel {
+  key: string;
+  label: string;
+  items: StatblockItem[];
+}
+
+/** US-008 AC-5: a block item; `name` is null when it has no `: `. */
+export interface StatblockItem {
+  name: string | null;
+  text: string;
 }
 
 /** US-035 AC-1: where the block is and how a missing value is shown. */
@@ -106,12 +141,24 @@ const asNumber = (value: unknown): number | null => {
   return null;
 };
 
+/**
+ * US-030 AC-10 (decision 1), RPG Publisher US-008 AC-5: an item split at its
+ * first `: ` — the one split of attacks and of named-block items (SCAR-017):
+ * `Rite: ask: wait` → `Rite` and `ask: wait`; no `: ` → name null, the item
+ * whole as the text.
+ */
+export function splitItem(item: string): StatblockItem {
+  const at = item.indexOf(': ');
+  return at < 0
+    ? {name: null, text: item}
+    : {name: item.slice(0, at), text: item.slice(at + 2)};
+}
+
 /** US-030 AC-10: an attack item split at its first `: ` (decision 1). */
 export function splitAttack(item: string): StatblockAttack {
-  const at = item.indexOf(': ');
-  const name = at < 0 ? item : item.slice(0, at);
-  const dice = at < 0 ? '' : item.slice(at + 2);
-  return {name, dice, noDice: !DICE.test(at < 0 ? item : dice)};
+  const {name, text} = splitItem(item);
+  if (name === null) return {name: item, dice: '', noDice: !DICE.test(item)};
+  return {name, dice: text, noDice: !DICE.test(text)};
 }
 
 /** US-035 AC-3, US-030 AC-13: every fill and stroke colour other than `none` → `colour`. */
@@ -180,12 +227,25 @@ export function statblockModel(
   const statFields = sb.stats ?? [];
   const boxesKey = sb.boxes === undefined ? null : lower(sb.boxes);
   const anyStat = statFields.some((f) => single.has(lower(f.key)));
-  // G0-C1: no stat keys in the preset → no statblock, whatever the block holds.
-  if (statFields.length === 0) return null;
-  if (!anyStat && !lists.has('attacks')) return null;
+  const rowSettings = sb.rows ?? [];
+  const blockSettings = sb.blocks ?? [];
+  // G0-C1, US-008 AC-10: no stats, rows or blocks in the preset → no
+  // statblock, whatever the block holds.
+  if (
+    statFields.length === 0 &&
+    rowSettings.length === 0 &&
+    blockSettings.length === 0
+  )
+    return null;
+  // AC-11, US-008 AC-10: nothing of them set → no statblock.
+  const anyRow = rowSettings.some((r) =>
+    r.fields.some((f) => single.has(lower(f.key))),
+  );
+  const anyBlock = blockSettings.some((b) => lists.has(lower(b.key)));
+  if (!anyStat && !lists.has('attacks') && !anyRow && !anyBlock) return null;
 
   const checks: StatblockCheck[] = [];
-  const parts: StatblockPart[] = ['band'];
+  const parts: string[] = ['band'];
 
   // AC-12: the box row.
   let boxes = 0;
@@ -259,7 +319,7 @@ export function statblockModel(
     const raw = sb.sum.of.map((k) => fields.get(lower(k)));
     const parts = raw.map(asNumber);
     if (total !== null && parts.every((p) => p !== null)) {
-      const sum = (parts).reduce((a, b) => a + b, 0);
+      const sum = parts.reduce((a, b) => a + b, 0);
       if (Math.abs(sum - total) > 1e-9) {
         checks.push({
           code: 'STAT_SUM_MISMATCH',
@@ -280,6 +340,26 @@ export function statblockModel(
   if (skillItems.length > 0) parts.push('skills');
   if (tagLabels.length > 0) parts.push('tags');
 
+  // US-008 AC-2, AC-3: the further rows, read as the stats line is.
+  const extraRows: StatblockRowModel[] = rowSettings.flatMap((r) => {
+    const drawn = line(r.fields);
+    if (drawn.text === '') return [];
+    return [
+      {
+        name: r.name,
+        table: r.table === true,
+        values: drawn.values,
+        text: drawn.text,
+      },
+    ];
+  });
+  // US-008 AC-5: the named blocks with their items.
+  const blocks: StatblockBlockModel[] = blockSettings.flatMap((b) => {
+    const items = (lists.get(lower(b.key)) ?? []).map(splitItem);
+    return items.length === 0 ? [] : [{key: b.key, label: b.label, items}];
+  });
+  const skillsLabel = sb.skillsLabel ?? 'Skills';
+
   return {
     band: context.heading ?? context.fileName,
     boxes,
@@ -288,13 +368,20 @@ export function statblockModel(
     boxValue,
     cells,
     trackLabel: cells.length > 0 ? (sb.trackLabel ?? null) : null,
-    parts,
+    parts: orderParts(
+      [...parts, ...extraRows.map((r) => r.name), ...blocks.map((b) => b.key)],
+      sb,
+    ),
     attributes: attributes.text,
     stats: attributes.values,
     traits: traits.text,
     traitValues: traits.values,
     attacks,
-    skills: skillItems.length === 0 ? '' : `Skills: ${skillItems.join(', ')}`,
+    skills:
+      skillItems.length === 0 ? '' : `${skillsLabel}: ${skillItems.join(', ')}`,
+    skillsLabel,
+    extraRows,
+    blocks,
     skillItems,
     tags: tagLabels.join(' · '),
     tagLabels,
@@ -306,6 +393,36 @@ export function statblockModel(
       ),
     ],
   };
+}
+
+/**
+ * RPG Publisher US-008 | AC-4: the parts that have content (`present`, any
+ * order) in their drawn order, the band first. The built-in order puts the
+ * rows after `traits` and the blocks after `skills`, each in preset order; a
+ * preset's `order` comes first and the parts it leaves out follow in the
+ * built-in order (decision 6). Names compare in lower case.
+ */
+function orderParts(
+  present: readonly string[],
+  sb: StatblockSettings,
+): string[] {
+  const afterTraits = STATBLOCK_PARTS.indexOf('traits') + 1;
+  const afterSkills = STATBLOCK_PARTS.indexOf('skills') + 1;
+  const builtIn: string[] = [
+    ...STATBLOCK_PARTS.slice(0, afterTraits),
+    ...(sb.rows ?? []).map((r) => r.name),
+    ...STATBLOCK_PARTS.slice(afterTraits, afterSkills),
+    ...(sb.blocks ?? []).map((b) => b.key),
+    ...STATBLOCK_PARTS.slice(afterSkills),
+  ];
+  const byName = new Map(builtIn.map((n) => [n.toLowerCase(), n]));
+  const listed = (sb.order ?? []).flatMap((n) => {
+    const name = byName.get(n.toLowerCase());
+    return name === undefined ? [] : [name];
+  });
+  const sequence = [...listed, ...builtIn.filter((n) => !listed.includes(n))];
+  const has = new Set(present);
+  return ['band', ...sequence.filter((n) => has.has(n))];
 }
 
 /**

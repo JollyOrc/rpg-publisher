@@ -8,7 +8,9 @@ import {parseDocument, isMap} from 'yaml';
 import {
   recolourSvg,
   statblockModel,
+  type StatblockBlockModel,
   type StatblockModel,
+  type StatblockRowModel,
 } from '../../core/entries/model';
 import {
   statblockLookValues,
@@ -29,7 +31,13 @@ export interface DrawEl {
     tag: string,
     options?: {text?: string; cls?: string; attr?: Record<string, string>},
   ): DrawEl;
-  createDiv(options?: {cls?: string}): DrawEl;
+  createDiv(options?: {cls?: string; attr?: Record<string, string>}): DrawEl;
+  /** RPG Publisher US-008 (#22): a `span` (Obsidian's `createSpan`). */
+  createSpan(options?: {
+    text?: string;
+    cls?: string;
+    attr?: Record<string, string>;
+  }): DrawEl;
   setCssProps(props: Record<string, string>): void;
 }
 
@@ -146,8 +154,13 @@ function valueLine(
   cls: string,
   text: string,
   values: StatblockModel['stats'],
+  part?: string,
 ): void {
-  const line = el.createDiv({cls});
+  // RPG Publisher US-008 AC-2: a further row also names its part.
+  const line =
+    part === undefined
+      ? el.createDiv({cls})
+      : el.createDiv({cls, attr: {'data-part': part}});
   if (values.every((v) => v.value === null || plain(v.value))) {
     line.createEl('span', {text});
     return;
@@ -204,6 +217,55 @@ export function iconCache<T = string>(
 }
 
 /**
+ * RPG Publisher US-008 | AC-2, AC-3: a further row. A line row is
+ * `div.o2t-sb-row` with the line as the attributes line is drawn (unset
+ * values as —); a table row is `div.o2t-sb-table` with one
+ * `div.o2t-sb-col` per field in preset order, `span.o2t-sb-collabel` above
+ * `span.o2t-sb-colvalue` (the value as written, — when unset). Both carry
+ * `data-part` = the row's name.
+ */
+function extraRow(root: DrawEl, row: StatblockRowModel): void {
+  if (!row.table) {
+    valueLine(root, 'o2t-sb-row', row.text, row.values, row.name);
+    return;
+  }
+  const table = root.createDiv({
+    cls: 'o2t-sb-table',
+    attr: {'data-part': row.name},
+  });
+  for (const v of row.values) {
+    const col = table.createDiv({cls: 'o2t-sb-col'});
+    col.createSpan({cls: 'o2t-sb-collabel', text: v.label});
+    const value = col.createSpan({cls: 'o2t-sb-colvalue'});
+    if (v.value === null) value.createSpan({text: '—'});
+    else inline(value, v.value);
+  }
+}
+
+/**
+ * RPG Publisher US-008 | AC-5: a named block, `div.o2t-sb-block`
+ * (`data-part` = its key): `div.o2t-sb-blocklabel`, then one
+ * `div.o2t-sb-item` per item — the name and its colon in `strong`, a space
+ * and the text; an item without a name is its text only. Items keep
+ * Markdown emphasis (`inline`).
+ */
+function namedBlock(root: DrawEl, block: StatblockBlockModel): void {
+  const el = root.createDiv({
+    cls: 'o2t-sb-block',
+    attr: {'data-part': block.key},
+  });
+  el.createDiv({cls: 'o2t-sb-blocklabel'}).createSpan({text: block.label});
+  for (const item of block.items) {
+    const line = el.createDiv({cls: 'o2t-sb-item'});
+    if (item.name !== null) {
+      inline(line.createEl('strong'), `${item.name}:`);
+      line.createSpan({text: ' '});
+    }
+    inline(line.createSpan(), item.text);
+  }
+}
+
+/**
  * US-035 | AC-1 to AC-3, AC-6, AC-11: draws the statblock of `model` into
  * `el`; returns the boxes and cells in their drawn order. No listeners.
  * US-041 | AC-6: the band is the left mark, the name and the right mark.
@@ -228,77 +290,88 @@ async function draw(
   band.createEl('span', {cls: 'o2t-sb-name', text: model.band});
   band.createEl('span', {cls: 'o2t-sb-mark', text: '◆'});
   const boxes: DrawEl[] = [];
-  if (model.parts.includes('boxes')) {
-    const row = root.createDiv({cls: 'o2t-sb-boxrow'});
-    const label = row.createDiv({cls: 'o2t-sb-boxlabel'});
-    label.createEl('span', {text: model.boxLabel ?? ''});
-    inline(
-      label.createEl('span', {cls: 'o2t-sb-boxvalue'}),
-      model.boxValue ?? '',
-    );
-    const field = row.createDiv({cls: 'o2t-sb-boxes'});
-    for (let i = 0; i < model.boxes; i++) {
-      boxes.push(field.createEl('span', {cls: 'o2t-sb-box'}));
-    }
-  }
   const cells: DrawEl[] = [];
-  if (model.parts.includes('track')) {
-    const track = root.createDiv({cls: 'o2t-sb-track'});
-    if (model.trackLabel !== null)
-      track.createDiv({cls: 'o2t-sb-tracklabel'}).createEl('span', {
-        text: model.trackLabel,
+  // RPG Publisher US-008 AC-4: each part drawn by name, in the model's order
+  // (the built-in order for a preset without `order`, as before).
+  const parts: Record<string, () => Promise<void> | void> = {
+    boxes: () => {
+      const row = root.createDiv({cls: 'o2t-sb-boxrow'});
+      const label = row.createDiv({cls: 'o2t-sb-boxlabel'});
+      label.createEl('span', {text: model.boxLabel ?? ''});
+      inline(
+        label.createEl('span', {cls: 'o2t-sb-boxvalue'}),
+        model.boxValue ?? '',
+      );
+      const field = row.createDiv({cls: 'o2t-sb-boxes'});
+      for (let i = 0; i < model.boxes; i++) {
+        boxes.push(field.createEl('span', {cls: 'o2t-sb-box'}));
+      }
+    },
+    track: async () => {
+      const track = root.createDiv({cls: 'o2t-sb-track'});
+      if (model.trackLabel !== null)
+        track.createDiv({cls: 'o2t-sb-tracklabel'}).createEl('span', {
+          text: model.trackLabel,
+        });
+      const row = track.createDiv({cls: 'o2t-sb-cells'});
+      const svgs = await Promise.all(model.cells.map((c) => icon(c.icon)));
+      model.cells.forEach((c, i) => {
+        const cell = row.createEl('span', {
+          cls: 'o2t-sb-cell',
+          attr: {'aria-label': c.label},
+        });
+        const svg = svgs[i];
+        // AC-3: a missing icon leaves its cell empty.
+        if (svg !== null && svg !== undefined) {
+          cell.createEl('img', {
+            cls: 'o2t-sb-icon',
+            attr: {
+              alt: '',
+              src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(recolourSvg(svg, look.icon))}`,
+            },
+          });
+        }
+        cells.push(cell);
       });
-    const row = track.createDiv({cls: 'o2t-sb-cells'});
-    const svgs = await Promise.all(model.cells.map((c) => icon(c.icon)));
-    model.cells.forEach((c, i) => {
-      const cell = row.createEl('span', {
-        cls: 'o2t-sb-cell',
-        attr: {'aria-label': c.label},
-      });
-      const svg = svgs[i];
-      // AC-3: a missing icon leaves its cell empty.
-      if (svg !== null && svg !== undefined) {
-        cell.createEl('img', {
-          cls: 'o2t-sb-icon',
-          attr: {
-            alt: '',
-            src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(recolourSvg(svg, look.icon))}`,
-          },
+    },
+    attributes: () =>
+      valueLine(root, 'o2t-sb-attributes', model.attributes, model.stats),
+    traits: () =>
+      valueLine(root, 'o2t-sb-traits', model.traits, model.traitValues),
+    attacks: () => {
+      const list = root.createDiv({cls: 'o2t-sb-attacks'});
+      for (const a of model.attacks) {
+        // AC-2: an attack without dice is highlighted.
+        const line = list.createDiv({
+          cls: a.noDice ? 'o2t-sb-attack o2t-sb-nodice' : 'o2t-sb-attack',
+        });
+        inline(line.createEl('span', {cls: 'o2t-sb-attackname'}), a.name);
+        if (a.dice !== '')
+          inline(line.createEl('span', {cls: 'o2t-sb-dice'}), a.dice);
+      }
+    },
+    skills: () => {
+      const line = root.createDiv({cls: 'o2t-sb-skills'});
+      if (model.skillItems.every(plain)) {
+        line.createEl('span', {text: model.skills});
+      } else {
+        // US-008 AC-1: the preset's label (`Skills` without it).
+        line.createEl('em', {text: `${model.skillsLabel}: `});
+        model.skillItems.forEach((s, i) => {
+          if (i > 0) line.createEl('span', {text: ', '});
+          inline(line.createEl('span'), s);
         });
       }
-      cells.push(cell);
-    });
-  }
-  if (model.parts.includes('attributes'))
-    valueLine(root, 'o2t-sb-attributes', model.attributes, model.stats);
-  if (model.parts.includes('traits'))
-    valueLine(root, 'o2t-sb-traits', model.traits, model.traitValues);
-  if (model.parts.includes('attacks')) {
-    const list = root.createDiv({cls: 'o2t-sb-attacks'});
-    for (const a of model.attacks) {
-      // AC-2: an attack without dice is highlighted.
-      const line = list.createDiv({
-        cls: a.noDice ? 'o2t-sb-attack o2t-sb-nodice' : 'o2t-sb-attack',
-      });
-      inline(line.createEl('span', {cls: 'o2t-sb-attackname'}), a.name);
-      if (a.dice !== '')
-        inline(line.createEl('span', {cls: 'o2t-sb-dice'}), a.dice);
-    }
-  }
-  if (model.parts.includes('skills')) {
-    const line = root.createDiv({cls: 'o2t-sb-skills'});
-    if (model.skillItems.every(plain)) {
-      line.createEl('span', {text: model.skills});
-    } else {
-      line.createEl('em', {text: 'Skills: '});
-      model.skillItems.forEach((s, i) => {
-        if (i > 0) line.createEl('span', {text: ', '});
-        inline(line.createEl('span'), s);
-      });
-    }
-  }
-  if (model.parts.includes('tags'))
-    root.createDiv({cls: 'o2t-sb-tags'}).createEl('span', {text: model.tags});
+    },
+    tags: () => {
+      root.createDiv({cls: 'o2t-sb-tags'}).createEl('span', {text: model.tags});
+    },
+  };
+  for (const row of model.extraRows)
+    parts[row.name] = () => extraRow(root, row);
+  for (const block of model.blocks)
+    parts[block.key] = () => namedBlock(root, block);
+  for (const name of model.parts.slice(1)) await parts[name]?.();
   // AC-2: the data checks as a notice line under the statblock.
   if (model.notices.length > 0)
     el.createDiv({cls: 'o2t-sb-notice'}).createEl('span', {
@@ -312,9 +385,25 @@ function entriesOf(
   settings: {entries?: unknown; colorMode?: string} | null,
 ): {entries: EntriesSettings; colorMode: ColorMode | undefined} | null {
   const entries = settings?.entries as EntriesSettings | undefined;
-  if (entries?.statblock?.stats === undefined) return null;
-  if (entries.statblock.stats.length === 0) return null;
+  if (entries === undefined || !hasStatblockSetup(entries)) return null;
   return {entries, colorMode: settings?.colorMode as ColorMode | undefined};
+}
+
+/**
+ * US-035 AC-4, RPG Publisher US-008 | AC-10: whether the `entries` settings
+ * set up a statblock — `stats`, `rows` or `blocks` with at least one entry.
+ * The one guard of the preview, `renderStatblock` and the typst API
+ * (SCAR-017); the model then decides per entry (`no-statblock`).
+ */
+export function hasStatblockSetup(
+  entries: EntriesSettings | undefined,
+): entries is EntriesSettings {
+  const sb = entries?.statblock;
+  return (
+    (sb?.stats?.length ?? 0) > 0 ||
+    (sb?.rows?.length ?? 0) > 0 ||
+    (sb?.blocks?.length ?? 0) > 0
+  );
 }
 
 /**

@@ -14,7 +14,8 @@ import {
   createCalloutRecorder,
   contentsLines,
   emitBlocks,
-  STATBLOCK_HELPER_DEF,
+  statblockExtended,
+  statblockHelperDef,
   DETAILS_HELPER_DEF,
   detailsLookValues,
   entriesLayoutHelper,
@@ -774,6 +775,13 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       : {
           models,
           look: statblockLook(input.settings.entries, input.settings.colorMode),
+          // RPG Publisher US-008 AC-9: a preset with US-008's keys draws the
+          // extended statblock, which records the page's text height.
+          room: statblockExtended(input.settings.entries)
+            ? input.settings.page.pageHeight -
+              input.settings.page.margins.top -
+              input.settings.page.margins.bottom
+            : null,
           icon: iconFile,
           written: () => {
             statblocksWritten += 1;
@@ -1029,7 +1037,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       // refers to the wrap and the statblock box.
       statblock:
         statblocksWritten > 0 || entryLayout !== undefined
-          ? `${ENTRY_MARKS_DEF}\n${WRAP_HELPER_DEF}\n${STATBLOCK_HELPER_DEF}`
+          ? `${ENTRY_MARKS_DEF}\n${WRAP_HELPER_DEF}\n${statblockHelperDef(input.settings.entries)}`
           : null,
       // US-038: the detail row helpers, only when a row is drawn.
       details: detailsWritten > 0 ? DETAILS_HELPER_DEF : null,

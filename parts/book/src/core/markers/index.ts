@@ -69,6 +69,8 @@ export {
   type EntryRead,
   type EntryWarning,
   type FoundEntryBlock,
+  STATBLOCK_PARTS,
+  type StatblockRow,
 } from './entries';
 export {
   DETAILS_BLOCK_LANG,

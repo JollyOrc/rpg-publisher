@@ -84,6 +84,64 @@ deck, a creature folder, a character sheet). Nothing from the owner's vault
     Cancel stops after the current file and leaves an incomplete report and
     no zip.
 
+## 5. Statblocks for other game systems (US-008)
+
+Written 2026-12-11 after G1. Test creatures: the invented *Fen Witch*
+(every new key) and a second invented creature with gaps; the manual's OSR
+example. Every test that draws checks all three forms where the story says
+so: the **PDF** (text read back from the page), the **preview** in Obsidian
+(the drawn page elements), the **card** (text on the cards sheet).
+
+21. **Same output first.** Before any code changes: the fingerprints of the
+    RoA presets' and Lantern Coast's book PDFs, the cards sheet, the card
+    answers and one preview. After the last change they must be equal
+    (AC-7). Taken now, while the code is still the old one.
+22. **The skills label.** `Special` gives `Special: Herbalism +5, Stealth
+    +4` in all three forms; no label gives `Skills:` as now; an empty label
+    or a number is refused with its message, and `Skills:` is used (AC-1).
+23. **Extra rows.** The saves row prints `Saves Wis +5, Con +3`; a row with
+    no values is not drawn; with a value missing, the PDF and card leave it
+    out and the preview shows `—` (AC-2).
+24. **The table.** Six columns, labels above, values exactly as written
+    (`16 (+3)` stays `16 (+3)`). Size: 9 pt for the Fen Witch on A5; a
+    preset with a smaller value size starts there; a very wide value goes
+    down to 6 pt and wraps at its space; a value too wide even then is
+    drawn and warned about (`STATBLOCK_VALUE_TOO_WIDE`); a missing value
+    drops its column in the PDF and shows `—` in the preview (AC-3).
+25. **Order.** A full custom order is drawn as listed (read back from the
+    statblock's own record of its parts); a partial order puts the rest at
+    the end in the usual order; empty parts are skipped wherever they are
+    placed; an unknown name, `band` or a repeat is refused and the usual
+    order used (AC-4).
+26. **Named blocks.** `Spellcasting` with two items: the names bold, the
+    text after; an item without `: ` printed whole; a single text instead
+    of a list counts as one item; no items, no block (AC-5).
+27. **Cards.** A Fen Witch card shows the same parts in the same order;
+    when a card is too full the blocks go first, then Signs, Instincts,
+    Skills as today; the table fits the card's narrower columns (AC-6).
+28. **Wrong settings.** Each bad setting from the story's list gives its own
+    message at its own place and leaves the rest working; a row name like
+    `skills`, two rows with one name, a key used twice are refused (AC-8).
+29. **Too tall.** A statblock with long spell lists is drawn whole and the
+    reports name it (`STATBLOCK_TOO_TALL`); a normal one gives no warning
+    (AC-9).
+30. **Without `stats`.** A preset with only a table row draws in all three
+    forms; the card answer refuses only when nothing at all is set (AC-10).
+31. **New keys are read.** An entry key used by a row or block reaches the
+    statblock (today it would be dropped silently); a key no setting names
+    is still ignored as now.
+32. **The manual's example.** The OSR example file in the manual is
+    rendered by a test: 0 problems, 0 warnings; the entries page names every
+    new key (AC-11).
+
+How these tests are proven: as above (a throwaway version from the story,
+then each rule switched off to see a test fail). Tests needing the new code
+are "red until ticket N".
+
+**M5 (looked at, ~7 steps):** a fresh test vault with the OSR example and
+the Fen Witch: reading view, a Dataview view, the book export, a creature
+card, each read at reading size.
+
 ## 4. Looked at (manual checks, later, ~7 steps each)
 
 - **M1:** install in a fresh test vault with the old plugins, see the pause,

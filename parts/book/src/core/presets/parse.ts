@@ -12,9 +12,11 @@ import {
 import {
   COLOR_MODES,
   ENTRY_BUILTINS,
+  ENTRY_LIST_KEYS,
   HEADING_RULE_NAMES,
   STATBLOCK_FONT_ROLES,
   STATBLOCK_SIZE_ROLES,
+  STATBLOCK_PARTS,
   headingRuleKey,
   type DetailItem,
   type DetailsSettings,
@@ -22,6 +24,7 @@ import {
   type EntryField,
   type LineStyle,
   type NarrowJustification,
+  type StatblockRow,
   type StatblockSettings,
   type TrackCell,
   type CalloutPresetStyle,
@@ -1045,7 +1048,187 @@ function readStatblock(value: Group, problems: Problem[]): StatblockSettings {
       if (size !== undefined) out.sizes[role] = size;
     }
   }
+  readStatblockParts(value, out, problems);
   return out;
+}
+
+/**
+ * RPG Publisher US-008 | AC-1, AC-4, AC-8: the keys `skillsLabel`, `rows`,
+ * `blocks` and `order` of `entries.statblock`, read into `out`. Each wrong
+ * value is a problem with the story's message (AC-8 table); a row's own keys
+ * are reported at their line (`rows[n].fields`), a clash at the `rows` or
+ * `blocks` line. Clashes are checked only for what rows and blocks bring:
+ * the keys a preset used before US-008 are not checked again (AC-7).
+ */
+function readStatblockParts(
+  value: Group,
+  out: StatblockSettings,
+  problems: Problem[],
+): void {
+  const at = 'entries.statblock';
+  const skillsLabel = read(value, 'skillsLabel');
+  if (skillsLabel !== undefined) {
+    if (isKey(skillsLabel)) out.skillsLabel = skillsLabel.trim();
+    else
+      problems.push({
+        path: `${at}.skillsLabel`,
+        message: `${at}.skillsLabel must be text`,
+      });
+  }
+  const rows = readStatblockRows(value, problems);
+  if (rows !== undefined) out.rows = rows;
+  const blocks = readPairs(
+    value,
+    'blocks',
+    ['key', 'label'],
+    `${at}.blocks`,
+    'a list of {key, label}',
+    problems,
+  );
+  if (blocks !== undefined) out.blocks = blocks as unknown as EntryField[];
+  checkPartNames(out, problems);
+  const order = read(value, 'order');
+  if (order !== undefined) {
+    const path = `${at}.order`;
+    const problem = orderProblem(order, out);
+    if (problem === null) out.order = order as string[];
+    else problems.push({path, message: `${path} ${problem}`});
+  }
+}
+
+/** US-008 AC-2, AC-3, AC-8: `rows`, each `{name, table?, fields}`. */
+function readStatblockRows(
+  value: Group,
+  problems: Problem[],
+): StatblockRow[] | undefined {
+  const at = 'entries.statblock.rows';
+  const rows = read(value, 'rows');
+  if (rows === undefined) return undefined;
+  const listProblem = (path: string): void =>
+    void problems.push({
+      path,
+      message: `${at} must be a list of {name, fields}`,
+    });
+  if (!Array.isArray(rows)) {
+    listProblem(at);
+    return undefined;
+  }
+  const out: StatblockRow[] = [];
+  let bad = false;
+  rows.forEach((item: unknown, i) => {
+    const here = `${at}[${i + 1}]`;
+    const name = isGroup(item) ? read(item, 'name') : undefined;
+    if (!isGroup(item) || !isKey(name)) {
+      listProblem(here);
+      bad = true;
+      return;
+    }
+    const fields = read(item, 'fields');
+    const fieldsOk =
+      Array.isArray(fields) &&
+      fields.every(
+        (f) => isGroup(f) && isKey(read(f, 'key')) && isKey(read(f, 'label')),
+      );
+    if (!fieldsOk) {
+      problems.push({
+        path: `${here}.fields`,
+        message: `${at}.${name}.fields must be a list of {key, label}`,
+      });
+      bad = true;
+    }
+    const table = read(item, 'table');
+    if (table !== undefined && typeof table !== 'boolean') {
+      problems.push({
+        path: `${here}.table`,
+        message: `${at}.${name}.table must be true or false`,
+      });
+      bad = true;
+    }
+    if (bad || !fieldsOk) return;
+    const row: StatblockRow = {
+      name,
+      fields: (fields as Group[]).map((f) => ({
+        key: String(read(f, 'key')),
+        label: String(read(f, 'label')),
+      })),
+    };
+    if (table === true) row.table = true;
+    out.push(row);
+  });
+  return bad ? undefined : out;
+}
+
+/**
+ * US-008 AC-8 (SCAR-011): a row's name or a block's key that is a built-in
+ * part (or `band`) or given twice is taken; a key a row or block brings that
+ * the statblock already uses (stats, traits, boxes, trackKey, the list keys,
+ * an earlier row or block) is used twice. Compared in lower case.
+ */
+function checkPartNames(out: StatblockSettings, problems: Problem[]): void {
+  const at = 'entries.statblock';
+  const lower = (s: string): string => s.toLowerCase();
+  const names = new Set<string>(['band', ...STATBLOCK_PARTS]);
+  const taken = (where: 'rows' | 'blocks', name: string): boolean => {
+    if (!names.has(lower(name))) {
+      names.add(lower(name));
+      return false;
+    }
+    problems.push({
+      path: `${at}.${where}`,
+      message: `${at}.${where} names "${name}", which is taken`,
+    });
+    return true;
+  };
+  for (const row of out.rows ?? []) if (taken('rows', row.name)) return;
+  for (const block of out.blocks ?? []) if (taken('blocks', block.key)) return;
+  const used = new Set<string>(
+    [
+      ...(out.stats ?? []).map((f) => f.key),
+      ...(out.traits ?? []).map((f) => f.key),
+      ...(out.boxes === undefined ? [] : [out.boxes]),
+      ...(out.trackKey === undefined ? [] : [out.trackKey]),
+      ...ENTRY_LIST_KEYS,
+    ].map(lower),
+  );
+  const brings = (where: 'rows' | 'blocks', key: string): boolean => {
+    if (!used.has(lower(key))) {
+      used.add(lower(key));
+      return false;
+    }
+    problems.push({
+      path: `${at}.${where}`,
+      message: `${at} uses the key "${key}" twice`,
+    });
+    return true;
+  };
+  for (const row of out.rows ?? [])
+    for (const field of row.fields) if (brings('rows', field.key)) return;
+  for (const block of out.blocks ?? []) if (brings('blocks', block.key)) return;
+}
+
+/**
+ * US-008 AC-4, AC-8: what is wrong with `order` (the text after its path),
+ * or null. Names: the built-in parts, the rows' names, the blocks' keys.
+ */
+function orderProblem(order: unknown, out: StatblockSettings): string | null {
+  if (!Array.isArray(order) || !order.every(isKey))
+    return 'must be a list of part names';
+  const known = new Set<string>(
+    [
+      ...STATBLOCK_PARTS,
+      ...(out.rows ?? []).map((r) => r.name),
+      ...(out.blocks ?? []).map((b) => b.key),
+    ].map((n) => n.toLowerCase()),
+  );
+  const seen = new Set<string>();
+  for (const name of order) {
+    const n = name.toLowerCase();
+    if (n === 'band') return 'cannot name band (it is always first)';
+    if (!known.has(n)) return `names "${name}", which is not a part`;
+    if (seen.has(n)) return `names "${name}" twice`;
+    seen.add(n);
+  }
+  return null;
 }
 
 /**

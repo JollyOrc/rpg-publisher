@@ -82,6 +82,11 @@ export type CompileResult =
        * document has no keep regions or the query failed.
        */
       keepSpans?: unknown[];
+      /**
+       * RPG Publisher US-008 AC-3, AC-9: the statblocks' `<o2t-statblock>`
+       * facts; absent without the extended helper or when the query failed.
+       */
+      statblocks?: unknown[];
     }
   | {ok: false; kind: 'typst' | 'worker'; error: string};
 

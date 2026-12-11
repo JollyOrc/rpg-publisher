@@ -177,12 +177,11 @@ export const WRAP_HELPER_DEF = `#let o2t-atoms(c) = {
 }`;
 
 /**
- * US-030 | AC-10 to AC-17: the statblock helpers. `o2t-sb-box(d)` draws the
- * framed statblock (the parts present, separated by rules) and records
- * `<o2t-statblock>`; `o2t-statblock(d, blocks: ())` places it in the flow
- * with the entry's body wrapped around it (`o2t-wrap`, #139) at the width
- * of the container. An entry of an entries chapter hands `d` to
- * `o2t-entries` instead (breaks.ts), which wraps it at the text width.
+ * US-030 | AC-10 to AC-15 (SCAR-017): the statblock box up to its tags — the
+ * band, boxes, track, attributes, traits, attacks — as both helpers draw it
+ * (`STATBLOCK_HELPER_DEF` and RPG Publisher US-008's
+ * `STATBLOCK_HELPER_EXT_DEF`); pushes each part's name to `parts` and its
+ * drawing to `pieces`.
  *
  * US-041 AC-1 to AC-5 | the title band, drawn in its own `layout` (it needs the
  * band's inner width) from three measured quantities, all in the band's font and
@@ -196,8 +195,7 @@ export const WRAP_HELPER_DEF = `#let o2t-atoms(c) = {
  * beside the marks, or wider than the band): the name alone, centred, no marks.
  * All its names are local to the closure (SCAR-011).
  */
-export const STATBLOCK_HELPER_DEF = `#let o2t-sb-box(d) = {
-  let lk = d.look
+const SB_HEAD = `  let lk = d.look
   let fonted(role, body) = {
     let f = lk.fonts.at(role, default: none)
     if f == none { body } else { text(font: f, body) }
@@ -255,21 +253,142 @@ export const STATBLOCK_HELPER_DEF = `#let o2t-sb-box(d) = {
     pieces.push(fonted("text", text(size: lk.sizes.attacks, stack(spacing: 0.8mm, ..d.attacks.map(a => grid(columns: (1fr, auto), column-gutter: 2mm,
       par(hanging-indent: 1em, a.at(0)), if a.at(1) == none { [] } else { a.at(1) }))))))
   }
-  if d.skills != none { parts.push("skills"); pieces.push(fonted("skills", text(size: lk.sizes.skills)[#emph[Skills:]#h(0.3em)#d.skills])) }
-  if d.tags != none { parts.push("tags"); pieces.push(align(center, fonted("tags", text(size: lk.sizes.text, fill: lk.accent, d.tags)))) }
-  [#metadata((band: d.band, boxes: count, rows: rows, cells: if d.track == none { () } else { d.track.cells.map(c => c.label) }, parts: parts)) <o2t-statblock>]
-  block(width: 100%, breakable: false, fill: lk.fill, stroke: lk.frame.width + lk.frame.color, inset: 2mm,
+`;
+
+/**
+ * US-030 AC-10, RPG Publisher US-008 | AC-1: the skills line; `label` is the
+ * Typst markup of its label (`Skills`, or the preset's `d.skills-label`).
+ */
+const sbSkills = (label: string): string =>
+  `  if d.skills != none { parts.push("skills"); pieces.push(fonted("skills", text(size: lk.sizes.skills)[#emph[${label}:]#h(0.3em)#d.skills])) }
+`;
+
+/** US-030 AC-14: the tags line (both helpers). */
+const SB_TAGS = `  if d.tags != none { parts.push("tags"); pieces.push(align(center, fonted("tags", text(size: lk.sizes.text, fill: lk.accent, d.tags)))) }
+`;
+
+/** US-030 AC-15, US-044 AC-3: the frame around `pieces` (both helpers). */
+const SB_FRAME = `  block(width: 100%, breakable: false, fill: lk.fill, stroke: lk.frame.width + lk.frame.color, inset: 2mm,
     // US-044 AC-3: no rule under a filled band (its edge divides).
     if band-fill == none { stack(spacing: 1.2mm, ..pieces.intersperse(rule)) }
-    else { stack(spacing: 1.2mm, pieces.first(), ..pieces.slice(1).intersperse(rule)) })
-}
-// US-034 AC-6 (decision 2): the column beside the statblock (100 % less the
+    else { stack(spacing: 1.2mm, pieces.first(), ..pieces.slice(1).intersperse(rule)) })`;
+
+/** US-030 AC-16 (#139): the statblock placed in the flow (both helpers). */
+const SB_PLACE = `// US-034 AC-6 (decision 2): the column beside the statblock (100 % less the
 // statblock's ${L.width} and the gutter) is under ${NARROW_COLUMN_SHARE} % of the width.
 #let o2t-statblock(d, blocks: ()) = layout(size => {
   let w = o2t-wrap(o2t-sb-box(d), blocks, size.width, narrow: d.look.at("narrow", default: none), band: d.band)
   w.top
   w.rest.join(parbreak())
 })`;
+
+/**
+ * US-030 | AC-10 to AC-17: the statblock helpers. `o2t-sb-box(d)` draws the
+ * framed statblock (the parts present, separated by rules) and records
+ * `<o2t-statblock>`; `o2t-statblock(d, blocks: ())` places it in the flow
+ * with the entry's body wrapped around it (`o2t-wrap`, #139) at the width
+ * of the container. An entry of an entries chapter hands `d` to
+ * `o2t-entries` instead (breaks.ts), which wraps it at the text width.
+ */
+export const STATBLOCK_HELPER_DEF = `#let o2t-sb-box(d) = {
+${SB_HEAD}${sbSkills('Skills')}${SB_TAGS}  [#metadata((band: d.band, boxes: count, rows: rows, cells: if d.track == none { () } else { d.track.cells.map(c => c.label) }, parts: parts)) <o2t-statblock>]
+${SB_FRAME}
+}
+${SB_PLACE}`;
+
+/**
+ * RPG Publisher US-008 | AC-2, AC-3, AC-4, AC-5: the further parts of the
+ * extended box, drawn into `draw` (name → piece) beside the shared ones,
+ * then `parts`/`pieces` taken in the model's drawn order (`d.parts`).
+ * Needs `size` (the box's `layout`): the inner width `w` is the width less
+ * the 2 mm inset on each side.
+ * - A line row (`r.line`) as the attributes line: centred, `values` font,
+ *   `text` size.
+ * - A table row (AC-3): one column per drawn value (`r.cols`), equal widths,
+ *   1 mm apart; the label above at the `label` size in the accent, the value
+ *   below. The values' size `s` is the largest from `sizes.value` down to
+ *   6 pt in 0.5 pt steps at which the widest value fits its column on one
+ *   line (all values of the row at `s`); at 6 pt a value wraps at its
+ *   spaces. `wide` names the columns with a part between spaces (`c.words`)
+ *   wider than the column at 6 pt; such a part is drawn as written
+ *   (`hyphenate: false`). Recorded in `tables` as `(name, size, wide)`.
+ * - A block (AC-5): the label bold, then one paragraph per item — the name
+ *   and its colon bold, a space, the text; an item without a name whole and
+ *   not bold — all at the `skills` size in the `skills` font.
+ */
+const SB_EXTRA = `  let w = size.width - 4mm
+  let draw = (:)
+  for (n, p) in parts.zip(pieces) { draw.insert(n, p) }
+  let tables = ()
+  for r in d.rows {
+    if r.table {
+      let cols = r.cols
+      let n = cols.len()
+      let cw = (w - (n - 1) * 1mm) / n
+      let vf(s, v) = fonted("values", text(size: s, hyphenate: false, v))
+      let widest(s) = calc.max(..cols.map(c => measure(vf(s, c.value)).width))
+      let s = lk.sizes.value
+      while s > 6pt and widest(s) > cw { s = calc.max(6pt, s - 0.5pt) }
+      let wide = cols.filter(c => c.words.any(t => measure(vf(6pt, t)).width > cw)).map(c => c.name)
+      tables.push((name: r.name, size: calc.round(s / 1pt, digits: 2), wide: wide))
+      draw.insert(r.name, grid(columns: (cw,) * n, column-gutter: 1mm, row-gutter: 0.6mm, align: center + top,
+        ..cols.map(c => text(size: lk.sizes.label, fill: lk.accent, c.label)),
+        ..cols.map(c => vf(s, c.value))))
+    } else {
+      draw.insert(r.name, align(center, fonted("values", text(size: lk.sizes.text, r.line))))
+    }
+  }
+  for b in d.blocks {
+    draw.insert(b.key, fonted("skills", text(size: lk.sizes.skills, stack(spacing: 0.8mm, strong(b.label),
+      ..b.items.map(i => par(hanging-indent: 1em, if i.name == none { i.text } else { [#strong(i.name + [:]) #i.text] }))))))
+  }
+  parts = d.parts.filter(n => n in draw)
+  pieces = parts.map(n => draw.at(n))
+`;
+
+/**
+ * RPG Publisher US-008 | AC-1 to AC-5, AC-9: the statblock helpers for a
+ * preset that uses US-008's keys (`statblockExtended`); a preset without
+ * them keeps `STATBLOCK_HELPER_DEF` byte for byte (AC-7). The same box,
+ * drawn in a `layout` (it needs its width): the skills label from
+ * `d.skills-label`, the rows and blocks (`SB_EXTRA`), the parts in
+ * `d.parts` order. `<o2t-statblock>` also records `tables`, `height` (the
+ * drawn box in mm, measured at its width), `room` (the page's text height in
+ * mm, or none) and `line` (the block's line in the note).
+ */
+export const STATBLOCK_HELPER_EXT_DEF = `#let o2t-sb-box(d) = layout(size => {
+${SB_HEAD}${sbSkills('#(d.skills-label)')}${SB_TAGS}${SB_EXTRA}  let sb = ${SB_FRAME.trimStart()}
+  [#metadata((band: d.band, boxes: count, rows: rows, cells: if d.track == none { () } else { d.track.cells.map(c => c.label) }, parts: parts, tables: tables, height: measure(sb, width: size.width).height / 1mm, room: d.room, line: d.line)) <o2t-statblock>]
+  sb
+})
+${SB_PLACE}`;
+
+/**
+ * RPG Publisher US-008 | AC-7: whether a statblock setting uses US-008's
+ * keys (`skillsLabel`, `rows`, `blocks`, `order`); only then are the
+ * extended helper and data written, so older presets give the same Typst.
+ */
+export function statblockExtended(
+  settings: EntriesSettings | undefined,
+): boolean {
+  const sb = settings?.statblock;
+  return (
+    sb !== undefined &&
+    (sb.skillsLabel !== undefined ||
+      sb.rows !== undefined ||
+      sb.blocks !== undefined ||
+      sb.order !== undefined)
+  );
+}
+
+/** US-008 AC-7: the helper for `settings` (the extended one with US-008's keys). */
+export function statblockHelperDef(
+  settings: EntriesSettings | undefined,
+): string {
+  return statblockExtended(settings)
+    ? STATBLOCK_HELPER_EXT_DEF
+    : STATBLOCK_HELPER_DEF;
+}
 
 const rgb = (hex: string): string => `rgb(${typstString(hex)})`;
 const colourOr = (value: string): string =>
@@ -425,8 +544,9 @@ export function statblockCall(
   look: string,
   writer: StatblockWriter,
   blocks: readonly WrapBlock[],
+  ext?: StatblockExt,
 ): string {
-  const data = statblockData(model, look, writer);
+  const data = statblockData(model, look, writer, ext);
   return blocks.length === 0
     ? `#${STATBLOCK_HELPER}(${data})`
     : `#${STATBLOCK_HELPER}(${data}, blocks: ${wrapBlocks(blocks)})`;
@@ -441,6 +561,7 @@ export function statblockData(
   model: StatblockModel,
   look: string,
   writer: StatblockWriter,
+  ext?: StatblockExt,
 ): string {
   const {content} = writer;
   const line = (
@@ -481,5 +602,74 @@ export function statblockData(
     `skills: ${model.skillItems.length === 0 ? 'none' : `[${model.skillItems.map(content).join(', ')}]`}`,
     `tags: ${model.tagLabels.length === 0 ? 'none' : `[${model.tagLabels.map((t) => escapeMarkup(t, {atBlockStart: false})).join(' · ')}]`}`,
   ];
+  if (ext !== undefined) fields.push(...extendedFields(model, writer, ext));
   return `(${fields.join(', ')})`;
+}
+
+/**
+ * RPG Publisher US-008: what the extended data adds for
+ * `STATBLOCK_HELPER_EXT_DEF` — the page's text height (`room`, mm; null
+ * where there is no page, as in the API) and the block's line in the note.
+ */
+export interface StatblockExt {
+  room: number | null;
+  line: number;
+}
+
+/**
+ * RPG Publisher US-008 | AC-1 to AC-5, AC-9: the extended data's fields:
+ * `skills-label` (markup), `rows` — a line row as its drawn line (labels and
+ * values joined with ` · `, as the attributes line), a table row as its
+ * columns with a value (a missing value leaves its column out, AC-3), each
+ * `(name, label, value, words)`; `words` are the value's parts between
+ * spaces as plain strings, for the 6 pt check (emphasis marks `*` and `_`
+ * left out) — `blocks` as `(key, label, items)` with each item's `name`
+ * (none without `: `) and `text`, `parts` (the model's drawn order), `room`
+ * and `line`. Values go through `writer.content`, labels through the one
+ * escaping function (rule 6).
+ */
+function extendedFields(
+  model: StatblockModel,
+  writer: StatblockWriter,
+  ext: StatblockExt,
+): string[] {
+  const {content} = writer;
+  const rows = model.extraRows.map((r) => {
+    if (!r.table) {
+      const text = r.values
+        .map(
+          (v) =>
+            `${escapeMarkup(v.label, {atBlockStart: false})} ${v.value === null ? '—' : content(v.value)}`,
+        )
+        .join(' · ');
+      return `(name: ${typstString(r.name)}, table: false, cols: (), line: [${text}])`;
+    }
+    const cols = r.values.flatMap((v) => {
+      if (v.value === null) return [];
+      const words = v.value
+        .replace(/[*_]/g, '')
+        .split(' ')
+        .filter((w) => w !== '')
+        .map(typstString);
+      return [
+        `(name: ${typstString(v.label)}, label: ${label(v.label)}, value: [${content(v.value)}], words: ${array(words)})`,
+      ];
+    });
+    return `(name: ${typstString(r.name)}, table: true, cols: ${array(cols)}, line: none)`;
+  });
+  const blocks = model.blocks.map((b) => {
+    const items = b.items.map(
+      (i) =>
+        `(name: ${i.name === null ? 'none' : `[${content(i.name)}]`}, text: [${content(i.text)}])`,
+    );
+    return `(key: ${typstString(b.key)}, label: ${label(b.label)}, items: ${array(items)})`;
+  });
+  return [
+    `skills-label: ${label(model.skillsLabel)}`,
+    `rows: ${rows.length === 0 ? '()' : array(rows)}`,
+    `blocks: ${blocks.length === 0 ? '()' : array(blocks)}`,
+    `parts: ${array(model.parts.map(typstString))}`,
+    `room: ${ext.room === null ? 'none' : `${Number(ext.room.toFixed(4))}`}`,
+    `line: ${ext.line}`,
+  ];
 }

@@ -9,10 +9,12 @@ import {
   entryLayoutWarnings,
   sectionWarnings,
   sheetWarnings,
+  statblockWarnings,
   type EntryEndFact,
   type EntryPlaceFact,
   type SectionFact,
   type SheetFact,
+  type StatblockFact,
 } from '../../core/entries/report';
 import {MIN_DPI_BUILTIN} from '../../core/layout/page-setup';
 import {ENTRY_BUILTINS} from '../../core/markers';
@@ -53,6 +55,8 @@ export type PreviewCompile =
       images?: unknown[];
       /** US-036 AC-3: the encounter sheets' facts of this compile. */
       sheets?: unknown[];
+      /** RPG Publisher US-008 AC-3, AC-9: the statblocks' facts of this compile. */
+      statblocks?: unknown[];
     }
   | {ok: false; error: string};
 
@@ -276,7 +280,9 @@ export function createPreviewController(deps: PreviewDeps): PreviewController {
           prepared.minDpi ?? MIN_DPI_BUILTIN,
         ).length +
         // US-036 AC-3 (decision 2): boxes under 2.0 mm on the sheet page.
-        sheetWarnings((result.sheets ?? []) as SheetFact[]).length,
+        sheetWarnings((result.sheets ?? []) as SheetFact[]).length +
+        // RPG Publisher US-008 AC-3, AC-9: the statblock warnings, as in the export.
+        statblockWarnings((result.statblocks ?? []) as StatblockFact[]).length,
       ...applyRange(),
     });
   };

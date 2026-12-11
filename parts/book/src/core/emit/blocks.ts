@@ -294,6 +294,11 @@ export interface StatblockEnv {
   models: ReadonlyMap<BlockNode, StatblockModel & {line: number}>;
   /** The look (`statblockLook`). */
   look: string;
+  /**
+   * RPG Publisher US-008 AC-9: the page's text height in mm when the preset
+   * uses US-008's keys (the extended data is written), else null.
+   */
+  room: number | null;
   /** The Typst path of a track icon, or null when it is missing. */
   icon: (path: string, line: number) => string | null;
   /** Called for every call written (the prelude gets the helper). */
@@ -1260,9 +1265,14 @@ function renderPieces(
               }),
             icon: (path) => sbEnv.icon(path, model.line),
           };
+          // RPG Publisher US-008: the extended data, with the US-008 keys.
+          const ext =
+            sbEnv.room === null
+              ? undefined
+              : {room: sbEnv.room, line: model.line};
           if (env.entryHeading === block) {
             // A chapter entry: the layout wraps its body (o2t-entries).
-            sb = statblockData(model, sbEnv.look, writer);
+            sb = statblockData(model, sbEnv.look, writer, ext);
           } else {
             // AC-16b: an entry outside the chapters or nested wraps its body
             // in the flow, up to a nested entry or a heading of its level or
@@ -1290,7 +1300,7 @@ function renderPieces(
               if (text !== '')
                 gathered.push({kind: wrapKind(b, env), body: text});
             }
-            call = statblockCall(model, sbEnv.look, writer, gathered);
+            call = statblockCall(model, sbEnv.look, writer, gathered, ext);
           }
           sbEnv.written();
         }

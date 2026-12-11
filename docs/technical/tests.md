@@ -211,3 +211,49 @@ the integration test and the runner test. The shell glue and Book's
 `statblockSourceFor` are text checks; their run in Obsidian is a manual
 check (creature cards inside RPG Publisher).
 
+
+## US-008 (2026-12-11, G2): statblocks for other game systems
+
+Red by design until the US-008 code tickets; every file typechecks and lints
+today. Shared data and the shapes the tests read:
+`parts/book/tests/support/rpgp-us-008.ts` (Fen Witch, Reed Hag, the model's
+new fields — `extraRows`, since the model's `rows` is the box rows' count —
+the `<o2t-statblock>` additions `tables`, `height`, `room`, the preview
+classes, the pinned messages).
+
+| AC | Test | Today |
+|---|---|---|
+| AC-7 (item 21) | `parts/book/tests/integration/rpgp-us-008-same-output.test.ts` + `fixtures/rpgp-us-008-same-output.sha256` (Typst, PDF with compile time blanked, API answer, preview tree; plain and coloured look) | green: list taken before any code change |
+| AC-7 (item 21) | `parts/cards/tests/integration/rpgp-us-008-same-output.test.ts` + its `.sha256` (a fitting and a full card: Typst, PDF, fit facts) | green, same |
+| AC-1, 4, 5, 8 (items 22, 25, 28) | `parts/book/tests/unit/rpgp-us-008-settings.test.ts` (18) | green (#19, 5 mutants caught) |
+| AC-1–5, 10, item 31 | `parts/book/tests/unit/rpgp-us-008-model.test.ts` (24) | green (#20, 6 mutants caught) |
+| AC-1–5, 7, 10 (preview, API) | `parts/book/tests/plugin/rpgp-us-008-preview.test.ts` (30; 2 added at #22 G4: skills label on the emphasis path, both draws) | green (#22, 6 mutants caught) |
+| AC-1–5, 9, 10 (PDF) | `parts/book/tests/integration/rpgp-us-008-statblock-pdf.test.ts` (19) | green (#21, 7 mutants caught; AC-10's parts list corrected: the Fen Witch's `skills` is drawn) |
+| AC-3, 9 (report wiring) | `parts/book/tests/plugin/rpgp-us-008-statblock-report.test.ts` (4; export report, worker query, marker only in the extended helper) | green (#21, added at G4) |
+| AC-11 (item 32) | `parts/book/tests/integration/rpgp-us-008-manual-example.test.ts` (10) | 9 red, 1 green |
+| AC-6 (item 27) | `tests/integration/rpgp-us-008-cards.test.ts` (5; Book's real answer on Cards' sheet) | 5 red |
+
+Totals: 107 tests, 93 red, 14 green. Each green one holds today for its own
+reason: the old behaviour the story keeps (`Skills:` without a label, a
+preset without new keys unchanged, no new preview classes), the valid ends
+of the order setting (ignored today), a reader check (the PDF bold reader
+on a known page, SCAR-028), and one weak one: the manual already says
+"left out" and "—" elsewhere (the five key-name tests carry AC-11).
+
+Proven so far: the same-output lists by three mutants (the Typst and the
+model's `Skills:`), each red, the source restored and checked clean
+(SCAR-018). The red tests fail on the missing feature (each file's run
+quoted at G2), not on a broken test.
+
+Left for the code tickets (named, not pinned here):
+- The export and publish reports carry `STATBLOCK_TOO_TALL` and
+  `STATBLOCK_VALUE_TOO_WIDE`: the PDF test pins
+  `statblockWarnings(facts)` in `src/core/entries/report.ts`; the wiring
+  into `run-export.ts` and the publish report gets a plugin-level test in
+  its ticket (as `us-032-entry-report-export.test.ts`).
+- The card sizes at which only `Blocks` is given up: the scan test steps
+  Actions 0–240 words by 6; narrow the step if the window is narrower.
+- `tests/integration/rpgp-us-008-cards.test.ts` runs at the repo root and
+  points `process.cwd()` at `parts/cards` for Cards' font loading (restored
+  after); it copies `words14` because `creature-fixtures` reads a file at
+  import time.

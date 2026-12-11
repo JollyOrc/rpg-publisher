@@ -91,9 +91,13 @@ export {pageRefCall, pageRefHelper, type PageRefEnv} from './page-refs';
 export {
   STATBLOCK_HELPER,
   STATBLOCK_HELPER_DEF,
+  STATBLOCK_HELPER_EXT_DEF,
   STATBLOCK_LAYOUT,
   statblockCall,
+  statblockExtended,
+  statblockHelperDef,
   statblockLook,
+  type StatblockExt,
   type StatblockWriter,
 } from './entry';
 export {findImage, isImageSize} from './image';

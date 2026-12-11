@@ -34,6 +34,8 @@ export type VectorResult =
       entrySections?: unknown[];
       images?: unknown[];
       sheets?: unknown[];
+      /** RPG Publisher US-008 AC-3, AC-9: the statblocks' facts. */
+      statblocks?: unknown[];
     }
   | Extract<CompileResult, {ok: false}>;
 
@@ -126,6 +128,7 @@ interface WorkerAnswer {
   images?: unknown;
   sheets?: unknown;
   keepSpans?: unknown;
+  statblocks?: unknown;
 }
 
 /**
@@ -162,6 +165,10 @@ function layoutFacts(message: WorkerAnswer) {
     // US-052 AC-5 (#227): the keep spans, when the worker sent a list.
     ...(Array.isArray(message.keepSpans)
       ? {keepSpans: message.keepSpans as unknown[]}
+      : {}),
+    // RPG Publisher US-008 AC-3, AC-9: the statblocks' facts, when sent.
+    ...(Array.isArray(message.statblocks)
+      ? {statblocks: message.statblocks as unknown[]}
       : {}),
   };
 }

@@ -258,6 +258,51 @@
   font-size: var(--o2t-sb-size-skills, 1em);
 }
 
+/* RPG Publisher US-008 AC-2: a further row, drawn as the attributes line. */
+.o2t-sb-row {
+  text-align: center;
+  font-family: var(--o2t-sb-font-values, inherit);
+}
+
+/* US-008 AC-3: a table row, one equal column per field, label above value. */
+.o2t-sb-table {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 0.25em;
+  text-align: center;
+}
+
+.o2t-sb-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.o2t-sb-collabel {
+  color: var(--o2t-sb-accent);
+  font-size: var(--o2t-sb-size-label, 0.8em);
+}
+
+.o2t-sb-colvalue {
+  font-family: var(--o2t-sb-font-values, inherit);
+}
+
+/* US-008 AC-5: a named block, its label bold, one paragraph per item. */
+.o2t-sb-block {
+  font-family: var(--o2t-sb-font-skills, inherit);
+  font-size: var(--o2t-sb-size-skills, 1em);
+}
+
+.o2t-sb-blocklabel {
+  font-weight: bold;
+}
+
+.o2t-sb-item {
+  padding-left: 1em;
+  text-indent: -1em;
+  margin-top: 0.15em;
+}
+
 .o2t-sb-notice {
   color: var(--text-muted);
   font-size: var(--font-ui-small);

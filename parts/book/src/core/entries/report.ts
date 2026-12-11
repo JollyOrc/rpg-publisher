@@ -278,3 +278,57 @@ export function sheetWarnings(sheets: readonly SheetFact[]): Warning[] {
   }
   return out;
 }
+
+/**
+ * What `<o2t-statblock>` records (US-030 AC-15; RPG Publisher US-008 AC-3,
+ * AC-9 add `tables`, `height`, `room` and `line`, written only by the
+ * extended helper).
+ */
+export interface StatblockFact {
+  band: string;
+  parts?: string[];
+  /** US-008 AC-3: each drawn table row, its values' size (pt) and wide columns. */
+  tables?: {name: string; size: number; wide: string[]}[];
+  /** US-008 AC-9: the drawn statblock's height in mm. */
+  height?: number;
+  /** US-008 AC-9: the page's text height in mm; none outside a page. */
+  room?: number | null;
+  /** The block's line in the note (0 when unknown). */
+  line?: number;
+}
+
+/**
+ * RPG Publisher US-008 | AC-3, AC-9: the statblock warnings of a compile,
+ * from its `<o2t-statblock>` facts, each once, in fact order:
+ * - `STATBLOCK_VALUE_TOO_WIDE "<band>": <labels>` for a fact whose table
+ *   rows name wide columns (the labels joined with `, `, rows in order);
+ * - `STATBLOCK_TOO_TALL "<band>"` for a fact whose `height` is over its
+ *   `room` (a fact without both gives none: the old helper, or the API).
+ * Only reads the facts (SCAR-038).
+ */
+export function statblockWarnings(
+  facts: readonly StatblockFact[],
+): Warning[] {
+  const out: Warning[] = [];
+  const seen = new Set<string>();
+  const add = (code: string, message: string, line: number): void => {
+    const key = `${code} ${message}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({code, message, line});
+  };
+  for (const f of facts) {
+    const name = `"${f.band}"`;
+    const line = f.line ?? 0;
+    const wide = (f.tables ?? []).flatMap((t) => t.wide);
+    if (wide.length > 0)
+      add('STATBLOCK_VALUE_TOO_WIDE', `${name}: ${wide.join(', ')}`, line);
+    if (
+      typeof f.height === 'number' &&
+      typeof f.room === 'number' &&
+      f.height > f.room
+    )
+      add('STATBLOCK_TOO_TALL', name, line);
+  }
+  return out;
+}

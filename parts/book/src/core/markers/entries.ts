@@ -78,7 +78,39 @@ export interface StatblockSettings {
   bandColor?: string;
   fonts?: Partial<Record<(typeof STATBLOCK_FONT_ROLES)[number], string>>;
   sizes?: Partial<Record<(typeof STATBLOCK_SIZE_ROLES)[number], number>>;
+  /** RPG Publisher US-008 AC-1: the skills line's label (`Skills` without it). */
+  skillsLabel?: string;
+  /** US-008 AC-2, AC-3: further rows after `traits`, a line or a table each. */
+  rows?: readonly StatblockRow[];
+  /** US-008 AC-5: named blocks; `key` is a list key of the entry. */
+  blocks?: readonly EntryField[];
+  /** US-008 AC-4: the parts' order after the band (built-in when unset). */
+  order?: readonly string[];
 }
+
+/** US-008 AC-2, AC-3: a further row of the statblock. */
+export interface StatblockRow {
+  /** Its part name (in `order`, the metadata, the preview's `data-part`). */
+  name: string;
+  /** AC-3: drawn as a table (labels above, values below). */
+  table?: boolean;
+  fields: readonly EntryField[];
+}
+
+/**
+ * US-008 AC-4: the built-in parts after the band, in their built-in order;
+ * the band itself is always first and is not one of them. Rows follow
+ * `traits` and blocks follow `skills` in the built-in order.
+ */
+export const STATBLOCK_PARTS = [
+  'boxes',
+  'track',
+  'attributes',
+  'traits',
+  'attacks',
+  'skills',
+  'tags',
+] as const;
 
 /**
  * US-030 AC-8: the `entries` group of a preset note (preset notes only,
@@ -370,10 +402,14 @@ export function entryKeys(settings: EntriesSettings | undefined): {
     ...(sb.stats ?? []).map((f) => f.key),
     ...(sb.traits ?? []).map((f) => f.key),
     ...(sb.boxes === undefined ? [] : [sb.boxes]),
+    // RPG Publisher US-008 AC-2, AC-3: the rows' fields are single values.
+    ...(sb.rows ?? []).flatMap((r) => r.fields.map((f) => f.key)),
   ].map((k) => k.toLowerCase());
   const lists = [
     ...ENTRY_LIST_KEYS,
     ...(sb.trackKey === undefined ? [] : [sb.trackKey.toLowerCase()]),
+    // US-008 AC-5: a block's key holds a list (one text is one item).
+    ...(sb.blocks ?? []).map((b) => b.key.toLowerCase()),
   ];
   return {
     single: [...new Set(single)],

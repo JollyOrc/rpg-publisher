@@ -125,12 +125,19 @@ export interface LayoutFacts {
   sheets?: unknown[];
   /** US-052 AC-5 (#227): the keep regions' spans `{line, spread, start, end}`. */
   keepSpans?: unknown[];
+  /** RPG Publisher US-008 AC-3, AC-9: the statblocks' `<o2t-statblock>` facts. */
+  statblocks?: unknown[];
 }
 
 /** US-031 AC-14: a document with an entries chapter writes these facts. */
 const ENTRY_FACTS = 'o2t-entry-mark';
 /** US-036 AC-3: a document with an encounter sheet writes `<o2t-sheet>`. */
 const SHEET_FACTS = '<o2t-sheet>';
+/**
+ * RPG Publisher US-008 AC-3, AC-9: only the extended statblock helper records
+ * a statblock's `room`; its documents are queried for the facts.
+ */
+export const STATBLOCK_FACTS = 'room: d.room';
 
 /**
  * US-028 | AC-14, AC-5: Opens one typst.ts world on the compiled main file
@@ -149,6 +156,7 @@ export async function readLayoutFacts(
   entries = false,
   images = false,
   keeps = false,
+  statblocks = false,
 ): Promise<LayoutFacts> {
   try {
     return await compiler.runWithWorld({mainFilePath}, async (world) => {
@@ -175,6 +183,16 @@ export async function readLayoutFacts(
           }
         } catch {
           // no facts, no entry warnings
+        }
+      }
+      // RPG Publisher US-008 AC-3, AC-9: the statblocks' facts (too wide, too
+      // tall); a failed query gives no statblock warnings.
+      if (statblocks) {
+        try {
+          const values = await queryList(world, 'o2t-statblock');
+          if (values !== null) facts.statblocks = values;
+        } catch {
+          // no facts, no statblock warnings
         }
       }
       // US-034 AC-2: the drawn widths, when a helper that records them is in.
@@ -374,6 +392,8 @@ export function createWorkerCore(post: Post): {
       message.source.includes(`<${IMAGE_FACT_LABEL}>`),
       // US-052 AC-5 (#227): a document with keep regions writes their records.
       message.source.includes(`<${KEEP_START_LABEL}>`),
+      // RPG Publisher US-008 AC-3, AC-9: the extended statblock's facts.
+      message.source.includes(STATBLOCK_FACTS),
     );
     if (vector) {
       post({type: 'vector-compiled', id: message.id, vector: buffer, ...fit}, [

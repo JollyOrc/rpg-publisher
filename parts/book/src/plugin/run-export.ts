@@ -53,10 +53,12 @@ import {
   entryLayoutWarnings,
   sectionWarnings,
   sheetWarnings,
+  statblockWarnings,
   type EntryEndFact,
   type EntryPlaceFact,
   type SectionFact,
   type SheetFact,
+  type StatblockFact,
 } from '../core/entries/report';
 import {ENTRY_BUILTINS} from '../core/markers';
 import type {TypstCompiler} from './compiler';
@@ -376,6 +378,8 @@ export async function runExport(
         ),
         // US-036 AC-3 (decision 2): the sheet page's small boxes.
         ...sheetWarnings((result.sheets ?? []) as SheetFact[]),
+        // RPG Publisher US-008 AC-3, AC-9: too-wide values, too-tall blocks.
+        ...statblockWarnings((result.statblocks ?? []) as StatblockFact[]),
         // US-033 AC-13: the openers' and unpaired pages' warnings.
         ...sectionWarnings(
           (result.entrySections ?? []) as SectionFact[],

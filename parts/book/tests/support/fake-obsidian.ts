@@ -121,8 +121,17 @@ export class FakeEl {
   descendants(): FakeEl[] {
     return this.children.flatMap((c) => [c, ...c.descendants()]);
   }
-  createDiv(options?: {cls?: string}): FakeEl {
+  createDiv(options?: {cls?: string; attr?: Record<string, string>}): FakeEl {
     return this.createEl('div', options);
+  }
+
+  /** RPG Publisher US-008 (#22): Obsidian's `createSpan`. */
+  createSpan(options?: {
+    text?: string;
+    cls?: string;
+    attr?: Record<string, string>;
+  }): FakeEl {
+    return this.createEl('span', options);
   }
 }
 

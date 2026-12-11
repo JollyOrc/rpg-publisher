@@ -10,8 +10,9 @@ import {
 } from '../../core/entries/model';
 import {
   ENTRY_MARKS_DEF,
-  STATBLOCK_HELPER_DEF,
   statblockData,
+  statblockExtended,
+  statblockHelperDef,
   statblockLook,
   type StatblockWriter,
 } from '../../core/emit/entry';
@@ -20,7 +21,7 @@ import {emitInline} from '../../core/emit/inline';
 import {flattenLinks, type ColorMode} from '../../core/markers';
 import type {EntriesSettings} from '../../core/markers/entries';
 import {parseInline} from '../../core/parse';
-import {NO_SETTINGS, NO_STATS, iconCache} from './processor';
+import {NO_SETTINGS, NO_STATS, hasStatblockSetup, iconCache} from './processor';
 import {STRINGS} from '../strings';
 
 /** What the answer reads, each time it is asked (US-039 AC-10). */
@@ -125,10 +126,8 @@ export function createStatblockTypstApi(deps: TypstApiDeps): StatblockTypstApi {
     {
       const settings = await deps.settings();
       const entries = settings?.entries as EntriesSettings | undefined;
-      if (
-        entries?.statblock?.stats === undefined ||
-        entries.statblock.stats.length === 0
-      )
+      // US-008 AC-10: stats, rows or blocks (the preview's guard).
+      if (!hasStatblockSetup(entries))
         return {ok: false, reason: 'no-settings', message: NO_SETTINGS};
       const name = Object.entries(data).find(
         ([key]) => key.toLowerCase() === 'name',
@@ -163,6 +162,9 @@ export function createStatblockTypstApi(deps: TypstApiDeps): StatblockTypstApi {
         model,
         statblockLook(entries, colorMode),
         writer,
+        // RPG Publisher US-008: with the US-008 keys the extended data (rows,
+        // table, blocks, order) for the extended helper; no page here.
+        statblockExtended(entries) ? {room: null, line: 0} : undefined,
       );
       const warnings: TypstWarning[] = [
         ...model.checks.map((c) => ({
@@ -175,7 +177,7 @@ export function createStatblockTypstApi(deps: TypstApiDeps): StatblockTypstApi {
       const credit = entries.encounterSheetText?.credit;
       return {
         ok: true,
-        prelude: `${ENTRY_MARKS_DEF}\n${STATBLOCK_HELPER_DEF}`,
+        prelude: `${ENTRY_MARKS_DEF}\n${statblockHelperDef(entries)}`,
         data: text,
         files: used.files,
         credit: credit === undefined || credit === '' ? null : credit,
