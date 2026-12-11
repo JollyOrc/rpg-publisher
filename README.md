@@ -54,6 +54,10 @@ keys and presets stay as they are. Details:
   settings copies versions and settings to your clipboard; nothing is sent.
 - **Size.** The plugin is large (about 18 MB) because it carries the Typst
   compiler and the fonts it needs to typeset offline.
+- **Obsidian Sync.** Its `main.js` is larger than the 5 MB file limit of the
+  Sync Standard plan, so Sync Standard does not copy the plugin to your other
+  computers. If it is missing or does not load on another computer, install
+  it there from Community plugins. Sync Plus is not affected.
 
 ## Support and source
 
