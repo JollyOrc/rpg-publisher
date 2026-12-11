@@ -60,7 +60,11 @@ import {
   inQuote,
   type PreviewDeps,
 } from './entries/processor';
-import {createStatblockTypstApi, type TypstApiDeps} from './entries/typst-api';
+import {
+  createStatblockTypstApi,
+  type StatblockTypstApi,
+  type TypstApiDeps,
+} from './entries/typst-api';
 import {
   composeApi,
   createDetailsApi,
@@ -230,36 +234,69 @@ export default class Obsidian2TypstPlugin extends Plugin {
 
   /**
    * US-039 AC-7, AC-8: what the Typst answer reads, each time it is asked
-   * (SCAR-016): the active preset, the icon files as bytes, the fonts of a
-   * compile (the bundled ones, then the vault fonts of the active preset's
-   * folder, as the export hands them over).
+   * (SCAR-016): the preset of `view` (the active one unless RPG Publisher
+   * names another, its US-006 D9), the icon files as bytes, the fonts of a
+   * compile (the bundled ones, then the vault fonts of that preset's folder,
+   * as the export hands them over).
    */
-  private readonly typstDeps: TypstApiDeps = {
-    settings: this.entryDeps.settings,
-    readIconBytes: async (path) => {
-      const at = normalizePath(path);
-      const adapter = this.app.vault.adapter;
-      return (await adapter.exists(at))
-        ? new Uint8Array(await adapter.readBinary(at))
-        : null;
-    },
-    fonts: async () => {
-      const view = this.activeView();
-      const folder = mergeFonts(
-        view.fields?.fonts,
-        this.pluginSettings.data.defaults.fonts,
-      ).folder;
-      const set = await this.fontSet(folder);
-      return compileFonts(await embeddedFonts(), set.files);
-    },
-  };
+  private typstDepsOver(
+    view: () => ReturnType<typeof activePresetView>,
+  ): TypstApiDeps {
+    return {
+      settings: async () => {
+        const v = view();
+        if (!v.valid || v.fields === null) return null;
+        return {entries: v.fields.entries, colorMode: v.fields.colorMode};
+      },
+      readIconBytes: async (path) => {
+        const at = normalizePath(path);
+        const adapter = this.app.vault.adapter;
+        return (await adapter.exists(at))
+          ? new Uint8Array(await adapter.readBinary(at))
+          : null;
+      },
+      fonts: async () => {
+        const folder = mergeFonts(
+          view().fields?.fonts,
+          this.pluginSettings.data.defaults.fonts,
+        ).folder;
+        const set = await this.fontSet(folder);
+        return compileFonts(await embeddedFonts(), set.files);
+      },
+    };
+  }
+
+  private readonly typstDeps: TypstApiDeps = this.typstDepsOver(() =>
+    this.activeView(),
+  );
+
+  /**
+   * RPG Publisher US-001 AC-8, US-006 D9: the statblock answer for the Cards
+   * part, over the preset `preset` (null: the active one, read at each call).
+   * The same answer as `api.statblockTypst`; a name that is no preset falls
+   * back as `pickActive` does. `version: 1` as in `api` (US-039).
+   */
+  statblockSourceFor(preset: string | null): StatblockTypstApi & {version: 1} {
+    const answer = createStatblockTypstApi(
+      preset === null
+        ? this.typstDeps
+        : this.typstDepsOver(() =>
+            activePresetView(
+              this.presets.entries(),
+              preset,
+              this.pluginSettings.data.defaults,
+            ),
+          ),
+    );
+    return {version: 1, ...answer};
+  }
 
   /** US-038 AC-14: the processor of details blocks. */
   private readonly detailsProcessor = createDetailsProcessor(this.detailsDeps);
 
   /**
    * US-035 AC-11 (decision 1): the drawing API for the author's vault views,
-   * `app.plugins.plugins["obsidian2typst"].api` (documented in the manual).
+   * `app.plugins.plugins["rpg-publisher"].api` (RPG Publisher US-001 AC-8) (documented in the manual).
    */
   api: PluginApi | null = null;
 

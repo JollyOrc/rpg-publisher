@@ -17,16 +17,15 @@ and the book always agree.
 
 ## What you need
 
-- [Obsidian2Typst](https://github.com/JollyOrc/Obsidian2Typst) **0.15.1 or
-  newer**, installed and enabled.
-- In Obsidian2Typst, an **active preset with a statblock setup**. The
-  statblock's look, icons and fonts come from that preset.
+- In the Book part, an **active preset with a statblock setup** (see
+  [presets](../book/presets.md)). The statblock's look, icons and fonts come
+  from that preset.
 - A [kind rule](manual.md#which-note-is-which-card) that gives your creature
   folder the kind `creature`.
 
-Without Obsidian2Typst, or with an older version, the run still makes every
-skill and spell card, makes no creature card, and gives one warning
-`CREATURE_API_UNAVAILABLE`.
+Inside RPG Publisher the statblock comes from its Book part, which is always
+there; a Publish Game run uses the game note's `cards-preset` instead of the
+active preset (see [Publish Game](../publish-game.md)).
 
 ## The card
 

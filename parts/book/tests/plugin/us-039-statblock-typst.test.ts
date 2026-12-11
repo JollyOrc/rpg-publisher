@@ -1013,26 +1013,32 @@ describe('US-039 AC-10: composed with the rest of the API', () => {
     );
     expect(main).not.toContain('statblockTypst(');
   });
+  // RPG Publisher #7 (its US-001 AC-8, US-006 D9): the same reads over a
+  // preset view; the API reads the active preset, Cards may name another.
   it('main.ts reads the fonts and the icons at each call: the active preset folder over the Defaults, the bundled fonts first, icons as bytes', () => {
     const main = readFileSync('src/plugin/main.ts', 'utf8');
-    const at = main.indexOf('private readonly typstDeps');
+    const at = main.indexOf('private typstDepsOver(');
     expect(at).toBeGreaterThan(0);
     const block = main.slice(
       at,
       main.indexOf('/** US-038 AC-14: the processor', at),
     );
-    expect(block).toMatch(/settings:\s*this\.entryDeps\.settings/);
+    expect(block).toMatch(
+      /settings: async \(\) => \{\s*const v = view\(\);\s*if \(!v\.valid \|\| v\.fields === null\) return null;\s*return \{entries: v\.fields\.entries, colorMode: v\.fields\.colorMode\};/,
+    );
     expect(block).toMatch(/adapter\.readBinary\(/);
     expect(block).toMatch(
-      /mergeFonts\(\s*view\.fields\?\.fonts,\s*this\.pluginSettings\.data\.defaults\.fonts,?\s*\)\.folder/,
+      /mergeFonts\(\s*view\(\)\.fields\?\.fonts,\s*this\.pluginSettings\.data\.defaults\.fonts,?\s*\)\.folder/,
     );
     expect(block).toMatch(
       /compileFonts\(await embeddedFonts\(\),\s*set\.files\)/,
     );
-    expect(block).toMatch(/this\.activeView\(\)/);
+    expect(block).toMatch(
+      /typstDeps: TypstApiDeps = this\.typstDepsOver\(\(\) =>\s*this\.activeView\(\),?\s*\)/,
+    );
   });
   it('the manual documents both functions, with the example', () => {
-    const manual = readFileSync('manual/entries.md', 'utf8');
+    const manual = readFileSync('../../manual/book/entries.md', 'utf8');
     expect(manual).toContain('api.statblockTypst');
     expect(manual).toContain('api.compileFonts');
     expect(manual).toContain('Fen Hare');

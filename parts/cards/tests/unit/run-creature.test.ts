@@ -2,6 +2,7 @@
 // compiler and a stand-in for Obsidian2Typst's API (the real answer is the
 // fixture, SCAR-023). Expected values from the story. Red until the code ticket.
 import {describe, expect, it} from 'vitest';
+import {NO_BOOK, type StatblockApi} from '../../src/core/creature/statblock';
 import {runCards, type RunDeps} from '../../src/core/run/run';
 import {DEFAULT_CARDS, type CardsSettings} from '../../src/core/run/settings';
 import {EXAMPLE_NOTE} from '../support/skill-fixtures';
@@ -46,7 +47,7 @@ function setup(
       data: Record<string, unknown>,
       heading?: string,
     ) => StatblockAnswer;
-    api?: () => unknown;
+    api?: () => StatblockApi;
     facts?: unknown[];
   } = {},
 ) {
@@ -56,7 +57,7 @@ function setup(
     apiReads: 0,
     compile: [] as {source: string; extra?: Extra}[],
   };
-  const api = {
+  const api: StatblockApi = {
     version: 1,
     statblockTypst: async (
       data: Record<string, unknown>,
@@ -307,50 +308,53 @@ describe('US-004 AC-11: warnings and refusals', () => {
       },
     ]);
   });
-  it('a missing or too old plugin refuses the creature cards once; the other cards are made', async () => {
-    for (const api of [undefined, {version: 1}]) {
-      const {d, log} = setup({
-        api: () => api,
-        facts: [
-          {i: 0, size: 7, fits: true},
-          {i: 1, size: 7, fits: true},
-        ],
-      });
-      const r = await runCards(
+  it('RPG Publisher US-001 AC-8: without a Book part (NO_BOOK) each creature card is refused with the reason; the other cards are made', async () => {
+    const {d, log} = setup({
+      api: () => NO_BOOK,
+      facts: [
+        {i: 0, size: 7, fits: true},
+        {i: 1, size: 7, fits: true},
+        {i: 2, size: 7, fits: true},
+        {i: 3, size: 7, fits: true},
+      ],
+    });
+    const r = await runCards(
+      [
+        'creatures/Fen Hare.md',
+        'skills/Reed Sweep.md',
+        'creatures/Bare.md',
+        'spells/Reed Whisper.md',
+      ],
+      settings,
+      d,
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.warnings.map((w) => [w.code, w.path, w.detail])).toEqual(
+      expect.arrayContaining([
         [
+          'CREATURE_STATBLOCK_REFUSED',
           'creatures/Fen Hare.md',
-          'skills/Reed Sweep.md',
-          'creatures/Bare.md',
-          'spells/Reed Whisper.md',
+          'Creature cards need the Book part of RPG Publisher',
         ],
-        settings,
-        d,
-      );
-      expect(r.ok).toBe(true);
-      if (!r.ok) return;
-      expect(r.cards).toBe(2);
-      const refusals = r.warnings.filter(
-        (w) => w.code === 'CREATURE_API_UNAVAILABLE',
-      );
-      expect(refusals).toHaveLength(1);
-      expect(refusals[0]!.path).toBe('');
-      expect(refusals[0]!.detail).toContain('Obsidian2Typst');
-      expect(refusals[0]!.detail).toContain('0.15.1');
-      expect(log.api).toHaveLength(0);
-      expect(log.compile[0]!.source).not.toContain('"Fen Hare"');
-      expect(log.compile[0]!.extra).toBeUndefined();
-    }
+      ]),
+    );
+    expect(r.warnings.map((w) => w.code)).not.toContain(
+      'CREATURE_API_UNAVAILABLE',
+    );
+    expect(log.api).toHaveLength(0);
+    expect(log.compile[0]!.extra).toBeUndefined();
   });
-  it("a run with only creature notes and no plugin has no card and says so (the sheet's own refusal)", async () => {
-    const {d, log} = setup({api: () => undefined});
-    const r = await runCards(['creatures/Fen Hare.md'], settings, d);
-    expect(r.ok).toBe(false);
-    if (r.ok) return;
-    expect(r.message).toMatch(/no cards/i);
-    // the notice says why: the plugin and its least version
-    expect(r.message).toMatch(/Obsidian2Typst 0\.15\.1/);
-    expect(log.compile).toHaveLength(0);
-    expect(r.warnings.map((w) => w.code)).toEqual(['CREATURE_API_UNAVAILABLE']);
+  it('no statblockApi given at all: the same refusal as NO_BOOK, never a throw', async () => {
+    const {d} = setup();
+    const without: RunDeps = {...d};
+    delete without.statblockApi;
+    const r = await runCards(['creatures/Fen Hare.md'], settings, without);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.warnings.map((w) => w.detail)).toContain(
+      'Creature cards need the Book part of RPG Publisher',
+    );
   });
 });
 

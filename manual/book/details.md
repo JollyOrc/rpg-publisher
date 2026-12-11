@@ -143,7 +143,7 @@ For a view of your own (for example a `dataviewjs` block that shows a note's
 facts):
 
 ```js
-const api = app.plugins.plugins["obsidian2typst"].api;
+const api = app.plugins.plugins["rpg-publisher"].api;
 const {badges} = await api.renderDetails(dv.container, {
   pace: "brisk", kind: "craft", needs: "[[Basket Knots]]", starter: true,
 }, {heading: "Reed Weaving"});

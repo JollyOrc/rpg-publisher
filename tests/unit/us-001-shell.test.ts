@@ -1,5 +1,6 @@
 // US-001: the shell — commands (AC-2), ribbon menu (AC-3, D2), jump links
 // (AC-7, D3), the pause while old plugins are enabled (AC-9, D5).
+import {readFileSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
 import {COMMANDS, RIBBON} from '../../src/core/merge/commands';
 import {gotoLink, parseGoto} from '../../src/core/merge/goto-link';
@@ -136,6 +137,32 @@ describe('US-001 AC-7 (D3): jump links', () => {
       file: 'Book/Ch #1 [draft].md',
       line: 12,
     });
+  });
+});
+
+describe('US-001 AC-8 (amended 2026-12-11): Cards asks the Book part; the API stays', () => {
+  const main = readFileSync('src/plugin/main.ts', 'utf8');
+  it('the shell hands the Book part to Cards (no plugin lookup by id)', () => {
+    expect(main).toMatch(
+      /part\.statblockSource = \(preset\) =>\s*this\.book\?\.statblockSourceFor\(preset\)/,
+    );
+    const cards = readFileSync('parts/cards/src/plugin/main.ts', 'utf8');
+    expect(cards).toContain(
+      'statblockApi: (preset) => this.statblockSource?.(preset)',
+    );
+    expect(cards).not.toMatch(/['"`]obsidian2typst['"`]/);
+  });
+  it("Book's drawing API is offered as the plugin's api", () => {
+    expect(main).toMatch(
+      /get api\(\)[^{]*\{\s*return this\.book\?\.api \?\? null;/,
+    );
+  });
+  it('a named preset is asked of the presets, not the active one', () => {
+    const book = readFileSync('parts/book/src/plugin/main.ts', 'utf8');
+    const body = book.slice(book.indexOf('  statblockSourceFor('));
+    expect(body.slice(0, 600)).toMatch(
+      /activePresetView\(\s*this\.presets\.entries\(\),\s*preset,/,
+    );
   });
 });
 

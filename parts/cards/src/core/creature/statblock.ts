@@ -1,16 +1,13 @@
-// US-004 AC-3, AC-11, AC-12a: the reader's side of the contract with
-// Obsidian2Typst's `api.statblockTypst` (the writer's story is its US-039 and
-// US-040, SCAR-040). Pure functions on values: the API object itself is fetched
-// by the run (`main.ts`), at each run, never kept (SCAR-016). Nothing here
-// throws for a bad answer (rule 8).
+// US-004 AC-3, AC-11, AC-12a: the reader's side of the contract with the Book
+// part's `statblockTypst` (the writer's story is Book's US-039 and US-040,
+// SCAR-040). Pure functions on values: the Book part is handed in by RPG
+// Publisher (its US-001 AC-8), read at each run, never kept (SCAR-016).
+// Nothing here throws for a bad answer (rule 8).
 import {cardCode} from '../card/warning';
 import type {CardWarning} from '../skill/read';
 import type {StatblockAnswer, StatblockOk} from './answer';
 
 export type {StatblockAnswer, StatblockOk} from './answer';
-
-/** US-004 AC-3: the least version of Obsidian2Typst that has the contract. */
-export const LEAST_VERSION = '0.15.1';
 
 /** US-004 AC-3: the part of the API this plugin calls. */
 export interface StatblockApi {
@@ -22,31 +19,23 @@ export interface StatblockApi {
   compileFonts(): Promise<Uint8Array[]>;
 }
 
+/**
+ * RPG Publisher US-001 AC-8: the answer when no Book part was handed in (the
+ * part alone, outside RPG Publisher): every creature card gets the statblock
+ * refusal with this reason, never a throw (rule 8).
+ */
+export const NO_BOOK: StatblockApi = {
+  version: 1,
+  statblockTypst: async () => ({
+    ok: false,
+    reason: 'no-settings',
+    message: 'Creature cards need the Book part of RPG Publisher',
+  }),
+  compileFonts: async () => [],
+};
+
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
-
-/**
- * US-004 AC-3 (Call): `value` is the API object read from the plugin, or
- * anything else. Accepted when `version === 1` and both functions exist;
- * otherwise a message naming the plugin and the least version. The caller
- * refuses every creature card of the run once, never the other kinds.
- */
-export function checkStatblockApi(
-  value: unknown,
-): {ok: true; api: StatblockApi} | {ok: false; message: string} {
-  if (
-    isObject(value) &&
-    value.version === 1 &&
-    typeof value.statblockTypst === 'function' &&
-    typeof value.compileFonts === 'function'
-  ) {
-    return {ok: true, api: value as unknown as StatblockApi};
-  }
-  return {
-    ok: false,
-    message: `Creature cards need Obsidian2Typst ${LEAST_VERSION} or newer, installed and enabled`,
-  };
-}
 
 const MALFORMED = 'The answer of Obsidian2Typst was not understood (malformed)';
 
@@ -121,15 +110,6 @@ export function refusedWarning(path: string, message: string): CardWarning {
   return {
     code: cardCode('creature', 'STATBLOCK_REFUSED'),
     path,
-    detail: message,
-  };
-}
-
-/** US-004 AC-3: the one warning of a run for a missing or too old plugin (empty path). */
-export function unavailableWarning(message: string): CardWarning {
-  return {
-    code: cardCode('creature', 'API_UNAVAILABLE'),
-    path: '',
     detail: message,
   };
 }

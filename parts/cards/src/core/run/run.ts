@@ -1,6 +1,6 @@
 // US-005 AC-4, US-004 AC-3, AC-11, AC-12, AC-12a: the run from a list of notes to
-// PDF bytes and warnings. Pure: the notes are read, Obsidian2Typst's statblock
-// API is fetched and the Typst compiled through injected dependencies. This is
+// PDF bytes and warnings. Pure: the notes are read, the Book part's statblock
+// answer is asked and the Typst compiled through injected dependencies. This is
 // the one place that turns notes into cards (SCAR-017): it calls the readers of
 // US-002, US-003 and US-004, the statblock contract, the sheet and the fit
 // warnings.
@@ -9,12 +9,11 @@ import {cardSheetTypst} from '../card/sheet';
 import {cardCode, schemeCode} from '../card/warning';
 import {readCreature, type CreatureCard} from '../creature/read';
 import {
-  checkStatblockApi,
   forwardWarnings,
   mergeFiles,
+  NO_BOOK,
   parseAnswer,
   refusedWarning,
-  unavailableWarning,
   type StatblockApi,
 } from '../creature/statblock';
 import {branchesOf} from '../scheme/branches';
@@ -45,11 +44,11 @@ export interface RunDeps {
   /** The text of a note; rejects when it cannot be read. */
   read(path: string): Promise<string>;
   /**
-   * US-004 AC-3: the API object of Obsidian2Typst as the plugin has it now, or
-   * anything else when there is none. Read at each run that has a creature note,
-   * never kept (SCAR-016). Without it every creature card is refused.
+   * US-004 AC-3 (RPG Publisher US-001 AC-8): the Book part's statblock answer,
+   * always there inside the one plugin. Asked at the first creature note of a
+   * run, never kept (SCAR-016). Without it, `NO_BOOK` refuses each creature.
    */
-  statblockApi?(): unknown;
+  statblockApi?(): StatblockApi | undefined;
   /**
    * US-010 AC-3, AC-4: the faces of the fonts the compile will have: the
    * plugin's own and `fonts`, the extra fonts of a creature sheet (none: an empty
@@ -184,12 +183,10 @@ async function glyphStep(
  *
  * A note without a kind (`CARD_KIND_UNKNOWN`) is not read; a note that cannot
  * be read gives `NOTE_UNREADABLE` (detail: the reason); the other cards are
- * still made (rule 8). A creature note asks the statblock API (fetched at the
- * first creature note); a missing or too old plugin refuses every creature
- * card once (the plugin-unavailable warning, empty path) and the other kinds are
- * made. The warnings are the notes' own in note order, then (US-010) the glyph
+ * still made (rule 8). A creature note asks the Book part's statblock answer
+ * (fetched at the first creature note). The warnings are the notes' own in note order, then (US-010) the glyph
  * warnings in card order, then the fit warnings in card order. No card gives `There are no cards to print` (the sheet's own
- * refusal, with the reason when it is a missing plugin) without a compile; a compile without a PDF gives its first
+ * refusal) without a compile; a compile without a PDF gives its first
  * diagnostic and no PDF. Invalid card settings are refused before any note is
  * read. The API's fonts are asked only when a card has a statblock.
  */
@@ -207,8 +204,7 @@ export async function runCards(
   const files = new Map<string, Uint8Array>();
   const schemePath = settings.schemeNote.trim();
   let scheme: SchemeState | undefined;
-  let api: StatblockApi | null | undefined;
-  let unavailable = '';
+  let api: StatblockApi | undefined;
   for (const path of notes) {
     const kind = kindOf(path, settings.kindRules);
     if (kind === null) {
@@ -224,15 +220,7 @@ export async function runCards(
       continue;
     }
     if (kind === 'creature') {
-      if (api === undefined) {
-        const checked = checkStatblockApi(deps.statblockApi?.());
-        api = checked.ok ? checked.api : null;
-        if (!checked.ok) {
-          unavailable = checked.message;
-          warnings.push(unavailableWarning(checked.message));
-        }
-      }
-      if (api === null) continue;
+      api ??= deps.statblockApi?.() ?? NO_BOOK;
       const read = readCreature(path, text, settings.creature);
       warnings.push(...read.warnings);
       await withStatblock(read.card, api, files, warnings);
@@ -279,19 +267,12 @@ export async function runCards(
       },
     },
   );
-  if (!sheet.ok) {
-    // Nothing but creature notes and no plugin: the notice says why there is no card.
-    const why =
-      cards.length === 0 && unavailable !== '' ? `: ${unavailable}` : '';
-    return {ok: false, message: `${sheet.message}${why}`, warnings};
-  }
+  if (!sheet.ok) return {ok: false, message: sheet.message, warnings};
   // US-010 AC-3, AC-5: the fonts of the compile are read once and handed both to
   // the coverage and to the compile; the glyph warnings stand after the notes' own
   // warnings and before the fit warnings.
   const fonts: Uint8Array[] =
-    api !== null && api !== undefined && sheet.files.length > 0
-      ? await api.compileFonts()
-      : [];
+    api !== undefined && sheet.files.length > 0 ? await api.compileFonts() : [];
   warnings.push(...(await glyphStep(cards, settings, fonts, deps)));
   if (sheet.creditOmitted !== null) {
     warnings.push({
@@ -301,7 +282,7 @@ export async function runCards(
     });
   }
   let extra: CompileExtra | undefined;
-  if (api !== null && api !== undefined && sheet.files.length > 0) {
+  if (api !== undefined && sheet.files.length > 0) {
     extra = {files: sheet.files, fonts};
   }
   const compiled =

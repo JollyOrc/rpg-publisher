@@ -1,11 +1,11 @@
-// US-004 AC-3, AC-12 (ticket #26): the plugin side. The runner hands the other
-// plugin's API object and the extra of the compile to the run, and one place
-// reads the other plugin (SCAR-017, SCAR-031, SCAR-016). Invented names.
+// US-004 AC-3, AC-12 (ticket #26): the plugin side. The runner hands the Book
+// part's answer and the extra of the compile to the run; inside RPG Publisher
+// the Book part is handed in, no other plugin is looked up (its US-001 AC-8;
+// SCAR-017, SCAR-031, SCAR-016). Invented names.
 import {readdirSync, readFileSync, statSync} from 'node:fs';
 import {join} from 'node:path';
 import {describe, expect, it} from 'vitest';
 import {DEFAULT_CARDS, type CardsSettings} from '../../src/core/run/settings';
-import {pluginApi} from '../../src/plugin/obsidian-deps';
 import {createCardsRunner} from '../../src/plugin/runner';
 import {
   EXAMPLE_CREATURE_NOTE,
@@ -20,6 +20,10 @@ const SETTINGS: CardsSettings = {
 const FONTS = [new Uint8Array([1, 2, 3])];
 
 function setup(api: () => unknown) {
+  return setupWith(() => api());
+}
+
+function setupWith(api: (preset: string | null) => unknown) {
   const calls = {
     api: 0,
     compile: [] as {source: string; extra?: unknown}[],
@@ -34,9 +38,9 @@ function setup(api: () => unknown) {
     notesNamed: () => [],
     notesBelow: (folder: string) =>
       folder === 'creatures' ? ['creatures/Fen Hare.md'] : [],
-    statblockApi: () => {
+    statblockApi: (preset: string | null) => {
       calls.api++;
-      return api();
+      return api(preset);
     },
     compile: async (source: string, extra?: unknown) => {
       calls.compile.push({source, extra});
@@ -80,36 +84,37 @@ describe('US-004 AC-3, AC-12: the runner hands the API and the extra to the run'
     expect(calls.writes.length).toBe(2);
     expect(calls.notices.at(-1)).toMatch(/^✅ Created 1 card on 1 page/);
   });
-  it('no plugin: no card, the refusal is the notice of the run, nothing is compiled', async () => {
+  it('no Book part (the source gives nothing): the card is made without a statblock, one refusal warning, no extra', async () => {
     const {runner, calls} = setup(() => undefined);
     await runner.runSelection([
       {path: 'creatures/Fen Hare.md', isFolder: false},
     ]);
-    expect(calls.compile).toEqual([]);
-    expect(calls.notices.at(-1)).toMatch(/no cards/i);
+    expect(calls.compile).toHaveLength(1);
+    expect(calls.compile[0]!.extra).toBeUndefined();
+    expect(calls.notices.at(-1)).toMatch(
+      /^✅ Created 1 card on 1 page, 1 warning/,
+    );
+  });
+  it('RPG Publisher US-006 step 5 (D9): a normal run asks for the active preset (null), a publish run for cardsPreset', async () => {
+    const asked: (string | null)[] = [];
+    const {runner} = setupWith((preset) => {
+      asked.push(preset);
+      return goodApi();
+    });
+    await runner.runSelection([
+      {path: 'creatures/Fen Hare.md', isFolder: false},
+    ]);
+    await runner.runForPublish({
+      items: [{path: 'creatures/Fen Hare.md', isFolder: false}],
+      name: 'Creatures',
+      outputFolder: '/rel/_build/cards',
+      cardsPreset: 'A5 Lantern Print',
+    });
+    expect(asked).toEqual([null, 'A5 Lantern Print']);
   });
 });
 
-describe('US-004 AC-3 (SCAR-016): the API object is looked up at each call', () => {
-  it('reads app.plugins.plugins[id].api now, undefined when there is none', () => {
-    const app: {plugins?: {plugins?: Record<string, {api?: unknown}>}} = {};
-    expect(pluginApi(app, 'obsidian2typst')).toBeUndefined();
-    app.plugins = {};
-    expect(pluginApi(app, 'obsidian2typst')).toBeUndefined();
-    app.plugins.plugins = {other: {api: 'x'}};
-    expect(pluginApi(app, 'obsidian2typst')).toBeUndefined();
-    app.plugins.plugins['obsidian2typst'] = {};
-    expect(pluginApi(app, 'obsidian2typst')).toBeUndefined();
-    const first = {version: 1};
-    app.plugins.plugins['obsidian2typst'] = {api: first};
-    expect(pluginApi(app, 'obsidian2typst')).toBe(first);
-    const second = {version: 1};
-    app.plugins.plugins['obsidian2typst'] = {api: second};
-    expect(pluginApi(app, 'obsidian2typst')).toBe(second);
-  });
-});
-
-describe('US-004 AC-3 (SCAR-017, SCAR-031): one place reads the other plugin; main.ts decides nothing', () => {
+describe('US-004 AC-3 (SCAR-017, SCAR-031): no other plugin is looked up; main.ts decides nothing', () => {
   const files: string[] = [];
   const walk = (dir: string): void => {
     for (const entry of readdirSync(dir)) {
@@ -119,11 +124,15 @@ describe('US-004 AC-3 (SCAR-017, SCAR-031): one place reads the other plugin; ma
     }
   };
   walk(join(process.cwd(), 'src'));
-  it("the plugin's id as a code string is in main.ts only", () => {
+  it("no source file names Obsidian2Typst's id or reads another plugin's api (RPG Publisher US-001 AC-8)", () => {
     const hits = files
-      .filter((f) => /['"`]obsidian2typst['"`]/.test(readFileSync(f, 'utf8')))
+      .filter((f) =>
+        /['"`]obsidian2typst['"`]|\bpluginApi\b|\.api\b/.test(
+          readFileSync(f, 'utf8'),
+        ),
+      )
       .map((f) => f.slice(process.cwd().length + 1));
-    expect(hits).toEqual(['src/plugin/main.ts']);
+    expect(hits).toEqual([]);
   });
   it('main.ts has no condition on the API, a creature or a statblock', () => {
     const main = readFileSync(
@@ -136,6 +145,8 @@ describe('US-004 AC-3 (SCAR-017, SCAR-031): one place reads the other plugin; ma
       .join('\n');
     expect(code).not.toMatch(/creature/i);
     expect(code).not.toMatch(/\bif\s*\([^)]*(api|statblock)/i);
-    expect(code).toContain("pluginApi(this.app, 'obsidian2typst')");
+    expect(code).toContain(
+      'statblockApi: (preset) => this.statblockSource?.(preset)',
+    );
   });
 });

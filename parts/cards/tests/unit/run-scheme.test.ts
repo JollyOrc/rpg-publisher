@@ -2,6 +2,7 @@
 // compiler logs the Typst source; notes and scheme are the story's invented
 // example (SCAR-035). Red until the code ticket.
 import {describe, expect, it} from 'vitest';
+import type {StatblockApi} from '../../src/core/creature/statblock';
 import {schemeCode} from '../../src/core/card/warning';
 import {runCards, type RunDeps} from '../../src/core/run/run';
 import {DEFAULT_CARDS, type CardsSettings} from '../../src/core/run/settings';
@@ -40,7 +41,7 @@ const NOTES: Record<string, string> = {
 };
 
 function setup(
-  over: {notes?: Record<string, string | Error>; api?: unknown} = {},
+  over: {notes?: Record<string, string | Error>; api?: StatblockApi} = {},
 ) {
   const notes = over.notes ?? NOTES;
   const log = {reads: [] as string[], compile: [] as string[]};

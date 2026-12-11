@@ -67,6 +67,15 @@ interface CommandRegistry {
 
 export default class RpgPublisherPlugin extends Plugin {
   private book: Obsidian2TypstPlugin | null = null;
+
+  /**
+   * US-001 AC-8 (owner 2026-12-11): Book's drawing API for the author's vault
+   * views (`renderStatblock`, `renderDetails`, …), unchanged, now at
+   * `app.plugins.plugins["rpg-publisher"].api`; null before load or paused.
+   */
+  get api(): Obsidian2TypstPlugin['api'] {
+    return this.book?.api ?? null;
+  }
   private compile: VaultCompilerPlugin | null = null;
   private cards: GameCardCreatorPlugin | null = null;
 
@@ -132,8 +141,12 @@ export default class RpgPublisherPlugin extends Plugin {
       (part as unknown as {openOwnSettings(): void}).openOwnSettings = () =>
         tab.openAt(key);
       // US-003 AC-2: no backup copy of the shared data.json (Cards' US-007 D14).
-      if (part instanceof GameCardCreatorPlugin)
+      if (part instanceof GameCardCreatorPlugin) {
         part.keepSettingsBackup = false;
+        // US-001 AC-8: creature cards ask the Book part, no plugin lookup.
+        part.statblockSource = (preset) =>
+          this.book?.statblockSourceFor(preset);
+      }
       if (part instanceof Obsidian2TypstPlugin) this.book = part;
       if (part instanceof VaultCompilerPlugin) this.compile = part;
       if (part instanceof GameCardCreatorPlugin) this.cards = part;

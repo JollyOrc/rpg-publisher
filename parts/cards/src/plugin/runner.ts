@@ -8,6 +8,7 @@ import {outputNames, runName} from '../core/run/names';
 import {checkOutputFolder} from '../core/run/output';
 import {warningsFile} from '../core/run/report';
 import {runCards, type CompileExtra} from '../core/run/run';
+import type {StatblockApi} from '../core/creature/statblock';
 import {expandSelection, type SelectedItem} from '../core/run/select';
 import {checkCardsSettings, type CardsSettings} from '../core/run/settings';
 import type {CardWarning} from '../core/skill/read';
@@ -18,6 +19,11 @@ import {
   type SectionId,
 } from './settings/sections';
 import {RUN} from './strings';
+
+/** RPG Publisher US-001 AC-8: the Book part's statblock answer over a preset (null: the active one). */
+export type StatblockSource = (
+  preset: string | null,
+) => StatblockApi | undefined;
 
 /** US-005 AC-9: what the runner needs from the outside. Nothing here writes the vault (AC-10). */
 export interface RunnerDeps {
@@ -37,11 +43,12 @@ export interface RunnerDeps {
   /** The files below a folder of the vault. */
   notesBelow(folder: string): string[];
   /**
-   * US-004 AC-3: Obsidian2Typst's API object as the plugin has it now, or
-   * anything else; read at each run, never kept. Optional: without it creature
-   * cards are refused.
+   * US-004 AC-3 (RPG Publisher US-001 AC-8): the Book part's statblock answer
+   * over the book preset `preset` (null: the active one); read at each run,
+   * never kept. Optional, and may give nothing: then creature cards are
+   * refused (`NO_BOOK`).
    */
-  statblockApi?(): unknown;
+  statblockApi?: StatblockSource;
   /**
    * Compiles Typst: the PDF (null when none), the fit facts, a message. `extra`
    * (US-004 AC-12) is the files and fonts of a creature sheet, for this compile.
@@ -88,6 +95,8 @@ export interface PublishCardsRequest {
   name: string;
   /** Absolute folder replacing the `outputFolder` setting for this run. */
   outputFolder: string;
+  /** RPG Publisher US-006 step 5 (D9): the book preset of the statblock look. */
+  cardsPreset: string;
 }
 
 /** RPG Publisher #6: how a publish card run ended. */
@@ -151,7 +160,11 @@ export function createCardsRunner(deps: RunnerDeps): PublishingCardsRunner {
   type Plan = {notes: string[]; warnings: CardWarning[]};
 
   /** RPG Publisher #6: the publish run's folder and its notice sink. */
-  type Publish = {outputFolder: string; say: (text: string) => void};
+  type Publish = {
+    outputFolder: string;
+    cardsPreset: string;
+    say: (text: string) => void;
+  };
 
   async function go(
     name: string,
@@ -214,7 +227,10 @@ export function createCardsRunner(deps: RunnerDeps): PublishingCardsRunner {
         read: (path) => deps.readNote(path),
         ...(deps.statblockApi === undefined
           ? {}
-          : {statblockApi: () => deps.statblockApi?.()}),
+          : {
+              statblockApi: () =>
+                deps.statblockApi!(publish?.cardsPreset ?? null),
+            }),
         compile: (source, extra) => deps.compile(source, extra),
         // US-010 AC-4: a refusal of the service is the run's "coverage cannot be read".
         ...(deps.coverage === undefined
@@ -275,6 +291,7 @@ export function createCardsRunner(deps: RunnerDeps): PublishingCardsRunner {
     runForPublish: (request) => {
       const publish: Publish = {
         outputFolder: request.outputFolder,
+        cardsPreset: request.cardsPreset,
         say: () => undefined,
       };
       if (request.deck !== undefined)

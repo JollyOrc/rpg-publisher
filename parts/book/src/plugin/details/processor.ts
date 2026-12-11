@@ -218,7 +218,7 @@ export interface PluginApi extends EntriesApi {
 
 /**
  * US-038 | AC-15: joins the statblock API and the details API into the one
- * object `app.plugins.plugins["obsidian2typst"].api`: the version and
+ * object `app.plugins.plugins["rpg-publisher"].api` (RPG Publisher US-001 AC-8): the version and
  * `renderStatblock` of the first, `renderDetails` of the second, and a
  * `clearIconCache` that clears both.
  */

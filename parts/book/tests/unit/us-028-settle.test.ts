@@ -454,7 +454,7 @@ describe('US-028 AC-20 the images a settled pinned compile keeps where they woul
       .split('\n')
       .find((line) => line.startsWith('| `IMAGE_FIT_UNSETTLED` |'));
     expect(row).toContain('US-028');
-    const manual = readFileSync('manual/warnings.md', 'utf8');
+    const manual = readFileSync('../../manual/book/warnings.md', 'utf8');
     expect(manual).toMatch(/^\| `IMAGE_FIT_UNSETTLED` \|/m);
     expect(manual).toMatch(/^\| `IMAGE_FIT_OFF` \| .*30 compiles/m);
   });

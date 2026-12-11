@@ -73,15 +73,19 @@ its reason. The old plugins' tests come along unchanged where they test
   `obsidian://rpg-publisher-goto?file=…&line=…`. The plugin also answers the
   old `obsidian://obsidian2typst-goto?…`, so existing warnings notes (the
   owner's vault has one) keep working.
-- **AC-8 (Cards uses Book directly, D4).** Creature cards get their
-  statblock from the Book part inside the plugin, not through
+- **AC-8 (Cards uses Book directly, D4; amended 2026-12-11).** Creature
+  cards get their statblock from the Book part inside the plugin, not through
   `app.plugins.plugins['obsidian2typst'].api`. The answer
   (`{ok, prelude, data, files, credit, warnings}` or `{ok:false, reason}`)
   is unchanged; the contract fixture `o2t-statblock-answer.json` becomes an
   internal test. Dropped: the warning `CREATURE_API_UNAVAILABLE` (the Book
-  part is always there) and the public `api` object (no other plugin uses
-  it — the 19 plugins installed in the owner's vault searched 2026-12-10: only
-  Game Card Creator names `obsidian2typst`).
+  part is always there). **Kept (owner 2026-12-11):** Book's drawing API
+  (`renderStatblock`, `renderDetails`, `statblockTypst`, …), unchanged, now
+  at `app.plugins.plugins["rpg-publisher"].api` — the premise "no other
+  plugin uses it" held for plugins, but three Dataview views in the owner's
+  vault call it (statblock, skill details, encounter tracker); each changes
+  one line. A publish card run uses the game note's `cards-preset` for the
+  statblock look (US-006 step 5); other card runs use the active preset.
 - **AC-9 (old plugins enabled at the same time, D5).** On load, if any old
   plugin is enabled in this vault, RPG Publisher registers nothing and shows
   the notice `RPG Publisher is paused: disable Obsidian2Typst, Game Card
@@ -103,5 +107,6 @@ its reason. The old plugins' tests come along unchanged where they test
 ## Dropped (with reason)
 
 - Running the Vault Compiler on mobile (owner, 2026-12-10).
-- The three old ribbon icons (AC-3), view ids (AC-5), the public API and
-  `CREATURE_API_UNAVAILABLE` (AC-8).
+- The three old ribbon icons (AC-3), view ids (AC-5) and
+  `CREATURE_API_UNAVAILABLE` (AC-8). The public API moved, not dropped
+  (AC-8, amended 2026-12-11).

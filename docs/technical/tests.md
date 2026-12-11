@@ -9,7 +9,9 @@ the full ones. Until the code tickets, the quick tests are **red by design**
 | Story | AC | Test | State |
 |---|---|---|---|
 | US-001 | AC-2, AC-3, AC-7, AC-9 | `tests/unit/us-001-shell.test.ts` (commands, ribbon, jump links, pause) | green (#2) |
-| US-001 | AC-4, AC-6, AC-8, AC-10 | `tests/integration/merge.test.ts` | AC-4 green (#2); rest todo (#4, #5, #7) |
+| US-001 | AC-4, AC-6, AC-8, AC-10 | `tests/integration/merge.test.ts` | AC-4 green (#2); AC-8 green (#7: Book's real answer = fixture; `cards-preset`); AC-10 text check todo |
+| US-001 | AC-8 (shell glue, API kept) | `tests/unit/us-001-shell.test.ts` (source checks) | green (#7) |
+| US-001 | AC-11 (one manual) | `tests/unit/us-001-manual.test.ts` (pages per part, front page, command table, links) | green (#7) |
 | US-002 | AC-1, AC-2, AC-3, AC-4, AC-5, AC-6 | `tests/integration/merge.test.ts` (+ the old suites) | green (#1, #4); statblock answer #7 |
 | US-003 | AC-3, AC-4, AC-5 | `tests/unit/us-003-004-settings.test.ts` | green (#3) |
 | US-003 | AC-1, AC-2 | `tests/integration/merge.test.ts` | green (#3) |
@@ -180,3 +182,32 @@ decision (2026-12-10): publish PDFs carry no date (`withoutDate` in
 `publish-export.ts`; normal exports unchanged); US-006 AC-6 amended. The test
 now waits 1.1 s between the two publishes; a ninth mutant (the rule dropped)
 is caught.
+
+## #7 (2026-12-11): Cards uses Book directly; one manual
+
+AC-8 as amended (owner 2026-12-11): Book's API stays, at
+`app.plugins.plugins["rpg-publisher"].api`; Cards no longer looks up any
+plugin — the shell hands it Book's `statblockSourceFor(preset)`.
+
+- `tests/integration/merge.test.ts`: Cards' real runner with Book's real
+  `createStatblockTypstApi` over US-030's entries (the inputs of Book's
+  US-046 AC-2); the answer Cards receives, written as the kept file, equals
+  `o2t-statblock-answer.json` byte for byte; the sheet carries its data and
+  the compile its files. Second test: a publish run asks for `cards-preset`
+  (its track label shows in the sheet), a normal run for the active preset.
+- Cards tests removed with the dropped check (AC-8), each named: the 9 cases
+  of `checkStatblockApi` (creature-statblock "the call"), the
+  `unavailableWarning` case, the runner's `pluginApi` lookup case. Rewritten:
+  the two run-creature "no plugin" cases → `NO_BOOK` (each creature refused
+  with the reason, other kinds made), the runner's "no plugin" case → card
+  made without statblock. Added: `NO_BOOK`'s answer, the runner's preset
+  routing (normal null, publish `cardsPreset`). Cards: 1312 → 1303.
+- Cards `us-008-wiring`: main.ts limit 120 → 121 lines (the one field the
+  shell sets).
+- Book: three tests read the manual at its new place (`../../manual/book/`).
+
+Mutation check: `cardsPreset` ignored in the runner (null passed) → caught by
+the integration test and the runner test. The shell glue and Book's
+`statblockSourceFor` are text checks; their run in Obsidian is a manual
+check (creature cards inside RPG Publisher).
+

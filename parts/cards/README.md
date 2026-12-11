@@ -12,7 +12,7 @@ from a deck note or from the file explorer. The creature card needs the plugin
 
 ## Manual
 
-How to install and use the plugin: [`manual/manual.md`](manual/manual.md).
+How to install and use the plugin: [`manual/cards/manual.md`](../../manual/cards/manual.md) (moved into RPG Publisher's one manual, #7).
 
 ## What it does
 

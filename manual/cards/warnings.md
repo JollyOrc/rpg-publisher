@@ -34,7 +34,7 @@ and a detail.
 ```
 
 Without warnings the file holds the heading and `No warnings.` A warning that
-belongs to no note (for example `CREATURE_API_UNAVAILABLE`) has an empty path.
+belongs to no note (for example `CREATURE_CREDIT_OMITTED`) has an empty path.
 The file has no date, so two runs of the same cards give the same file.
 
 Warnings are never printed into the PDF.
@@ -101,7 +101,6 @@ See [Colours and icons](colours-and-icons.md#problems-with-the-scheme).
 
 | Code | Meaning |
 | --- | --- |
-| `CREATURE_API_UNAVAILABLE` | Obsidian2Typst 0.15.1 or newer is not installed and enabled; no creature cards in this run. |
 | `CREATURE_STATBLOCK_REFUSED` | Obsidian2Typst gave no statblock (no active preset with a statblock setup, or no stats and no attacks); the card is made without it. |
 | `CREATURE_ICON_CONFLICT` | Two statblocks bring different icon files under one name; the later card is made without its statblock, so a wrong icon is never drawn. Please report it as a bug, with **Copy debug info**. |
 | `CREATURE_CREDIT_OMITTED` | The margin under the cards is too low (under 3 mm) for the credit line. Detail: its height. |

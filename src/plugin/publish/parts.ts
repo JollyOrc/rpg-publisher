@@ -58,6 +58,8 @@ export interface PartHandles {
     items?: {path: string; isFolder: boolean}[];
     name: string;
     outputFolder: string;
+    /** US-006 step 5 (D9): the book preset of the statblock look. */
+    cardsPreset: string;
   }): Promise<CardsOutcome>;
   /** The index's view of a vault file (null while it has no entry). */
   indexStamp(vaultPath: string): FileStamp | null;
@@ -138,6 +140,7 @@ export function publishParts(h: PartHandles): Parts {
           : {items: [{path: request.folder ?? '', isFolder: true}]}),
         name: request.name,
         outputFolder: request.buildDir,
+        cardsPreset: request.cardsPreset,
       });
       if (!r.ok) return r;
       return {

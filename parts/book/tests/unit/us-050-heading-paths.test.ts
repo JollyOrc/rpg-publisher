@@ -347,7 +347,7 @@ describe('US-050 AC-8 quoted headings and the level check', () => {
 
 describe('US-050 AC-9 docs', () => {
   const manual = (name: string) =>
-    readFileSync(join(__dirname, '../../manual', name), 'utf8');
+    readFileSync(join(__dirname, '../../../../manual/book', name), 'utf8');
 
   it('US-050 AC-9: the manual describes heading paths in links', () => {
     expect(manual('markdown-support.md')).toMatch(/heading path/i);

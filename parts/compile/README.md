@@ -43,7 +43,7 @@ at your own discretion.
 
 ## Manual
 
-How to install and use the plugin: [`manual/manual.md`](manual/manual.md).
+How to install and use the plugin: [`manual/compile/manual.md`](../../manual/compile/manual.md) (moved into RPG Publisher's one manual, #7).
 
 ## Requirements
 
@@ -116,7 +116,7 @@ The settings tab has four sections, each with a reset to its defaults, and a
 | Entry data | Detail marker keys | Which notes get an `o2t-details` block, and with which properties. |
 | Entry data | Encounter callout type | Which callout type is an encounter list (default `encounter`; empty: off). |
 
-Every setting is described in the [manual](manual/manual.md#the-settings-tab).
+Every setting is described in the [manual](../../manual/compile/manual.md#the-settings-tab).
 
 ## Bugs, ideas and contributions
 

@@ -4,12 +4,11 @@
 // Red until the code ticket.
 import {describe, expect, it} from 'vitest';
 import {
-  checkStatblockApi,
   forwardWarnings,
   parseAnswer,
   mergeFiles,
   refusedWarning,
-  unavailableWarning,
+  NO_BOOK,
 } from '../../src/core/creature/statblock';
 import {
   FEN_HARE_ANSWER,
@@ -40,40 +39,15 @@ describe('US-004 AC-3: the fixture is the real answer the story describes', () =
   });
 });
 
-describe('US-004 AC-3: the call (version, two functions, one message)', () => {
-  const api = {
-    version: 1,
-    statblockTypst: async () => FEN_HARE_ANSWER,
-    compileFonts: async () => [],
-  };
-  it('version 1 with both functions is accepted and handed back', () => {
-    const r = checkStatblockApi(api);
-    expect(r.ok).toBe(true);
-    if (r.ok) expect(r.api).toBe(api);
+describe('RPG Publisher US-001 AC-8: the Book part is handed in, not looked up', () => {
+  it('NO_BOOK refuses with a reason naming the Book part and gives no fonts', async () => {
+    expect(parseAnswer(await NO_BOOK.statblockTypst({}))).toEqual({
+      ok: false,
+      reason: 'no-settings',
+      message: 'Creature cards need the Book part of RPG Publisher',
+    });
+    expect(await NO_BOOK.compileFonts()).toEqual([]);
   });
-  it.each([
-    ['no plugin (undefined)', undefined],
-    ['null', null],
-    ['an empty object', {}],
-    ['version 2', {...api, version: 2}],
-    [
-      'no version',
-      {statblockTypst: api.statblockTypst, compileFonts: api.compileFonts},
-    ],
-    ['no statblockTypst', {version: 1, compileFonts: api.compileFonts}],
-    ['no compileFonts', {version: 1, statblockTypst: api.statblockTypst}],
-    ['statblockTypst not a function', {...api, statblockTypst: 'x'}],
-  ])(
-    '%s is refused with a message naming the plugin and 0.15.1',
-    (_n, value) => {
-      const r = checkStatblockApi(value);
-      expect(r.ok).toBe(false);
-      if (!r.ok) {
-        expect(r.message).toContain('Obsidian2Typst');
-        expect(r.message).toContain('0.15.1');
-      }
-    },
-  );
 });
 
 describe('US-004 AC-3: reading an answer', () => {
@@ -153,13 +127,6 @@ describe('US-004 AC-11: warnings made from an answer', () => {
 });
 
 describe('US-004 AC-3, AC-12a: the other warnings and the files of several answers', () => {
-  it('a missing plugin: one warning with an empty path and the message', () => {
-    expect(unavailableWarning('No plugin')).toEqual({
-      code: 'CREATURE_API_UNAVAILABLE',
-      path: '',
-      detail: 'No plugin',
-    });
-  });
   it('a duplicate of the same path with the same bytes is one file; nothing is a conflict', () => {
     const merged = new Map<string, Uint8Array>();
     expect(mergeFiles(merged, FEN_HARE_ANSWER, 'c/A.md')).toBeNull();

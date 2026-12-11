@@ -5,6 +5,7 @@
 // (SCAR-023: a stand-in returns what the real one returns for the call the code
 // makes). Invented notes (SCAR-035). Red until the code ticket (G2, 2026-11-17).
 import {describe, expect, it} from 'vitest';
+import type {StatblockApi} from '../../src/core/creature/statblock';
 import {runCards, type RunDeps} from '../../src/core/run/run';
 import {DEFAULT_CARDS, type CardsSettings} from '../../src/core/run/settings';
 import {
@@ -45,7 +46,7 @@ function setup(
     notes?: Record<string, string>;
     coverage?: RunDeps['coverage'] | null;
     facts?: (n: number) => unknown[];
-    api?: unknown;
+    api?: StatblockApi;
   } = {},
 ) {
   const notes = over.notes ?? NOTES;

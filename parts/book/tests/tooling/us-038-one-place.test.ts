@@ -92,12 +92,12 @@ describe('US-038 AC-17 documentation', () => {
     for (const f of [
       'docs/technical/details-block.md',
       'docs/user-stories/US-038-detail-rows.md',
-      'manual/details.md',
+      '../../manual/book/details.md',
     ]) {
       expect(existsSync(f), f).toBe(true);
     }
-    expect(read('manual/manual.md')).toContain('details.md');
-    expect(read('manual/presets.md')).toContain('details.md');
+    expect(read('../../manual/book/manual.md')).toContain('details.md');
+    expect(read('../../manual/book/presets.md')).toContain('details.md');
     expect(read('docs/user-stories/README.md')).toContain(
       'US-038-detail-rows.md',
     );

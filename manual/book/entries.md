@@ -323,7 +323,7 @@ written with DataviewJS, can draw the same statblock and add their own
 clicks:
 
 ```js
-const api = app.plugins.plugins["obsidian2typst"].api;
+const api = app.plugins.plugins["rpg-publisher"].api;
 if (api?.version === 1) {
   const {boxes, cells} = await api.renderStatblock(dv.container, dv.current(), {heading: dv.current().file.name});
   for (const box of boxes) box.addEventListener("click", () => box.classList.toggle("marked"));
@@ -344,7 +344,7 @@ statblock as Typst instead of drawing it, so the card shows what the book
 shows:
 
 ```js
-const api = app.plugins.plugins["obsidian2typst"].api;
+const api = app.plugins.plugins["rpg-publisher"].api;
 const answer = await api.statblockTypst(
   {vigour: 11, might: 4, wits: 2, speed: 5,
    attacks: ["Kick: 2d6", "**Bite**: 1d6"], skills: ["Quick Step"], tags: ["beast"]},

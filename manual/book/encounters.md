@@ -9,7 +9,7 @@ boxes at the table.
 You normally do not write the block by hand: the Obsidian Vault Compiler
 (0.26.0 or later) writes it from an `[!encounter]` callout of a room note and
 copies each creature's properties into it. The format is in
-[the encounter block](../docs/technical/encounter-block.md).
+[the encounter block](../../parts/book/docs/technical/encounter-block.md).
 
 ## What a row shows
 

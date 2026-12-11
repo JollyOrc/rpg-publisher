@@ -7,7 +7,7 @@ import {gatherDebugFacts} from './debug-info';
 import {embeddedCompilerDeps} from './compiler/embedded-assets';
 import {createCompiler} from './compiler/index';
 import {createDiskWriter} from './disk-writer';
-import {enabledPlugins, pluginApi, vaultAccess} from './obsidian-deps';
+import {enabledPlugins, vaultAccess} from './obsidian-deps';
 import {runDialogDeps, selectionFollowers} from './run-dialog/deps';
 import {openRunDialog, runSavedSelection} from './run-dialog/dialog';
 import {createCardsRunner, type PublishingCardsRunner} from './runner';
@@ -29,6 +29,8 @@ export default class GameCardCreatorPlugin extends Plugin {
   keepSettingsBackup = true;
   /** RPG Publisher #3: More options opens its tab; unset: this plugin's own tab (US-013 AC-2). */
   openOwnSettings: (() => void) | undefined = undefined;
+  /** RPG Publisher US-001 AC-8: the Book part's answer, set by the shell. */
+  statblockSource: Parameters<typeof createCardsRunner>[0]['statblockApi'];
   /** RPG Publisher #6: the runner, for Publish Game (null before `onload`). */
   runner: PublishingCardsRunner | null = null;
 
@@ -75,8 +77,8 @@ export default class GameCardCreatorPlugin extends Plugin {
       },
       settingsFile: () =>
         `${vaultAccess(this.app).vaultRoot()}/${this.manifest.dir}/data.json`,
-      // US-004 AC-3: the plugin's API object as it is now (SCAR-016); the run decides.
-      statblockApi: () => pluginApi(this.app, 'obsidian2typst'),
+      // US-004 AC-3: the Book part's answer, read at each run (SCAR-016).
+      statblockApi: (preset) => this.statblockSource?.(preset),
       compile: (source, extra) => this.compiler.compile(source, extra),
       coverage: (fonts) => this.compiler.coverage(fonts),
       isFile: (path) => createDiskWriter(path).isFile(path),

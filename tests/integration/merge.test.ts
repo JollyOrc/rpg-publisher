@@ -28,6 +28,9 @@ import {readPdfPages} from '../../parts/book/tests/support/pdf';
 import {FakeIndex, SETTINGS} from '../../parts/book/tests/support/convert';
 import {createCompiler as createCardsCompiler} from '../../parts/cards/src/plugin/compiler';
 import {createWorkerCore as createCardsCore} from '../../parts/cards/src/plugin/compiler/worker-core';
+import {createStatblockTypstApi} from '../../parts/book/src/plugin/entries/typst-api';
+import {ENTRIES} from '../../parts/book/tests/support/entries';
+import {DEFAULT_CARDS} from '../../parts/cards/src/core/run/settings';
 import {createCardsRunner} from '../../parts/cards/src/plugin/runner';
 import {
   mixedDeps,
@@ -395,9 +398,41 @@ describe('US-001 AC-4, AC-8, AC-10', () => {
     const known = COMMANDS.map((c) => c.was);
     for (const was of registered) expect(known, was).toContain(was);
   });
-  it.todo(
-    'creature cards get the statblock from the Book part; answer equals fixture o2t-statblock-answer.json',
-  );
+  it('creature cards get the statblock from the Book part; answer equals fixture o2t-statblock-answer.json', async () => {
+    const kept = readFileSync(
+      'parts/book/tests/fixtures/contract/o2t-statblock-answer.json',
+      'utf8',
+    );
+    const rig = creatureRig();
+    await rig.runner.runSelection([
+      {path: 'creatures/Fen Hare.md', isFolder: false},
+    ]);
+    // The answer Cards received is the Book part's, and it is the contract.
+    expect(rig.answers).toHaveLength(1);
+    expect(asKept(rig.answers[0])).toBe(kept);
+    // The run used it: the sheet carries its data, the compile its files.
+    const answer = rig.answers[0] as {data: string; files: unknown[]};
+    expect(rig.compiles[0]!.source).toContain(answer.data);
+    expect(rig.compiles[0]!.extra?.files).toEqual(answer.files);
+    expect(rig.notices.at(-1)).toMatch(/^✅ Created 1 card on 1 page/);
+    expect(rig.presets).toEqual([null]);
+  });
+  it('US-006 step 5 (D9): a publish card run uses cards-preset, a normal run the active preset', async () => {
+    const rig = creatureRig();
+    await rig.runner.runForPublish({
+      items: [{path: 'creatures/Fen Hare.md', isFolder: false}],
+      name: 'Creatures',
+      outputFolder: '/rel/_build/cards',
+      cardsPreset: 'A5 Lantern Print',
+    });
+    await rig.runner.runSelection([
+      {path: 'creatures/Fen Hare.md', isFolder: false},
+    ]);
+    expect(rig.presets).toEqual(['A5 Lantern Print', null]);
+    expect(rig.compiles[0]!.source).toContain('[GRIT]');
+    expect(rig.compiles[1]!.source).not.toContain('[GRIT]');
+    expect(rig.compiles[1]!.source).toContain('label: [STATE]');
+  });
   it.todo(
     'text check: write calls only in the one writer per target root (SCAR-017, SCAR-033)',
   );
@@ -594,3 +629,108 @@ describe('US-004 AC-2, AC-3', () => {
     );
   });
 });
+
+/** The Fen Hare of Book's US-046 AC-2 input, as a vault note (invented). */
+const FEN_HARE_NOTE = [
+  '---',
+  'vigour: 11',
+  'might: 4',
+  'wits: 2',
+  'speed: 5',
+  'attacks:',
+  '  - "Kick: 2d6"',
+  '  - "**Bite**: 1d6"',
+  'skills:',
+  '  - Quick Step',
+  '  - Keen Nose',
+  'tags:',
+  '  - beast',
+  '---',
+  'Fen hares are quick and shy.',
+  '',
+].join('\n');
+
+/** The answer as Book's kept file writes it (its US-046 AC-2). */
+const asKept = (answer: unknown): string =>
+  JSON.stringify(
+    answer,
+    (_k, v: unknown) =>
+      v instanceof Uint8Array ? {base64: Buffer.from(v).toString('base64')} : v,
+    2,
+  ) + '\n';
+
+/**
+ * US-001 AC-8: the Cards runner with the Book part's real statblock answer
+ * (its `createStatblockTypstApi`, as `statblockSourceFor` builds it), over
+ * two presets: the active one (US-030's example entries) and
+ * `A5 Lantern Print` (the same, the track labelled `GRIT`). Compile is recorded.
+ */
+function creatureRig() {
+  const rig = {
+    answers: [] as unknown[],
+    presets: [] as (string | null)[],
+    compiles: [] as {source: string; extra?: {files?: unknown[]}}[],
+    notices: [] as string[],
+  };
+  const grit = {
+    ...ENTRIES,
+    statblock: {...ENTRIES.statblock, trackLabel: 'GRIT'},
+  };
+  const source = (preset: string | null) => {
+    rig.presets.push(preset);
+    const api = createStatblockTypstApi({
+      settings: async () => ({
+        entries: preset === 'A5 Lantern Print' ? grit : ENTRIES,
+      }),
+      readIconBytes: async (path) =>
+        new TextEncoder().encode(
+          `<svg xmlns="http://www.w3.org/2000/svg"><!-- ${path} --></svg>`,
+        ),
+      fonts: async () => [],
+    });
+    return {
+      version: 1 as const,
+      ...api,
+      statblockTypst: async (
+        data: Record<string, unknown>,
+        options?: {heading?: string},
+      ) => {
+        const answer = await api.statblockTypst(data, options);
+        rig.answers.push(answer);
+        return answer;
+      },
+    };
+  };
+  const runner = createCardsRunner({
+    settings: async () => ({
+      ...DEFAULT_CARDS,
+      kindRules: [{folder: 'creatures', kind: 'creature'}],
+      outputFolder: '/out',
+    }),
+    vaultRoot: () => '/v',
+    readNote: async () => FEN_HARE_NOTE,
+    resolve: () => null,
+    notesNamed: () => [],
+    notesBelow: () => [],
+    statblockApi: source,
+    compile: async (source: string, extra?: {files?: unknown[]}) => {
+      rig.compiles.push({source, ...(extra === undefined ? {} : {extra})});
+      return {
+        pdf: new Uint8Array([37, 80, 68, 70]),
+        facts: [{i: 0, size: 7, fits: true, dropped: []}],
+      };
+    },
+    isFile: async () => false,
+    writerFor: (folder: string) => ({
+      root: folder,
+      exists: async () => false,
+      isFile: async () => false,
+      ensureFolder: async () => undefined,
+      writeBytes: async () => undefined,
+      writeText: async () => undefined,
+    }),
+    confirmReplace: async () => true,
+    notice: (text: string) => void rig.notices.push(text),
+  } as never);
+  return {...rig, runner};
+}
