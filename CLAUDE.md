@@ -46,3 +46,31 @@ npm run test:cards && npm run test:cards:integration
 No known baseline failure: Obsidian2Typst's `us-000-test-build-version`
 (#158 C1/C3) is green since 2026-12-12 (US-009 #26: manual check M49 names
 Obsidian2Typst's version first). The gate must be green in CI (US-009 AC-8).
+
+## Release
+
+US-009 (#27): every release is built by `.github/workflows/release.yml`
+from the tagged commit; nothing is built or uploaded by hand.
+
+1. Local gate green (above), on a clean tree.
+2. Release notes `releases/vX.Y.Z.md` with its `**Release date:**` line, and
+   the row in `releases/RELEASES.md`.
+3. Version `X.Y.Z` in `manifest.json`, `package.json` (and its lockfile
+   entry) and a `versions.json` entry `"X.Y.Z": "<minAppVersion>"`.
+   `node build/release-check.mjs X.Y.Z <folder with the three built files>`
+   must say "ready".
+4. One release commit: `git add` of each file by name `&&` `git commit`;
+   read `git show --stat` before anything else.
+5. The tag `X.Y.Z` (no `v`) and its push, and the push of the commit: only on
+   the owner's word.
+6. The workflow runs: gate, build on Linux and macOS with the SHA-256 of both
+   compared, release check, attestations of `main.js`, `manifest.json`,
+   `styles.css`, and a **draft** release with exactly those three files and
+   the notes. A red run makes no release; fix, and tag only a new version.
+7. The owner reads the draft and publishes it on GitHub.
+8. Download the published `main.js` and compare its SHA-256 with a local
+   build of the tag; `gh attestation verify <file> --repo JollyOrc/rpg-publisher`
+   for each of the three files. Record both in the release's ticket.
+
+Before the first tag after a change to the workflow: run it by hand
+(Actions → Release → Run workflow) and read the run.

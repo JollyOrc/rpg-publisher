@@ -1,0 +1,133 @@
+# US-009 (#27): every release is built here from the tagged commit.
+# On a tag X.Y.Z: the quality gate, the build on Linux and macOS with the two
+# main.js compared (AC-1), the release check, attestations for the three
+# files and a draft release that the owner publishes (AC-4).
+# By hand (workflow_dispatch): everything up to the comparison, no
+# attestation, no release (AC-6). Actions are pinned to the commit of their
+# release (tag in the comment).
+name: Release
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Gate and build (${{ matrix.os }})
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Environment
+        run: |
+          node --version
+          npm --version
+          git rev-parse HEAD
+          git -C scars rev-parse HEAD
+      - name: Install from the committed lockfile
+        run: npm ci
+      - name: Quality gate (whole log kept)
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          set -o pipefail
+          {
+            npm run typecheck:shell && npm run typecheck:parts && npm run typecheck &&
+            npm run lint && npm run lint:parts && npm run lint:obsidian &&
+            npm run build &&
+            npm test && npm run test:integration &&
+            npm run test:compile && npm run test:compile:integration &&
+            npm run test:book && npm run test:book:integration &&
+            npm run test:cards && npm run test:cards:integration
+          } 2>&1 | tee gate.log
+      - name: Keep the gate log
+        if: always() && matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gate-log
+          path: gate.log
+          if-no-files-found: ignore
+      - name: Build
+        run: npm run build
+      - name: Hash the build
+        shell: bash
+        run: shasum -a 256 main.js styles.css | tee "hash-${{ matrix.os }}.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hash-${{ matrix.os }}
+          path: hash-${{ matrix.os }}.txt
+          if-no-files-found: error
+      - name: Keep the release files (Linux build)
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: |
+            main.js
+            manifest.json
+            styles.css
+          if-no-files-found: error
+
+  compare:
+    name: Same bytes on Linux and macOS
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: hash-*
+          merge-multiple: true
+      - name: Compare
+        run: |
+          cat hash-ubuntu-latest.txt hash-macos-latest.txt
+          diff hash-ubuntu-latest.txt hash-macos-latest.txt
+
+  release:
+    name: Check, attest, draft
+    needs: compare
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+          path: release
+      - name: Release check
+        run: node build/release-check.mjs "$GITHUB_REF_NAME" release
+      - name: The checked files at the top level
+        run: |
+          cp release/main.js release/styles.css .
+          cmp release/manifest.json manifest.json
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: main.js, manifest.json, styles.css
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag
+          --title "$GITHUB_REF_NAME"
+          --notes-file "releases/v$GITHUB_REF_NAME.md"
+          main.js manifest.json styles.css
