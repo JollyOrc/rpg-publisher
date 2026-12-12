@@ -1,6 +1,6 @@
 # US-009 — Reproducible, attested releases
 
-**Status:** In progress (G0–G3 passed; #25 done 2026-12-12) — the owner's five
+**Status:** In progress (G0–G3 passed; #25–#27 done 2026-12-12; #28 release 1.1.0) — the owner's five
 decisions of 2026-12-11 are in the criteria
 
 **As** the author **I want** every release built by GitHub from the tagged
@@ -60,6 +60,9 @@ Tickets: #25, #26, #27, #28 (G3 2026-12-12).
 4. **Node 26.**
 5. **After the dry run, release `1.0.1`** with this story and the README
    note of #14.
+   *Amended 2026-12-12 (owner, "yes"):* the release is **`1.1.0`** from
+   `main`, because `main` also carries US-008 (new features, a minor
+   version by the versioning rule); its notes cover US-008, US-009 and #14.
 
 ## Who uses what this story changes (SCAR-027)
 
@@ -129,7 +132,7 @@ Tickets: #25, #26, #27, #28 (G3 2026-12-12).
 - **AC-8 The gate is green in CI.** The known baseline failure
   `parts/book/tests/tooling/us-000-test-build-version.test.ts` is fixed or
   marked `skip` with a linked issue before AC-4's first run (SCAR-006).
-- **AC-9 Release 1.0.1.** Made with the workflow after AC-5 and AC-6 passed:
+- **AC-9 Release 1.1.0** (was 1.0.1; amended 2026-12-12, decision 5). Made with the workflow after AC-5 and AC-6 passed:
   its `main.js` from the draft equals a local build of the tag (SHA-256),
   and the attestations verify with `gh attestation verify`. The Scorecard
   is read again after its rescan; what it then says is recorded in #13,

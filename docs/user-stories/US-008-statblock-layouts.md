@@ -1,6 +1,6 @@
 # US-008 — Statblocks for other game systems
 
-**Status:** Done (2026-12-12) — #19–#24, M5 passed, G5 written; not yet released
+**Status:** Done (1.1.0, 2026-12-12) — #19–#24, M5 passed, G5 written
 
 **As** an author of an OSR or D&D-style game **I want** the statblock's
 labels, rows and blocks set in the preset **so that** my creatures look the

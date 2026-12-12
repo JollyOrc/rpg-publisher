@@ -17,8 +17,8 @@ plugin does exactly what the three did), then US-005 → US-006 (Publish Game).
 | US-005 | The game note: what a release contains | Done (1.0.0, 2026-12-11) |
 | US-006 | Publish Game: one run from the vault to a release folder | Done (1.0.0, 2026-12-11) |
 | US-007 | Ready for the community directory | Done (1.0.0, 2026-12-11) |
-| US-008 | Statblocks for other game systems | Done (2026-12-12, #19–#24, M5; not yet released) |
-| US-009 | Reproducible, attested releases | In progress (#25 done 2026-12-12; #26–#28 open) |
+| US-008 | Statblocks for other game systems | Done (1.1.0, 2026-12-12, #19–#24, M5) |
+| US-009 | Reproducible, attested releases | In progress (#25–#27 done 2026-12-12; #28 release 1.1.0) |
 
 ## Terms (used in every story)
 
