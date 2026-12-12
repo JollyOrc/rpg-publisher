@@ -43,6 +43,6 @@ npm run test:book && npm run test:book:integration
 npm run test:cards && npm run test:cards:integration
 ```
 
-Known baseline failure (from Obsidian2Typst's own main, 2026-12-10):
-`parts/book/tests/tooling/us-000-test-build-version.test.ts` (#158 C1/C3,
-manual check M49 names 0.30.0).
+No known baseline failure: Obsidian2Typst's `us-000-test-build-version`
+(#158 C1/C3) is green since 2026-12-12 (US-009 #26: manual check M49 names
+Obsidian2Typst's version first). The gate must be green in CI (US-009 AC-8).
