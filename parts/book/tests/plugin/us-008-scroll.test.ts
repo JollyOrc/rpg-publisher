@@ -4,7 +4,6 @@
 // truth: docs/user-stories/US-008-presets-and-settings.md.
 import {describe, expect, it} from 'vitest';
 import {captureScroll, type ScrollNode} from '../../src/plugin/settings/scroll';
-import {settingsSource} from '../support/settings-source';
 
 function node(
   name: string,
@@ -73,23 +72,5 @@ describe('US-008 AC-19 captureScroll', () => {
   it('US-008 AC-19: does nothing when nothing scrolls', () => {
     const content = node('content', {}, node('parent'));
     expect(() => captureScroll(content)()).not.toThrow();
-  });
-});
-
-describe('US-008 AC-19 wiring of the settings tab (text check)', () => {
-  const tab = settingsSource();
-
-  it('US-008 AC-19: display() captures the position before it empties the tab and restores it after the rows are built, also after the fonts are filled', () => {
-    expect(tab).toMatch(/captureScroll\(containerEl\b/);
-    expect(tab.match(/restoreScroll\(\)/g)?.length).toBeGreaterThanOrEqual(2);
-  });
-
-  // US-029 AC-1, AC-5 (#112): the tab draws its sections in one call and
-  // the font rows are filled in the Fonts modal, so no row of the tab is
-  // drawn later; the restore after the fonts left with them.
-  it('US-008 AC-19: the position is put back right after the sections are drawn', () => {
-    expect(tab).toMatch(
-      /addLayoutSections\([^;]*\);\s*this\.restoreScroll\(\);/,
-    );
   });
 });

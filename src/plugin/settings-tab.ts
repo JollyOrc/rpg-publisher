@@ -1,5 +1,4 @@
-// US-012 #35: the searchable shell. Parts still using the old UI are
-// mounted in temporary render rows until their individual migrations.
+// US-012: one registered shell for all searchable part definitions.
 import {
   Notice,
   PluginSettingTab,
@@ -108,25 +107,7 @@ export class RpgPublisherSettingTab extends PluginSettingTab {
         return items;
       return [{type: 'page', name: HEADINGS[part], items}];
     }
-    return [
-      {
-        name: HEADINGS[part],
-        searchable: false,
-        render: (row) => {
-          row.settingEl.addClass('rpgp-legacy');
-          const box = row.settingEl.createDiv({
-            cls: 'rpgp-part rpgp-part-' + part,
-          });
-          tab.containerEl = box;
-          // Temporary bridge until #36–38 supply native definitions.
-          this.mounted.add(tab);
-          tab.display();
-          return () => {
-            if (tab.containerEl === box && this.mounted.delete(tab)) tab.hide();
-          };
-        },
-      },
-    ];
+    return [];
   }
 
   /** US-012 AC-2/4: indexing only reads data. Mount editors at render time. */

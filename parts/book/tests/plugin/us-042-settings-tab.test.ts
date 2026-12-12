@@ -13,6 +13,7 @@ import {
 } from '../../src/plugin/settings/data';
 import {
   made,
+  drawPages,
   modals,
   resetFake,
   type FakeEl,
@@ -102,7 +103,6 @@ async function tab(defaults: unknown = {}) {
     notify: () => undefined,
   });
   await presets.load();
-  let copied = 0;
   const {Obsidian2TypstSettingTab} =
     await import('../../src/plugin/settings/settings-tab');
   const t = new Obsidian2TypstSettingTab(
@@ -114,12 +114,12 @@ async function tab(defaults: unknown = {}) {
       fonts: FONTS as never,
       usePreset: async () => undefined,
       openDetails: () => undefined,
-      copyDebugInfo: async () => void copied++,
     } as never,
   );
-  t.display();
-  const root = (t as unknown as {containerEl: FakeEl}).containerEl;
-  return {root, settings, copied: () => copied, tab: t};
+  const refresh = vi.fn();
+  t.connectSettings(() => null, refresh);
+  const root = drawPages(t.getSettingDefinitions());
+  return {root, settings, refresh, tab: t};
 }
 
 function inside(el: unknown, ancestor: FakeEl): boolean {
@@ -131,7 +131,7 @@ function inside(el: unknown, ancestor: FakeEl): boolean {
   return false;
 }
 const sections = (root: FakeEl): FakeEl[] =>
-  root.descendants().filter((el) => el.tag === 'details');
+  root.descendants().filter((el) => el.tag === 'div');
 const nameOf = (section: FakeEl): string =>
   made.find((s) => s.heading && inside(s.parent, section))?.name ?? '';
 const section = (root: FakeEl, name: string): FakeEl => {
@@ -143,17 +143,6 @@ const rowsIn = (el: FakeEl): FakeSetting[] =>
   made.filter((s) => inside(s.parent, el));
 
 describe('US-042 AC-12: the first line of the tab', () => {
-  it('the version text, and a bug button that copies the debug info', async () => {
-    const t = await tab();
-    const first = t.root.children[0] as FakeEl;
-    const row = made.find((s) => inside(s.parent, first));
-    expect(row?.desc).toBe('Obsidian2Typst 0.16.0-test');
-    const bug = row?.buttons.find((b) => b.icon === 'bug');
-    expect(bug?.tooltip).toBe('Copy debug info');
-    await bug?.clicked?.();
-    expect(t.copied()).toBe(1);
-  });
-
   it("no heading with the plugin's name", async () => {
     const t = await tab();
     const headings = made.filter((s) => s.heading).map((s) => s.name);
@@ -370,7 +359,7 @@ describe('US-042 AC-13: the rows in the tab', () => {
     ] as const) {
       resetFake();
       const t = await tab({page: {bleed: 5}});
-      const display = vi.spyOn(t.tab, 'display');
+      const display = t.refresh;
       void rowsIn(section(t.root, 'Page')).at(-1)?.buttons[0]?.clicked?.();
       await Promise.resolve();
       const modal = modals.at(-1) as unknown as {

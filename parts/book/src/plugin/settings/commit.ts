@@ -92,9 +92,21 @@ export function commitOnChange(
   pending?: PendingFields,
 ): void {
   const field = pending?.add(read, handler);
-  input.addEventListener('change', () => {
+  // US-012 AC-3: native rows can disappear before change or blur.
+  let last = read();
+  const fire = () => {
     const text = read();
+    if (pending?.closed || (pending && last === text)) return;
+    last = text;
     field?.committed(text);
     run(handler, text);
-  });
+  };
+  input.addEventListener('change', fire);
+  if (pending) {
+    const element = input as HTMLInputElement;
+    element.addEventListener('blur', fire);
+    element.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.isComposing) fire();
+    });
+  }
 }

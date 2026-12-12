@@ -141,8 +141,9 @@ export class FakeInput {
   addEventListener(type: string, listener: () => void): void {
     this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
   }
-  fire(type: string): void {
-    for (const listener of this.listeners.get(type) ?? []) listener();
+  fire(type: string, event?: Partial<KeyboardEvent>): void {
+    for (const listener of this.listeners.get(type) ?? [])
+      (listener as (e?: Partial<KeyboardEvent>) => void)(event);
   }
 }
 
@@ -382,4 +383,27 @@ export class FakeApp {
     }),
     getActiveFile: () => this.active,
   };
+}
+
+/** US-012: render one level of native pages, including their list items. */
+export interface NativeItem {
+  name?: string;
+  type?: string;
+  heading?: string;
+  items?: NativeItem[];
+  render?: (setting: FakeSetting) => void | (() => void);
+}
+export function drawPages(definitions: unknown) {
+  const root = new FakeEl();
+  for (const page of definitions as NativeItem[]) {
+    const body = root.createEl('div');
+    new FakeSetting(body).setHeading().setName(page.name!);
+    for (const item of page.items ?? []) {
+      for (const field of item.type === 'list' ? (item.items ?? []) : [item]) {
+        const row = new FakeSetting(body).setName(field.name!);
+        field.render?.(row);
+      }
+    }
+  }
+  return root;
 }

@@ -1,14 +1,1 @@
-/* US-004 AC-1: the one tab. The parts' own first rows (version, help link,
-   Copy debug info) are replaced by the tab's top row. */
-.rpgp-legacy .rpgp-part-book .o2t-tab-header {
-  display: none;
-}
-
-.rpgp-legacy {
-  display: block;
-}
-
-.rpgp-legacy > .setting-item-info,
-.rpgp-legacy > .setting-item-control {
-  display: none;
-}
+/* US-012: the shell uses native settings styles. */

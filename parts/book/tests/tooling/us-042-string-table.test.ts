@@ -273,6 +273,7 @@ const NOT_SCREEN_TEXT: Record<string, string> = {
     'a guard against a programming fault',
   'export-dialog/rules.ts: Escape': 'a key name',
   'export-dialog/rules.ts: Enter': 'a key name',
+  'settings/commit.ts: Enter': 'a key name',
   'settings/dialog.ts: Enter': 'a key name',
   'main.ts: = Compiler check\\n\\nHello from the embedded compiler.\\n':
     'the developer command (Typst source)',

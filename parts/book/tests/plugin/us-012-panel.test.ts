@@ -220,15 +220,10 @@ describe('US-012 AC-3 a change is a saved change', () => {
     expect(rows.match(/saveDefaultsField\(/g)?.length).toBeGreaterThanOrEqual(
       4,
     );
-    // US-029 AC-1, AC-8 (#112): both screens draw their rows through
-    // `addLayoutSections`, which calls the shared row functions; the screens
-    // no longer call them themselves.
-    for (const file of [
-      'src/plugin/settings/settings-tab.ts',
-      'src/plugin/preview/panel.ts',
-    ]) {
-      expect(read(file), file).toContain('addLayoutSections(');
-    }
+    const tab = read('src/plugin/settings/settings-tab.ts');
+    expect(tab).toContain('addDefaultRow(');
+    expect(tab).toContain('addFontRows(');
+    expect(read('src/plugin/preview/panel.ts')).toContain('addLayoutSections(');
     const drawer = rows.slice(
       rows.indexOf('export function addLayoutSections('),
     );

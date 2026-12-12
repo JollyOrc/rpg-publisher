@@ -399,17 +399,7 @@ describe('US-020 AC-4 an open settings tab follows a preset chosen elsewhere (SC
     expect(redraws).toBe(2);
   });
 
-  it('US-020 AC-4: the settings tab redraws through onActivePresetChange and stops it when hidden', () => {
-    const tab = readFileSync('src/plugin/settings/settings-tab.ts', 'utf8');
-    const display = tab.slice(tab.indexOf('override display()'));
-    expect(display.slice(0, display.indexOf('\n  }\n'))).toContain(
-      'onActivePresetChange(',
-    );
-    const hide = tab.slice(tab.indexOf('override hide()'));
-    expect(hide.slice(0, hide.indexOf('\n  }\n'))).toContain(
-      'this.stopActive?.()',
-    );
-  });
+  // Active changes and disposal are exercised in us-029-settings-tab.
 });
 
 describe('US-020 AC-6, AC-7 the note menus', () => {

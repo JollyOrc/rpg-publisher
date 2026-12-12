@@ -65,16 +65,15 @@ adds it as a child: it loads and unloads with RPG Publisher.
 - **One store (US-004 AC-4).** `part-store.ts` keeps the file's text and
   changes one key per save (`src/core/merge/settings-store.ts`); writes run
   in order, a failed write does not block the next.
-- **One tab (US-012 #35).** The shell registers native groups. Publish
+- **One tab (US-012 #38).** The shell registers native groups. Publish
   uses named render rows for drafts and a native confirmation switch.
   Advanced switches the running logger. The initial settings read finishes
   before registration. Synchronous snapshots supply the controls, and
   queued field patches merge against the last successful write.
   Compile contributes path fields and Maps, Headings and Entry data pages.
   Drafts update both path previews. A confirmed reset synchronises mounted
-  fields and the Enter/blur baseline. Until Cards and Book migrate,
-  a temporary render row mounts each old editor and releases its listeners
-  on removal. Late registrations refresh the index.
+  fields and the Enter/blur baseline. Cards and Book supply native
+  pages and lists. Late registrations refresh the index.
 - **More options (AC-3).** Each part has an `openOwnSettings` (VC: new, used
   by its dialog; O2T: made public; GCC: a field its dialog deps use); the
   shell sets it to `openAt(part)`, which opens the tab and scrolls to the
@@ -205,15 +204,19 @@ What stays, and why:
 | `parts/cards/src/plugin/settings/store.ts` | `adapter.exists` / `copy` | the one-time backup of Cards' `data.json` in the config folder; switched off inside RPG Publisher (US-003 AC-2) |
 | Node `fs`: `src/plugin/publish/{disk,parts,command}.ts`, Book's and Cards' `disk-writer.ts`, Compile's `OutputWriter` | write, read, stat | only for folders **outside** the vault: release folders, exports and card folders chosen outside the vault |
 
-## Settings migration (US-012 #37)
+## Settings migration (US-012 #38)
 
 The desktop minimum is 1.13.0. Keep historical release mappings intact.
 Cards reads the shell snapshot when indexing and rendering. Its edits
 use the Cards queue. Structural edits refresh the registered shell.
-At #37 the guideline run reports zero errors and 12 warnings. Book
-needs definitions and five refresh calls each trigger two warnings.
-One display call in the shell mounts the Book editor. Remove the bridge with the last part. #39 requires zero
-warnings. No intermediate release.
+Book subscribes to preset notes when the shell connects. The store
+loads after layout readiness and updates the index even while Settings
+is closed. The store releases that subscription on unload.
+Book shares its field editors with the style panel. Named native rows
+use the host setting and flush pending fields on disposal. A mounted
+font page shares one request per folder. A preset change invalidates
+the request and disposed rows ignore late results. Cover stays in the panel.
+At #38 guideline lint reports zero errors and zero warnings. No intermediate release.
 
 Scorecard browser-feature findings left on purpose (#17, owner 2026-12-12):
 

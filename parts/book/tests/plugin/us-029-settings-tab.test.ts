@@ -15,6 +15,9 @@ import {
 } from '../../src/plugin/settings/data';
 import {
   made,
+  drawPages,
+  FakeSetting as Row,
+  type NativeItem,
   modals,
   notices,
   resetFake,
@@ -56,7 +59,11 @@ interface OpenedModal {
   onClose(): void;
 }
 
-async function rig(defaults: unknown = {}, notes?: Record<string, string>) {
+async function rig(
+  defaults: unknown = {},
+  notes?: Record<string, string>,
+  fonts = FONTS,
+) {
   const files: Record<string, string> = {};
   for (const [name, text] of Object.entries(
     notes ?? {'A5 print': fm('page:', '  trimSize: A5'), Book: fm()},
@@ -95,19 +102,49 @@ async function rig(defaults: unknown = {}, notes?: Record<string, string>) {
       {
         settings,
         presets: store,
-        fonts: FONTS as never,
+        fonts: fonts as never,
         usePreset: async (name: string) => {
           await settings.update({activePreset: name});
         },
         openDetails: (name: string) => void opened.push(name),
-        copyDebugInfo: async () => undefined,
       },
     );
   const tab = make();
-  tab.display();
-  const root = (tab as unknown as {containerEl: FakeEl}).containerEl;
+  const refresh = vi.fn();
+  tab.connectSettings(() => null, refresh);
+  const pages = () => tab.getSettingDefinitions() as unknown as NativeItem[];
+  const root = drawPages(pages());
+  const {addFeatureRow, createTrimState, noOwner} =
+    await import('../../src/plugin/settings/rows');
+  const {PANEL_LAYOUT} = await import('../../src/plugin/settings/layout');
+  const {getField} = await import('../../src/core/presets');
+  // The style panel still uses gears and FeatureModal. Exercise its real rows separately.
+  const panel = root.createEl('article');
+  for (const group of PANEL_LAYOUT) {
+    const body = panel.createEl('div');
+    new Row(body).setHeading().setName(group.name);
+    for (const item of group.items)
+      if (item.kind === 'feature')
+        addFeatureRow(
+          body as never,
+          {
+            app: {} as never,
+            settings,
+            presets: store,
+            fonts: fonts as never,
+            ownerNote: noOwner,
+            shown: (path) => getField(settings.data.defaults, path),
+            trim: createTrimState(),
+            redraw: refresh,
+          },
+          item,
+        );
+  }
   return {
     tab,
+    refresh,
+    pages,
+    panel,
     make,
     root,
     settings,
@@ -131,7 +168,7 @@ function inside(el: unknown, ancestor: FakeEl): boolean {
 
 /** The `details` elements of a screen, in order. */
 const sectionsOf = (root: FakeEl): FakeEl[] =>
-  root.children.filter((c) => c.tag === 'details');
+  root.children.filter((c) => c.tag === 'div');
 
 /** The heading of a section: the heading row inside it. */
 const sectionName = (section: FakeEl): string =>
@@ -172,13 +209,8 @@ function openGear(row: FakeSetting): OpenedModal {
 beforeEach(() => resetFake());
 
 describe('US-029 AC-1 the sections of the tab, drawn', () => {
-  it('US-029 AC-1: five collapsible sections after the version line, in order', async () => {
+  it('five native pages in order', async () => {
     const {root} = await rig();
-    // US-042 AC-12 (amended): the version is the first row's description.
-    const first = root.children[0] as FakeEl;
-    expect(made.find((s) => inside(s.parent, first))?.desc).toBe(
-      'Obsidian2Typst 0.11.0-test',
-    );
     expect(sectionsOf(root).map(sectionName)).toEqual([
       'Presets',
       'Page',
@@ -240,7 +272,7 @@ describe('US-029 AC-1 the sections of the tab, drawn', () => {
 
 describe('US-029 AC-2 a feature row', () => {
   it('US-029 AC-2: name, description, toggle, reset icon and gear with its tooltip (Running header)', async () => {
-    const {root} = await rig();
+    const {panel: root} = await rig();
     const row = rowIn(section(root, 'Page'), 'Running header');
     expect(row.desc).toBe('The chapter title at the head of the page.');
     expect(row.controls.map((c) => c.kind)).toEqual(['toggle']);
@@ -249,16 +281,11 @@ describe('US-029 AC-2 a feature row', () => {
   });
 
   it('US-029 AC-2: no gear without rows (Page numbers); no toggle without a field (Page setup)', async () => {
-    const {root} = await rig();
+    const {panel: root} = await rig();
     const numbers = rowIn(section(root, 'Page'), 'Page numbers');
     expect(numbers.buttons.map((b) => b.icon)).toEqual(['reset']);
     // the gear's space is kept by a class (its width: M19)
     expect(numbers.settingEl.classes.has('o2t-no-gear')).toBe(true);
-    expect(
-      rowIn(section(root, 'Export'), 'Strict mode').settingEl.classes.has(
-        'o2t-no-gear',
-      ),
-    ).toBe(true);
     expect(
       rowIn(section(root, 'Page'), 'Running header').settingEl.classes.has(
         'o2t-no-gear',
@@ -301,7 +328,7 @@ describe('US-029 AC-3 a toggle shows the effective value (the G0 defect)', () =>
   });
 
   it('US-029 AC-3: every toggle inside a modal shows its built-in value too (Facing pages, Contents page numbers, Contents dot leaders)', async () => {
-    const {root} = await rig();
+    const {panel: root} = await rig();
     const setup = openGear(rowIn(section(root, 'Page'), 'Page setup'));
     expect(rowIn(setup.contentEl, 'Facing pages').controls[0]?.value).toBe(
       true,
@@ -318,7 +345,7 @@ describe('US-029 AC-3 a toggle shows the effective value (the G0 defect)', () =>
 
 describe('US-029 AC-4 a group without a boolean', () => {
   it('US-029 AC-4: the Contents modal shows Contents depth not set (—) while the Defaults leave it unset', async () => {
-    const {root} = await rig();
+    const {panel: root} = await rig();
     const contents = openGear(rowIn(section(root, 'Book'), 'Contents'));
     const depth = rowIn(contents.contentEl, 'Contents depth');
     expect(depth.controls[0]?.kind).toBe('dropdown');
@@ -328,7 +355,7 @@ describe('US-029 AC-4 a group without a boolean', () => {
 
 describe('US-029 AC-5 the modal of a feature row', () => {
   it('US-029 AC-5: titled with the row name, holding the rows of the story in order', async () => {
-    const {root} = await rig();
+    const {panel: root} = await rig();
     const modal = openGear(rowIn(section(root, 'Page'), 'Running header'));
     expect(modal.titleEl.text).toBe('Running header');
     expect(rowsIn(modal.contentEl).map((s) => s.name)).toEqual([
@@ -341,7 +368,7 @@ describe('US-029 AC-5 the modal of a feature row', () => {
   });
 
   it('US-029 AC-5, US-010 AC-6: the Fonts modal draws its rows once the fonts are read', async () => {
-    const {root} = await rig();
+    const {panel: root} = await rig();
     const fonts = openGear(rowIn(section(root, 'Text'), 'Fonts'));
     await vi.waitFor(() =>
       expect(rowsIn(fonts.contentEl).map((s) => s.name)).toContain(
@@ -352,7 +379,7 @@ describe('US-029 AC-5 the modal of a feature row', () => {
   });
 
   it('US-029 AC-5, AC-11: a value saved in the modal goes through the row code (Bleed 3 saved, -1 refused in its row)', async () => {
-    const {root, settings} = await rig();
+    const {panel: root, settings} = await rig();
     const modal = openGear(rowIn(section(root, 'Page'), 'Page setup'));
     rowIn(modal.contentEl, 'Bleed (mm)').controls[0]?.type('3');
     await vi.waitFor(() => expect(settings.data.defaults.page?.bleed).toBe(3));
@@ -368,7 +395,7 @@ describe('US-029 AC-5 the modal of a feature row', () => {
   });
 
   it('US-029 AC-5 (decision 3): a value typed but not saved is saved when the modal closes (Bleed 4)', async () => {
-    const {root, settings} = await rig();
+    const {panel: root, settings} = await rig();
     const modal = openGear(rowIn(section(root, 'Page'), 'Page setup'));
     const field = rowIn(modal.contentEl, 'Bleed (mm)').controls[0];
     if (field === undefined) throw new Error('no field');
@@ -378,7 +405,7 @@ describe('US-029 AC-5 the modal of a feature row', () => {
   });
 
   it('US-029 AC-5 (decision 3): a field already saved by change is not saved twice on close', async () => {
-    const {root, settings, saves} = await rig();
+    const {panel: root, settings, saves} = await rig();
     const modal = openGear(rowIn(section(root, 'Page'), 'Page setup'));
     rowIn(modal.contentEl, 'Bleed (mm)').controls[0]?.type('4');
     await vi.waitFor(() => expect(settings.data.defaults.page?.bleed).toBe(4));
@@ -389,7 +416,7 @@ describe('US-029 AC-5 the modal of a feature row', () => {
   });
 
   it('US-029 AC-5 (decision 3): closing with no field touched saves nothing', async () => {
-    const {root, saves} = await rig();
+    const {panel: root, saves} = await rig();
     const before = saves();
     const modal = openGear(rowIn(section(root, 'Page'), 'Page setup'));
     modal.onClose();
@@ -398,7 +425,7 @@ describe('US-029 AC-5 the modal of a feature row', () => {
   });
 
   it('US-029 AC-5 (decision 3): a refused value typed before close is not saved and shows its message as a notice', async () => {
-    const {root, settings} = await rig({page: {bleed: 2}});
+    const {panel: root, settings} = await rig({page: {bleed: 2}});
     const modal = openGear(rowIn(section(root, 'Page'), 'Page setup'));
     const field = rowIn(modal.contentEl, 'Bleed (mm)').controls[0];
     if (field === undefined) throw new Error('no field');
@@ -410,7 +437,7 @@ describe('US-029 AC-5 the modal of a feature row', () => {
   });
 
   it('US-029 AC-5 (refined at #112): a save made by a row of the modal does not draw the modal again (the field keeps its place)', async () => {
-    const {root, settings} = await rig();
+    const {panel: root, settings} = await rig();
     const modal = openGear(rowIn(section(root, 'Page'), 'Page setup'));
     const count = (): number =>
       made.filter((s) => s.name === 'Bleed (mm)').length;
@@ -425,7 +452,7 @@ describe('US-029 AC-5 the modal of a feature row', () => {
   });
 
   it('US-029 AC-5 example 1: Facing pages switched off in the modal disables Gutter in the same modal', async () => {
-    const {root} = await rig({page: {facingPages: true}});
+    const {panel: root} = await rig({page: {facingPages: true}});
     const modal = openGear(rowIn(section(root, 'Page'), 'Page setup'));
     expect(rowIn(modal.contentEl, 'Gutter (mm)').controls[0]?.disabled).toBe(
       false,
@@ -446,7 +473,7 @@ describe('US-029 AC-5 the modal of a feature row', () => {
   });
 
   it('US-029 AC-5, AC-12: Custom trim size in the modal enables width and height in the same modal', async () => {
-    const {root} = await rig();
+    const {panel: root} = await rig();
     const modal = openGear(rowIn(section(root, 'Page'), 'Page setup'));
     expect(
       rowIn(modal.contentEl, 'Trim width (mm)').controls[0]?.disabled,
@@ -464,7 +491,7 @@ describe('US-029 AC-5 the modal of a feature row', () => {
   });
 
   it('US-029 AC-5 (SCAR-016): a settings change from outside while open redraws the modal; after close it no longer listens', async () => {
-    const {root, settings} = await rig();
+    const {panel: root, settings} = await rig();
     const modal = openGear(rowIn(section(root, 'Page'), 'Page setup'));
     await settings.setDefaults({page: {bleed: 7}});
     await vi.waitFor(() =>
@@ -475,23 +502,6 @@ describe('US-029 AC-5 the modal of a feature row', () => {
     await settings.setDefaults({page: {bleed: 8}});
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(made.filter((s) => s.name === 'Bleed (mm)').length).toBe(count);
-  });
-
-  it('US-029 AC-5 example 3: closing the modal draws the tab again; the open section stays open', async () => {
-    const {root} = await rig();
-    const page = section(root, 'Page');
-    page.open = true;
-    page.fire('toggle');
-    const modal = openGear(rowIn(page, 'Running header'));
-    rowIn(modal.contentEl, 'Running header level').controls[0]?.type('3');
-    const before = made.filter((s) => s.name === 'Running header').length;
-    modal.onClose();
-    await vi.waitFor(() =>
-      expect(made.filter((s) => s.name === 'Running header').length).toBe(
-        before + 1,
-      ),
-    );
-    expect(section(root, 'Page').open).toBe(true);
   });
 });
 
@@ -527,75 +537,104 @@ describe('US-029 AC-6 the preset rows', () => {
   });
 });
 
-describe('US-029 AC-7 open and closed sections', () => {
-  it('US-029 AC-7 (decision 2): on first draw Presets is open and the rest closed', async () => {
-    const {root} = await rig();
-    expect(sectionsOf(root).map((s) => [sectionName(s), s.open])).toEqual([
-      ['Presets', true],
-      ['Page', false],
-      ['Text', false],
-      ['Book', false],
-      ['Export', false],
-    ]);
-  });
-
-  it('US-029 AC-7: a section opened or closed keeps its state across a redraw and across closing and reopening the tab', async () => {
-    const {root, tab, store, vault} = await rig();
-    const page = section(root, 'Page');
-    page.open = true;
-    page.fire('toggle');
-    const presets = section(root, 'Presets');
-    presets.open = false;
-    presets.fire('toggle');
-    tab.display();
-    expect(section(root, 'Page').open).toBe(true);
-    expect(section(root, 'Presets').open).toBe(false);
-    // a preset change redraws the tab
-    vault.edit(`${FOLDER}/Book.md`, fm('page:', '  bleed: 1'));
-    await store.load();
-    expect(section(root, 'Page').open).toBe(true);
-    tab.hide();
-    tab.display();
-    expect(section(root, 'Page').open).toBe(true);
-    expect(section(root, 'Presets').open).toBe(false);
-  });
-
-  it('US-029 AC-7: the states are not written to data.json', async () => {
-    const {root, settings, saved} = await rig();
-    const page = section(root, 'Page');
-    page.open = true;
-    page.fire('toggle');
-    await settings.update({strictMode: true}); // any save
-    expect(Object.keys(saved() as object).sort()).toEqual(
-      Object.keys(DEFAULT_PLUGIN_DATA).sort(),
+describe('US-012 AC-3 and AC-7 native Book editors', () => {
+  it('ignores a late font result after Use and releases listeners on hide', async () => {
+    let finish!: () => void;
+    const wait = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const fonts = vi.fn(async () => {
+      await wait;
+      return FONTS();
+    });
+    const {tab, pages, settings, root, refresh, opened, saves} = await rig(
+      {},
+      undefined,
+      fonts,
     );
+    const fields = () =>
+      pages().find((p) => p.name === 'Text')!.items![0]!.items!;
+    const old = new Row();
+    fields()[0]!.render!(old);
+    fields()[1]!.render!(new Row());
+    expect(fonts).toHaveBeenCalledOnce();
+    await rowIn(section(root, 'Presets'), 'Book').buttons[0]!.clicked!();
+    expect(settings.data.activePreset).toBe('Book');
+    expect(refresh).toHaveBeenCalledOnce();
+    const next = drawPages(pages());
+    const active = rowIn(section(next, 'Presets'), 'Book');
+    expect(active.buttons[0]!.text).toBe('In use');
+    const fresh = new Row();
+    fields()[0]!.render!(fresh);
+    finish();
+    await vi.waitFor(() => expect(fresh.controls).toHaveLength(1));
+    expect(old.controls).toHaveLength(0);
+    await active.buttons[1]!.clicked!();
+    expect(opened).toEqual(['Book']);
+    expect(saves()).toBe(1);
+    tab.hide();
+    await settings.update({activePreset: 'A5 print'});
+    expect(refresh).toHaveBeenCalledOnce();
+  });
+  it('commits a nested margin once on Enter and flushes the next draft on hide', async () => {
+    const {pages, tab, settings, saves} = await rig();
+    const page = pages().find((p) => p.name === 'Page')!.items![0]!;
+    const row = new Row();
+    const dispose = page.items!.find((r) => r.name === 'Top margin (mm)')!
+      .render!(row);
+    const input = row.controls[0]!.inputEl;
+    input.value = '21';
+    input.fire('keydown', {key: 'Enter', isComposing: true});
+    expect(saves()).toBe(0);
+    input.fire('keydown', {key: 'Enter'});
+    input.fire('change');
+    input.fire('blur');
+    await vi.waitFor(() => expect(saves()).toBe(1));
+    input.value = '23';
+    tab.hide();
+    dispose?.();
+    input.fire('blur');
+    await vi.waitFor(() => expect(saves()).toBe(2));
+    expect(row.desc).not.toContain('error');
+    expect(settings.data.defaults.page?.margins?.top).toBe(23);
   });
 });
 
-// RPG Publisher US-010 AC-3, AC-4: the tab restores its scroll in a frame
-// asked of `window`. The test gives the code its own `window` that records the
-// frame, so a bare `requestAnimationFrame()` (the global stub above) is not
-// counted: red on 9337a97.
-// Source of truth: docs/user-stories/US-010-popout-ready-views.md.
-describe('RPG Publisher US-010 AC-4: the settings tab asks window for its frame', () => {
-  it('US-010 AC-4: display() restores the scroll through window.requestAnimationFrame', async () => {
-    const g = globalThis as unknown as {window: unknown};
-    const saved = g.window;
-    const onWindow: string[] = [];
-    g.window = {
-      requestAnimationFrame: (fn: () => void) => {
-        onWindow.push('frame');
-        fn();
-        return 0;
-      },
-    };
-    try {
-      const {tab} = await rig();
-      expect(onWindow).toEqual(['frame']);
-      tab.display();
-      expect(onWindow).toEqual(['frame', 'frame']);
-    } finally {
-      g.window = saved;
-    }
+it('US-012 #38 indexes grouped presets loaded after registration and while hidden', async () => {
+  const {make, store, vault, tab, saves} = await rig({}, {});
+  tab.hide();
+  const book = make();
+  const index = () =>
+    (book.getSettingDefinitions() as unknown as NativeItem[])[0]!
+      .items!.filter((i) => i.type === 'list')
+      .flatMap((group) => group.items!.map((row) => [group.heading, row.name]));
+  let cached = index();
+  const update = vi.fn(() => {
+    cached = index();
   });
+  book.connectSettings(() => null, update);
+  expect(cached).toEqual([]);
+  vault.files.set(FOLDER + '/A Lantern.md', fm('group: Screen'));
+  vault.files.set(FOLDER + '/B Harbour.md', fm('group: Print'));
+  vault.files.set(
+    FOLDER + '/Broken.md',
+    fm('group: Print', 'page:', '  bleed: abc'),
+  );
+  await store.load();
+  expect(cached).toEqual([
+    ['Print', 'B Harbour'],
+    ['Print', 'Broken'],
+    ['Screen', 'A Lantern'],
+  ]);
+  const root = drawPages(book.getSettingDefinitions());
+  expect(rowIn(section(root, 'Presets'), 'Broken').desc).toContain('bleed');
+  book.hide();
+  vault.files.delete(FOLDER + '/Broken.md');
+  await store.load();
+  expect(cached).toEqual([
+    ['Print', 'B Harbour'],
+    ['Screen', 'A Lantern'],
+  ]);
+  expect(update).toHaveBeenCalledTimes(2);
+  expect(saves()).toBe(0);
 });

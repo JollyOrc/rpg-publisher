@@ -40,13 +40,13 @@ the full ones. Until the code tickets, the quick tests are **red by design**
 | US-010 | AC-5 (lint counts, no disable) | `tests/integration/us-010-lint.test.ts` | green since #31's code (2026-12-12); recorded at #32 |
 | US-010 | AC-6 | manual check `docs/technical/manual-checks/M6.md` | #32 |
 | US-010 | AC-7 (publish outputs unchanged) | `tests/integration/us-007-same-output.test.ts` (existing hash list) | green |
-| US-012 | AC-1 | us-007-community (minimum and previous release), us-010-lint (including hidden settings violations), us-009-release and release-check at release | minimum green, warning gate pending #39 |
-| US-012 | AC-2 | integration/us-012-settings (shell order, names, nested paths), M7–M10 (host search, navigation, repeat visits) | M7–M9 passed, M10 pending |
+| US-012 | AC-1 | us-007-community (minimum and previous release), us-010-lint (including hidden settings violations), us-009-release and release-check at release | minimum and warning gate green, release check pending |
+| US-012 | AC-2 | integration/us-012-settings (shell order, names, nested paths), M7–M10 (host search, navigation, repeat visits) | M7–M9 and M10b passed |
 | US-012 | AC-3, AC-4 | unit/us-012-settings (four templates and commit helpers), integration/us-012-settings (composition, invalid draft, reset, logging), M7 | shell and M7 passed |
 | US-012 | AC-5 | unit/us-012-settings (path, commit, reset), integration/us-012-settings (Compile editors), parts/compile/tests/unit/rpgp-us-012-settings (all fields, draft paths, picker, resets), M8 | automated checks and M8 passed |
 | US-012 | AC-6 | unit/us-012-settings (rule edits, warnings and first problem), integration/us-012-settings (Cards list and size editor), parts/cards/tests/plugin/rpgp-us-012-settings (rule order, suggestions, scoped reset and feedback), M9 | automated checks and M9 passed |
-| US-012 | AC-7 | unit/us-012-settings (groups, pending changes), integration/us-012-settings (Book list and margin), Book us-029-panel, M10 (late fonts and active preset) | helpers green, tree red |
-| US-012 | AC-8 | unit/us-012-settings (reset scope, Cancel focus), M8–M10 (keyboard and stale views) | M8 and M9 passed, M10 pending |
+| US-012 | AC-7 | unit/us-012-settings (groups, pending changes), integration/us-012-settings (Book list and margin), Book us-029-settings-tab and panel, M10 (late fonts and active preset) | late-load regression and M10b passed |
+| US-012 | AC-8 | unit/us-012-settings (reset scope, Cancel focus), M8–M10 (keyboard and stale views) | M8, M9 and M10b passed |
 | US-012 | AC-9 | unit/us-012-settings (overlapping saves, rejected write and reopen), M7 | store and M7 passed |
 | US-012 | AC-10 | [Inventory](settings-parity.md), M7–M10, full gate, manual and architecture review | final ticket |
 

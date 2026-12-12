@@ -179,8 +179,8 @@ describe('US-012 AC-3/7 — Book', () => {
         fire = () => {};
       commitOnChange(
         {
-          addEventListener: (_, fn) => {
-            fire = fn;
+          addEventListener: (type, fn) => {
+            if (type === 'change') fire = fn;
           },
         },
         () => value,

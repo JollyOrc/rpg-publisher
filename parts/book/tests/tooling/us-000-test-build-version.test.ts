@@ -26,7 +26,7 @@ const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as {
   version: string;
   scripts: Record<string, string>;
 };
-const tab = readFileSync('src/plugin/settings/settings-tab.ts', 'utf8');
+const tab = readFileSync('../../src/plugin/settings-tab.ts', 'utf8');
 
 describe('TICKET-026 version of a test build', () => {
   it('SCAR-012: manifest and package have the same version', () => {
@@ -39,11 +39,7 @@ describe('TICKET-026 version of a test build', () => {
 
   it('SCAR-012: the settings tab shows the version of the manifest it was loaded with', () => {
     expect(tab).toContain('manifest.version');
-    // US-042 AC-14 (amended): the line's text is in the string table.
-    expect(tab).toContain('STRINGS.tab.version(this.plugin.manifest.version)');
-    expect(readFileSync('src/plugin/strings.ts', 'utf8')).toContain(
-      'version: (v: string): string => `Obsidian2Typst ${v}`',
-    );
+    expect(tab).toContain('RPG Publisher ${this.plugin.manifest.version}');
   });
 
   // #158 (SCAR-012, SCAR-023): the version the tester compares stands in the

@@ -60,6 +60,9 @@ export interface RowsEnv {
   trim: TrimState;
   /** US-029 AC-5: the text fields of a modal, saved when it closes. */
   pending?: PendingFields;
+  /** US-012 #38: the registered tab supplies its own named editor. */
+  nativeRow?: Setting;
+  current?: () => boolean;
   /**
    * US-029 AC-8 (decision 7): the note a feature row adds after its
    * description for the rows behind its gear that a preset owns, or null.
@@ -264,7 +267,7 @@ export function addTrimSizeRow(
 ): void {
   const {settings} = env;
   const owner = env.ownerNote(row.path);
-  const setting = new Setting(root).setName(row.label);
+  const setting = (env.nativeRow ?? new Setting(root)).setName(row.label);
   env.trim.rows.push(setting);
   setting.setDesc(
     owner ?? (custom ? STRINGS.empty : STRINGS.rows.onlyCustomTrim),
@@ -334,7 +337,7 @@ export function addDefaultRows(
  * `Custom` shows: while a width or a height is stored, or after the user
  * chose it (nothing is stored yet then).
  */
-function startTrim(env: RowsEnv): boolean {
+export function startTrim(env: RowsEnv): boolean {
   const page = env.settings.data.defaults.page;
   const stored = trimChoiceOf(page);
   const custom = stored === CUSTOM_CHOICE || env.trim.custom;
@@ -353,7 +356,7 @@ function startTrim(env: RowsEnv): boolean {
  * (`builtinValue`, AC-3). Returns the row, or null for the trim width and
  * height rows (drawn by `addTrimSizeRow`).
  */
-function addDefaultRow(
+export function addDefaultRow(
   root: HTMLElement,
   env: RowsEnv,
   row: FieldRow,
@@ -367,7 +370,7 @@ function addDefaultRow(
     return null;
   }
   const owner = env.ownerNote(row.path);
-  const setting = new Setting(root).setName(row.label);
+  const setting = (env.nativeRow ?? new Setting(root)).setName(row.label);
   const hint = owner ?? ownHint ?? row.hint ?? '';
   setting.setDesc(hint);
   if (owner !== null) setting.descEl.addClass('o2t-owned');
@@ -458,6 +461,7 @@ function addDefaultRow(
 export async function addFontRows(
   holder: HTMLElement,
   env: RowsEnv,
+  label?: string,
 ): Promise<void> {
   const {settings, presets, fonts} = env;
   const defaults = settings.data.defaults;
@@ -471,20 +475,27 @@ export async function addFontRows(
     catalog = (await fonts(folder)).catalog;
   } catch (error) {
     const text = error instanceof Error ? error.message : String(error);
+    if (env.current && !env.current()) return;
+    if (env.nativeRow) {
+      env.nativeRow.setDesc(STRINGS.rows.fontsUnlisted(text));
+      env.nativeRow.descEl.addClass('mod-warning');
+      return;
+    }
     holder.createEl('p', {
       cls: 'setting-item-description mod-warning',
       text: STRINGS.rows.fontsUnlisted(text),
     });
     return;
   }
-  if (!holder.isConnected) return;
+  if (env.current ? !env.current() : !holder.isConnected) return;
   const familyOf = (path: FieldPath): string | undefined => {
     const value = getField(env.settings.data.defaults, path);
     return typeof value === 'string' ? value : undefined;
   };
   for (const row of FONT_ROWS) {
+    if (label !== undefined && row.label !== label) continue;
     const owner = env.ownerNote(row.path);
-    const setting = new Setting(holder).setName(row.label);
+    const setting = (env.nativeRow ?? new Setting(holder)).setName(row.label);
     const current = env.shown(row.path);
     const hint = owner ?? row.hint ?? '';
     setting.setDesc(hint);

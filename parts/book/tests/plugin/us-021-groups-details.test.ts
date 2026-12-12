@@ -293,9 +293,8 @@ describe('US-021 AC-4 the settings tab’s list (text checks)', () => {
   const tab = readFileSync('src/plugin/settings/settings-tab.ts', 'utf8');
   it('US-021 AC-4: the list is grouped by groupPresets with a heading row per group', () => {
     expect(tab).toContain('groupPresets(');
-    expect(tab).toMatch(
-      /if \(group\.heading !== null\) \{\s*new Setting\(root\)\.setName\(group\.heading\)\.setHeading\(\);\s*\}/,
-    );
+    expect(tab).toContain("type: 'list'");
+    expect(tab).toContain('heading: group.heading');
   });
   // US-029 AC-6 (G2): the Details button became the row's gear, which opens
   // the same pop-up; the drawn row is tested in us-029-settings-tab.

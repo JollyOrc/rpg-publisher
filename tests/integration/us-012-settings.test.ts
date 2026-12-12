@@ -392,30 +392,21 @@ it('US-012 #35: each visit scrolls to the newly rendered part group', () => {
   }
 });
 
-it('US-012 #35: a late legacy part mounts once and releases its listeners', () => {
+it('US-012 #35: a late native part updates the index and releases its listeners', () => {
   const {tab} = setup();
   const update = vi.spyOn(tab, 'update');
   const child = {
-    getSettingDefinitions: () => [],
-    display: vi.fn(),
+    getSettingDefinitions: () => [{name: 'New field'}],
     hide: vi.fn(),
     containerEl: null,
   };
   tab.addPart('compile', child as unknown as PluginSettingTab);
   expect(update).toHaveBeenCalledOnce();
-  const entry = flatten(tab.getSettingDefinitions()).find(
-    (x) => x.row.name === 'Compile',
-  )!;
-  const box = {};
-  const dispose = entry.row.render!(
-    {
-      settingEl: {addClass: vi.fn(), createDiv: () => box},
-    } as unknown as Setting,
-    {} as SettingGroup,
-  );
-  expect(child.containerEl).toBe(box);
-  expect(child.display).toHaveBeenCalledOnce();
-  dispose?.();
+  expect(
+    flatten(tab.getSettingDefinitions()).filter(
+      (x) => x.row.name === 'New field',
+    ),
+  ).toHaveLength(1);
   tab.hide();
   expect(child.hide).toHaveBeenCalledOnce();
 });

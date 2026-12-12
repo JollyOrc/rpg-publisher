@@ -2,25 +2,33 @@
 // values are checked by `core/presets`, notes are written by the preset store,
 // data.json by the settings store. Preset fields are edited in the preset note;
 // the tab edits the Defaults only (decided by the user on 2026-10-17).
-// US-029 AC-1, AC-7: the tab draws `TAB_LAYOUT` as collapsible sections of
-// feature rows and plain rows; which sections are open is kept for the life
-// of the tab (a session).
-import {PluginSettingTab, Setting, type App, type Plugin} from 'obsidian';
+import {
+  PluginSettingTab,
+  type Setting,
+  type SettingDefinition,
+  type SettingDefinitionItem,
+  type SettingGroupItem,
+  type App,
+  type Plugin,
+} from 'obsidian';
 import {formatPresetError, getField, groupPresets} from '../../core/presets';
 import type {FontSet} from '../fonts';
 import type {PresetStore} from '../presets/store';
 import {onActivePresetChange, type SettingsStore} from './data';
-import {commitOnChange} from './commit';
-import {TAB_LAYOUT, type LayoutItem} from './layout';
+import {commitOnChange, createPendingFields} from './commit';
+import {TAB_LAYOUT} from './layout';
 import {NameModal} from './name-modal';
 import {
-  addLayoutSections,
+  addDefaultRow,
+  addFontRows,
+  startTrim,
+  DEFAULT_ROWS,
+  FONT_ROWS,
   createTrimState,
   noOwner,
   type RowsEnv,
 } from './rows';
-import {captureScroll} from './scroll';
-import {createSectionState} from './sections';
+
 import {STRINGS} from '../strings';
 import {ConfirmModal} from './rows';
 import {
@@ -38,229 +46,266 @@ export interface SettingsTabDeps {
   usePreset(name: string): Promise<void>;
   /** US-021 AC-8: opens the details pop-up of a preset. */
   openDetails(name: string): void;
-  /** US-042 AC-12: gathers and copies the debug info. */
-  copyDebugInfo(): Promise<void>;
 }
 
 export class Obsidian2TypstSettingTab extends PluginSettingTab {
-  private stopListening: (() => void) | null = null;
-  /** US-020 AC-4: stops following a preset chosen outside the tab. */
-  private stopActive: (() => void) | null = null;
-  /** US-008 AC-19: puts the scroll position of the last draw back. */
-  private restoreScroll: () => void = () => undefined;
-  /** US-009 AC-12: what the trim size rows keep between two draws. */
+  private refresh = () => this.update();
+  private readonly mounted = new Set<() => void>();
+  private stopActive?: () => void;
+  private stopIndex?: () => void;
+  private epoch = 0;
   private readonly trim = createTrimState();
-  /** US-029 AC-7 (decision 2): Presets open at first, kept for the session. */
-  private readonly sections = createSectionState([STRINGS.sections.presets]);
-
+  private fontRequest?: {folder: string | null; result: ReturnType<FontSet>};
   constructor(
     app: App,
-    private readonly plugin: Plugin,
+    plugin: Plugin,
     private readonly deps: SettingsTabDeps,
   ) {
     super(app, plugin);
   }
-
-  override display(): void {
-    this.stopListening?.();
-    this.stopListening = this.deps.presets.onChange(() => this.display());
-    // US-020 AC-4: a preset chosen in the ribbon menu or the panel shows here.
-    this.stopActive?.();
-    this.stopActive = onActivePresetChange(this.deps.settings, () =>
-      this.display(),
-    );
-    const {containerEl} = this;
-    // US-008 AC-19: a redraw must not throw the user back to the top.
-    this.restoreScroll = captureScroll(containerEl);
-    containerEl.empty();
-    // US-042 AC-12: the version and Copy debug info in the first line.
-    const header = containerEl.createDiv({cls: 'o2t-tab-header'});
-    new Setting(header)
-      .setDesc(STRINGS.tab.version(this.plugin.manifest.version))
-      .addExtraButton((b) =>
-        b
-          .setIcon('bug')
-          .setTooltip(STRINGS.tab.copyDebugInfo)
-          .onClick(() => void this.deps.copyDebugInfo()),
-      );
-    addLayoutSections(containerEl, this.rowsEnv(), TAB_LAYOUT, this.sections, {
-      presets: (body) => this.showPresets(body),
-      other: (body, item) => this.showGlobal(body, item),
-      sectionEnd: (body, name) => this.addSectionReset(body, name),
-    });
-    this.restoreScroll();
-    window.requestAnimationFrame(() => this.restoreScroll());
+  connectSettings(_read: () => unknown, refresh: () => void): void {
+    this.refresh = refresh;
+    // Layout-ready loads the notes after registration. Keep the search
+    // index current even without mounted rows. PresetStore.dispose clears
+    // this subscription when the Book plugin unloads.
+    this.stopIndex?.();
+    this.stopIndex = this.deps.presets.onChange(() => this.rebuild());
   }
 
+  private rebuild(): void {
+    this.epoch++;
+    this.fontRequest = undefined;
+    this.refresh();
+  }
   override hide(): void {
-    this.stopListening?.();
-    this.stopListening = null;
-    this.stopActive?.();
-    this.stopActive = null;
+    for (const dispose of [...this.mounted]) dispose();
+    this.epoch++;
+    this.fontRequest = undefined;
   }
-
-  /**
-   * US-042 | AC-13 (P3): The reset row at the end of Page, Text and Book; the
-   * other sections get none. The question is the shared `ConfirmModal`
-   * (Cancel first, #174); the tab redraws after a reset (SCAR-016).
-   */
-  private addSectionReset(body: HTMLElement, name: string): void {
-    if (!(RESETTABLE_SECTIONS as readonly string[]).includes(name)) return;
-    new Setting(body).addButton((b) =>
-      b.setButtonText(STRINGS.tab.resetSection).onClick(async () => {
-        const reset = await resetSection(
-          {
-            settings: this.deps.settings,
-            confirm: (question) =>
-              new Promise<boolean>((resolve) =>
-                new ConfirmModal(this.app, question, resolve).open(),
-              ),
-          },
-          name as ResettableSection,
-        );
-        if (reset) this.display();
-      }),
-    );
-  }
-
-  private showPresets(root: HTMLElement): void {
-    const {presets, settings} = this.deps;
-    root.createEl('p', {
-      cls: 'setting-item-description',
-      text: STRINGS.tab.presetsIntro,
-    });
-    const active = settings.data.activePreset;
-    for (const group of groupPresets(presets.entries())) {
-      // US-021 AC-4: a heading row per group while presets are grouped.
-      if (group.heading !== null) {
-        new Setting(root).setName(group.heading).setHeading();
-      }
-      for (const entry of group.entries) {
-        const row = new Setting(root).setName(entry.name);
-        const isActive = entry.name === active;
-        if (entry.valid) {
-          row.setDesc(isActive ? STRINGS.tab.active : STRINGS.empty);
-        } else {
-          row.setDesc(
-            STRINGS.tab.invalidPreset(
-              formatPresetError(
-                entry.error ?? {message: STRINGS.tab.unknownError, line: null},
-              ),
-            ),
-          );
-          row.descEl.addClass('mod-warning');
-        }
-        row.addButton((b) =>
-          b
-            .setButtonText(
-              isActive ? STRINGS.details.inUse : STRINGS.details.use,
-            )
-            .setDisabled(!entry.valid || isActive)
-            .onClick(async () => {
-              await this.deps.usePreset(entry.name);
-              this.display();
-            }),
-        );
-        // US-029 AC-6: the gear opens the preset screen of this row's preset
-        // (US-021's details with Duplicate, Rename and Delete).
-        row.addExtraButton((b) =>
-          b
-            .setIcon('settings')
-            .setTooltip(STRINGS.tab.presetTooltip(entry.name))
-            .onClick(() => this.deps.openDetails(entry.name)),
-        );
-      }
-    }
-    new Setting(root).addButton((b) =>
-      b
-        .setButtonText(STRINGS.tab.newPreset)
-        .setCta()
-        .onClick(() =>
-          new NameModal(this.app, STRINGS.tab.newPreset, '', async (name) => {
-            const result = await presets.create(name);
-            return result.ok ? null : result.error;
-          }).open(),
-        ),
-    );
-  }
-
-  /** US-012 AC-15: the rows are the ones of the style panel; no preset owns a row here. */
-  private rowsEnv(): RowsEnv {
-    const {settings, presets, fonts} = this.deps;
+  // Active markers and font requests belong to mounted rows only.
+  private editor(
+    name: string,
+    draw: (row: Setting, env: RowsEnv) => void,
+  ): SettingDefinition {
     return {
-      app: this.app,
-      settings,
-      presets,
-      fonts,
-      redraw: () => this.display(),
-      ownerNote: noOwner,
-      shown: (path) => getField(settings.data.defaults, path),
-      trim: this.trim,
+      name,
+      render: (row) => {
+        const {settings, presets, fonts} = this.deps;
+        if (!this.mounted.size) {
+          this.stopActive = onActivePresetChange(settings, () =>
+            this.rebuild(),
+          );
+        }
+        const pending = createPendingFields();
+        const epoch = this.epoch;
+        const dispose = () => {
+          if (!this.mounted.delete(dispose)) return;
+          pending.flush();
+          if (!this.mounted.size) {
+            this.stopActive?.();
+            this.stopActive = undefined;
+            this.fontRequest = undefined;
+          }
+        };
+        this.mounted.add(dispose);
+        const current = () => epoch === this.epoch && this.mounted.has(dispose);
+        draw(row, {
+          app: this.app,
+          settings,
+          presets,
+          fonts: (folder) => {
+            if (this.fontRequest?.folder !== folder)
+              this.fontRequest = {folder, result: fonts(folder)};
+            return this.fontRequest.result;
+          },
+          nativeRow: row,
+          current,
+          pending,
+          redraw: () => {
+            if (current()) this.rebuild();
+          },
+          ownerNote: noOwner,
+          shown: (path) => getField(settings.data.defaults, path),
+          trim: this.trim,
+        });
+        return dispose;
+      },
     };
   }
-
-  /**
-   * US-008 AC-1 | US-029 AC-1, AC-2: the rows of the Export section that are
-   * plugin data, not Defaults: Strict mode (a feature row: a toggle, no reset
-   * icon, no gear) and the two folder rows.
-   */
-  private showGlobal(root: HTMLElement, item: LayoutItem): void {
-    const {settings} = this.deps;
-    if (item.kind === 'feature' && item.toggle === 'strictMode') {
-      new Setting(root)
-        .setName(item.name)
-        .setDesc(item.desc)
-        .setClass('o2t-no-gear')
-        .addToggle((t) =>
-          t
-            .setValue(settings.data.strictMode)
-            .onChange((on) => void settings.update({strictMode: on})),
-        );
-      return;
-    }
-    if (item.kind !== 'plain') return;
-    if (item.label === STRINGS.tab.presetsFolder) this.showPresetsFolder(root);
-    if (item.label === STRINGS.tab.warningsFolder)
-      this.showWarningsFolder(root);
-  }
-
-  /** US-008 AC-4: the vault folder of the preset notes. */
-  private showPresetsFolder(root: HTMLElement): void {
-    const {settings, presets} = this.deps;
-    new Setting(root)
-      .setName(STRINGS.tab.presetsFolder)
-      .setDesc(STRINGS.tab.presetsFolderDesc)
-      .addText((t) => {
-        t.setValue(settings.data.presetsFolder);
-        commitOnChange(
-          t.inputEl,
-          () => t.getValue(),
-          async (text) => {
-            const folder = text.trim().replace(/\/+$/, '');
-            if (folder === '') return;
-            await settings.update({presetsFolder: folder});
-            await presets.load();
-          },
-        );
+  override getSettingDefinitions(): SettingGroupItem[] {
+    let custom: boolean | undefined;
+    const field = (label: string, desc?: string) =>
+      this.editor(label, (row, env) => {
+        if (FONT_ROWS.some((f) => f.label === label)) {
+          void addFontRows(row.settingEl, env, label);
+          return;
+        }
+        const def = DEFAULT_ROWS.find((f) => f.label === label);
+        if (!def) throw new Error(label);
+        custom ??= startTrim(env);
+        addDefaultRow(row.settingEl, env, def, custom, desc);
       });
-  }
-
-  /** US-006: the vault folder of the warnings note. */
-  private showWarningsFolder(root: HTMLElement): void {
-    const {settings} = this.deps;
-    new Setting(root)
-      .setName(STRINGS.tab.warningsFolder)
-      .setDesc(STRINGS.tab.warningsFolderDesc)
-      .addText((t) => {
-        t.setValue(settings.data.warningsNoteFolder);
-        commitOnChange(
-          t.inputEl,
-          () => t.getValue(),
-          (text) =>
-            settings.update({
-              warningsNoteFolder: text.trim().replace(/\/+$/, ''),
+    return TAB_LAYOUT.map((section) => {
+      const items: SettingDefinitionItem[] = [];
+      for (const item of section.items) {
+        if (item.kind === 'presets') items.push(...this.presetRows());
+        if (item.kind === 'plain') {
+          if (
+            item.label === STRINGS.tab.presetsFolder ||
+            item.label === STRINGS.tab.warningsFolder
+          )
+            items.push(this.folder(item.label));
+          else items.push(field(item.label));
+        }
+        if (item.kind !== 'feature') continue;
+        if (item.toggle === 'strictMode') {
+          items.push(
+            this.editor(item.name, (row, {settings}) => {
+              row
+                .setDesc(item.desc)
+                .addToggle((t) =>
+                  t
+                    .setValue(settings.data.strictMode)
+                    .onChange((on) => void settings.update({strictMode: on})),
+                );
             }),
+          );
+          continue;
+        }
+        const fields: SettingDefinition[] = [];
+        if (item.toggle) fields.push(field(item.name, item.desc));
+        fields.push(...item.rows.map((label) => field(label)));
+        if (item.rows.length)
+          items.push({
+            type: 'page',
+            name: item.name,
+            desc: item.desc,
+            items: fields,
+          });
+        else items.push(...fields);
+      }
+      const name = section.name;
+      if ((RESETTABLE_SECTIONS as readonly string[]).includes(name))
+        items.push(
+          this.editor(STRINGS.tab.resetSection, (row, env) => {
+            row.addButton((b) =>
+              b.setButtonText(STRINGS.tab.resetSection).onClick(async () => {
+                const reset = await resetSection(
+                  {
+                    settings: env.settings,
+                    confirm: (question) =>
+                      new Promise<boolean>((resolve) =>
+                        new ConfirmModal(this.app, question, resolve).open(),
+                      ),
+                  },
+                  name as ResettableSection,
+                );
+                if (reset) env.redraw();
+              }),
+            );
+          }),
         );
-      });
+      return {type: 'page', name, items};
+    });
+  }
+  private presetRows(): SettingDefinitionItem[] {
+    const {presets, settings} = this.deps;
+    const groups = groupPresets(presets.entries());
+    if (!groups.length) groups.push({heading: null, entries: []});
+    const lists: SettingDefinitionItem[] = groups.map((group) => ({
+      type: 'list',
+      heading: group.heading ?? STRINGS.sections.presets,
+      items: group.entries.map((entry) =>
+        this.editor(entry.name, (row) => {
+          const isActive = entry.name === settings.data.activePreset;
+          if (entry.valid) {
+            row.setDesc(isActive ? STRINGS.tab.active : STRINGS.empty);
+          } else {
+            row.setDesc(
+              STRINGS.tab.invalidPreset(
+                formatPresetError(
+                  entry.error ?? {
+                    message: STRINGS.tab.unknownError,
+                    line: null,
+                  },
+                ),
+              ),
+            );
+            row.descEl.addClass('mod-warning');
+          }
+          row.addButton((b) =>
+            b
+              .setButtonText(
+                isActive ? STRINGS.details.inUse : STRINGS.details.use,
+              )
+              .setDisabled(!entry.valid || isActive)
+              .onClick(async () => {
+                await this.deps.usePreset(entry.name);
+              }),
+          );
+          // US-029 AC-6: the gear opens the preset screen of this row's preset
+          // (US-021's details with Duplicate, Rename and Delete).
+          row.addExtraButton((b) =>
+            b
+              .setIcon('settings')
+              .setTooltip(STRINGS.tab.presetTooltip(entry.name))
+              .onClick(() => this.deps.openDetails(entry.name)),
+          );
+        }),
+      ),
+    }));
+    lists.push(
+      this.editor(STRINGS.tab.newPreset, (row) => {
+        row.setDesc(STRINGS.tab.presetsIntro).addButton((b) =>
+          b
+            .setButtonText(STRINGS.tab.newPreset)
+            .setCta()
+            .onClick(() =>
+              new NameModal(
+                this.app,
+                STRINGS.tab.newPreset,
+                '',
+                async (name) => {
+                  const result = await presets.create(name);
+                  return result.ok ? null : result.error;
+                },
+              ).open(),
+            ),
+        );
+      }),
+    );
+    return lists;
+  }
+  private folder(label: string): SettingDefinition {
+    return this.editor(label, (row, {settings, presets, pending}) => {
+      if (label === STRINGS.tab.presetsFolder)
+        row.setDesc(STRINGS.tab.presetsFolderDesc).addText((t) => {
+          t.setValue(settings.data.presetsFolder);
+          commitOnChange(
+            t.inputEl,
+            () => t.getValue(),
+            async (text) => {
+              const folder = text.trim().replace(/\/+$/, '');
+              if (folder === '') return;
+              await settings.update({presetsFolder: folder});
+              await presets.load();
+            },
+            pending,
+          );
+        });
+      else
+        row.setDesc(STRINGS.tab.warningsFolderDesc).addText((t) => {
+          t.setValue(settings.data.warningsNoteFolder);
+          commitOnChange(
+            t.inputEl,
+            () => t.getValue(),
+            (text) =>
+              settings.update({
+                warningsNoteFolder: text.trim().replace(/\/+$/, ''),
+              }),
+            pending,
+          );
+        });
+    });
   }
 }
