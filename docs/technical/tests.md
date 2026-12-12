@@ -34,6 +34,12 @@ the full ones. Until the code tickets, the quick tests are **red by design**
 | US-009 | AC-3, AC-4, AC-7 (`.nvmrc`, engines, the release check, the workflow, the release steps) | `tests/unit/us-009-release.test.ts` | red by design (G2 2026-12-11) |
 | US-009 | AC-2 (publish outputs unchanged) | `tests/integration/us-007-same-output.test.ts` (existing hash list) | green |
 | US-009 | AC-5, AC-6, AC-8, AC-9 | workflow runs, recorded in the ticket with their links; AC-8 by the gate | AC-8 green locally (#26, 2026-12-12); rest — |
+| US-010 | AC-1 (32 sites reached, same element trees as 9337a97) | `parts/book/tests/plugin/rpgp-us-010-same-dom.test.ts` + `parts/book/tests/fixtures/rpgp-us-010-same-dom.sha256` | green (guards no change; G2 2026-12-12; #29 code done, same trees) |
+| US-010 | AC-2 (canvas from `createEl`) | `parts/book/tests/plugin/rpgp-us-010-canvas.test.ts`; `us-012-canvas-helper`, `us-012-browser-downsample`, `us-012-panel-behavior` (fakes now of `createEl`) | red until #30 (G2 2026-12-12) |
+| US-010 | AC-3, AC-4 (timers on `window`) | `parts/book/tests/plugin/rpgp-us-010-window-timers.test.ts` (store); `us-012-panel-behavior`, `us-029-settings-tab` (frames); setup `parts/book/tests/support/window.ts` | red until #31 (G2 2026-12-12) |
+| US-010 | AC-5 (lint counts, no disable) | `tests/integration/us-010-lint.test.ts` | red until #32, after #29–#31 (G2 2026-12-12) |
+| US-010 | AC-6 | manual check `docs/technical/manual-checks/M6.md` | #32 |
+| US-010 | AC-7 (publish outputs unchanged) | `tests/integration/us-007-same-output.test.ts` (existing hash list) | green |
 
 Counts: 189 quick tests in 8 files; 26 full tests as todos.
 

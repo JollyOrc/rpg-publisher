@@ -571,3 +571,31 @@ describe('US-029 AC-7 open and closed sections', () => {
     );
   });
 });
+
+// RPG Publisher US-010 AC-3, AC-4: the tab restores its scroll in a frame
+// asked of `window`. The test gives the code its own `window` that records the
+// frame, so a bare `requestAnimationFrame()` (the global stub above) is not
+// counted: red on 9337a97.
+// Source of truth: docs/user-stories/US-010-popout-ready-views.md.
+describe('RPG Publisher US-010 AC-4: the settings tab asks window for its frame', () => {
+  it('US-010 AC-4: display() restores the scroll through window.requestAnimationFrame', async () => {
+    const g = globalThis as unknown as {window: unknown};
+    const saved = g.window;
+    const onWindow: string[] = [];
+    g.window = {
+      requestAnimationFrame: (fn: () => void) => {
+        onWindow.push('frame');
+        fn();
+        return 0;
+      },
+    };
+    try {
+      const {tab} = await rig();
+      expect(onWindow).toEqual(['frame']);
+      tab.display();
+      expect(onWindow).toEqual(['frame', 'frame']);
+    } finally {
+      g.window = saved;
+    }
+  });
+});

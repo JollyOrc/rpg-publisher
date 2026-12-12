@@ -80,7 +80,7 @@ async function draw(
       model.badges.map((b) => (b.icon === null ? Promise.resolve(null) : icon(b.icon))),
     );
     model.badges.forEach((badge, i) => {
-      const item = root.createEl('span', {cls: 'o2t-dt-item'});
+      const item = root.createSpan({cls: 'o2t-dt-item'});
       const svg = svgs[i];
       if (svg !== null && svg !== undefined) {
         item.createEl('img', {
@@ -92,15 +92,15 @@ async function draw(
         });
       }
       if (badge.label !== null)
-        item.createEl('span', {cls: 'o2t-dt-text', text: badge.label});
+        item.createSpan({cls: 'o2t-dt-text', text: badge.label});
       else if (badge.value !== null)
-        inline(item.createEl('span', {cls: 'o2t-dt-text'}), badge.value, true);
+        inline(item.createSpan({cls: 'o2t-dt-text'}), badge.value, true);
       badges.push(item);
     });
   }
   if (model.checks.length > 0) {
     const where = heading === null ? '' : ` "${heading}"`;
-    el.createDiv({cls: 'o2t-sb-notice'}).createEl('span', {
+    el.createDiv({cls: 'o2t-sb-notice'}).createSpan({
       text: model.checks
         .map((c) => `${c.code}${where}: ${c.detail}`)
         .join(' · '),
@@ -188,7 +188,7 @@ export function createDetailsApi(deps: DetailsDeps): DetailsApi {
       const setup = detailsOf(await deps.settings());
       const model = setup === null ? null : detailsModel(data, setup.details);
       if (setup === null || model === null) {
-        el.createDiv({cls: 'o2t-sb-notice'}).createEl('span', {
+        el.createDiv({cls: 'o2t-sb-notice'}).createSpan({
           text: NO_DETAILS,
         });
         return {badges: []};

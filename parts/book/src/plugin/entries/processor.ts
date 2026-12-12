@@ -69,7 +69,7 @@ const em = (pt: number): string => `${Number((pt / PT_PER_EM).toFixed(4))}em`;
  * AC-14 draws the same notices for its block).
  */
 export function raw(el: DrawEl, source: string, notice: string): void {
-  el.createDiv({cls: 'o2t-sb-notice'}).createEl('span', {text: notice});
+  el.createDiv({cls: 'o2t-sb-notice'}).createSpan({text: notice});
   el.createEl('pre', {cls: 'o2t-sb-raw'}).createEl('code', {text: source});
 }
 
@@ -84,7 +84,7 @@ export function inline(el: DrawEl, value: string, links = false): void {
     for (const node of nodes) {
       switch (node.kind) {
         case 'text':
-          parent.createEl('span', {text: node.value});
+          parent.createSpan({text: node.value});
           break;
         case 'strong':
           walk(parent.createEl('strong'), node.children);
@@ -125,7 +125,7 @@ export function inline(el: DrawEl, value: string, links = false): void {
         }
         case 'softbreak':
         case 'break':
-          parent.createEl('span', {text: ' '});
+          parent.createSpan({text: ' '});
           break;
         default:
           break;
@@ -162,14 +162,14 @@ function valueLine(
       ? el.createDiv({cls})
       : el.createDiv({cls, attr: {'data-part': part}});
   if (values.every((v) => v.value === null || plain(v.value))) {
-    line.createEl('span', {text});
+    line.createSpan({text});
     return;
   }
   values.forEach((v, i) => {
-    if (i > 0) line.createEl('span', {text: ' · '});
-    line.createEl('span', {text: `${v.label} `});
-    if (v.value === null) line.createEl('span', {text: '—'});
-    else inline(line.createEl('span'), v.value);
+    if (i > 0) line.createSpan({text: ' · '});
+    line.createSpan({text: `${v.label} `});
+    if (v.value === null) line.createSpan({text: '—'});
+    else inline(line.createSpan(), v.value);
   });
 }
 
@@ -286,9 +286,9 @@ async function draw(
   // stylesheet centres the marks level with the name block. The reading order is
   // still `◆ name ◆`.
   const band = root.createDiv({cls: 'o2t-sb-band'});
-  band.createEl('span', {cls: 'o2t-sb-mark', text: '◆'});
-  band.createEl('span', {cls: 'o2t-sb-name', text: model.band});
-  band.createEl('span', {cls: 'o2t-sb-mark', text: '◆'});
+  band.createSpan({cls: 'o2t-sb-mark', text: '◆'});
+  band.createSpan({cls: 'o2t-sb-name', text: model.band});
+  band.createSpan({cls: 'o2t-sb-mark', text: '◆'});
   const boxes: DrawEl[] = [];
   const cells: DrawEl[] = [];
   // RPG Publisher US-008 AC-4: each part drawn by name, in the model's order
@@ -297,26 +297,26 @@ async function draw(
     boxes: () => {
       const row = root.createDiv({cls: 'o2t-sb-boxrow'});
       const label = row.createDiv({cls: 'o2t-sb-boxlabel'});
-      label.createEl('span', {text: model.boxLabel ?? ''});
+      label.createSpan({text: model.boxLabel ?? ''});
       inline(
-        label.createEl('span', {cls: 'o2t-sb-boxvalue'}),
+        label.createSpan({cls: 'o2t-sb-boxvalue'}),
         model.boxValue ?? '',
       );
       const field = row.createDiv({cls: 'o2t-sb-boxes'});
       for (let i = 0; i < model.boxes; i++) {
-        boxes.push(field.createEl('span', {cls: 'o2t-sb-box'}));
+        boxes.push(field.createSpan({cls: 'o2t-sb-box'}));
       }
     },
     track: async () => {
       const track = root.createDiv({cls: 'o2t-sb-track'});
       if (model.trackLabel !== null)
-        track.createDiv({cls: 'o2t-sb-tracklabel'}).createEl('span', {
+        track.createDiv({cls: 'o2t-sb-tracklabel'}).createSpan({
           text: model.trackLabel,
         });
       const row = track.createDiv({cls: 'o2t-sb-cells'});
       const svgs = await Promise.all(model.cells.map((c) => icon(c.icon)));
       model.cells.forEach((c, i) => {
-        const cell = row.createEl('span', {
+        const cell = row.createSpan({
           cls: 'o2t-sb-cell',
           attr: {'aria-label': c.label},
         });
@@ -345,26 +345,26 @@ async function draw(
         const line = list.createDiv({
           cls: a.noDice ? 'o2t-sb-attack o2t-sb-nodice' : 'o2t-sb-attack',
         });
-        inline(line.createEl('span', {cls: 'o2t-sb-attackname'}), a.name);
+        inline(line.createSpan({cls: 'o2t-sb-attackname'}), a.name);
         if (a.dice !== '')
-          inline(line.createEl('span', {cls: 'o2t-sb-dice'}), a.dice);
+          inline(line.createSpan({cls: 'o2t-sb-dice'}), a.dice);
       }
     },
     skills: () => {
       const line = root.createDiv({cls: 'o2t-sb-skills'});
       if (model.skillItems.every(plain)) {
-        line.createEl('span', {text: model.skills});
+        line.createSpan({text: model.skills});
       } else {
         // US-008 AC-1: the preset's label (`Skills` without it).
         line.createEl('em', {text: `${model.skillsLabel}: `});
         model.skillItems.forEach((s, i) => {
-          if (i > 0) line.createEl('span', {text: ', '});
-          inline(line.createEl('span'), s);
+          if (i > 0) line.createSpan({text: ', '});
+          inline(line.createSpan(), s);
         });
       }
     },
     tags: () => {
-      root.createDiv({cls: 'o2t-sb-tags'}).createEl('span', {text: model.tags});
+      root.createDiv({cls: 'o2t-sb-tags'}).createSpan({text: model.tags});
     },
   };
   for (const row of model.extraRows)
@@ -374,7 +374,7 @@ async function draw(
   for (const name of model.parts.slice(1)) await parts[name]?.();
   // AC-2: the data checks as a notice line under the statblock.
   if (model.notices.length > 0)
-    el.createDiv({cls: 'o2t-sb-notice'}).createEl('span', {
+    el.createDiv({cls: 'o2t-sb-notice'}).createSpan({
       text: model.notices.join(' · '),
     });
   return {boxes, cells};
@@ -490,7 +490,7 @@ export function createEntriesApi(deps: PreviewDeps): EntriesApi {
       const el = target as DrawEl;
       const setup = entriesOf(await deps.settings());
       if (setup === null) {
-        el.createDiv({cls: 'o2t-sb-notice'}).createEl('span', {
+        el.createDiv({cls: 'o2t-sb-notice'}).createSpan({
           text: NO_SETTINGS,
         });
         return {boxes: [], cells: []};
@@ -507,7 +507,7 @@ export function createEntriesApi(deps: PreviewDeps): EntriesApi {
         missing: 'dash',
       });
       if (model === null) {
-        el.createDiv({cls: 'o2t-sb-notice'}).createEl('span', {
+        el.createDiv({cls: 'o2t-sb-notice'}).createSpan({
           text: NO_STATS,
         });
         return {boxes: [], cells: []};

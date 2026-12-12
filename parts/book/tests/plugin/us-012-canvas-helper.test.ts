@@ -35,13 +35,13 @@ class FakeCanvas {
 }
 
 const made: FakeCanvas[] = [];
-vi.stubGlobal('document', {
-  createElement: (tag: string) => {
-    expect(tag).toBe('canvas');
-    const canvas = new FakeCanvas();
-    made.push(canvas);
-    return canvas;
-  },
+// RPG Publisher US-010 AC-2, AC-4: the canvas helper asks Obsidian's global
+// `createEl('canvas')` (a new element of the tag, appended to nothing).
+vi.stubGlobal('createEl', (tag: string) => {
+  expect(tag).toBe('canvas');
+  const canvas = new FakeCanvas();
+  made.push(canvas);
+  return canvas;
 });
 vi.spyOn(console, 'debug').mockImplementation(() => undefined);
 setDebugLogging(true);

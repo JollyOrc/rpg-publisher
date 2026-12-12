@@ -22,9 +22,9 @@ export function drawProgress(
   for (const warning of state.warnings) {
     const item = list.createEl('li', {cls: 'o2t-progress-warning'});
     item.createEl('strong', {text: warning.code});
-    item.createEl('span', {text: warning.message});
+    item.createSpan({text: warning.message});
     if (warning.line > 0) {
-      item.createEl('span', {text: STRINGS.progress.line(warning.line)});
+      item.createSpan({text: STRINGS.progress.line(warning.line)});
     }
     last = item;
   }

@@ -142,6 +142,31 @@ are "red until ticket N".
 the Fen Witch: reading view, a Dataview view, the book export, a creature
 card, each read at reading size.
 
+## 6. Book's views ready for pop-out windows (US-010)
+
+33. **Same elements.** Every statblock, details row, notice and progress
+    list of the test notes is drawn and its whole element tree compared
+    with the one recorded before the change; a table proves the notes reach
+    each of the 32 rewritten places (AC-1).
+34. **The canvas.** The one canvas helper asks Obsidian's `createEl` for its
+    canvas: same size, same drawing options, emptied and removed on release
+    (AC-2).
+35. **Timers on `window`.** The preset store's wait, the panel's scroll and
+    paint frames and the settings tab's scroll frame are asked of `window`;
+    the test gives the code its own `window`, so a bare call does not count
+    (AC-3, AC-4).
+36. **The lint.** Obsidian's guideline rules find none of the two kinds
+    (40 before), every other rule keeps its count, and Book's plugin code has
+    no `eslint-disable` (AC-5).
+
+How these tests are proven: on the old code each new test is red for the
+named reason; a throwaway version of the change (applied and restored with
+checksums) turns all of them and Book's whole suite green.
+
+**M6 (looked at, 7 steps):** a statblock and the preview in pop-out
+windows, once with the main window minimised, first on 1.1.0, then on the
+new build.
+
 ## 4. Looked at (manual checks, later, ~7 steps each)
 
 - **M1:** install in a fresh test vault with the old plugins, see the pause,

@@ -40,23 +40,23 @@ vi.stubGlobal('requestAnimationFrame', (fn: () => void) => {
   frames.push(fn);
   return 0;
 });
-vi.stubGlobal('document', {
-  createElement: () => {
-    const record = {released: 0};
-    canvases.push(record);
-    return {
-      style: {} as Record<string, string>,
-      // RPG Publisher US-007 AC-3: the CSS size is a class and a property.
-      addClass: () => undefined,
-      setCssProps: () => undefined,
-      width: 0,
-      height: 0,
-      remove: () => void record.released++,
-      getContext: () => ({
-        getImageData: () => ({data: new Uint8ClampedArray(4)}),
-      }),
-    };
-  },
+// RPG Publisher US-010 AC-2, AC-4: the canvas helper asks Obsidian's global
+// `createEl('canvas')` (a new element of the tag, appended to nothing).
+vi.stubGlobal('createEl', () => {
+  const record = {released: 0};
+  canvases.push(record);
+  return {
+    style: {} as Record<string, string>,
+    // RPG Publisher US-007 AC-3: the CSS size is a class and a property.
+    addClass: () => undefined,
+    setCssProps: () => undefined,
+    width: 0,
+    height: 0,
+    remove: () => void record.released++,
+    getContext: () => ({
+      getImageData: () => ({data: new Uint8ClampedArray(4)}),
+    }),
+  };
 });
 vi.spyOn(console, 'log').mockImplementation(() => undefined);
 
@@ -371,3 +371,41 @@ describe('US-012 AC-9, AC-8 the wiring in main.ts (text check)', () => {
 });
 
 void modals;
+
+// RPG Publisher US-010 AC-3, AC-4: the panel's frames (the scroll restore after
+// drawing the controls, the paint after a change) run on `window`. The test
+// gives the code its own `window` that records each frame, so a bare
+// `requestAnimationFrame()` (the global stub above) is not counted: red on
+// 9337a97. Source of truth: docs/user-stories/US-010-popout-ready-views.md.
+describe('RPG Publisher US-010 AC-4: the panel asks window for its frames', () => {
+  const pagesOf = (document: unknown) => ({
+    count: 1,
+    document,
+    aspect: 0.5,
+    size: {width: 100, height: 200},
+  });
+
+  it('US-010 AC-4: drawing the controls and a paint after a change each call window.requestAnimationFrame', async () => {
+    const g = globalThis as unknown as {window: unknown};
+    const saved = g.window;
+    const onWindow: string[] = [];
+    g.window = {
+      requestAnimationFrame: (fn: () => void) => {
+        onWindow.push('frame');
+        frames.push(fn);
+        return 0;
+      },
+    };
+    try {
+      const r = await rig();
+      const afterOpen = onWindow.length;
+      expect(afterOpen).toBeGreaterThanOrEqual(1);
+      r.push({pages: pagesOf(r.document), shown: [1]});
+      expect(onWindow).toHaveLength(afterOpen + 1);
+      await flush();
+      expect(r.drawnPages).toEqual([1]);
+    } finally {
+      g.window = saved;
+    }
+  });
+});

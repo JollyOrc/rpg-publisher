@@ -27,39 +27,39 @@ beforeEach(() => {
     ...bitmapSize,
     close: () => void closed++,
   }));
-  vi.stubGlobal('document', {
-    createElement: () => {
-      const record: Scratch = {
-        width: 0,
-        height: 0,
-        removed: 0,
-        drawn: [],
-        types: [],
-      };
-      scratch.push(record);
-      return {
-        set width(v: number) {
-          record.width = v;
-        },
-        get width() {
-          return record.width;
-        },
-        set height(v: number) {
-          record.height = v;
-        },
-        get height() {
-          return record.height;
-        },
-        remove: () => void record.removed++,
-        getContext: () => ({
-          drawImage: (...args: unknown[]) => record.drawn.push(args),
-        }),
-        toBlob: (done: (b: Blob | null) => void, type: string) => {
-          record.types.push(type);
-          done(new Blob([new Uint8Array(encoded)]));
-        },
-      };
-    },
+  // RPG Publisher US-010 AC-2, AC-4: the canvas helper asks Obsidian's global
+  // `createEl('canvas')` (a new element of the tag, appended to nothing).
+  vi.stubGlobal('createEl', () => {
+    const record: Scratch = {
+      width: 0,
+      height: 0,
+      removed: 0,
+      drawn: [],
+      types: [],
+    };
+    scratch.push(record);
+    return {
+      set width(v: number) {
+        record.width = v;
+      },
+      get width() {
+        return record.width;
+      },
+      set height(v: number) {
+        record.height = v;
+      },
+      get height() {
+        return record.height;
+      },
+      remove: () => void record.removed++,
+      getContext: () => ({
+        drawImage: (...args: unknown[]) => record.drawn.push(args),
+      }),
+      toBlob: (done: (b: Blob | null) => void, type: string) => {
+        record.types.push(type);
+        done(new Blob([new Uint8Array(encoded)]));
+      },
+    };
   });
 });
 afterEach(() => {
@@ -110,15 +110,14 @@ describe('US-012 AC-12 the browser downsampler', () => {
   });
 
   it('US-012 AC-12: when the canvas cannot encode, the original is kept and the canvas is still released', async () => {
-    const real = document.createElement;
-    vi.stubGlobal('document', {
-      createElement: (tag: string) => {
-        const canvas = real(tag) as unknown as {
-          toBlob: (done: (b: Blob | null) => void) => void;
-        };
-        canvas.toBlob = (done) => done(null);
-        return canvas;
-      },
+    const real = (globalThis as unknown as {createEl: (tag: string) => unknown})
+      .createEl;
+    vi.stubGlobal('createEl', (tag: string) => {
+      const canvas = real(tag) as unknown as {
+        toBlob: (done: (b: Blob | null) => void) => void;
+      };
+      canvas.toBlob = (done) => done(null);
+      return canvas;
     });
     expect(await downsampleImage(png(2400, 1200), 'png')).toBeNull();
     expect(scratch[0]?.removed).toBe(1);
