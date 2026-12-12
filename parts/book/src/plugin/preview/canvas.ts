@@ -23,7 +23,7 @@ export interface DrawingCanvas {
 }
 
 function makeCanvas(width: number, height: number): DrawingCanvas {
-  const canvas = document.createElement('canvas');
+  const canvas = createEl('canvas');
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext('2d', {willReadFrequently: true});
