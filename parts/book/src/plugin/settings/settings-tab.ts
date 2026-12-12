@@ -89,7 +89,7 @@ export class Obsidian2TypstSettingTab extends PluginSettingTab {
       sectionEnd: (body, name) => this.addSectionReset(body, name),
     });
     this.restoreScroll();
-    requestAnimationFrame(() => this.restoreScroll());
+    window.requestAnimationFrame(() => this.restoreScroll());
   }
 
   override hide(): void {

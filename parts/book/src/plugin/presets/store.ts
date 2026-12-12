@@ -133,7 +133,7 @@ export function createPresetStore(options: PresetStoreOptions): PresetStore {
   const records = new Map<string, Record_>();
   const listeners = new Set<(names: string[]) => void>();
   const dirty = new Set<string>();
-  let timer: ReturnType<typeof setTimeout> | null = null;
+  let timer: number | null = null;
   let stop: (() => void) | null = null;
   let queue: Promise<void> = Promise.resolve();
 
@@ -232,8 +232,8 @@ export function createPresetStore(options: PresetStoreOptions): PresetStore {
   }
 
   function schedule(): void {
-    if (timer !== null) clearTimeout(timer);
-    timer = setTimeout(() => {
+    if (timer !== null) window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
       timer = null;
       const paths = [...dirty];
       dirty.clear();
@@ -274,7 +274,7 @@ export function createPresetStore(options: PresetStoreOptions): PresetStore {
       // Loading again (the presets folder changed) starts from nothing.
       stop?.();
       stop = null;
-      if (timer !== null) clearTimeout(timer);
+      if (timer !== null) window.clearTimeout(timer);
       timer = null;
       dirty.clear();
       records.clear();
@@ -394,7 +394,7 @@ export function createPresetStore(options: PresetStoreOptions): PresetStore {
     },
 
     dispose() {
-      if (timer !== null) clearTimeout(timer);
+      if (timer !== null) window.clearTimeout(timer);
       timer = null;
       dirty.clear();
       listeners.clear();

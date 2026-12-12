@@ -164,7 +164,7 @@ export class StylePanelView extends ItemView {
       cover: (body) => this.coverRows(body),
     });
     this.restoreScroll();
-    requestAnimationFrame(() => this.restoreScroll());
+    window.requestAnimationFrame(() => this.restoreScroll());
   }
 
   private presetSelector(root: HTMLElement): void {
@@ -399,7 +399,7 @@ export class StylePanelView extends ItemView {
   }
 
   private schedulePaint(): void {
-    requestAnimationFrame(() => void this.paint());
+    window.requestAnimationFrame(() => void this.paint());
   }
 
   private releaseAll(): void {

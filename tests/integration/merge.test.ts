@@ -579,6 +579,9 @@ describe('US-004 AC-2, AC-3', () => {
   // Re-pinned 2026-12-11 for US-007 (#9, #10): Book's tab lost a type cast,
   // Cards' tab and commit pass the vault's config folder (AC-4); the diffs
   // were read, the save behaviour is unchanged.
+  // Re-pinned 2026-12-12 for US-010 (#31): Book's tab asks
+  // `window.requestAnimationFrame` for its scroll frame (one line); the diff
+  // was read, the save behaviour is unchanged.
   it('each part keeps its save behaviour (VC/O2T on Enter or blur, GCC on change)', () => {
     const pinned: [string, string][] = [
       [
@@ -591,7 +594,7 @@ describe('US-004 AC-2, AC-3', () => {
       ],
       [
         'parts/book/src/plugin/settings/settings-tab.ts',
-        '4f957b840cc0645d8681083218252f7b04c1cdd22ed8c0e3f0f6f4ab5655cba3',
+        'bb74fb6a8b8777bd75f4ec36048819604651cc660fd65c1cc9620e8958f5beb3',
       ],
       [
         'parts/cards/src/plugin/settings/tab.ts',
