@@ -44,7 +44,9 @@ function listed(zip: Uint8Array): {name: string; size: number; date: string}[] {
     .filter((m): m is RegExpMatchArray => m !== null && m[4] !== 'Name')
     .map((m) => ({
       size: Number(m[1]),
-      date: `${m[2]} ${m[3]}`,
+      // Info-ZIP prints the date as MM-DD-YYYY on macOS and YYYY-MM-DD on
+      // Linux (US-009 AC-6 run, 2026-12-12); read both as YYYY-MM-DD.
+      date: `${(m[2] as string).replace(/^(\d\d)-(\d\d)-(\d{4})$/, '$3-$1-$2')} ${m[3]}`,
       name: m[4]!.trim(),
     }));
 }
@@ -72,7 +74,7 @@ describe('US-006 AC-6: the zip', () => {
 
   it('every entry has the same fixed date, the zip epoch 1980-01-01 00:00', () => {
     expect(new Set(listed(makeZip(FILES)).map((e) => e.date))).toEqual(
-      new Set(['01-01-1980 00:00']),
+      new Set(['1980-01-01 00:00']),
     );
   });
 

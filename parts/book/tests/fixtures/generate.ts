@@ -2,14 +2,17 @@
 // Source of truth: docs/user-stories/US-024-synthetic-public-fixture.md and
 // docs/tickets/TICKET-069-sample-vault-generator.md.
 //
-// Self-contained on purpose: it imports only Node built-ins, so it runs as
-// `node tests/fixtures/generate.ts` and calls no plugin function (AC-3). It
+// Self-contained on purpose: it imports only Node built-ins and fflate, so
+// it runs as `node tests/fixtures/generate.ts` and calls no plugin function
+// (AC-3). fflate, not node:zlib, compresses the PNGs: node:zlib's deflate
+// gives other bytes on Linux than on macOS (US-009 #27, AC-6 run
+// 2026-12-12), and AC-1b compares the files byte for byte. It
 // builds the note from a fixed seed and counts every construct while writing
 // it; the tests compare those counts with the parser, the converter and the
 // compiler (a second source each).
 import {mkdirSync, rmSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
-import {deflateSync} from 'node:zlib';
+import {zlibSync} from 'fflate';
 import {stringify} from 'yaml';
 
 /** US-024 AC-1: the seed of every random choice. */
@@ -165,7 +168,7 @@ function png(
   return concat([
     new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     pngChunk('IHDR', header),
-    pngChunk('IDAT', deflateSync(raw, {level: 9})),
+    pngChunk('IDAT', zlibSync(raw, {level: 9})),
     pngChunk('IEND', new Uint8Array(0)),
   ]);
 }
