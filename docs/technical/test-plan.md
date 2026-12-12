@@ -151,10 +151,9 @@ card, each read at reading size.
 34. **The canvas.** The one canvas helper asks Obsidian's `createEl` for its
     canvas: same size, same drawing options, emptied and removed on release
     (AC-2).
-35. **Timers on `window`.** The preset store's wait, the panel's scroll and
-    paint frames and the settings tab's scroll frame are asked of `window`;
-    the test gives the code its own `window`, so a bare call does not count
-    (AC-3, AC-4).
+35. **Timers on `window`.** The preset store and style panel use the host
+    window for timers and frames. US-012 removed Book’s scroll frame.
+    Check the shared shell’s repeated navigation in us-012-settings.
 36. **The lint.** Obsidian's guideline rules find none of the two kinds
     (40 before), every other rule keeps its count, and Book's plugin code has
     no `eslint-disable` (AC-5).

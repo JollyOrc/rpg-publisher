@@ -16,8 +16,9 @@ From top to bottom:
     for exports and the preview. Invalid presets are greyed out, with their
     error as tooltip. The info icon next to it opens the
     [preset's window](presets.md#the-presets-window) of the active preset.
-2.  **Page**, **Text**, **Book**: the Defaults, in the same sections, feature
-    rows and gears as in the [settings tab](manual.md#the-settings-tab).
+2.  **Page**, **Text**, **Book**: the same Defaults as in the
+    [settings tab](manual.md#the-settings-tab). Here the gears open
+    feature windows.
     They start closed; click a heading to open it.
 3.  **Cover**: the cover settings of the active preset, for reading only.
 4.  **Pages**: the page range to show.

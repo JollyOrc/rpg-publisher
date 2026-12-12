@@ -132,7 +132,7 @@ the compiled note, so a compiled book or sheet keeps its preset.
 
 ## Creating, renaming and deleting presets
 
-In **Settings → Obsidian2Typst → Presets**, **New preset** is below the
+In **Settings → RPG Publisher → Book → Presets**, **New preset** is below the
 list; the other actions are in the preset's window (the gear of its row, or
 the info icon of the style panel):
 

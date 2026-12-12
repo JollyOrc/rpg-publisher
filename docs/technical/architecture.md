@@ -216,7 +216,11 @@ Book shares its field editors with the style panel. Named native rows
 use the host setting and flush pending fields on disposal. A mounted
 font page shares one request per folder. A preset change invalidates
 the request and disposed rows ignore late results. Cover stays in the panel.
-At #38 guideline lint reports zero errors and zero warnings. No intermediate release.
+The #39 check found zero guideline errors and zero warnings. The shell
+and all three parts use native definitions. The style panel keeps its
+own modal editors. The release workflow checks the staged manifest
+against the tag, source minimum and versions.json. Keep the 1.1.1
+minimum at 1.7.2. The next release requires 1.13.0.
 
 Scorecard browser-feature findings left on purpose (#17, owner 2026-12-12):
 

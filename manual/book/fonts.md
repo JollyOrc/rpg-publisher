@@ -41,8 +41,7 @@ tab (the Defaults).
 
 1.  Create a folder in your vault, for example `Layout/Fonts`.
 2.  Copy the `.ttf` or `.otf` files into it (sub-folders are read, too).
-3.  Set it as **Font folder** in the settings tab (**Text → Fonts**, the
-    gear), or as `fonts.folder` in a preset.
+3.  Set it as **Font folder** in the settings tab (**Book → Text → Fonts**), or as `fonts.folder` in a preset.
 4.  Choose the family in the dropdowns, or write its name in the preset note.
 
 The family name is the name the font file reports, for example `EB Garamond`

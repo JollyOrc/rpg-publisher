@@ -49,7 +49,7 @@ Warnings are never printed into the PDF.
 
 ## Strict mode
 
-**Settings → Obsidian2Typst → Export → Strict mode** (off by default). With strict mode on, any conversion warning stops the export before
+**Settings → RPG Publisher → Book → Export → Strict mode** (off by default). With strict mode on, any conversion warning stops the export before
 anything is written; the export folder stays as it was. The notice lists the
 first five:
 

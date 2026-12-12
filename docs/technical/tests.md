@@ -36,11 +36,11 @@ the full ones. Until the code tickets, the quick tests are **red by design**
 | US-009 | AC-5, AC-6, AC-8, AC-9 | workflow runs, recorded in the ticket with their links; AC-8 by the gate | AC-8 green locally (#26, 2026-12-12); rest — |
 | US-010 | AC-1 (32 sites reached, same element trees as 9337a97) | `parts/book/tests/plugin/rpgp-us-010-same-dom.test.ts` + `parts/book/tests/fixtures/rpgp-us-010-same-dom.sha256` | green (guards no change; G2 2026-12-12; #29 code done, same trees) |
 | US-010 | AC-2 (canvas from `createEl`) | `parts/book/tests/plugin/rpgp-us-010-canvas.test.ts`; `us-012-canvas-helper`, `us-012-browser-downsample`, `us-012-panel-behavior` (fakes now of `createEl`) | green (#30 code done, 2026-12-12) |
-| US-010 | AC-3, AC-4 (timers on `window`) | `parts/book/tests/plugin/rpgp-us-010-window-timers.test.ts` (store); `us-012-panel-behavior`, `us-029-settings-tab` (frames); setup `parts/book/tests/support/window.ts` | green (#31 code done, 2026-12-12) |
+| US-010 | AC-3, AC-4 (timers on `window`) | `parts/book/tests/plugin/rpgp-us-010-window-timers.test.ts` (store); `us-012-panel-behavior` (frames), `us-012-settings` (shell navigation since #38); setup `parts/book/tests/support/window.ts` | green (#31 code done, 2026-12-12) |
 | US-010 | AC-5 (lint counts, no disable) | `tests/integration/us-010-lint.test.ts` | green since #31's code (2026-12-12); recorded at #32 |
 | US-010 | AC-6 | manual check `docs/technical/manual-checks/M6.md` | #32 |
 | US-010 | AC-7 (publish outputs unchanged) | `tests/integration/us-007-same-output.test.ts` (existing hash list) | green |
-| US-012 | AC-1 | us-007-community (minimum and previous release), us-010-lint (including hidden settings violations), us-009-release and release-check at release | minimum and warning gate green, release check pending |
+| US-012 | AC-1 | us-007-community (minimum and previous release), us-010-lint (including hidden settings violations), us-009-release and release-check at release | minimum, lint and staged manifest tests green, actual package check at release |
 | US-012 | AC-2 | integration/us-012-settings (shell order, names, nested paths), M7–M10 (host search, navigation, repeat visits) | M7–M9 and M10b passed |
 | US-012 | AC-3, AC-4 | unit/us-012-settings (four templates and commit helpers), integration/us-012-settings (composition, invalid draft, reset, logging), M7 | shell and M7 passed |
 | US-012 | AC-5 | unit/us-012-settings (path, commit, reset), integration/us-012-settings (Compile editors), parts/compile/tests/unit/rpgp-us-012-settings (all fields, draft paths, picker, resets), M8 | automated checks and M8 passed |
@@ -48,7 +48,7 @@ the full ones. Until the code tickets, the quick tests are **red by design**
 | US-012 | AC-7 | unit/us-012-settings (groups, pending changes), integration/us-012-settings (Book list and margin), Book us-029-settings-tab and panel, M10 (late fonts and active preset) | late-load regression and M10b passed |
 | US-012 | AC-8 | unit/us-012-settings (reset scope, Cancel focus), M8–M10 (keyboard and stale views) | M8, M9 and M10b passed |
 | US-012 | AC-9 | unit/us-012-settings (overlapping saves, rejected write and reopen), M7 | store and M7 passed |
-| US-012 | AC-10 | [Inventory](settings-parity.md), M7–M10, full gate, manual and architecture review | final ticket |
+| US-012 | AC-10 | [Inventory](settings-parity.md), combined index, M7–M10b, [M11](manual-checks/M11.md), full gate, manual and architecture review | automated gate and M11 passed |
 
 Counts: 189 quick tests in 8 files; 26 full tests as todos.
 

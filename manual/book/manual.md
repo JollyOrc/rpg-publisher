@@ -23,16 +23,11 @@ This manual describes version 0.19.0.
 
 ## Installation
 
-The plugin runs on desktop Obsidian only (version 1.5.0 or later). It brings
-its own Typst compiler and fonts, so you do not need to install Typst, and it
-works offline.
+Enable **RPG Publisher** under **Settings → Community plugins** in
+Obsidian 1.13.0 or later on desktop. See the [main manual](../manual.md)
+for installation and migration.
 
-1.  Download `main.js`, `manifest.json` and `styles.css` from the
-    [releases page](https://github.com/JollyOrc/Obsidian2Typst/releases).
-2.  Create the folder `<your vault>/.obsidian/plugins/obsidian2typst/` and
-    copy the three files into it.
-3.  In Obsidian, open **Settings → Community plugins**, reload the list and
-    switch **Obsidian2Typst** on.
+The Typst compiler and fonts are bundled and work offline.
 
 On its first start the plugin creates the folder `RPG Publisher/presets` with
 two presets, `A5 print` and `A4 digital`. If the folder already exists, nothing
@@ -41,8 +36,7 @@ is created, so presets you deleted do not come back.
 ## Quick start
 
 1.  Open the note you want to print.
-2.  Click the printer icon in the left ribbon and choose **Export…**, or run
-    **Obsidian2Typst: Export…** from the command palette.
+2.  Run **RPG Publisher: Export book…** from the command palette.
 3.  In the [export dialog](#the-export-dialog), pick the preset and the
     export folder (type an absolute path, or use **Choose folder…**), then
     press **Export** or Enter.
@@ -65,21 +59,20 @@ the settings tab) or edit a preset note. See [Presets](presets.md).
 
 ### Commands
 
-Open the command palette (`Ctrl/Cmd + P`) and type `Obsidian2Typst`.
+Open the command palette (`Ctrl/Cmd + P`) and type `RPG Publisher`.
 
 | Command | What it does |
 | --- | --- |
-| Export… | Opens the [export dialog](#the-export-dialog) for the active note. |
-| Export current note | Exports the active note with the active preset at once, into that preset's remembered folder. Without a remembered folder it opens the export dialog. |
-| Open style panel | Opens the style panel with the preview in the right sidebar. |
+| Export book… | Opens the [export dialog](#the-export-dialog) for the active note. |
+| Export current note as book | Exports the active note with the active preset at once, into that preset's remembered folder. Without a remembered folder it opens the export dialog. |
+| Open book style panel | Opens the style panel with the preview in the right sidebar. |
 | Check compiler (developer) | Compiles a test page and appends the result and timing to `o2t-check.md` at the vault root. Only for troubleshooting. |
 
 ### The ribbon menu
 
-The printer icon (**Obsidian2Typst**) in the left ribbon opens a menu with:
+The [RPG Publisher ribbon menu](../commands.md#the-ribbon) includes
+**Export book…**, **Open book style panel** and the preset list.
 
-- **Export…**, **Export current note** and **Open style panel**, as the
-  commands.
 - **Preset**: every preset, with a check mark at the active one. Click a
   preset to make it active. An invalid preset is shown as `<name> (invalid)`
   and cannot be chosen. If you use [preset groups](presets.md#groups), the
@@ -247,21 +240,12 @@ The full description and a reference of every field are in
 
 ## The settings tab
 
-Open **Settings → Obsidian2Typst**. The first line shows the installed
-version and, at its right, a bug icon, **Copy debug info**: it copies the
-plugin's and Obsidian's versions, your enabled plugins with their versions
-and the plugin's settings file as plain text, for a bug report (the notice
-`Debug info copied.`). Nothing is sent anywhere. Below it are five sections: **Presets**, **Page**, **Text**,
-**Book** and **Export**. Click a section's heading (or press Enter or Space
-on it) to open or close it; Presets is open when you first open the tab, and
-a section stays open or closed until you close Obsidian.
-
-A section holds two kinds of rows:
-
-- A **feature row** names a feature and says what it does. Some have a
-  switch that turns the feature on or off; some have a gear icon (⚙) that
-  opens a window with the feature's settings; some have both.
-- A **plain row** is a single setting, edited on the spot.
+Open **Settings → RPG Publisher → Book**. Choose **Presets**, **Page**,
+**Text**, **Book** or **Export**. Open a feature’s page for its options.
+For example, **Page → Running header** contains both the switch and
+the heading level. Search for **Top margin (mm)** to open Page setup.
+The [main settings page](../manual.md#finding-settings) includes version
+and diagnostic information.
 
 ### Presets
 
@@ -314,24 +298,24 @@ settings window (Escape, the close button or a click outside), what you typed
 in its fields is saved as if you had left the field; a value that is not
 allowed then shows its message as a notice.
 
-| Section | Row | Kind | Settings behind the gear |
+| Section | Row | Kind | Options on the page |
 | --- | --- | --- | --- |
-| Page | Page setup | gear | Trim size, Trim width / height, the four margins, Bleed, Slug, Facing pages, Gutter |
+| Page | Page setup | page | Trim size, Trim width / height, the four margins, Bleed, Slug, Facing pages, Gutter |
 | Page | Page numbers | switch | — |
-| Page | Running header | switch, gear | Running header level |
-| Page | Page breaks | gear | Break before H1 … H6 |
-| Text | Fonts | gear | Font folder, the four fonts and their sizes |
+| Page | Running header | switch, page | Running header level |
+| Page | Page breaks | page | Break before H1 … H6 |
+| Text | Fonts | page | Font folder, default font, body, heading, caption and code fonts and sizes |
 | Text | Heading numbering | plain | — |
 | Text | Highlight colour | plain | — |
-| Text | Page numbers in links | switch, gear | Link page level, Link page word |
+| Text | Page numbers in links | switch, page | Link page level, Link page word |
 | Text | Footnotes for external links | switch | — |
 | Text | Template file | plain | — |
-| Book | Book parts | gear | First chapter, Colophon heading, Back notes heading |
+| Book | Book parts | page | First chapter, Colophon heading, Back notes heading |
 | Book | Roman folios in the front matter | switch | — |
-| Book | Signatures | gear | Pages per signature |
-| Book | Contents | gear | Contents depth, title, page numbers, dot leaders |
-| Book | Image fit | gear | Smallest image size, Image kinds |
-| Book | Print resolution | gear | Minimum print resolution |
+| Book | Signatures | page | Pages per signature |
+| Book | Contents | page | Contents depth, title, page numbers, dot leaders |
+| Book | Image fit | page | Smallest image size, Image kinds |
+| Book | Print resolution | page | Minimum print resolution |
 
 The built-in value of every setting:
 

@@ -42,16 +42,16 @@ names. The jump links are made for Obsidian; other programs that show
 markdown (GitHub, Pandoc) may not find them.
 
 **Can I use it on my phone or tablet?**
-Yes. The only limit is that the document must be saved inside the vault.
+RPG Publisher runs on desktop only.
 
 **Can I compile into a folder that is synced (Dropbox, iCloud, OneDrive)?**
 Yes, in the desktop app. Pick the folder with **Choose folder…**; it must
 already exist. See [Output location](output-location.md).
 
 **I want to report a bug.**
-Open **Settings → Obsidian Vault Compiler** and click the bug icon (**Copy
-debug info**) in the first line. Paste the text into your report on
-[GitHub Issues](https://github.com/JollyOrc/ObsidianVaultCompiler/issues),
+Choose **Copy debug info** in **Settings → RPG Publisher**. Review the
+clipboard text before sharing it on
+[GitHub Issues](https://github.com/JollyOrc/rpg-publisher/issues),
 together with a few short notes that show the problem, the output you
 expected and the output you got. Use invented notes, not your own private
 ones.

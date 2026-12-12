@@ -39,7 +39,7 @@ page:
 ```
 
 In the settings tab these are the rows **Break before H1** to **Break before
-H6**, behind the gear of **Page → Page breaks** (`—` means not set).
+H6**, under **Page → Page breaks** (`—` means not set).
 
 - To reach a left or right page, a blank page may be added. It prints its
   page number (if page numbers are on) and nothing else.
@@ -259,8 +259,7 @@ toc:
 ```
 
 In the settings tab these are the rows **Contents depth**, **Contents
-title**, **Contents page numbers** and **Contents dot leaders**, behind the
-gear of **Book → Contents**.
+title**, **Contents page numbers** and **Contents dot leaders**, under **Book → Contents**.
 
 The table lists the headings of the body down to `depth`, with their numbers
 and pages; each entry is a link. It does not list glossary terms, headings

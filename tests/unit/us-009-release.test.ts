@@ -45,7 +45,8 @@ async function releaseCheck() {
   const mod = (await import(join(root, 'build/release-check.mjs'))) as {
     checkRelease: (input: {
       tag: string;
-      manifest: {version: string};
+      manifest: {version: string; minAppVersion: string};
+      packagedManifest: {version: string; minAppVersion: string} | null;
       packageJson: {version: string};
       versions: Record<string, string>;
       files: {name: string; size: number}[];
@@ -56,7 +57,8 @@ async function releaseCheck() {
 
 const good = {
   tag: '1.0.1',
-  manifest: {version: '1.0.1'},
+  manifest: {version: '1.0.1', minAppVersion: '1.7.2'},
+  packagedManifest: {version: '1.0.1', minAppVersion: '1.7.2'},
   packageJson: {version: '1.0.1'},
   versions: {'1.0.0': '1.7.2', '1.0.1': '1.7.2'},
   files: SHIPPED.map((name) => ({name, size: 100})),
@@ -89,7 +91,7 @@ describe('US-009 AC-4: the release check (build/release-check.mjs)', () => {
   it("refuses tag 1.0.1 when manifest.json says 1.0.0 (the story's example)", async () => {
     const problems = (await releaseCheck())({
       ...good,
-      manifest: {version: '1.0.0'},
+      manifest: {...good.manifest, version: '1.0.0'},
     });
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain('1.0.1');
@@ -106,6 +108,37 @@ describe('US-009 AC-4: the release check (build/release-check.mjs)', () => {
     expect(check({...good, versions: {'1.0.0': '1.7.2'}}).join('\n')).toContain(
       'versions.json',
     );
+  });
+
+  it('US-012 AC-1 checks the staged manifest against the release and minimum version', async () => {
+    const check = await releaseCheck();
+    const manifest = {version: '1.2.0', minAppVersion: '1.13.0'};
+    const next = {
+      ...good,
+      tag: manifest.version,
+      manifest,
+      packagedManifest: manifest,
+      packageJson: {version: manifest.version},
+      versions: {'1.1.1': '1.7.2', '1.2.0': '1.13.0'},
+    };
+    expect(check(next)).toEqual([]);
+    for (const packagedManifest of [
+      null,
+      {...manifest, version: '1.1.1'},
+      {...manifest, minAppVersion: '1.7.2'},
+    ]) {
+      expect(check({...next, packagedManifest})).not.toEqual([]);
+    }
+    expect(
+      check({...next, versions: {...next.versions, '1.2.0': '1.7.2'}}).join(
+        ' ',
+      ),
+    ).toContain('minAppVersion');
+    expect(
+      check({...next, manifest: {...manifest, minAppVersion: '1.7.2'}}).join(
+        ' ',
+      ),
+    ).toContain('minAppVersion');
   });
 
   it('refuses a missing or empty file, naming it, and any file beyond the three', async () => {

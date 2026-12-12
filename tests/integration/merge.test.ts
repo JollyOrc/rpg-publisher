@@ -573,30 +573,9 @@ describe('US-003 AC-1, AC-2: import once, old files untouched', () => {
 });
 
 describe('US-004 AC-2, AC-3', () => {
-  // The parts' tab code is the old plugins' own, unchanged since #1 (proved
-  // byte-equal to the old repositories then): how fields save, the section
-  // resets with their Cancel-first question and the dialogs stay as they were.
-  // Re-pinned 2026-12-11 for US-007 (#9, #10): Book's tab lost a type cast,
-  // Cards' tab and commit pass the vault's config folder (AC-4); the diffs
-  // were read, the save behaviour is unchanged.
-  // Re-pinned 2026-12-12 for US-010 (#31): Book's tab asks
-  // `window.requestAnimationFrame` for its scroll frame (one line); the diff
-  // was read, the save behaviour is unchanged.
-  it('each part keeps its save behaviour (single-line fields on Enter or blur)', () => {
-    const pinned: [string, string][] = [
-      // US-012 #36 exercises Compile through the public row callbacks.
-      [
-        'parts/compile/plugin/src/settings-layout.ts',
-        '5c066ff2448affc75d42786d5329d68e20e05294ce67b681ac7bb7c88d7d4b2a',
-      ],
-      // US-012 #37 tests the live Cards list and editor callbacks.
-      [
-        'parts/cards/src/plugin/settings/commit.ts',
-        'ca705892139d553fd83626e5e9a664c3479546bb0a672b6e626837be889daabc',
-      ],
-    ];
-    for (const [file, hash] of pinned) expect(sha256(file), file).toBe(hash);
-    // US-012 tests mount the actual shell with both kinds of child.
+  // US-012: the combined index and part editor suites exercise the live
+  // callbacks, including commit timing, validation and scoped resets.
+  it('routes each part into the shared settings index', () => {
     const main = readFileSync('src/plugin/main.ts', 'utf8');
     expect(main).toMatch(
       /part\.addSettingTab = \(partTab: PluginSettingTab\): void =>\s*tab\.addPart\(key, partTab\)/,

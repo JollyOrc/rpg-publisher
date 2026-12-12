@@ -410,3 +410,92 @@ it('US-012 #35: a late native part updates the index and releases its listeners'
   tab.hide();
   expect(child.hide).toHaveBeenCalledOnce();
 });
+
+it('US-012 AC-10: the combined index preserves every editor and action under its parent', async () => {
+  const {tab} = setup({} as App, () => ({
+    cards: {kindRules: [{folder: 'Items', kind: 'skill'}]},
+  }));
+  const app = {} as App;
+  const {VaultCompilerSettingTab} = await vi.importActual<{
+    VaultCompilerSettingTab: new (
+      app: App,
+      host: {settings: typeof DEFAULT_SETTINGS},
+    ) => PluginSettingTab;
+  }>('../../parts/compile/plugin/src/settings-tab');
+  tab.addPart(
+    'compile',
+    new VaultCompilerSettingTab(app, {settings: {...DEFAULT_SETTINGS}}),
+  );
+  tab.addPart(
+    'book',
+    new Obsidian2TypstSettingTab(
+      app,
+      {} as Plugin,
+      {
+        presets: {
+          entries: () => [{name: 'Lantern', valid: true, group: null}],
+          onChange: () => () => {},
+        },
+        settings: {data: {}},
+      } as unknown as ConstructorParameters<typeof Obsidian2TypstSettingTab>[2],
+    ),
+  );
+  tab.addPart(
+    'cards',
+    new GameCardCreatorSettingTab(
+      app,
+      {} as Plugin,
+      {} as ConstructorParameters<typeof GameCardCreatorSettingTab>[2],
+    ),
+  );
+  const index: Record<string, string[]> = {};
+  for (const {path, row} of flatten(tab.getSettingDefinitions())) {
+    if (row.searchable === false) continue;
+    if (row.name !== 'About')
+      expect(row.render || row.action || row.control, row.name).toBeTruthy();
+    (index[path.join(' / ') || 'Root'] ??= []).push(row.name);
+  }
+  expect(
+    Object.entries(index)
+      .map(([path, names]) => path + ' → ' + names.join(', '))
+      .join('\n'),
+  ).toMatchInlineSnapshot(`
+   "Root → Help: the manual, Copy debug info, About
+   Compile → Starting file, Output folder, Output filename, Resolved output path, Reset this section to defaults
+   Compile / Maps → Enable TextMapper rendering, Map font, Tidy map labels, Reset this section to defaults
+   Compile / Headings → Normalise headings, Reset this section to defaults
+   Compile / Entry data → Entry marker keys, Entry exclude keys, Entry image keys, Expect compiled folders, Detail marker keys, Encounter callout type, Reset this section to defaults
+   Book / Presets / Presets → Lantern
+   Book / Presets → New preset
+   Book / Page / Page setup → Trim size, Trim width (mm), Trim height (mm), Top margin (mm), Bottom margin (mm), Inside margin (mm), Outside margin (mm), Bleed (mm), Slug (mm), Facing pages, Gutter (mm)
+   Book / Page → Page numbers, Reset this section to defaults
+   Book / Page / Running header → Running header, Running header level
+   Book / Page / Page breaks → Break before H1, Break before H2, Break before H3, Break before H4, Break before H5, Break before H6
+   Book / Text / Fonts → Font folder, Default font, Body font, Body size (pt), Heading font, Heading size (pt), Caption font, Caption size (pt), Code font, Code size (pt)
+   Book / Text → Heading numbering, Highlight colour, Footnotes for external links, Template file, Reset this section to defaults
+   Book / Text / Page numbers in links → Page numbers in links, Link page level, Link page word
+   Book / Book / Book parts → First chapter, Colophon heading, Back notes heading
+   Book / Book → Roman folios in the front matter, Reset this section to defaults
+   Book / Book / Signatures → Pages per signature
+   Book / Book / Contents → Contents depth, Contents title, Contents page numbers, Contents dot leaders
+   Book / Book / Image fit → Smallest image size, Image kinds
+   Book / Book / Print resolution → Minimum print resolution
+   Book / Export → Strict mode, Presets folder, Warnings note folder
+   Cards / Output / Output → Output folder
+   Cards / Which note is which card / Which note is which card → Rule 1
+   Cards / Note properties / Skill notes → Tags property, Timing property, Timing label, Kind property, Kind label, Requires property, Requires label
+   Cards / Note properties / Spell notes → Tags property
+   Cards / Note properties / Creature notes → Instincts heading, Actions heading, Signs heading
+   Cards / Note properties / Scheme note → Scheme note
+   Cards / Note properties → Reset this section to defaults
+   Cards / Page and text size / Sheet → Card width, Card height, Margin, Gap, Cut marks, Bleed
+   Cards / Page and text size / Text size → Largest size, Smallest size, Size step
+   Cards / Page and text size → Reset this section to defaults
+   Cards / Titles / Skill titles → Equal title bars, Title size, Smallest title size
+   Cards / Titles / Spell titles → Equal title bars, Title size, Smallest title size
+   Cards / Titles / Creature titles → Equal title bars, Title size, Smallest title size
+   Cards / Titles → Reset this section to defaults
+   Publish → Publish folder, Vault copy folder, Release book name, Release cards name, Vault copy book name, Vault copy cards name, Ask before replacing a release or vault copy
+   Advanced → Debug logging"
+ `);
+});

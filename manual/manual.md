@@ -13,11 +13,38 @@ It is the merge of three plugins, and does everything they did:
 | Obsidian2Typst | **Book**: a note into a print-ready PDF | [Book](book/manual.md) |
 | Game Card Creator | **Cards**: notes into sheets of game cards | [Cards](cards/manual.md) |
 
-The part pages were written for the old plugins and are kept as they were.
-Where they name an old plugin, read the part's name: "Obsidian2Typst" is the
-Book part, "the Vault Compiler" the Compile part, "Game Card Creator" the
-Cards part. Their settings are all in one tab, **Settings → RPG Publisher**,
-under the headings `Compile`, `Book`, `Cards` and `Publish`.
+Some examples use the original plugin names. See the [command list](commands.md)
+for their RPG Publisher equivalents.
+
+## Finding settings
+
+Use Obsidian **1.13.0 or later on desktop**. Open **Settings → RPG Publisher**.
+**Help** opens this manual. **Copy debug info** puts diagnostic information
+on your clipboard. Review it before sharing. **About** shows the installed
+version and the one-time import record.
+
+Type a field name into Obsidian’s settings search. Choose the result under
+the part you want. For example, **Output folder** appears in both Compile
+and Cards. Use the back arrow to return to the parent page.
+
+- **Compile** holds the starting file and output paths. Open **Maps** for
+  **Map font**. The resolved path follows your draft while you type.
+- **Book** holds the preset list and export defaults. **Page → Page setup**
+  edits the default margins. Open a preset’s details to see which values
+  it overrides. Edit those values in its note. Cover lives in the style panel.
+- **Cards** shows readiness and directs you to the first problem. In
+  **Titles**, choose a kind and enable **Equal title bars** to reveal its
+  two size fields in the page and search.
+- **Publish** sets folders, four file name templates and the replacement
+  question. Preview a template while typing. **Reset to default** restores
+  just that template. See [Publish Game](publish-game.md).
+- **Advanced** controls debug logging.
+
+The **More options** control in each compile, book export or card dialog
+opens the matching group. Press Enter or leave a text field to save a
+valid edit. Closing Settings also saves pending edits. Switches and
+selections take effect immediately. In a section reset, **Cancel** has
+focus. Press Escape to keep your values.
 
 ## Start here
 

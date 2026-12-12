@@ -27,7 +27,14 @@ export const SHIPPED = ['main.js', 'manifest.json', 'styles.css'];
  * other file. Each line names the tag, the file and the value it found.
  * Pure: reads nothing, writes nothing.
  */
-export function checkRelease({tag, manifest, packageJson, versions, files}) {
+export function checkRelease({
+  tag,
+  manifest,
+  packagedManifest,
+  packageJson,
+  versions,
+  files,
+}) {
   const problems = [];
   if (!/^\d+\.\d+\.\d+$/.test(tag)) {
     problems.push(`tag ${tag} is not X.Y.Z (no v, no suffix)`);
@@ -45,6 +52,18 @@ export function checkRelease({tag, manifest, packageJson, versions, files}) {
   if (!Object.hasOwn(versions, tag)) {
     problems.push(`versions.json has no entry for ${tag}`);
   }
+  // US-012 AC-1: compare the actual staging folder with the tag and both
+  // source manifests. The last pre-migration version keeps its old minimum.
+  if (packagedManifest?.version !== tag)
+    problems.push('Packaged manifest.json version differs from the tag');
+  if (
+    !packagedManifest?.minAppVersion ||
+    packagedManifest.minAppVersion !== manifest.minAppVersion ||
+    packagedManifest.minAppVersion !== versions[tag]
+  )
+    problems.push(
+      'Packaged minAppVersion must match manifest.json and versions.json',
+    );
   for (const name of SHIPPED) {
     const file = files.find((f) => f.name === name);
     if (file === undefined) problems.push(`release file ${name} is missing`);
@@ -81,8 +100,18 @@ async function main([tag, folder = 'release']) {
   const {releaseProblems} = await import(
     pathToFileURL(join(root, 'scars/tools/release-checks.mjs')).href
   );
+  let packagedManifest;
+  try {
+    packagedManifest = JSON.parse(
+      readFileSync(join(dir, 'manifest.json'), 'utf8'),
+    );
+  } catch {
+    // A missing or unreadable staged manifest fails the same checks below.
+    packagedManifest = null;
+  }
   const problems = [
     ...checkRelease({
+      packagedManifest,
       tag,
       manifest: json('manifest.json'),
       packageJson: json('package.json'),

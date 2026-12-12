@@ -8,9 +8,9 @@ and the headers in height. **Equal title bars** gives all cards of one kind in
 a run the same title size and the same header height, so the cards line up
 when they lie side by side.
 
-The switch is per kind, in **Settings → Titles**: **Skill titles**, **Spell
+The switch is per kind, in **RPG Publisher → Cards → Titles**: **Skill titles**, **Spell
 titles** and **Creature titles**. All are off by default. While a switch is
-on, its gear opens two sizes:
+on, its page shows two sizes.
 
 | Setting | Skill and spell | Creature | Allowed |
 | --- | --- | --- | --- |

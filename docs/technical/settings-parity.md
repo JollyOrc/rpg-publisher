@@ -4,7 +4,7 @@ Baseline 60bf5a8. Compare against the running build at G4. Entries below
 are expected destinations, not results. For every row check the visible
 label, search result, current value and one changed value after reopening.
 For repeated labels check the section and the exact field that changed.
-In the last column a feature's former gear opens a native sub-page.
+The last column shows editors on the feature’s native page.
 Names in parentheses identify the underlying field.
 
 Sources are Compile's SETTINGS_SECTIONS, Book's TAB_LAYOUT and PANEL_LAYOUT,
@@ -13,8 +13,8 @@ Cards' FIELDS and sectionOf, and the shell's settings-tab.ts.
 | Destination | Row or action | Inside the sub-page |
 |---|---|---|
 | RPG Publisher | Help, Copy debug info, About with version and import record | — |
-| Compile → Compile | startingFile, outputFolder, outputFile | — |
-| Compile → Maps | enableTextMapper | mapFont, tidyMapLabels |
+| Compile | startingFile, outputFolder, outputFile | — |
+| Compile → Maps | enableTextMapper, mapFont, tidyMapLabels | — |
 | Compile → Headings | normaliseHeadings | — |
 | Compile → Entry data | entryMarkerKeys, entryExcludeKeys, entryAssetKeys, expectCompiledFolders, detailMarkerKeys, encounterCalloutType | — |
 | Book → Presets | Preset list | — |
@@ -65,7 +65,29 @@ Cards' FIELDS and sectionOf, and the shell's settings-tab.ts.
 - Follow More options twice from each command dialog. Check the destination
   after switching parts. Check keyboard navigation and Escape in confirmations.
 
-For each part record build, host version, rows checked, exceptions and
-retest result in the corresponding M7–M10 run. Replace the old merge.test.ts
-file hashes and display/scroll assertions as their behavioural replacements
-go live. Keep the dialog wiring and part-specific behaviour covered.
+## 2026-12-12 · Verification at #39
+
+The combined-index test in `tests/integration/us-012-settings.test.ts`
+loads all three real parts into the registered shell. Its reviewed snapshot
+covers the names, parent paths and order within each group above, including
+a preset, a folder rule, conditional sizes and reset actions. About is
+descriptive. Readiness, grid and scheme are live feedback. The indexed
+names alone cannot prove desktop search, focus or persistence.
+
+Compared with 60bf5a8, the Compile layout, Book layout, row data, preset
+details and reset rules, and Cards fields, sections, commit, rules and
+status helpers are unchanged. The part suites exercise real editor callbacks.
+The diagram of former gear destinations above now reflects the native Maps
+page. Running header and Page numbers in links each have their switch
+inside the named Book page. Preset actions still open from the preset row.
+
+| Surface | Desktop evidence | Final retest |
+|---|---|---|
+| Publish and Advanced | M7 passed, including invalid input, preview, reset, close and restart | M11 steps 1, 5 |
+| Compile | M8 passed, including output and cancelled reset | M11 steps 2, 6 |
+| Cards | M9 passed, including rule edits, warnings and scoped title reset | M11 steps 3, 6 |
+| Book and style panel | M10 step 1 failed, M10b passed all six after the index fix | M11 steps 4, 6 with normal font timing |
+
+The desktop runs cover the named scenarios. A desktop edit of every
+individual field has not been recorded. See [M11](manual-checks/M11.md)
+for the completed combined check and bundle comparison.

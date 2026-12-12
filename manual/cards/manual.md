@@ -20,34 +20,25 @@ This manual describes version 0.7.0.
 
 ## Installation
 
-The plugin runs on desktop Obsidian only (version 1.7.2 or later). It brings
-its own [Typst](https://typst.app) compiler and fonts, so you do not need to
-install Typst, and it works offline.
+Enable **RPG Publisher** under **Settings → Community plugins** in
+Obsidian 1.13.0 or later on desktop. See the [main manual](../manual.md)
+for installation and migration.
 
-1.  Download `main.js`, `manifest.json` and `styles.css` from the
-    [releases page](https://github.com/JollyOrc/GameCardCreator/releases).
-2.  Create the folder `<your vault>/.obsidian/plugins/game-card-creator/` and
-    copy the three files into it.
-3.  In Obsidian, open **Settings → Community plugins**, reload the list and
-    switch **Game Card Creator** on.
-
-Skill and spell cards need nothing else. **Creature cards** need the plugin
-[Obsidian2Typst](https://github.com/JollyOrc/Obsidian2Typst) 0.15.1 or newer,
-installed and enabled, because it draws the creature's statblock. See
-[Creature cards](creature-cards.md).
+The Typst compiler and fonts are bundled and work offline. The Book
+part draws the statblocks for [creature cards](creature-cards.md).
 
 ## Quick start
 
-1.  Open **Settings → Game Card Creator**.
+1.  Open **Settings → RPG Publisher → Cards**.
 2.  In the section **Output**, type the absolute path of the folder for your
     PDFs, or click **Choose folder…** and pick it in the system dialog.
-3.  In the section **Which note is which card**, click **Add rule** for each
+3.  In the section **Which note is which card**, click **+** for each
     folder of card notes and choose its kind, for example `Skills` → `skill`,
     `Spells` → `spell`, `Creatures` → `creature`.
-4.  The status line at the top of the tab now reads
+4.  The **Card readiness** line now reads
     `Ready: 3 kind rules, output folder /Users/you/Cards`. If it reads
     `Not ready:`, the lines under it say what is missing.
-5.  Click the grid icon (**Create cards…**) in the left ribbon. Tick the notes
+5.  Run **RPG Publisher: Create cards…**. Tick the notes
     you want in the panel beside the dialog, then click **Create cards**.
 6.  A notice says `✅ Created 12 cards on 2 pages, 3 warnings. Written to …`.
     The PDF and a warnings file are now in the output folder.
@@ -63,7 +54,7 @@ Only one run can go at a time; a second one is refused with the notice
 
 ### Commands
 
-Open the command palette (`Ctrl/Cmd + P`) and type `Game Card Creator`.
+Open the command palette (`Ctrl/Cmd + P`) and type `RPG Publisher`.
 
 | Command | What it does |
 | --- | --- |
@@ -73,7 +64,7 @@ Open the command palette (`Ctrl/Cmd + P`) and type `Game Card Creator`.
 
 ### The ribbon icon
 
-The grid icon (**Create cards…**) in the left ribbon opens the run dialog.
+Choose **Create cards…** in the **RPG Publisher** ribbon menu.
 
 ### The run dialog
 
@@ -86,7 +77,7 @@ The dialog **Create cards** holds, top to bottom:
 - **A grey line** that says what will happen at the destination:
   `Cards cards.pdf will be created.` or
   `Cards cards.pdf exists (from 2026-11-17 14:02) and will be replaced after a question.`
-- **More options:** the gear opens the plugin's settings tab.
+- **More options:** opens the Cards group in Settings.
 
 Beside the dialog, the **Notes** panel lists the Markdown notes of your vault
 as a tree with check boxes. Each note shows its card kind as a tag; a note
@@ -176,20 +167,12 @@ the run dialog it is greyed out.
 
 ## The settings tab
 
-Open **Settings → Game Card Creator**. The first row has the link
-**Help: the README** and the **Copy debug info** button (bug icon). It copies the plugin's and
-Obsidian's versions, the settings file and the list of enabled plugins to the
-clipboard, for a bug report; nothing is sent anywhere.
+Open **Settings → RPG Publisher → Cards**. **Card readiness** shows
+the rule count and output folder when ready. Otherwise it lists the
+problems and names the first page to check.
 
-Under it, the **status line** reads
-`Ready: 2 kind rules, output folder /Users/you/Cards`, or `Not ready:`
-followed by every problem on its own line. It uses the same checks as a run,
-so a run works when the status line says `Ready`.
-
-Below are five sections: **Output**, **Which note is which card**,
-**Note properties**, **Page and text size** and **Titles**. Click a
-section's heading to open or close it. When the tab opens, the first section
-with a problem is open; when everything is ready, **Output** is.
+Choose **Output**, **Which note is which card**, **Note properties**,
+**Page and text size** or **Titles**. Use the back arrow to return.
 
 A value is saved as soon as you change it: text and number fields when you
 press Enter or leave the field, switches at once. There is no Save button. A
@@ -211,7 +194,8 @@ folder and the kind rules are never reset.
 
 One row per [kind rule](#which-note-is-which-card): a folder field that
 suggests the vault's folders, a drop-down `skill` / `spell` / `creature` and
-a delete button. **Add rule** adds a row. A folder that is not in the vault
+a delete button. Use **+** to add a rule. You can choose the kind before the
+folder. The rule is saved when you enter a valid folder. A folder that is not in the vault
 shows a warning but is kept, so you can add the folder later. An empty folder
 and a folder named by two rules are refused. Deleting a rule asks nothing.
 
@@ -252,9 +236,8 @@ sizes apply to all three kinds of card.
 
 ### Titles
 
-One row per kind: **Skill titles**, **Spell titles** and **Creature titles**.
-Each has the switch **Equal title bars**; while it is on, a gear opens the
-two sizes of that kind.
+Open **Skill titles**, **Spell titles** or **Creature titles**. Turn on
+**Equal title bars** to show the two sizes for that kind.
 
 | Row | Setting | Default | Allowed |
 | --- | --- | --- | --- |

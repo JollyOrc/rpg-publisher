@@ -32,8 +32,7 @@ folder to clear out pictures of maps you have changed or removed.
 
 ## Map font and tidy labels
 
-Two settings behind the gear of **Enable TextMapper rendering** (window
-**Settings of the maps**) change how compiled maps look. Maps inside Obsidian
+Two settings under **RPG Publisher → Compile → Maps** change how compiled maps look. Maps inside Obsidian
 are never changed.
 
 | Setting | Default | What it does |

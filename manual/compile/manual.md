@@ -23,20 +23,12 @@ This manual describes version 0.27.0.
 
 ## Installation
 
-The plugin needs Obsidian 1.7.2 or later. It runs in the desktop app and on
-phones and tablets; only the desktop app can save the document to a folder
-outside the vault. For hex maps, the community plugin **Text Mapper** must be
-installed and switched on in the same vault; without it, everything else
-still works and maps are left out.
+Enable **RPG Publisher** under **Settings → Community plugins** in
+Obsidian 1.13.0 or later on desktop. See the [main manual](../manual.md)
+for installation and migration.
 
-1.  Download `main.js`, `manifest.json` and `styles.css` from the
-    [releases page](https://github.com/JollyOrc/ObsidianVaultCompiler/releases).
-2.  Create the folder `<your vault>/.obsidian/plugins/obsidian-vault-compiler/`
-    and copy the three files into it. (`.obsidian` is hidden: on a Mac, press
-    **Cmd + Shift + .** in Finder; on Windows, tick **View → Hidden items** in
-    File Explorer.)
-3.  In Obsidian, open **Settings → Community plugins**, turn off *Restricted
-    mode* if asked, reload the list and switch **Obsidian Vault Compiler** on.
+For hex maps, enable **Text Mapper** in the same vault. Without it,
+the rest of the compiler works and maps are left out.
 
 ## Quick start
 
@@ -53,8 +45,7 @@ still works and maps are left out.
     - [[3 Combat]]
     ```
 
-2.  Click the **Compile vault…** icon in the left ribbon, or run **Compile
-    vault…** from the command palette.
+2.  Run **RPG Publisher: Compile vault…** from the command palette.
 3.  In the compile window, check the output folder and file name, then click
     **Compile** (or press **Enter**).
 4.  The document and its `assets` folder are written; a notice names the
@@ -77,8 +68,7 @@ Open the command palette (`Ctrl/Cmd + P`) and type `Compile vault`.
 
 ### The ribbon
 
-The **Compile vault…** icon in the left ribbon opens the compile window, as
-the command does.
+Choose **Compile vault…** in the **RPG Publisher** ribbon menu.
 
 ### The note menu
 
@@ -180,20 +170,11 @@ The details are in [The starting note](starting-note.md).
 
 ## The settings tab
 
-Open **Settings → Obsidian Vault Compiler**, or click the gear of **More
-options** in the compile window.
-
-The first line shows the installed version, for example `Vault Compiler
-0.27.0`, with a bug icon at its right: **Copy debug info**. It copies the
-plugin's and Obsidian's versions, your enabled plugins and the plugin's
-settings as plain text for a bug report; nothing is sent anywhere.
-
-Below are four sections: **Compile**, **Maps**, **Headings** and **Entry
-data**. Click a section's heading to open or close it; Compile is open when
-you first open the tab, and a section stays open or closed until you close
-Obsidian. Each section ends with **Reset this section to defaults**, which
-asks first (**Reset** or **Cancel**) and then puts only that section's
-settings back.
+Open **Settings → RPG Publisher → Compile**, or click the gear beside
+**More options** in **Compile vault…**. The three path fields appear
+directly under Compile. **Maps**, **Headings** and **Entry data** open
+separate pages. **Reset this section to defaults** asks for confirmation
+and changes only the settings in that section.
 
 A text field is saved when you press **Enter** or leave the field (Tab, or a
 click elsewhere), not while you type; what you typed just before closing the
@@ -210,14 +191,13 @@ settings is saved too. Switches are saved at once.
 
 ### Maps
 
-One feature row, **Enable TextMapper rendering**, with a switch and a gear.
-The gear opens the window **Settings of the maps**.
+Open **Compile → Maps** for the rendering switch and both map options.
 
 | Row | Default | Meaning | Guide |
 | --- | --- | --- | --- |
 | Enable TextMapper rendering | on | On: hex maps become pictures. Off: maps stay as text blocks. | [Hex maps](maps.md) |
-| Map font (gear) | empty | Font for text on compiled maps, e.g. `Georgia, serif`. Empty: the font Obsidian shows your notes in. | [Hex maps](maps.md#map-font-and-tidy-labels) |
-| Tidy map labels (gear) | on | No hex numbers; names centred in their hex and wrapped. | [Hex maps](maps.md#map-font-and-tidy-labels) |
+| Map font | empty | Font for text on compiled maps, e.g. `Georgia, serif`. Empty: the font Obsidian shows your notes in. | [Hex maps](maps.md#map-font-and-tidy-labels) |
+| Tidy map labels | on | No hex numbers; names centred in their hex and wrapped. | [Hex maps](maps.md#map-font-and-tidy-labels) |
 
 ### Headings
 

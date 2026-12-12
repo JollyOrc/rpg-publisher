@@ -5,7 +5,7 @@ published files: the compiled book text, print-ready book PDFs, sheets of game
 cards, and extra files such as character sheets. **Publish Game** makes all of
 them in one run and collects them into one versioned release folder and zip.
 
-Desktop only.
+Requires Obsidian **1.13.0 or later** on desktop.
 
 ## What it does
 
@@ -25,7 +25,8 @@ Desktop only.
 
 1. Install RPG Publisher from Community plugins and enable it.
 2. Open **Settings → RPG Publisher**. The settings are grouped under Compile,
-   Book, Cards, Publish and Advanced.
+   Book, Cards, Publish and Advanced. Search for a field such as **Map font**
+   to open its editor directly. See [Finding settings](manual/manual.md#finding-settings).
 3. Read the [manual](manual/manual.md), then [Publish Game](manual/publish-game.md)
    for the game note and a first release.
 
