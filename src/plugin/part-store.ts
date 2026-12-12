@@ -7,6 +7,13 @@ import {readAll, withPart} from '../core/merge/settings-store';
 export type PartKey = 'compile' | 'book' | 'cards' | 'publish' | 'advanced';
 
 export interface PartStore {
+  /** US-012 AC-9: synchronous after the initial load, for native controls. */
+  snapshot(): Record<string, unknown>;
+  /** US-012 AC-9: merge only the edited field when its write reaches the queue. */
+  patch(
+    part: 'publish' | 'advanced',
+    fields: Record<string, unknown>,
+  ): Promise<void>;
   load(part: PartKey): Promise<unknown>;
   save(part: PartKey, data: unknown): Promise<void>;
   /** The whole file as last read or written (US-003 AC-5: the import record). */
@@ -18,26 +25,48 @@ export function partStore(
   readAllData: () => Promise<unknown>,
   writeAll: (data: Record<string, unknown>) => Promise<void>,
 ): PartStore {
-  let text: Promise<string> | null = null;
+  let text: string | undefined;
+  let loading: Promise<void> | undefined;
   let queue: Promise<void> = Promise.resolve();
-  const current = () =>
-    (text ??= readAllData().then((d) => JSON.stringify(d ?? {}, null, 2)));
+  const ready = () =>
+    (loading ??= readAllData().then((data) => {
+      text = JSON.stringify(data ?? {}, null, 2);
+    }));
+  const snapshot = () => readAll(text ?? '{}');
+  /** US-012 AC-9: compute against the last successful write, even after a failure. */
+  function enqueue(
+    part: PartKey,
+    change: (previous: unknown) => unknown,
+  ): Promise<void> {
+    const run = queue.then(async () => {
+      await ready();
+      const next = withPart(text ?? '{}', part, change(snapshot()[part]));
+      await writeAll(readAll(next));
+      text = next;
+    });
+    queue = run.catch(() => undefined);
+    return run;
+  }
   return {
+    snapshot,
     async load(part) {
-      return readAll(await current())[part] ?? null;
+      await ready();
+      return snapshot()[part] ?? null;
     },
     async all() {
-      return readAll(await current());
+      await ready();
+      return snapshot();
     },
     save(part, data) {
-      const run = queue.then(async () => {
-        const next = withPart(await current(), part, data);
-        await writeAll(readAll(next));
-        text = Promise.resolve(next);
-      });
-      // A failed write is the caller's to report; the next save still runs.
-      queue = run.catch(() => undefined);
-      return run;
+      return enqueue(part, () => data);
+    },
+    patch(part, fields) {
+      return enqueue(part, (previous) => ({
+        ...(previous && typeof previous === 'object' && !Array.isArray(previous)
+          ? previous
+          : {}),
+        ...fields,
+      }));
     },
   };
 }

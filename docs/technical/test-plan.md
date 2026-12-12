@@ -185,3 +185,21 @@ to see that a test catches each. Tests that need the real code are marked
 ## Not tested now
 
 Uploads, retiring the old plugins, the community submission (later stories).
+
+## US-012 · Find and edit settings (#16)
+
+- **Quick.** Type a draft, commit it once, leave a field and close the
+  window. Try invalid text and a keyboard composition. Change a rule after
+  removing its neighbour. Reset one section. Save two parts together and
+  fail one write. Reopen and check the actual stored values.
+- **Full.** Inspect the settings tree returned by the shell and each
+  part. Check editable nested results and lists, exercise the Publish
+  editor and debug toggle, and check compatibility and review warnings.
+- **Look.** Use [the inventory](settings-parity.md) and the separate
+  [Publish](manual-checks/M7.md), [Compile](manual-checks/M8.md),
+  [Cards](manual-checks/M9.md) and [Book](manual-checks/M10.md) checks.
+  At handover prepare a fresh desktop vault per check under Documents/Scratch
+  with only invented data. Record host and build versions, bundle checksum,
+  starting settings, checked backup and changes after the run. Confirm the
+  named controls exist before handing over. Record the observed result for
+  each step. No live run is claimed at G2.

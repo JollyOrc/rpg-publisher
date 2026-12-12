@@ -21,6 +21,7 @@ plugin does exactly what the three did), then US-005 → US-006 (Publish Game).
 | US-009 | Reproducible, attested releases | Done (1.1.0, 2026-12-12, #25–#28) |
 | US-010 | Book's views ready for pop-out windows (#15) | Done (2026-12-12, #29–#32; not released) |
 | US-011 | What the plugin does, said plainly; a contributing guide (#18) | Done (2026-12-12, #34; not released) |
+| US-012 | Find RPG Publisher settings in Obsidian (#16) | Ready (2026-12-12, G3, #35–#39) |
 
 ## Terms (used in every story)
 

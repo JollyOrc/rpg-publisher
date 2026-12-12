@@ -84,12 +84,17 @@ describe('US-007 AC-2: the debug switch', () => {
   });
 });
 
-describe('US-007 AC-9: the minimum Obsidian version', () => {
-  it('is 1.7.2 in the manifest', () => {
+describe('US-012 AC-1 supersedes US-007 AC-9', () => {
+  it('keeps the previous release installable', () => {
+    expect(JSON.parse(readFileSync('versions.json', 'utf8'))['1.1.1']).toBe(
+      '1.7.2',
+    );
+  });
+  it('is 1.13.0 in the manifest', () => {
     const manifest = JSON.parse(readFileSync('manifest.json', 'utf8')) as {
       minAppVersion: string;
     };
-    expect(manifest.minAppVersion).toBe('1.7.2');
+    expect(manifest.minAppVersion).toBe('1.13.0');
   });
 });
 

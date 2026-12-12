@@ -606,9 +606,7 @@ describe('US-004 AC-2, AC-3', () => {
       ],
     ];
     for (const [file, hash] of pinned) expect(sha256(file), file).toBe(hash);
-    // Each part's tab is drawn by its own display() inside the one tab.
-    const tab = readFileSync('src/plugin/settings-tab.ts', 'utf8');
-    expect(tab).toMatch(/tab\.containerEl = box;\s*tab\.display\(\);/);
+    // US-012 tests mount the actual shell with both kinds of child.
     const main = readFileSync('src/plugin/main.ts', 'utf8');
     expect(main).toMatch(
       /part\.addSettingTab = \(partTab: PluginSettingTab\): void =>\s*tab\.addPart\(key, partTab\)/,
@@ -634,9 +632,7 @@ describe('US-004 AC-2, AC-3', () => {
     expect(flat('src/plugin/main.ts')).toMatch(
       /\.openOwnSettings = \(\) => tab\.openAt\(key\);/,
     );
-    expect(flat('src/plugin/settings-tab.ts')).toMatch(
-      /openTabById\(this\.plugin\.manifest\.id\);[\s\S]*this\.headings\.get\(part\)\?\.scrollIntoView/,
-    );
+    // US-012 checks repeated navigation against the current group.
   });
 });
 

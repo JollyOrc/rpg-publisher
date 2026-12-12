@@ -1,9 +1,10 @@
 // US-010 AC-5: Obsidian's guideline rules (`npm run lint:obsidian`, the rules
 // the community directory's review runs) report no `prefer-create-el` and no
 // `prefer-window-timers` over the plugin's sources (40 on 9337a97), and every
-// other rule keeps its count of 9337a97 (SCAR-043: counted over the four
+// other rule must now be clean too (US-012 AC-1).
+// SCAR-043: counted over the four
 // source folders and the three root files the script names, nothing
-// generated). Book's plugin code, where the 40 were, carries no
+// generated. Book's plugin code, where the 40 were, carries no
 // `eslint-disable` comment (SCAR-023: a passed rule is not its criterion met;
 // the diff is also read for disguised forms at G4).
 // Measured 2026-12-12: the full run takes 11.5 s alone (macOS arm64); the
@@ -25,12 +26,6 @@ const FILES = [
   'LICENSE',
 ];
 
-/** The other rules' counts on 9337a97 (lint:obsidian, 2026-12-12). */
-const OTHERS_BEFORE = {
-  '@typescript-eslint/no-deprecated': 2,
-  'obsidianmd/settings-tab/prefer-setting-definitions': 4,
-};
-
 function filesUnder(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
@@ -46,7 +41,13 @@ describe('US-010 AC-5: the guideline lint over the plugin', () => {
       overrideConfigFile: join(ROOT, 'eslint.obsidian.config.mjs'),
     });
     for (const result of await eslint.lintFiles(FILES)) {
-      for (const m of result.messages) {
+      // US-012 AC-1: an inline suppression must not make the migration pass.
+      const hidden = result.suppressedMessages.filter(
+        (m) =>
+          m.ruleId?.startsWith('obsidianmd/settings-tab/') ||
+          m.ruleId === '@typescript-eslint/no-deprecated',
+      );
+      for (const m of [...result.messages, ...hidden]) {
         const rule = m.ruleId ?? '(parse error)';
         counts.set(rule, (counts.get(rule) ?? 0) + 1);
       }
@@ -58,7 +59,7 @@ describe('US-010 AC-5: the guideline lint over the plugin', () => {
     expect(counts.get('obsidianmd/prefer-window-timers') ?? 0).toBe(0);
   });
 
-  it('US-010 AC-5: every other rule keeps its count', () => {
+  it('US-012 AC-1: no remaining guideline warnings or errors', () => {
     const others = Object.fromEntries(
       [...counts].filter(
         ([rule]) =>
@@ -66,7 +67,7 @@ describe('US-010 AC-5: the guideline lint over the plugin', () => {
           rule !== 'obsidianmd/prefer-window-timers',
       ),
     );
-    expect(others).toEqual(OTHERS_BEFORE);
+    expect(others).toEqual({});
   });
 
   it("US-010 AC-5: Book's plugin code has no eslint-disable comment", () => {

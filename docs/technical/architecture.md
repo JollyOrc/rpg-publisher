@@ -65,12 +65,14 @@ adds it as a child: it loads and unloads with RPG Publisher.
 - **One store (US-004 AC-4).** `part-store.ts` keeps the file's text and
   changes one key per save (`src/core/merge/settings-store.ts`); writes run
   in order, a failed write does not block the next.
-- **One tab (US-004 AC-1, AC-2).** Each part's `addSettingTab` is replaced:
-  its tab object is kept and drawn by its own `display()` into a box under
-  its heading in `settings-tab.ts` (the parts' first rows — version, help,
-  debug — hidden by `src/plugin/styles.css`; the tab's top row replaces
-  them). The Publish section is the shell's own (`src/core/publish/settings.ts`,
-  templates checked by `names.ts`).
+- **One tab (US-012 #35).** The shell registers native groups. Publish
+  uses named render rows for drafts and a native confirmation switch.
+  Advanced switches the running logger. The initial settings read finishes
+  before registration. Synchronous snapshots supply the controls, and
+  queued field patches merge against the last successful write.
+  Child tabs contribute definitions when available. Until #36–#38,
+  a temporary render row mounts each old editor and releases its listeners
+  on removal. Late registrations refresh the index.
 - **More options (AC-3).** Each part has an `openOwnSettings` (VC: new, used
   by its dialog; O2T: made public; GCC: a field its dialog deps use); the
   shell sets it to `openAt(part)`, which opens the tab and scrolls to the
@@ -201,14 +203,14 @@ What stays, and why:
 | `parts/cards/src/plugin/settings/store.ts` | `adapter.exists` / `copy` | the one-time backup of Cards' `data.json` in the config folder; switched off inside RPG Publisher (US-003 AC-2) |
 | Node `fs`: `src/plugin/publish/{disk,parts,command}.ts`, Book's and Cards' `disk-writer.ts`, Compile's `OutputWriter` | write, read, stat | only for folders **outside** the vault: release folders, exports and card folders chosen outside the vault |
 
-## Lint warnings left on purpose (US-007 AC-1, AC-10)
+## Settings migration (US-012 #35)
 
-`npm run lint:obsidian` reports 0 errors. Warnings left:
-
-- `settings-tab/prefer-setting-definitions` (4): the declarative settings
-  API needs Obsidian 1.13; the owner chose to leave it out (AC-10).
-- `no-deprecated` on `setWarning` (2, Compile and Cards): its replacement
-  `setDestructive` exists from Obsidian 1.13.0, above `minAppVersion` 1.7.2.
+The desktop minimum is 1.13.0. Keep historical release mappings intact.
+At #35 the guideline run reports zero errors and 20 warnings. Three
+parts still need definitions, seven refresh calls each trigger two
+warnings, two buttons use setWarning and one display call mounts the
+old editors. Remove the bridge with the last part. #39 requires zero
+warnings. No intermediate release.
 
 Scorecard browser-feature findings left on purpose (#17, owner 2026-12-12):
 

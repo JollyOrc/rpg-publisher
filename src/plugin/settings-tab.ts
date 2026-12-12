@@ -1,11 +1,11 @@
-// US-004 (#3): the one settings tab "RPG Publisher". At the top Help, Copy
-// debug info and About; below, the headings Compile, Book and Cards, each
-// drawn by its part's own tab code into its own box (sections, saving,
-// resets and dialogs as before, AC-2), then Publish (AC-1).
+// US-012 #35: the searchable shell. Parts still using the old UI are
+// mounted in temporary render rows until their individual migrations.
 import {
   Notice,
   PluginSettingTab,
-  Setting,
+  type Setting,
+  type SettingDefinitionItem,
+  type SettingGroupItem,
   type App,
   type Plugin,
   type TextComponent,
@@ -55,28 +55,18 @@ const TEMPLATE_ROWS: [TemplateKey, string, string][] = [
 ];
 
 export interface TabDeps {
-  store: PartStore;
+  store: Pick<PartStore, 'snapshot' | 'patch'>;
   copyDebugInfo(): Promise<void>;
   /** US-007 AC-2: switches the parts' debug lines on or off. */
   setDebugLogging(on: boolean): void;
 }
 
-/** A text field that saves on Enter or when it loses focus (as VC and O2T). */
-function onCommit(text: TextComponent, commit: () => void): void {
-  text.inputEl.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      commit();
-    }
-  });
-  text.inputEl.addEventListener('blur', commit);
-}
-
 export class RpgPublisherSettingTab extends PluginSettingTab {
   private readonly parts = new Map<TabPart, PluginSettingTab>();
-  private readonly headings = new Map<Heading, HTMLElement>();
-  private publish: PublishSettings = readPublishSettings(null);
-  private drawn = 0;
+  private readonly mounted = new Set<PluginSettingTab>();
+  private readonly flush = new Set<() => void>();
+  private readonly pending = new Map<string, {value: unknown}>();
+  private registered = false;
 
   constructor(
     app: App,
@@ -86,182 +76,252 @@ export class RpgPublisherSettingTab extends PluginSettingTab {
     super(app, plugin);
   }
 
-  /** A part's own tab, drawn under its heading instead of on its own. */
+  /** US-012 AC-2: a child may finish loading after the shell was indexed. */
   addPart(part: TabPart, tab: PluginSettingTab): void {
     this.parts.set(part, tab);
+    if (this.registered) this.update();
   }
 
-  override display(): void {
-    const token = ++this.drawn;
-    const {containerEl} = this;
-    containerEl.empty();
-    containerEl.addClass('rpgp-tab');
-    this.headings.clear();
-    this.drawTop(containerEl, token);
-    for (const part of ['compile', 'book', 'cards'] as const) {
-      this.heading(containerEl, part);
-      const box = containerEl.createDiv({cls: `rpgp-part rpgp-part-${part}`});
-      const tab = this.parts.get(part);
-      if (tab === undefined) continue;
-      tab.containerEl = box;
-      tab.display();
+  /** US-012 AC-2: group children may contain pages, but not further groups. */
+  private partRows(part: TabPart): SettingGroupItem[] {
+    const tab = this.parts.get(part);
+    if (!tab) return [];
+    const items = tab.getSettingDefinitions();
+    if (items.length) {
+      if (
+        items.every(
+          (item): item is SettingGroupItem =>
+            !('type' in item) || item.type === 'page',
+        )
+      )
+        return items;
+      return [{type: 'page', name: HEADINGS[part], items}];
     }
-    this.heading(containerEl, 'publish');
-    const box = containerEl.createDiv({cls: 'rpgp-part rpgp-part-publish'});
-    // SCAR-016: drawn from the file as it is now.
-    void this.deps.store.load('publish').then((raw) => {
-      if (token !== this.drawn) return;
-      this.publish = readPublishSettings(raw);
-      this.drawPublish(box);
-    });
-    this.heading(containerEl, 'advanced');
-    const advanced = containerEl.createDiv({
-      cls: 'rpgp-part rpgp-part-advanced',
-    });
-    void this.deps.store.load('advanced').then((raw) => {
-      if (token !== this.drawn) return;
-      this.drawAdvanced(advanced, readAdvanced(raw).debugLogging);
-    });
+    return [
+      {
+        name: HEADINGS[part],
+        searchable: false,
+        render: (row) => {
+          row.settingEl.addClass('rpgp-legacy');
+          const box = row.settingEl.createDiv({
+            cls: 'rpgp-part rpgp-part-' + part,
+          });
+          tab.containerEl = box;
+          // Temporary bridge until #36–38 supply native definitions.
+          this.mounted.add(tab);
+          tab.display();
+          return () => {
+            if (tab.containerEl === box && this.mounted.delete(tab)) tab.hide();
+          };
+        },
+      },
+    ];
   }
 
+  /** US-012 AC-2/4: indexing only reads data. Mount editors at render time. */
+  override getSettingDefinitions(): SettingDefinitionItem[] {
+    this.registered = true;
+    const groups: SettingDefinitionItem[] = [];
+    for (const part of ['compile', 'book', 'cards'] as const) {
+      groups.push({
+        type: 'group',
+        heading: HEADINGS[part],
+        cls: 'rpgp-group-' + part,
+        items: this.partRows(part),
+      });
+    }
+    return [
+      {
+        name: 'Help: the manual',
+        render: (row) => {
+          row.nameEl.empty();
+          row.nameEl.createEl('a', {text: 'Help: the manual', href: HELP_URL});
+        },
+      },
+      {
+        name: 'Copy debug info',
+        desc: 'Versions, enabled plugins and settings. Nothing is sent.',
+        action: () => void this.deps.copyDebugInfo(),
+      },
+      {
+        name: 'About',
+        desc: `RPG Publisher ${this.plugin.manifest.version}. ${importRecordText(this.deps.store.snapshot().imported)}`,
+      },
+      ...groups,
+      {
+        type: 'group',
+        heading: HEADINGS.publish,
+        items: [
+          {
+            name: 'Publish folder',
+            desc: 'Absolute path for releases. Leave empty to use the folder in the game note.',
+            render: (row) => this.folderRow(row, 'publishFolder'),
+          },
+          {
+            name: 'Vault copy folder',
+            desc: 'Leave empty to use the Compile output folder.',
+            render: (row) => this.folderRow(row, 'vaultFolder'),
+          },
+          ...TEMPLATE_ROWS.map(([key, name, allowed]) => ({
+            name,
+            render: (row: Setting) => this.templateRow(row, key, allowed),
+          })),
+          {
+            name: 'Ask before replacing a release or vault copy',
+            desc: 'Turned off by "Publish, don’t ask again".',
+            control: {type: 'toggle', key: 'confirmReplace'},
+          },
+        ],
+      },
+      {
+        type: 'group',
+        heading: HEADINGS.advanced,
+        items: [
+          {
+            name: 'Debug logging',
+            desc: 'Write diagnostic lines to the developer console. When off, only errors are shown.',
+            control: {type: 'toggle', key: 'debugLogging'},
+          },
+        ],
+      },
+    ];
+  }
+
+  /** US-012 AC-9: Publish Game can also change confirmReplace. */
+  private publishValue<K extends keyof PublishSettings>(
+    key: K,
+  ): PublishSettings[K] {
+    const pending = this.pending.get(key);
+    return pending
+      ? (pending.value as PublishSettings[K])
+      : readPublishSettings(this.deps.store.snapshot().publish)[key];
+  }
+
+  /** US-012 AC-4: keys belong to the shell until native part controls arrive. */
+  override getControlValue(key: string): unknown {
+    if (key === 'debugLogging')
+      return (
+        this.pending.get(key)?.value ??
+        readAdvanced(this.deps.store.snapshot().advanced).debugLogging
+      );
+    if (key === 'confirmReplace') return this.publishValue(key);
+    return undefined;
+  }
+
+  /** US-012 AC-4: switches apply immediately. */
+  override async setControlValue(key: string, value: unknown): Promise<void> {
+    if (typeof value !== 'boolean') return;
+    if (key === 'debugLogging') this.deps.setDebugLogging(value);
+    else if (key !== 'confirmReplace') return;
+    await this.write(key, value);
+  }
+
+  /** US-012 AC-9: only the latest in-flight edit may restore a failed field. */
+  private async write(
+    key: keyof PublishSettings | 'debugLogging',
+    value: string | boolean,
+    retry?: () => void,
+  ): Promise<void> {
+    const change = {value};
+    this.pending.set(key, change);
+    try {
+      await this.deps.store.patch(
+        key === 'debugLogging' ? 'advanced' : 'publish',
+        {[key]: value},
+      );
+    } catch (error) {
+      if (this.pending.get(key) === change) {
+        this.pending.delete(key);
+        retry?.();
+        if (key === 'debugLogging')
+          this.deps.setDebugLogging(
+            readAdvanced(this.deps.store.snapshot().advanced).debugLogging,
+          );
+        if (key === 'debugLogging' || key === 'confirmReplace') this.update();
+      }
+      new Notice(
+        `Could not save the settings: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    } finally {
+      if (this.pending.get(key) === change) this.pending.delete(key);
+    }
+  }
+
+  /** US-012 AC-3: flush a dirty draft once, including removal without blur. */
+  private bind(
+    text: TextComponent,
+    key: Exclude<keyof PublishSettings, 'confirmReplace'>,
+    valid: (value: string) => boolean,
+  ): {commit: () => void; dispose: () => void} {
+    let last = text.getValue();
+    const commit = () => {
+      const value = text.getValue();
+      if (value === last || !valid(value)) return;
+      last = value;
+      if (value !== this.publishValue(key))
+        void this.write(key, value, () => {
+          if (last === value) last = this.publishValue(key);
+        });
+    };
+    text.inputEl.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      event.preventDefault();
+      commit();
+    });
+    text.inputEl.addEventListener('blur', commit);
+    this.flush.add(commit);
+    return {
+      commit,
+      dispose: () => {
+        if (this.flush.delete(commit)) commit();
+      },
+    };
+  }
+
+  /** US-012 AC-3: commit focused fields even if the host removes the DOM first. */
   override hide(): void {
-    for (const tab of this.parts.values()) tab.hide();
-    // A value typed just before closing is saved (the fields commit on blur).
-    (activeDocument.activeElement as HTMLElement | null)?.blur?.();
+    for (const commit of this.flush) commit();
+    this.flush.clear();
+    for (const tab of this.mounted) tab.hide();
+    this.mounted.clear();
   }
 
-  /** US-004 | AC-3: opens Obsidian's settings at this tab, scrolled to `part`. */
+  /** US-012 AC-2: resolve the current group after each settings visit. */
   openAt(part: TabPart): void {
     const setting = (
       this.app as unknown as {
         setting?: {open(): void; openTabById(id: string): void};
       }
     ).setting;
-    if (setting === undefined) return;
+    if (!setting) return;
     setting.open();
     setting.openTabById(this.plugin.manifest.id);
-    // The tab is drawn by openTabById; the parts may draw a moment later.
     window.requestAnimationFrame(() =>
-      this.headings.get(part)?.scrollIntoView({block: 'start'}),
+      this.containerEl
+        .querySelector('.rpgp-group-' + part)
+        ?.scrollIntoView({block: 'start'}),
     );
   }
 
-  private heading(el: HTMLElement, part: Heading): void {
-    const row = new Setting(el).setName(HEADINGS[part]).setHeading();
-    row.settingEl.addClass('rpgp-heading');
-    this.headings.set(part, row.settingEl);
-  }
-
-  /** US-004 | AC-1: Help, Copy debug info, About (US-003 AC-5). */
-  private drawTop(el: HTMLElement, token: number): void {
-    const help = new Setting(el).setDesc(
-      'Copy debug info: versions, enabled plugins and the settings; nothing is sent.',
-    );
-    help.nameEl.createEl('a', {text: 'Help: the manual', href: HELP_URL});
-    help.addExtraButton((b) =>
-      b
-        .setIcon('bug')
-        .setTooltip('Copy debug info')
-        .onClick(() => void this.deps.copyDebugInfo()),
-    );
-    const about = new Setting(el)
-      .setName('About')
-      .setDesc(`RPG Publisher ${this.plugin.manifest.version}`);
-    void this.deps.store.all().then((all) => {
-      if (token !== this.drawn) return;
-      about.setDesc(
-        `RPG Publisher ${this.plugin.manifest.version}. ${importRecordText(all.imported)}`,
-      );
-    });
-  }
-
-  private async savePublish(): Promise<void> {
-    try {
-      await this.deps.store.save('publish', {...this.publish});
-    } catch (error) {
-      new Notice(
-        `Could not save the settings: ${error instanceof Error ? error.message : String(error)}`,
-      );
-    }
-  }
-
-  /** US-007 | AC-2: the Advanced section, the debug switch. */
-  private drawAdvanced(box: HTMLElement, debugLogging: boolean): void {
-    box.empty();
-    new Setting(box)
-      .setName('Debug logging')
-      .setDesc(
-        'Writes diagnostic lines to the developer console. Off: only errors are shown.',
-      )
-      .addToggle((t) =>
-        t.setValue(debugLogging).onChange((value) => {
-          this.deps.setDebugLogging(value);
-          void this.deps.store
-            .save('advanced', {debugLogging: value})
-            .catch((error: unknown) => {
-              new Notice(
-                `Could not save the settings: ${error instanceof Error ? error.message : String(error)}`,
-              );
-            });
-        }),
-      );
-  }
-
-  /** US-004 | AC-1: the Publish section (US-006's defaults). */
-  private drawPublish(box: HTMLElement): void {
-    box.empty();
-    this.folderRow(
-      box,
-      'publishFolder',
-      'Publish folder',
-      'The folder releases are written to (an absolute path). Empty: the game note must name it.',
-    );
-    this.folderRow(
-      box,
-      'vaultFolder',
-      'Vault copy folder',
-      'The vault folder for the copies placed in the vault. Empty: the Compile output folder.',
-    );
-    for (const [key, name, allowed] of TEMPLATE_ROWS)
-      this.templateRow(box, key, name, allowed);
-    new Setting(box)
-      .setName('Ask before replacing a release or vault copy')
-      .setDesc('Turned off by "Publish, don\'t ask again".')
-      .addToggle((t) =>
-        t.setValue(this.publish.confirmReplace).onChange((value) => {
-          this.publish.confirmReplace = value;
-          void this.savePublish();
-        }),
-      );
-  }
-
+  /** US-012 AC-4: editing a path never creates files. */
   private folderRow(
-    box: HTMLElement,
+    row: Setting,
     key: 'publishFolder' | 'vaultFolder',
-    name: string,
-    desc: string,
-  ): void {
-    new Setting(box)
-      .setName(name)
-      .setDesc(desc)
-      .addText((text) => {
-        text.setValue(this.publish[key]);
-        onCommit(text, () => {
-          if (text.getValue() === this.publish[key]) return;
-          this.publish[key] = text.getValue();
-          void this.savePublish();
-        });
-      });
+  ): () => void {
+    let cleanup = () => {};
+    row.addText((text) => {
+      text.setValue(this.publishValue(key));
+      cleanup = this.bind(text, key, () => true).dispose;
+    });
+    return cleanup;
   }
 
-  /** US-006 AC-2: a name template with its live example and its reset. */
+  /** US-012 AC-4: preview every draft, persist only valid commits. */
   private templateRow(
-    box: HTMLElement,
+    row: Setting,
     key: TemplateKey,
-    name: string,
     allowed: string,
-  ): void {
-    const row = new Setting(box).setName(name);
+  ): () => void {
     const kind = TEMPLATE_KIND[key];
     const show = (value: string): void => {
       row.descEl.empty();
@@ -271,31 +331,30 @@ export class RpgPublisherSettingTab extends PluginSettingTab {
         row.descEl.createDiv({text: `→ ${fillTemplate(value, EXAMPLE)}`});
       else row.descEl.createDiv({text: problem, cls: 'mod-warning'});
     };
-    let input: TextComponent | null = null;
+    let cleanup = () => {};
     row.addText((text) => {
-      input = text;
-      text.setValue(this.publish[key]);
-      text.onChange((value) => show(value));
-      onCommit(text, () => {
-        const value = text.getValue();
-        // Refused templates are not saved; the reason stays under the field.
-        if (checkTemplate(value, kind) !== null) return;
-        if (value === this.publish[key]) return;
-        this.publish[key] = value;
-        void this.savePublish();
-      });
+      const initial = this.publishValue(key);
+      text.setValue(initial);
+      text.onChange(show);
+      show(initial);
+      const binding = this.bind(
+        text,
+        key,
+        (value) => checkTemplate(value, kind) === null,
+      );
+      cleanup = binding.dispose;
+      row.addExtraButton((b) =>
+        b
+          .setIcon('rotate-ccw')
+          .setTooltip('Reset to default')
+          .onClick(() => {
+            const value = DEFAULT_TEMPLATES[key];
+            text.setValue(value);
+            show(value);
+            binding.commit();
+          }),
+      );
     });
-    row.addExtraButton((b) =>
-      b
-        .setIcon('rotate-ccw')
-        .setTooltip('Reset to default')
-        .onClick(() => {
-          this.publish[key] = DEFAULT_TEMPLATES[key];
-          input?.setValue(DEFAULT_TEMPLATES[key]);
-          show(DEFAULT_TEMPLATES[key]);
-          void this.savePublish();
-        }),
-    );
-    show(this.publish[key]);
+    return cleanup;
   }
 }
