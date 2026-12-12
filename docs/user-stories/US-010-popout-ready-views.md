@@ -1,6 +1,6 @@
 # US-010 — Book's views ready for pop-out windows
 
-**Status:** In progress (G0–G3 passed 2026-12-12; tickets #29–#32). The owner chose the scope on 2026-12-12:
+**Status:** Done (2026-12-12; #29–#32; M6 passed with the workaround `Refresh`, #33; not released yet, the Scorecard re-read goes into #15 after the next release). The owner chose the scope on 2026-12-12:
 all 40 places, not only the 8 that matter in pop-out windows.
 
 **As** the author **I want** Book's reading-view blocks, progress list,
@@ -133,10 +133,13 @@ The manual check (AC-6) measures both on 1.1.0 and on the new build.
   with the new build (its own version, shown in the plugin list): a note
   with a statblock and a details block opened in a pop-out window, reading
   view (blocks drawn, same look as in the main window); the preview panel
-  dragged into a pop-out window (pages drawn; a change in the note redraws
-  them; once with the main window minimised); a preset changed in the
-  presets folder while the panel is open (the panel updates). Every
-  difference between the two builds is recorded.
+  dragged into a pop-out window (pages drawn; `Refresh` redraws them).
+  Every difference between the two builds is recorded. *Amended
+  2026-12-12 (owner, after M6 run 1):* the automatic redraw after a change
+  (note, preset, main window minimised) is not checked; once a note or the
+  panel moves to another window, or a preset note is opened, the preview
+  may stop redrawing by itself on 1.1.0 already. Workaround: `Refresh`
+  (issue #33, closed, not pursued).
 - **AC-7 Nothing else changes.** The publish outputs of *Lantern Coast* are
   unchanged (the US-007 hash list); the gate is green.
 

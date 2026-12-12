@@ -209,8 +209,3 @@ What stays, and why:
   API needs Obsidian 1.13; the owner chose to leave it out (AC-10).
 - `no-deprecated` on `setWarning` (2, Compile and Cards): its replacement
   `setDestructive` exists from Obsidian 1.13.0, above `minAppVersion` 1.7.2.
-- Book's `prefer-create-el` (33) and `prefer-window-timers` (7): Book's
-  tests run in Node with small DOM stand-ins that have no `createSpan` /
-  `createEl` and no `window`; the agent's attempts broke them and were
-  reverted. They matter only for pop-out windows. Follow-up: a shared test
-  setup with those helpers, then the change.

@@ -19,7 +19,7 @@ plugin does exactly what the three did), then US-005 → US-006 (Publish Game).
 | US-007 | Ready for the community directory | Done (1.0.0, 2026-12-11) |
 | US-008 | Statblocks for other game systems | Done (1.1.0, 2026-12-12, #19–#24, M5) |
 | US-009 | Reproducible, attested releases | Done (1.1.0, 2026-12-12, #25–#28) |
-| US-010 | Book's views ready for pop-out windows (#15) | In progress (G3 2026-12-12, #29–#32) |
+| US-010 | Book's views ready for pop-out windows (#15) | Done (2026-12-12, #29–#32; not released) |
 
 ## Terms (used in every story)
 
