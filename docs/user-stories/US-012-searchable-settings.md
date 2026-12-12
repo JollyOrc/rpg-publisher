@@ -1,6 +1,6 @@
 # US-012 — Find RPG Publisher settings in Obsidian
 
-**Status:** Ready (2026-12-12, G1). Backlog [#16](https://github.com/JollyOrc/rpg-publisher/issues/16).
+**Status:** Done (2026-12-12, G5, #35–#39). Awaiting release. Track the next Scorecard in [#16](https://github.com/JollyOrc/rpg-publisher/issues/16).
 
 **As** an author **I want** to find a setting by name in Obsidian and edit
 it in place **so that** I can change a book preset or a publishing default
