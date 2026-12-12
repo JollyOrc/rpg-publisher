@@ -593,10 +593,7 @@ describe('US-004 AC-2, AC-3', () => {
         'parts/book/src/plugin/settings/settings-tab.ts',
         'bb74fb6a8b8777bd75f4ec36048819604651cc660fd65c1cc9620e8958f5beb3',
       ],
-      [
-        'parts/cards/src/plugin/settings/tab.ts',
-        '76fe5de9bef352ec70c00b4429ac6a0c2961322262ae16b8b65e57f7b4fb5fa3',
-      ],
+      // US-012 #37 tests the live Cards list and editor callbacks.
       [
         'parts/cards/src/plugin/settings/commit.ts',
         'ca705892139d553fd83626e5e9a664c3479546bb0a672b6e626837be889daabc',

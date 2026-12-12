@@ -35,6 +35,10 @@ export const TAB = {
   debugDesc:
     'Copies the versions, the settings file and the enabled plugins, for a bug report. Nothing is sent.',
   debugCopied: 'Debug info copied.',
+  status: 'Card readiness',
+  firstProblem: (name: string) => `Check ${name}.`,
+  grid: 'Sheet grid',
+  scheme: 'Scheme status',
   addRule: 'Add rule',
   deleteRule: 'Delete rule',
   rule: (n: number): string => `Rule ${n}`,

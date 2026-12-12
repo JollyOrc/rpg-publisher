@@ -68,12 +68,11 @@ describe('US-013 AC-6: the saved selection follows the vault', () => {
 });
 
 describe('US-013 AC-7: the tab in sections, styles in styles.css', () => {
-  it('no Back control and no sub pages; sections as <details>', () => {
+  it('native pages retain section resets', () => {
     const tab = read('src/plugin/settings/tab.ts');
     expect(tab).not.toMatch(/['"]Back['"]/);
-    expect(tab).toMatch(/createEl\(\s*'details'/);
+    expect(tab).toContain('getSettingDefinitions');
     expect(tab).toContain('SECTIONS');
-    expect(tab).toContain('initiallyOpen');
     expect(tab).toContain('resetSection');
     expect(tab).not.toContain('resetPage');
   });
@@ -86,8 +85,7 @@ describe('US-013 AC-7: the tab in sections, styles in styles.css', () => {
   it('styles.css holds the gcc- classes of the sections and the run dialog', () => {
     const css = read('styles.css');
     for (const cls of [
-      '.gcc-section',
-      '.gcc-divider',
+      '.gcc-status',
       '.gcc-run-dialog',
       '.gcc-selection-panel',
       '.gcc-error',

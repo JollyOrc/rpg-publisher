@@ -205,13 +205,14 @@ What stays, and why:
 | `parts/cards/src/plugin/settings/store.ts` | `adapter.exists` / `copy` | the one-time backup of Cards' `data.json` in the config folder; switched off inside RPG Publisher (US-003 AC-2) |
 | Node `fs`: `src/plugin/publish/{disk,parts,command}.ts`, Book's and Cards' `disk-writer.ts`, Compile's `OutputWriter` | write, read, stat | only for folders **outside** the vault: release folders, exports and card folders chosen outside the vault |
 
-## Settings migration (US-012 #36)
+## Settings migration (US-012 #37)
 
 The desktop minimum is 1.13.0. Keep historical release mappings intact.
-At #36 the guideline run reports zero errors and 14 warnings. Two
-parts still need definitions, five refresh calls each trigger two
-warnings, one button uses setWarning and one display call mounts the
-old editors. Remove the bridge with the last part. #39 requires zero
+Cards reads the shell snapshot when indexing and rendering. Its edits
+use the Cards queue. Structural edits refresh the registered shell.
+At #37 the guideline run reports zero errors and 12 warnings. Book
+needs definitions and five refresh calls each trigger two warnings.
+One display call in the shell mounts the Book editor. Remove the bridge with the last part. #39 requires zero
 warnings. No intermediate release.
 
 Scorecard browser-feature findings left on purpose (#17, owner 2026-12-12):

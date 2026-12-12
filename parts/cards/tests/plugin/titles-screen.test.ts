@@ -1,11 +1,4 @@
-// US-011 AC-10: the title fields on the settings screen: the two groups of the page
-// `Page and text size`, the fields shown only while the switch of their kind is on,
-// committed through the screen's one path with the messages of the settings checks
-// (SCAR-016: the page is drawn again when the switch changes; SCAR-031: the decisions
-// are tested functions, the tab only calls them, named by a text check). Red until
-// the code ticket (G2, 2026-11-16).
-import {readFileSync} from 'node:fs';
-import {join} from 'node:path';
+// Title visibility and defaults. Native controls are exercised in rpgp-us-012-settings.
 import {describe, expect, it} from 'vitest';
 import {DEFAULT_CARDS, type CardsSettings} from '../../src/core/run/settings';
 import {readSettingsFile} from '../../src/plugin/settings-file';
@@ -158,23 +151,5 @@ describe('US-011 AC-10, AC-9: committed through the one path', () => {
       s.spell.titleSize,
       s.spell.minTitleSize,
     ]).toEqual([false, 9.1, 7]);
-  });
-});
-
-describe('US-011 AC-10: the tab calls the decisions (text check, SCAR-031)', () => {
-  const tab = readFileSync(
-    join(process.cwd(), 'src/plugin/settings/tab.ts'),
-    'utf8',
-  );
-  // Amended by US-013 AC-9 (#55): the sizes sit behind the feature row's gear, offered
-  // only while the switch is on; every other group's fields still go through isShown.
-  it('the fields of a group are drawn through isShown with the settings of now', () => {
-    expect(tab).toMatch(/\.filter\(\(f\) => isShown\(f, settings\)\)/);
-    expect(tab).toMatch(/every\(\(f\) => isShown\(f, settings\)\)/);
-  });
-  it('a toggle redraws the page after its commit when redraws(id) says so', () => {
-    expect(tab).toMatch(
-      /this\.commit\(def\.id, on, error\)\.then\(\(\) => \{\s*if \(redraws\(def\.id\)\) void this\.draw\(\);/,
-    );
   });
 });

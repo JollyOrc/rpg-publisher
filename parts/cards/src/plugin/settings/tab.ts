@@ -1,19 +1,15 @@
-// US-007 AC-1, AC-3 to AC-6; US-013 AC-7 to AC-10 (SCAR-014, SCAR-016, SCAR-017, SCAR-031):
-// the settings tab `Game Card Creator`, in collapsible sections. It only builds Obsidian
-// objects and hands over: every decision lives in a tested function (`commitSetting`,
-// `commitRule`, `resetSection`, `resetSectionDialog`, `initiallyOpen`, `sectionOf`,
-// `fieldKey`, `statusLine`, `gridLine`, `pickOutputFolder`, `dialogStart`,
-// `suggestFolders`, `debugInfo`). The one place that imports Obsidian besides `main.ts`.
-// Every draw reads the file now, every handler reads when it runs. Measured by the manual
-// checks (M04, and US-013's).
+// US-012 #37: declarative Cards pages. The shell owns the settings index,
+// data snapshot, Help and Copy debug info. All writes still use Cards' queue.
 import {errorMessage} from '../../core/error';
 import {
   AbstractInputSuggest,
-  Modal,
   Notice,
   PluginSettingTab,
-  Setting,
-  setIcon,
+  type Setting,
+  type SettingDefinition,
+  type SettingDefinitionItem,
+  type SettingDefinitionList,
+  type SettingGroupItem,
   type App,
   type Plugin,
   type TextComponent,
@@ -21,7 +17,6 @@ import {
 import type {ReplaceDialog} from '../../core/run/confirm';
 import type {NoteKind} from '../../core/run/kinds';
 import type {CardsSettings} from '../../core/run/settings';
-import {debugInfo, type DebugFacts} from '../debug-info';
 import {readSettingsFile} from '../settings-file';
 import {TAB} from '../strings';
 import {commitSetting, type CommitResult, type SettingsStore} from './commit';
@@ -45,13 +40,13 @@ import {
 import {commitRule, suggestFolders} from './rules';
 import {
   FEATURE_ROWS,
-  initiallyOpen,
+  firstProblemSection,
+  sectionTitle,
   RESETTABLE,
   resetSection,
   resetSectionDialog,
   sectionOf,
   SECTIONS,
-  type FeatureRow,
   type SectionId,
 } from './sections';
 import {gridLine, schemeLine, statusLine} from './status';
@@ -69,17 +64,13 @@ export interface TabDeps {
   confirm(dialog: ReplaceDialog): Promise<boolean>;
   /** Whether a folder of the disk exists (the dialog's start folder). */
   exists(path: string): Promise<boolean>;
-  /** US-013 AC-8: the facts of the debug text, gathered at the click. */
-  debugFacts(): Promise<DebugFacts>;
-  /** US-013 AC-8: puts the text on the clipboard. */
-  toClipboard(text: string): Promise<void>;
 }
 
 /** The suggestions of the vault's folders under a rule's folder field. */
 class FolderSuggest extends AbstractInputSuggest<string> {
   constructor(
     app: App,
-    private readonly input: HTMLInputElement,
+    input: HTMLInputElement,
     private readonly folders: () => string[],
     private readonly picked: (folder: string) => void,
   ) {
@@ -95,29 +86,6 @@ class FolderSuggest extends AbstractInputSuggest<string> {
     this.setValue(value);
     this.close();
     this.picked(value);
-  }
-}
-
-/**
- * US-013 AC-9: the gear's modal of one feature row: it draws the row's two sizes with the
- * tab's own field drawing and redraws the tab when it closes (SCAR-016).
- */
-class TitleSizesModal extends Modal {
-  constructor(
-    app: App,
-    private readonly row: FeatureRow,
-    private readonly fill: (el: HTMLElement) => Promise<void>,
-    private readonly closed: () => void,
-  ) {
-    super(app);
-  }
-  override onOpen(): void {
-    this.titleEl.setText(this.row.title);
-    void this.fill(this.contentEl);
-  }
-  override onClose(): void {
-    this.contentEl.empty();
-    this.closed();
   }
 }
 
@@ -138,11 +106,11 @@ const defsOf = (ids: readonly string[]): FieldDef[] =>
 
 export class GameCardCreatorSettingTab extends PluginSettingTab {
   private pending: PendingRule | null = null;
-  private open = new Set<SectionId>();
-  private statusEl: HTMLElement | null = null;
-  private gridEl: HTMLElement | null = null;
-  private schemeEl: HTMLElement | null = null;
-  private drawn = 0;
+  private snapshot: () => unknown = () => null;
+  private rebuild: () => void = () => this.update();
+  private readonly feedback = new Set<(settings: CardsSettings) => void>();
+  private readonly flush = new Set<() => void>();
+  private visit = 0;
 
   constructor(
     app: App,
@@ -152,223 +120,199 @@ export class GameCardCreatorSettingTab extends PluginSettingTab {
     super(app, plugin);
   }
 
-  /**
-   * US-013 | AC-7: opening the tab draws it from the file as it is now, with the first
-   * section that holds a problem open (else *Output*); the user's opening and closing of
-   * sections is kept while the tab stays open.
-   */
-  override display(): void {
+  /** US-012 AC-2: a child contributes definitions to the one registered tab. */
+  connectSettings(read: () => unknown, refresh: () => void): void {
+    this.snapshot = read;
+    this.rebuild = refresh;
+  }
+
+  /** US-012 AC-6: indexing is synchronous and never writes a setting. */
+  private current(): CardsSettings {
+    return readSettingsFile(this.snapshot()).settings;
+  }
+
+  /** US-012 AC-3: flush before the host removes a focused editor. */
+  override hide(): void {
+    this.visit++;
+    for (const fire of this.flush) fire();
+    this.flush.clear();
+    this.feedback.clear();
     this.pending = null;
-    this.open = new Set();
-    void this.current().then((settings) => {
-      this.open.add(
-        initiallyOpen(
-          settings,
-          this.deps.vaultRoot(),
-          this.app.vault.configDir,
-        ),
-      );
-      return this.draw();
+  }
+
+  /** US-012 AC-6: expose five pages and name the first one needing attention. */
+  override getSettingDefinitions(): SettingGroupItem[] {
+    const settings = this.current();
+    const result: SettingGroupItem[] = [this.status()];
+    for (const section of SECTIONS) {
+      const items: SettingDefinitionItem[] = [];
+      if (section.id === 'kinds') {
+        items.push(this.status(), this.ruleList(settings));
+      } else if (section.id === 'titles') {
+        for (const feature of FEATURE_ROWS) {
+          const sizes = defsOf(feature.fields);
+          items.push({
+            type: 'page',
+            name: feature.title,
+            items: [
+              this.field(defsOf([feature.toggle])[0]!),
+              ...sizes.map((def) => this.field(def)),
+            ],
+          });
+        }
+      } else {
+        const page =
+          section.id === 'output'
+            ? 'main'
+            : section.id === 'properties'
+              ? 'properties'
+              : 'layout';
+        for (const {group, fields} of groupsOf(page)) {
+          const rows = fields
+            .filter((def) => sectionOf(def.id) === section.id)
+            .map((def) => this.field(def));
+          if (!rows.length) continue;
+          if (group === 'Sheet')
+            rows.push(this.line(TAB.grid, (s) => gridLine(s.sheet)));
+          if (group === 'Scheme note')
+            rows.push(
+              this.line(TAB.scheme, (s) => {
+                const path = s.schemeNote.trim();
+                return (
+                  schemeLine(
+                    s,
+                    path === '' ? null : this.deps.noteExists(path),
+                  ) ?? ''
+                );
+              }),
+            );
+          items.push({type: 'group', heading: group, items: rows});
+        }
+      }
+      if (RESETTABLE.includes(section.id))
+        items.push({
+          name: TAB.resetSection,
+          render: (row) => {
+            row.addButton((button) =>
+              button
+                .setButtonText(TAB.resetButton)
+                .setDestructive()
+                .onClick(() => this.reset(section.id)),
+            );
+          },
+        });
+      result.push({
+        type: 'page',
+        name: section.title,
+        desc: section.description,
+        items,
+      });
+    }
+    return result;
+  }
+
+  /** US-012 AC-6: report the same readiness checks as the command. */
+  private status(): SettingDefinition {
+    return this.line(TAB.status, (settings) => {
+      const root = this.deps.vaultRoot();
+      const config = this.app.vault.configDir;
+      const problem = firstProblemSection(settings, root, config);
+      const status = statusLine(settings, root, config);
+      return problem
+        ? status + '\n' + TAB.firstProblem(sectionTitle(problem))
+        : status;
     });
+  }
+
+  /** US-012 AC-6: update mounted lines without rebuilding a text editor. */
+  private line(
+    name: string,
+    read: (settings: CardsSettings) => string,
+  ): SettingDefinition {
+    return {
+      name,
+      searchable: false,
+      render: (row) => {
+        const el = row.descEl.createDiv({cls: 'gcc-status'});
+        const show = (settings: CardsSettings) => el.setText(read(settings));
+        this.feedback.add(show);
+        show(this.current());
+        return () => {
+          this.feedback.delete(show);
+        };
+      },
+    };
+  }
+
+  /** US-012 AC-6: only offer sizes when their kind uses equal title bars. */
+  private field(def: FieldDef): SettingDefinition {
+    const shown = () => isShown(def, this.current());
+    return {
+      name: def.label,
+      visible: shown,
+      searchable: shown,
+      render: (row) => {
+        const error = row.descEl.createDiv({cls: 'gcc-error'});
+        const value = valueOf(this.current(), def.id);
+        if (def.kind === 'toggle') {
+          row.addToggle((toggle) =>
+            toggle.setValue(value === true).onChange(async (on) => {
+              const result = await this.commit(def.id, on, error);
+              if (!result.ok)
+                toggle.setValue(valueOf(this.current(), def.id) === true);
+              else if (redraws(def.id)) this.rebuild();
+            }),
+          );
+          return;
+        }
+        let dispose = () => {};
+        row.addText((text) => {
+          text.setValue(String(value));
+          dispose = this.bindInput(
+            text.inputEl,
+            text.getValue(),
+            (typed) => void this.commit(def.id, typed, error),
+          ).dispose;
+          if (def.id === 'outputFolder') this.addChooser(row, text, error);
+        });
+        return dispose;
+      },
+    };
+  }
+
+  /** US-012 AC-6: one pending row, outside the stored priority order. */
+  private ruleList(settings: CardsSettings): SettingDefinitionList {
+    const rows = [...settings.kindRules];
+    if (this.pending) rows.push({folder: '', kind: this.pending.kind});
+    return {
+      type: 'list',
+      heading: sectionTitle('kinds'),
+      items: rows.map(({folder, kind}, index) => ({
+        name: TAB.rule(index + 1),
+        render: (row) =>
+          this.ruleRow(
+            row,
+            index,
+            folder,
+            kind,
+            index === settings.kindRules.length,
+          ),
+      })),
+      addItem: {
+        name: TAB.addRule,
+        action: () => {
+          if (this.pending) return;
+          this.pending = {kind: 'skill'};
+          this.rebuild();
+        },
+      },
+      onDelete: (index) =>
+        void this.deleteRule(index, index === settings.kindRules.length),
+    };
   }
 
   private env(): DialogEnv {
     return windowEnv();
-  }
-
-  /** The settings as the file holds them now (the defaults when it cannot be read). */
-  private async current(): Promise<CardsSettings> {
-    try {
-      return readSettingsFile(await this.deps.store.read()).settings;
-    } catch {
-      return readSettingsFile(null).settings;
-    }
-  }
-
-  /** US-007 | AC-11: draws the tab from the file now; a later draw wins. */
-  private async draw(): Promise<void> {
-    const token = ++this.drawn;
-    const settings = await this.current();
-    if (token !== this.drawn) return;
-    const el = this.containerEl;
-    el.empty();
-    this.statusEl = null;
-    this.gridEl = null;
-    this.schemeEl = null;
-    this.drawHeader(el);
-    this.statusEl = el.createDiv({cls: 'gcc-status'});
-    SECTIONS.forEach((section, index) => {
-      if (index > 0) el.createEl('hr', {cls: 'gcc-divider'});
-      this.drawSection(el, settings, section);
-    });
-    await this.refresh();
-  }
-
-  /** US-013 | AC-8: help link on the left, `Copy debug info` on the right; no heading. */
-  private drawHeader(el: HTMLElement): void {
-    const row = new Setting(el).setName(TAB.debugName).setDesc(TAB.debugDesc);
-    row.nameEl.empty();
-    row.nameEl.createEl('a', {text: TAB.helpLink, href: TAB.helpUrl});
-    row.addExtraButton((button) =>
-      button
-        .setIcon('bug')
-        .setTooltip(TAB.debugName)
-        .onClick(() => void this.copyDebugInfo()),
-    );
-  }
-
-  /** US-013 | AC-8: gathers the facts now, copies the text, says so. */
-  private async copyDebugInfo(): Promise<void> {
-    await this.deps.toClipboard(debugInfo(await this.deps.debugFacts()));
-    new Notice(TAB.debugCopied);
-  }
-
-  /** US-013 | AC-7: one section as `<details>` with a chevron and its heading. */
-  private drawSection(
-    el: HTMLElement,
-    settings: CardsSettings,
-    section: (typeof SECTIONS)[number],
-  ): void {
-    const details = el.createEl('details', {cls: 'gcc-section'});
-    details.open = this.open.has(section.id);
-    details.addEventListener('toggle', () => {
-      if (details.open) this.open.add(section.id);
-      else this.open.delete(section.id);
-    });
-    const summary = details.createEl('summary', {cls: 'gcc-section-summary'});
-    setIcon(summary.createSpan({cls: 'gcc-chevron'}), 'chevron-right');
-    new Setting(summary)
-      .setName(section.title)
-      .setDesc(section.description)
-      .setHeading();
-    const body = details.createDiv({cls: 'gcc-section-body'});
-    if (section.id === 'kinds') this.drawRules(body, settings);
-    else if (section.id === 'titles') this.drawFeatureRows(body, settings);
-    else this.drawGroups(body, settings, section.id);
-    if (RESETTABLE.includes(section.id)) this.drawReset(body, section.id);
-  }
-
-  /** US-013 | AC-7: the fields of a section, grouped under their group headings. */
-  private drawGroups(
-    el: HTMLElement,
-    settings: CardsSettings,
-    section: SectionId,
-  ): void {
-    const page =
-      section === 'output'
-        ? 'main'
-        : section === 'properties'
-          ? 'properties'
-          : 'layout';
-    for (const {group, fields} of groupsOf(page)) {
-      const inSection = fields.filter((f) => sectionOf(f.id) === section);
-      if (inSection.length === 0) continue;
-      if (section !== 'output') new Setting(el).setName(group).setHeading();
-      // US-011 AC-10: the fields as the settings of now show them
-      this.drawFields(
-        el,
-        settings,
-        inSection.filter((f) => isShown(f, settings)),
-      );
-      if (group === 'Sheet') this.gridEl = el.createDiv({cls: 'gcc-grid'});
-      if (group === 'Scheme note') {
-        this.schemeEl = el.createDiv({cls: 'gcc-grid'});
-      }
-    }
-  }
-
-  /**
-   * US-013 | AC-9 (SCAR-016): one row per kind: the toggle `Equal title bars` and a gear
-   * that opens the two sizes in a modal; the tab is drawn again when the modal closes.
-   */
-  private drawFeatureRows(el: HTMLElement, settings: CardsSettings): void {
-    for (const row of FEATURE_ROWS) {
-      const setting = new Setting(el)
-        .setName(row.title)
-        .setDesc(TAB.equalTitleBars);
-      const error = setting.descEl.createDiv({cls: 'gcc-error'});
-      setting.addToggle((toggle) =>
-        toggle.setValue(valueOf(settings, row.toggle) === true).onChange(
-          (on) =>
-            // US-011 AC-10 (SCAR-016): the gear follows the switch of now
-            void this.commit(row.toggle, on, error).then(() => {
-              if (redraws(row.toggle)) void this.draw();
-            }),
-        ),
-      );
-      // US-011 AC-10: the sizes are offered only while the switch is on (SCAR-027)
-      if (!defsOf(row.fields).every((f) => isShown(f, settings))) continue;
-      setting.addExtraButton((button) =>
-        button
-          .setIcon('settings')
-          .setTooltip(TAB.titleSizes)
-          .onClick(() =>
-            new TitleSizesModal(
-              this.app,
-              row,
-              async (content) =>
-                this.drawFields(
-                  content,
-                  await this.current(),
-                  defsOf(row.fields),
-                ),
-              () => void this.draw(),
-            ).open(),
-          ),
-      );
-    }
-  }
-
-  /** One row per field, from the table: the one way a field is drawn. */
-  private drawFields(
-    el: HTMLElement,
-    settings: CardsSettings,
-    fields: FieldDef[],
-  ): void {
-    for (const def of fields) {
-      const row = new Setting(el).setName(def.label);
-      const error = row.descEl.createDiv({cls: 'gcc-error'});
-      const value = valueOf(settings, def.id);
-      if (def.kind === 'toggle') {
-        row.addToggle((toggle) =>
-          toggle.setValue(value === true).onChange(
-            (on) =>
-              // US-011 AC-10 (SCAR-016): after the commit, the tab from the file of now
-              void this.commit(def.id, on, error).then(() => {
-                if (redraws(def.id)) void this.draw();
-              }),
-          ),
-        );
-        continue;
-      }
-      row.addText((text) => {
-        text.setValue(String(value));
-        this.bindText(text, def.id, error);
-        if (def.id === 'outputFolder') this.addChooser(row, text, error);
-      });
-    }
-  }
-
-  /** US-007 | AC-2, AC-8: the status line and the grid line follow the file after every change. */
-  private async refresh(): Promise<void> {
-    const settings = await this.current();
-    this.statusEl?.setText(
-      statusLine(settings, this.deps.vaultRoot(), this.app.vault.configDir),
-    );
-    this.gridEl?.setText(gridLine(settings.sheet));
-    // US-009 AC-11: the vault is asked now, at every draw and every change (SCAR-016).
-    const path = settings.schemeNote.trim();
-    this.schemeEl?.setText(
-      schemeLine(settings, path === '' ? null : this.deps.noteExists(path)) ??
-        '',
-    );
-  }
-
-  /** US-007 | AC-3: a text or number field commits what was typed through `commit`. */
-  private bindText(text: TextComponent, id: string, error: HTMLElement): void {
-    this.bindInput(text.inputEl, text.getValue(), (typed) => {
-      void this.commit(id, typed, error);
-    });
   }
 
   /**
@@ -379,10 +323,10 @@ export class GameCardCreatorSettingTab extends PluginSettingTab {
     input: HTMLInputElement,
     last: string,
     commit: (typed: string) => void,
-  ): void {
+  ): {fire: () => void; dispose: () => void} {
     let committed = last;
     const fire = (): void => {
-      if (input.value === committed) return;
+      if (!this.flush.has(fire) || input.value === committed) return;
       committed = input.value;
       commit(input.value);
     };
@@ -390,6 +334,14 @@ export class GameCardCreatorSettingTab extends PluginSettingTab {
       if (fieldKey(event) === 'commit') fire();
     });
     input.addEventListener('blur', fire);
+    this.flush.add(fire);
+    return {
+      fire,
+      dispose: () => {
+        fire();
+        this.flush.delete(fire);
+      },
+    };
   }
 
   /** US-007 | AC-4: the one place a field is committed. */
@@ -408,7 +360,8 @@ export class GameCardCreatorSettingTab extends PluginSettingTab {
       raw,
     );
     error.setText(result.ok ? '' : result.message);
-    await this.refresh();
+    const settings = this.current();
+    for (const show of this.feedback) show(settings);
     return result;
   }
 
@@ -421,20 +374,33 @@ export class GameCardCreatorSettingTab extends PluginSettingTab {
     if (!folderDialogAvailable(this.env())) return;
     row.addButton((button) =>
       button.setButtonText(TAB.chooseFolder).onClick(async () => {
+        const visit = this.visit;
+        const initial = text.getValue();
         const outcome = await pickOutputFolder({
           env: this.env(),
           startAt: async () =>
             dialogStart(
-              String(valueOf(await this.current(), 'outputFolder')),
+              String(valueOf(this.current(), 'outputFolder')),
               this.homeFolder(),
               (path) => this.deps.exists(path),
             ),
-          commit: (path) => this.commit('outputFolder', path, error),
+          commit: (path) =>
+            visit === this.visit &&
+            text.getValue() === initial &&
+            text.inputEl.isConnected
+              ? this.commit('outputFolder', path, error)
+              : Promise.resolve({ok: false, message: ''}),
         });
-        if (outcome === null) return;
+        if (
+          outcome === null ||
+          visit !== this.visit ||
+          text.getValue() !== initial ||
+          !text.inputEl.isConnected
+        )
+          return;
         if (outcome.path !== '') text.setValue(outcome.path);
         error.setText(outcome.message);
-        if (outcome.saved) await this.draw();
+        if (outcome.saved) this.rebuild();
       }),
     );
   }
@@ -443,31 +409,15 @@ export class GameCardCreatorSettingTab extends PluginSettingTab {
     return homeFolder(this.env());
   }
 
-  /** US-007 | AC-6: the kind rules and `Add rule`. */
-  private drawRules(el: HTMLElement, settings: CardsSettings): void {
-    settings.kindRules.forEach((rule, index) =>
-      this.ruleRow(el, index, rule.folder, rule.kind, false),
-    );
-    if (this.pending !== null) {
-      this.ruleRow(el, settings.kindRules.length, '', this.pending.kind, true);
-    }
-    new Setting(el).addButton((button) =>
-      button.setButtonText(TAB.addRule).onClick(() => {
-        this.pending ??= {kind: 'skill'};
-        void this.draw();
-      }),
-    );
-  }
-
   /** US-007 | AC-6: one kind rule row; a pending one is saved when its folder is typed. */
   private ruleRow(
-    el: HTMLElement,
+    row: Setting,
     index: number,
     folder: string,
     kind: NoteKind,
     isPending: boolean,
-  ): void {
-    const row = new Setting(el).setName(TAB.rule(index + 1));
+  ): () => void {
+    let dispose = () => {};
     const note = row.descEl.createDiv({cls: 'gcc-error'});
     if (!isPending && folder.trim() !== '' && !this.deps.folderExists(folder)) {
       note.setText(TAB.folderNotInVault(folder.trim()));
@@ -477,17 +427,24 @@ export class GameCardCreatorSettingTab extends PluginSettingTab {
     let typed = folder;
     const save = (text: string): void => {
       typed = text;
-      void this.setRule(index, text, chosen, note);
+      void this.setRule(index, text, chosen, note, isPending);
     };
     row.addText((text) => {
       text.setValue(folder).setPlaceholder(TAB.folderPlaceholder);
-      new FolderSuggest(
+      const binding = this.bindInput(text.inputEl, folder, save);
+      const suggest = new FolderSuggest(
         this.app,
         text.inputEl,
         () => this.deps.folders(),
-        (value) => save(value),
+        (value) => {
+          text.setValue(value);
+          binding.fire();
+        },
       );
-      this.bindInput(text.inputEl, folder, save);
+      dispose = () => {
+        binding.dispose();
+        suggest.close();
+      };
     });
     row.addDropdown((dropdown) =>
       dropdown
@@ -498,16 +455,11 @@ export class GameCardCreatorSettingTab extends PluginSettingTab {
           if (isPending) {
             if (this.pending !== null) this.pending.kind = chosen;
           } else {
-            void this.setRule(index, typed, chosen, note);
+            void this.setRule(index, typed, chosen, note, false);
           }
         }),
     );
-    row.addExtraButton((button) =>
-      button
-        .setIcon('trash')
-        .setTooltip(TAB.deleteRule)
-        .onClick(() => void this.deleteRule(index, isPending, note)),
-    );
+    return dispose;
   }
 
   private async setRule(
@@ -515,6 +467,7 @@ export class GameCardCreatorSettingTab extends PluginSettingTab {
     folder: string,
     kind: NoteKind,
     note: HTMLElement,
+    isPending: boolean,
   ): Promise<void> {
     const result = await commitRule(this.ruleDeps(), {
       op: 'set',
@@ -526,26 +479,22 @@ export class GameCardCreatorSettingTab extends PluginSettingTab {
       note.setText(result.message);
       return;
     }
-    this.pending = null;
-    await this.draw();
+    if (isPending) this.pending = null;
+    this.rebuild();
   }
 
-  private async deleteRule(
-    index: number,
-    isPending: boolean,
-    note: HTMLElement,
-  ): Promise<void> {
+  private async deleteRule(index: number, isPending: boolean): Promise<void> {
     if (isPending) {
       this.pending = null;
-      await this.draw();
+      this.rebuild();
       return;
     }
     const result = await commitRule(this.ruleDeps(), {op: 'delete', index});
     if (!result.ok) {
-      note.setText(result.message);
+      new Notice(result.message);
       return;
     }
-    await this.draw();
+    this.rebuild();
   }
 
   private ruleDeps() {
@@ -557,16 +506,6 @@ export class GameCardCreatorSettingTab extends PluginSettingTab {
     };
   }
 
-  /** US-013 | AC-10: `Reset this section to defaults` with its button. */
-  private drawReset(el: HTMLElement, section: SectionId): void {
-    new Setting(el).setName(TAB.resetSection).addButton((button) =>
-      button
-        .setButtonText(TAB.resetButton)
-        .setWarning()
-        .onClick(() => void this.reset(section)),
-    );
-  }
-
   /** US-013 | AC-10 (SCAR-014): asks first, the focus on Cancel; then only this section's keys. */
   private async reset(section: SectionId): Promise<void> {
     if (!(await this.deps.confirm(resetSectionDialog(section)))) return;
@@ -575,6 +514,6 @@ export class GameCardCreatorSettingTab extends PluginSettingTab {
     } catch (error) {
       new Notice(errorMessage(error));
     }
-    await this.draw();
+    this.rebuild();
   }
 }

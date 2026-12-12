@@ -1,13 +1,12 @@
 // US-008 AC-4, AC-5, AC-6, AC-11 (SCAR-031): the entry point. It only builds
 // the dependencies of US-005's runner from Obsidian and registers the command
 // and the menus and the settings tab; every decision lives in a tested function.
-import {apiVersion, Modal, Notice, Plugin} from 'obsidian';
+import {Modal, Notice, Plugin} from 'obsidian';
 import {createCardCommands, RIBBON} from './commands';
-import {gatherDebugFacts} from './debug-info';
 import {embeddedCompilerDeps} from './compiler/embedded-assets';
 import {createCompiler} from './compiler/index';
 import {vaultDisk} from './in-vault';
-import {enabledPlugins, vaultAccess} from './obsidian-deps';
+import {vaultAccess} from './obsidian-deps';
 import {runDialogDeps, selectionFollowers} from './run-dialog/deps';
 import {openRunDialog, runSavedSelection} from './run-dialog/dialog';
 import {createCardsRunner, type PublishingCardsRunner} from './runner';
@@ -56,15 +55,6 @@ export default class GameCardCreatorPlugin extends Plugin {
         noteExists: (path) => this.app.vault.getFileByPath(path) !== null,
         confirm: (dialog) => confirmDialogWith(Modal)(this.app, dialog),
         exists: (path) => vaultDisk(this.app)(path).exists(path),
-        // US-013 AC-8: gathered at the click; nothing is sent.
-        debugFacts: () =>
-          gatherDebugFacts({
-            read: () => store.read(),
-            pluginVersion: this.manifest.version,
-            obsidianVersion: apiVersion,
-            plugins: () => enabledPlugins(this.app),
-          }),
-        toClipboard: (text) => navigator.clipboard.writeText(text),
       }),
     );
     const runner = (this.runner = createCardsRunner({

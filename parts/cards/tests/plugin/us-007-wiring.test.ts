@@ -84,7 +84,7 @@ describe('US-007 AC-4 (SCAR-017): one path for every field', () => {
   it("after the dialog the tab shows the outcome's message and redraws the page only when the path was saved", () => {
     const tab = code(at('tab.ts'));
     expect(tab).toMatch(/error\.setText\(outcome\.message\);/);
-    expect(tab).toMatch(/if \(outcome\.saved\) await this\.draw\(\);/);
+    expect(tab).toMatch(/if \(outcome\.saved\) this\.rebuild\(\);/);
     expect(count(tab, /outcome\.saved/g)).toBe(1);
   });
   it('the output folder from the dialog goes through the same commitSetting as the text field (the tab has no second path)', () => {

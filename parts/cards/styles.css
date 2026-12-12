@@ -19,38 +19,6 @@
   display: none;
 }
 
-/* US-013 AC-7: the sections of the settings tab */
-.gcc-divider {
-  border: none;
-  border-top: 1px solid var(--interactive-accent);
-  opacity: 0.5;
-  margin: 1.25em 0;
-}
-.gcc-section > summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  gap: 0.25em;
-  cursor: pointer;
-}
-.gcc-section > summary::-webkit-details-marker {
-  display: none;
-}
-.gcc-section > summary .setting-item {
-  flex: 1;
-  border-top: none;
-}
-.gcc-chevron {
-  display: inline-flex;
-  transition: transform 100ms ease-in-out;
-}
-.gcc-section[open] > summary .gcc-chevron {
-  transform: rotate(90deg);
-}
-.gcc-section-body {
-  padding-left: 1.5em;
-}
-
 /* US-013 AC-2 to AC-4: the run dialog and its selection panel (layout measured in M11) */
 .gcc-dest-row {
   display: flex;

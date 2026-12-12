@@ -77,7 +77,17 @@ export class RpgPublisherSettingTab extends PluginSettingTab {
   }
 
   /** US-012 AC-2: a child may finish loading after the shell was indexed. */
-  addPart(part: TabPart, tab: PluginSettingTab): void {
+  addPart(
+    part: TabPart,
+    tab: PluginSettingTab & {
+      connectSettings?(read: () => unknown, refresh: () => void): void;
+    },
+  ): void {
+    // US-012 #37: the registered shell owns indexing and the live data snapshot.
+    tab.connectSettings?.(
+      () => this.deps.store.snapshot()[part],
+      () => this.update(),
+    );
     this.parts.set(part, tab);
     if (this.registered) this.update();
   }
