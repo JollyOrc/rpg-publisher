@@ -1,6 +1,6 @@
 # US-009 — Reproducible, attested releases
 
-**Status:** In progress (G0–G3 passed; #25–#27 done 2026-12-12; #28 release 1.1.0) — the owner's five
+**Status:** Done (1.1.0, 2026-12-12; #25–#28; Scorecard of 1.1.0: build reproduced, attestations verified) — the owner's five
 decisions of 2026-12-11 are in the criteria
 
 **As** the author **I want** every release built by GitHub from the tagged
