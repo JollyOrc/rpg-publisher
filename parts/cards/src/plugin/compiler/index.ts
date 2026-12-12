@@ -30,6 +30,8 @@ export type {CompileExtra};
 export interface CompileResult {
   pdf: Uint8Array | null;
   facts: unknown[];
+  /** RPG Publisher US-008 AC-3: the `<o2t-statblock>` facts ([] without). */
+  statblocks?: unknown[];
   message?: string;
 }
 
@@ -68,6 +70,7 @@ interface Answer {
   message?: string;
   pdf?: ArrayBuffer;
   facts?: unknown;
+  statblocks?: unknown;
   faces?: unknown;
 }
 
@@ -189,6 +192,9 @@ export function createCompiler(deps: CompilerDeps): Compiler {
         return {
           pdf: new Uint8Array(answer.pdf),
           facts: Array.isArray(answer.facts) ? (answer.facts as unknown[]) : [],
+          statblocks: Array.isArray(answer.statblocks)
+            ? (answer.statblocks as unknown[])
+            : [],
         };
       }
       return failed(firstLine(answer.message ?? 'The compile failed'));

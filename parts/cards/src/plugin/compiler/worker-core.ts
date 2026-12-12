@@ -12,6 +12,7 @@ import {
 import {TypstSnippet} from '@myriaddreamin/typst.ts/dist/esm/contrib/snippet.mjs';
 import {loadFonts} from '@myriaddreamin/typst.ts/dist/esm/options.init.mjs';
 import type {WebAssemblyModuleRef} from '@myriaddreamin/typst.ts/dist/esm/wasm.mjs';
+import {STATBLOCK_LABEL} from '../../core/creature/too-wide';
 import {FIT_LABEL} from '../../core/skill/fit';
 import {decodeWasm} from './wasm-codec';
 
@@ -168,21 +169,30 @@ export function createWorkerCore(post: Post): {
     post({type: 'ready', id: message.id});
   };
 
-  /** The values of every `metadata` labelled `gcc-fit`; throws when unreadable. */
+  /**
+   * The values of every `metadata` labelled with each of `labels`, one list
+   * per label, from one compile of the world; throws when a list is unreadable.
+   */
   const readFacts = async (
     compiler: Awaited<ReturnType<TypstSnippet['getCompiler']>>,
-  ): Promise<unknown[]> =>
+    labels: readonly string[],
+  ): Promise<unknown[][]> =>
     compiler.runWithWorld({mainFilePath: MAIN}, async (world) => {
       await world.compile({diagnostics: 'unix'});
-      const out: unknown = await world.query({
-        selector: `<${FIT_LABEL}>`,
-        field: 'value',
-      });
-      const values: unknown = typeof out === 'string' ? JSON.parse(out) : out;
-      if (!Array.isArray(values)) {
-        throw new Error('the fit facts of the sheet could not be read');
+      const lists: unknown[][] = [];
+      for (const label of labels) {
+        const out: unknown = await world.query({
+          selector: `<${label}>`,
+          field: 'value',
+        });
+        const values: unknown =
+          typeof out === 'string' ? JSON.parse(out) : out;
+        if (!Array.isArray(values)) {
+          throw new Error(`the ${label} facts of the sheet could not be read`);
+        }
+        lists.push(values as unknown[]);
       }
-      return values as unknown[];
+      return lists;
     });
 
   /**
@@ -240,14 +250,24 @@ export function createWorkerCore(post: Post): {
       post({type: 'failed', id: message.id, message: lines.join('\n')});
       return;
     }
-    const facts = message.source.includes(FIT_LABEL)
-      ? await readFacts(compiler)
-      : [];
+    // RPG Publisher US-008 AC-3: also Book's statblock facts, when the sheet
+    // writes them (its helper names the label).
+    const labels = [FIT_LABEL, STATBLOCK_LABEL].filter((l) =>
+      message.source.includes(`<${l}>`),
+    );
+    const lists = labels.length > 0 ? await readFacts(compiler, labels) : [];
+    const factsOf = (label: string): unknown[] =>
+      lists[labels.indexOf(label)] ?? [];
+    const facts = factsOf(FIT_LABEL);
+    const statblocks = factsOf(STATBLOCK_LABEL);
     const buffer = pdf.buffer.slice(
       pdf.byteOffset,
       pdf.byteOffset + pdf.byteLength,
     ) as ArrayBuffer;
-    post({type: 'compiled', id: message.id, pdf: buffer, facts}, [buffer]);
+    post(
+      {type: 'compiled', id: message.id, pdf: buffer, facts, statblocks},
+      [buffer],
+    );
   };
 
   /**

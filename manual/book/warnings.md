@@ -69,7 +69,8 @@ when the PDF exists, so they are reported but never stop an export. They are
 entries' layout warnings (`ENTRY_AUTO`, `ENTRY_LAYOUT_CONFLICT`,
 `ENTRY_OVERFLOW`, `ENTRY_SPREAD_EMPTY`, `ENTRY_BLANK_PAGE`,
 `ENTRY_UNPAIRED`, `SECTION_INTRO_OVERFLOW`), the image warnings
-(`IMAGE_KIND_UNDEFINED`), the print checks
+(`IMAGE_KIND_UNDEFINED`), the statblock's size warnings
+(`STATBLOCK_VALUE_TOO_WIDE`, `STATBLOCK_TOO_TALL`), the print checks
 (`IMAGE_LOW_DPI`, `TEXT_WIDE_GAP`, `TEXT_GAP_SCAN_FAILED`), the page-layout
 warning of the PDF (`PDF_PAGE_LAYOUT_FAILED`) and the encounter
 sheet's (`ENCOUNTER_SHEET_SMALL_BOXES`, `ENCOUNTER_SHEET_FAILED`). The
@@ -163,6 +164,8 @@ report are still written. Errors usually come from a
 | `STAT_BOXES_MANY`, `STAT_BOXES_NOT_NUMBER` | The box value is over 45, or not a whole number; no boxes are drawn. |
 | `TAG_UNMAPPED` | An entry's tag has no label in `entries.tagLabels`; it is left out. |
 | `STATBLOCK_ICON_MISSING` | A track icon of the statblock was not found, when another plugin asks for the statblock as Typst (`api.statblockTypst`); its cell is empty. |
+| `STATBLOCK_VALUE_TOO_WIDE` | A word in a statblock's table row is wider than its column even at 6 pt; it is printed as it is. The message names the entry and the column labels: `"Fen Witch": STR`. Also on creature cards. See [A table row](entries.md#a-table-row). |
+| `STATBLOCK_TOO_TALL` | A statblock is taller than the page's text area; it is printed whole, past the bottom margin. See [A statblock taller than the page](entries.md#a-statblock-taller-than-the-page). |
 | `STAT_SUM_MISMATCH` | The total of `entries.statblock.sum` does not equal the sum of its keys. |
 | `STAT_ATTACK_NO_DICE` | An attack names no dice (`2d6`). |
 | `ENTRY_OUTSIDE_CHAPTER` | An entry outside every entries chapter is printed as text with its statblock. |

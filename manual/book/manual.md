@@ -414,7 +414,8 @@ Details and the exact rules are in [Markdown support](markdown-support.md).
 | [Images and the cover](images-and-cover.md) | Image sizes, where images are found and copied, keeping images with their text, the cover page. |
 | [Callout styles](callouts.md) | Callouts as boxes, built-in styles, your own styles, icons and fonts. |
 | [Glossary and heading rules](glossary-and-heading-rules.md) | Turning a `Glossary` section into term entries; marking the colophon and the back notes. |
-| [Entries](entries.md) | Statblocks from `o2t-entry` blocks, entries chapters and their layouts, the quick reference, the encounter sheet, the print checks, the statblock in Obsidian and its API. |
+| [Entries](entries.md) | Statblocks from `o2t-entry` blocks, statblocks for other game systems, entries chapters and their layouts, the quick reference, the encounter sheet, the print checks, the statblock in Obsidian and its API. |
+| [Example: an OSR statblock](example-osr-preset.md) | A preset note and a creature to copy: the skills label, a saves row, a named block and the order. |
 | [Detail rows](details.md) | A row of icon badges under a heading from `o2t-details` blocks and the preset's `details` group, in the PDF and in Obsidian, and `api.renderDetails`. |
 | [Encounter rows](encounters.md) | Prefilled encounter rows from `o2t-encounter` blocks: a row per creature with its attributes, boxes, track and attacks, for printing. |
 | [Book structure](book-structure.md) | Page breaks before headings, colophon and back notes, front matter and roman folios, signatures, the table of contents. |

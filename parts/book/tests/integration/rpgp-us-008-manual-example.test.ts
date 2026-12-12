@@ -19,6 +19,11 @@
 import {existsSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {afterAll, describe, expect, it} from 'vitest';
+import {
+  entryLayoutWarnings,
+  sectionWarnings,
+  statblockWarnings,
+} from '../../src/core/entries/report';
 import {effectiveSettings} from '../../src/core/presets/merge';
 import {parsePreset} from '../../src/core/presets/parse';
 import {compileEntries, disposeEntriesCompiler} from '../support/entries-pdf';
@@ -88,6 +93,20 @@ describe('US-008 AC-11 the manual’s example preset', () => {
         'warnings',
       ).toEqual([]);
       expect(c.diagnostics, 'diagnostics').toEqual([]);
+      // M5 (2026-12-12): the real export also reports the notes found after
+      // the compile (run-export.ts); the example gives none of them either.
+      type Facts = Parameters<typeof sectionWarnings>;
+      const places = c.places as unknown as Facts[1];
+      const ends = c.ends as unknown as Facts[2];
+      expect(
+        [
+          ...entryLayoutWarnings(places, ends, {emptyWarn: 50}),
+          ...statblockWarnings(c.statblocks),
+          ...sectionWarnings(c.sections as unknown as Facts[0], places, ends),
+        ].map((w) => `${w.code} ${w.message}`),
+        'warnings after the compile',
+      ).toEqual([]);
+      expect(c.places.length, 'the creature is placed as an entry').toBe(1);
       // the example draws a statblock with its saves row (not an empty note)
       expect(c.statblocks.length).toBeGreaterThanOrEqual(1);
       const parts = (c.statblocks[0] as unknown as {parts: string[]}).parts;

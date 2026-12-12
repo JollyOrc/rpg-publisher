@@ -22,6 +22,7 @@ import {glyphWarnings} from '../glyph/check';
 import {createCoverage, type FaceInfo} from '../glyph/coverage';
 import {placeCards} from '../sheet/layout';
 import {titleWarnings} from '../card/titles';
+import {tooWideWarnings} from '../creature/too-wide';
 import {fitWarnings} from '../skill/fit';
 import {readSkill, type CardWarning, type SkillCard} from '../skill/read';
 import {readSpell} from '../spell/read';
@@ -59,6 +60,8 @@ export interface RunDeps {
   /**
    * Compiles Typst: the PDF (null when there is none), the `gcc-fit` facts, a
    * message. `extra` is given only for a sheet with creature statblocks (AC-12).
+   * RPG Publisher US-008 AC-3: `statblocks`, the `<o2t-statblock>` facts of
+   * Book's helper (none: no warning).
    */
   compile(
     source: string,
@@ -66,6 +69,7 @@ export interface RunDeps {
   ): Promise<{
     pdf: Uint8Array | null;
     facts: unknown[];
+    statblocks?: unknown[];
     message?: string;
   }>;
 }
@@ -303,6 +307,8 @@ export async function runCards(
   // US-011 AC-8: the title warnings after the glyph warnings, before the fit warnings.
   warnings.push(...titleWarnings(compiled.facts, cards));
   warnings.push(...fitWarnings(compiled.facts, cards));
+  // RPG Publisher US-008 AC-3 (owner's decision 8): after the fit warnings.
+  warnings.push(...tooWideWarnings(compiled.statblocks ?? [], cards));
 
   const placed = placeCards(cards.length, settings.sheet);
   return {

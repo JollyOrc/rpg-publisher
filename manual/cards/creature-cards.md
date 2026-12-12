@@ -110,10 +110,13 @@ The parts of a creature card are not equally important. When everything does
 not fit at the largest text size, the plugin gives up parts in this order,
 trying the largest size again after each:
 
-1.  the **Signs** section (no warning);
-2.  the **Behaviour** section (warning `CREATURE_PART_DROPPED`, detail
+1.  the statblock's **named blocks**, such as spells, all together, when
+    the preset has them (warning `CREATURE_PART_DROPPED`, detail `Blocks`;
+    see [Statblocks for other game systems](../book/entries.md#statblocks-for-other-game-systems));
+2.  the **Signs** section (no warning);
+3.  the **Behaviour** section (warning `CREATURE_PART_DROPPED`, detail
     `Instincts`);
-3.  the **Skills** line of the statblock (warning `CREATURE_PART_DROPPED`,
+4.  the **Skills** line of the statblock (warning `CREATURE_PART_DROPPED`,
     detail `Skills`).
 
 The statblock and the Actions section are always kept. Only when they alone

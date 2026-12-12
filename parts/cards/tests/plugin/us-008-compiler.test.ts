@@ -573,3 +573,35 @@ describe('US-008 AC-3: one at a time, never a throw', () => {
     expect(calls.start).toBe(0);
   });
 });
+
+// RPG Publisher US-008 AC-3 (owner's decision 8, 2026-12-11): the compile also
+// answers the `<o2t-statblock>` facts that Book's helper writes on a card, so
+// the run can report STATBLOCK_VALUE_TOO_WIDE. Real core, in-process worker.
+describe('RPG Publisher US-008 AC-3: the compile answers the statblock facts', () => {
+  const FACT = {
+    band: 'Fen Witch',
+    parts: ['abilities'],
+    tables: [{name: 'abilities', size: 6, wide: ['STR']}],
+  };
+  const withFact = (src: string): string =>
+    `${src}\n#metadata((band: "Fen Witch", parts: ("abilities",), tables: ((name: "abilities", size: 6, wide: ("STR",)),))) <o2t-statblock>\n`;
+
+  it('a sheet with a statblock fact: `statblocks` holds it, the fit facts are as before', async () => {
+    const {c} = await client();
+    const plain = await c.compile(source());
+    const r = (await c.compile(withFact(source()))) as Result & {
+      statblocks?: unknown[];
+    };
+    expect(r.pdf).not.toBeNull();
+    expect(r.facts).toEqual(plain.facts);
+    expect(r.statblocks).toEqual([FACT]);
+    c.dispose();
+  }, 60_000);
+
+  it('a sheet without the label: `statblocks` is empty', async () => {
+    const {c} = await client();
+    const r = (await c.compile(source())) as Result & {statblocks?: unknown[]};
+    expect(r.statblocks).toEqual([]);
+    c.dispose();
+  }, 60_000);
+});

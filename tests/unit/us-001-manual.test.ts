@@ -12,9 +12,11 @@ const pages = (dir: string): string[] =>
   readdirSync(join(ROOT, dir)).filter((f) => f.endsWith('.md'));
 
 describe('US-001 AC-11: one manual with a part per old manual', () => {
-  it('each part holds the pages of its old manual (VC 12, O2T 15, GCC 8)', () => {
+  // RPG Publisher US-008 AC-11 (#24): Book gains `example-osr-preset.md`.
+  it('each part holds the pages of its old manual (VC 12, O2T 15 + the US-008 example, GCC 8)', () => {
     expect(pages('compile')).toHaveLength(12);
-    expect(pages('book')).toHaveLength(15);
+    expect(pages('book')).toHaveLength(16);
+    expect(pages('book')).toContain('example-osr-preset.md');
     expect(pages('cards')).toHaveLength(8);
     for (const part of ['compile', 'book', 'cards'])
       expect(existsSync(join('parts', part, 'manual'))).toBe(false);

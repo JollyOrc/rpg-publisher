@@ -46,7 +46,8 @@ Warnings are never printed into the PDF.
     order;
 3.  missing characters, in card order;
 4.  wrapped titles, skill before spell before creature;
-5.  the fit warnings (text cut, parts given up), in card order.
+5.  the fit warnings (text cut, parts given up), in card order;
+6.  table values too wide for their column, in card order.
 
 ## List of warnings
 
@@ -79,7 +80,8 @@ Below, `<KIND>` stands for that prefix.
 | Code | Meaning |
 | --- | --- |
 | `<KIND>_TEXT_OVERFLOW` | The text does not fit even at the smallest size; the card is cut. Detail: the size. See [Text size](skill-and-spell-cards.md#text-size). |
-| `CREATURE_PART_DROPPED` | A creature card gave up its Behaviour section (detail `Instincts`) or its Skills line (`Skills`) to fit. See [Creature cards](creature-cards.md#when-the-card-is-full). |
+| `CREATURE_PART_DROPPED` | A creature card gave up its statblock's named blocks (detail `Blocks`), its Behaviour section (`Instincts`) or its Skills line (`Skills`) to fit. See [Creature cards](creature-cards.md#when-the-card-is-full). |
+| `STATBLOCK_VALUE_TOO_WIDE` | A word in the statblock's table row is wider than its column on the card even at the smallest size; it is printed as it is. Detail: the entry and the column labels, `"Fen Witch": STR`. See [A table row](../book/entries.md#a-table-row). |
 | `<KIND>_FIT_UNKNOWN` | The compiler did not report whether the card fits. Please report it as a bug, with **Copy debug info**. |
 | `<KIND>_TITLE_WRAPPED` | With [equal title bars](equal-title-bars.md), titles wrap even at the smallest title size. Detail: `1 of 4 titles wrap at 7 pt`. |
 | `<KIND>_GLYPH_MISSING` | Characters no font has; they stay blank. Detail: up to ten characters with their code points. See [Characters no font has](skill-and-spell-cards.md#characters-no-font-has). |

@@ -18,6 +18,14 @@ import {
   type CreatureCard,
 } from '../../parts/cards/src/core/creature/read';
 import {DEFAULT_CREATURE} from '../../parts/cards/src/core/creature/settings';
+import {
+  STATBLOCK_LABEL,
+  tooWideWarnings,
+} from '../../parts/cards/src/core/creature/too-wide';
+import {cardSheetTypst} from '../../parts/cards/src/core/card/sheet';
+import {DEFAULT_SHEET} from '../../parts/cards/src/core/sheet/layout';
+import {DEFAULT_SIZES} from '../../parts/cards/src/core/skill/settings';
+import {compileWithFacts} from '../../parts/cards/tests/support/typst-node';
 import type {Block} from '../../parts/cards/src/core/skill/read';
 import {runBox, runText} from '../../parts/cards/tests/support/card-pdf';
 import {makeSheet} from '../../parts/cards/tests/support/card-sheet';
@@ -47,14 +55,20 @@ type Answer = Awaited<
 type Ok = Extract<Answer, {ok: true}>;
 
 /** Book's real answer for the Fen Witch under `entries`. */
-async function witchAnswer(entries: unknown): Promise<Ok> {
+async function witchAnswer(
+  entries: unknown,
+  over: Record<string, unknown> = {},
+): Promise<Ok> {
   const api = createStatblockTypstApi({
     settings: async () => ({entries}),
     readIconBytes: async () => null,
     fonts: async () => [],
   });
   const answer = await api.statblockTypst(
-    parse(FEN_WITCH_YAML.join('\n')) as Record<string, unknown>,
+    {
+      ...(parse(FEN_WITCH_YAML.join('\n')) as Record<string, unknown>),
+      ...over,
+    },
     {heading: 'Fen Witch'},
   );
   expect(answer.ok, JSON.stringify(answer)).toBe(true);
@@ -244,6 +258,62 @@ describe('US-008 AC-6: a card that is too full gives up the named blocks first',
       expect(text).not.toContain('Spellcasting');
       expect(text).toContain('Signs');
       expect(text).toContain('Behaviour');
+    },
+    LIMIT,
+  );
+});
+
+// Owner's decision 8 (2026-12-11, US-008 AC-3 "Book and cards"): Book's helper
+// writes its `<o2t-statblock>` facts on the card too; Cards' reader turns a
+// column too narrow even at 6 pt into STATBLOCK_VALUE_TOO_WIDE for that card.
+describe('US-008 AC-3: STATBLOCK_VALUE_TOO_WIDE on a creature card', () => {
+  /** The sheet's statblock facts and the warnings the run makes of them. */
+  async function tooWide(card: CreatureCard) {
+    const typst = cardSheetTypst(
+      [card],
+      DEFAULT_SHEET,
+      DEFAULT_SIZES,
+      DEFAULT_CREATURE,
+    );
+    if (!typst.ok) throw new Error(typst.message);
+    const {facts, diagnostics} = await compileWithFacts(
+      typst.source,
+      STATBLOCK_LABEL,
+      typst.files,
+    );
+    expect(diagnostics).toEqual([]);
+    return {facts, warnings: tooWideWarnings(facts, [card])};
+  }
+
+  it(
+    'a word wider than its 7.5 mm column even at 6 pt: one warning naming the creature and STR',
+    async () => {
+      const card = witchCard(
+        await witchAnswer(WITCH_ENTRIES, {str: '18000000000'}),
+        0,
+        0,
+        5,
+      );
+      const {facts, warnings} = await tooWide(card);
+      expect(facts.length, JSON.stringify(facts)).toBeGreaterThanOrEqual(1);
+      expect(warnings).toEqual([
+        {
+          code: 'STATBLOCK_VALUE_TOO_WIDE',
+          path: 'creatures/Fen Witch.md',
+          detail: '"Fen Witch": STR',
+        },
+      ]);
+    },
+    LIMIT,
+  );
+
+  it(
+    'the story’s values fit the card’s columns: no warning',
+    async () => {
+      const card = witchCard(await witchAnswer(WITCH_ENTRIES), 0, 0, 5);
+      const {facts, warnings} = await tooWide(card);
+      expect(facts.length).toBeGreaterThanOrEqual(1);
+      expect(warnings).toEqual([]);
     },
     LIMIT,
   );

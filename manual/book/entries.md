@@ -13,6 +13,7 @@ reference table and a printable encounter sheet can follow each chapter.
 
 - [The entry block](#the-entry-block)
 - [Setting up the statblock](#setting-up-the-statblock)
+- [Statblocks for other game systems](#statblocks-for-other-game-systems)
 - [The entries chapter](#the-entries-chapter)
 - [Layouts](#layouts)
 - [Openers, contents and the running header](#openers-contents-and-the-running-header)
@@ -71,7 +72,8 @@ Compiler, it writes these blocks from each entry note's properties.
 ## Setting up the statblock
 
 The statblock is configured in the preset note, in the group `entries`.
-Without `entries.statblock.stats` no statblock is printed.
+Without `entries.statblock.stats`, `rows` or `blocks` no statblock is
+printed.
 
 ```yaml
 entries:
@@ -93,7 +95,8 @@ entries:
 colorMode: color
 ```
 
-From top to bottom the statblock shows:
+Unless the preset sets its own [order](#the-order-of-the-parts), the
+statblock shows from top to bottom:
 
 1. the **band** with the entry's heading, `◆ Fen Hare ◆`; a name too long for
    one line wraps between the two ◆ marks, which stand at the left and right
@@ -146,6 +149,160 @@ sub-heading goes into the column only when two lines of what follows fit
 there too; a picture, table, list, quote or callout goes beside the
 statblock only when it fits whole, otherwise it starts below it. The same
 holds for nested entries and entries outside an entries chapter.
+
+## Statblocks for other game systems
+
+Four more keys under `entries.statblock` shape the statblock for an OSR,
+D&D-style or any other game: the skills line's label, more rows, named
+blocks and the order of the parts. They are set in the preset note only;
+the style panel has no rows for them. A ready-made example with a creature
+is in [Example: an OSR statblock](example-osr-preset.md).
+
+### The skills label
+
+`skillsLabel` replaces the word `Skills` in front of the skills list:
+
+```yaml
+skillsLabel: Special
+```
+
+prints `Special: Herbalism +5, Stealth +4`. The plugin adds the colon and
+the space. Without the key the line reads `Skills:` as before.
+
+### More rows
+
+`rows` adds lines of labelled values, drawn as the attributes and traits
+lines are: labels and values joined with ` · `, centred. Each row has a
+`name` (for the order) and its `fields`:
+
+```yaml
+rows:
+  - name: defence
+    fields:
+      - {key: saves, label: Saves}
+```
+
+prints `Saves Wis +5, Con +3` for an entry with
+`saves: "Wis +5, Con +3"`. A row whose values are all missing is not drawn.
+
+### A table row
+
+With the key `table` set to `true` (`table: true`) a row becomes a table: one column per field, the label
+above, the value below, printed as written (the plugin computes nothing,
+`16 (+3)` stays `16 (+3)`):
+
+```yaml
+rows:
+  - name: abilities
+    table: true
+    fields:
+      - {key: str, label: STR}
+      - {key: dex, label: DEX}
+      - {key: con, label: CON}
+      - {key: int, label: INT}
+      - {key: wis, label: WIS}
+      - {key: cha, label: CHA}
+```
+
+The values are set as large as their columns allow: from the value size
+(`sizes.value`, 11 pt) down to 6 pt in steps of 0.5 pt, all values of the
+row at the size at which the widest fits on one line. Six columns on an A5
+page take values such as `16 (+3)` at 9 pt. At 6 pt a value that still
+does not fit wraps at a space (`18/00` over `(+3)`); a word wider than its
+column even then is printed as it is and reported as
+`STATBLOCK_VALUE_TOO_WIDE "Fen Witch": STR`.
+
+### Named blocks
+
+`blocks` adds lists under a heading of their own, such as spells or
+special actions:
+
+```yaml
+blocks:
+  - {key: spells, label: Spellcasting}
+```
+
+With
+
+```yaml
+spells:
+  - "At will: mend, minor light"
+  - "1/day each: fog cloud, sleep"
+```
+
+in the entry, the heading **Spellcasting** (bold, at the skills size) is
+followed by one paragraph per item: the text up to the first `: ` in bold,
+**At will:** mend, minor light. An item without `: ` is printed whole and
+not bold; a single text instead of a list counts as one item; an entry
+without items has no such block. `**bold**` and `*italic*` in an item are
+kept.
+
+### The order of the parts
+
+`order` lists the parts in the order they are drawn, after the band, which
+always comes first:
+
+```yaml
+order: [abilities, boxes, attributes, defence, attacks, skills, spells]
+```
+
+The names are `boxes`, `track`, `attributes` (the `stats` line),
+`traits`, `attacks`, `skills`, `tags`, each row's `name` and each block's
+`key`. Parts the list leaves out follow at the end in the built-in order
+(above: `track`, `traits`, `tags`). Without `order` the built-in order is
+`boxes`, `track`, `attributes`, `traits`, the rows, `attacks`, `skills`,
+the blocks, `tags`. A part with nothing to show is never drawn, wherever
+it stands.
+
+### A missing value
+
+A value the entry does not set is shown in two ways:
+
+- **In the PDF and on creature cards** it is left out: a row prints only
+  the values that are set, a table leaves out the column (the others keep
+  their labels).
+- **In Obsidian** (reading view and `renderStatblock`) it is shown as `—`,
+  so you see what is missing.
+
+### A statblock taller than the page
+
+A statblock is never split. One taller than the page's text area is
+printed whole, running past the bottom margin, and reported as
+`STATBLOCK_TOO_TALL "Fen Witch"`. Move parts into the entry's text or
+shorten the blocks.
+
+### Mistakes in the preset
+
+A wrong setting refuses the preset note, with the place and its line, as
+every statblock key does:
+
+| Setting | Message |
+| --- | --- |
+| `skillsLabel: 3` or `""` | `entries.statblock.skillsLabel must be text (line 5)` |
+| `rows: abilities` | `entries.statblock.rows must be a list of {name, fields}` |
+| a row's `fields: STR` | `entries.statblock.rows.abilities.fields must be a list of {key, label}` |
+| `table: yes please` | `entries.statblock.rows.abilities.table must be true or false` |
+| `blocks: spells` | `entries.statblock.blocks must be a list of {key, label}` |
+| a row named `skills` | `entries.statblock.rows names "skills", which is taken` |
+| a block keyed `attacks` | `entries.statblock.blocks names "attacks", which is taken` |
+| `saves` in a row and in `traits` | `entries.statblock uses the key "saves" twice` |
+| `order: [lair]` | `entries.statblock.order names "lair", which is not a part` |
+| `order: [band]` | `entries.statblock.order cannot name band (it is always first)` |
+| `order: [skills, skills]` | `entries.statblock.order names "skills" twice` |
+
+A row's or block's name may not be a part's name (`band`, `boxes`,
+`track`, `attributes`, `traits`, `attacks`, `skills`, `tags`) or be used
+twice, and a key may stand in one place only: in `stats`, `traits`, one
+row, `boxes`, `trackKey` or a block, and never `attacks`, `skills` or
+`tags`. An entry value of the wrong shape, such as a list where a row
+expects text, gives `ENTRY_VALUE_NOT_TEXT` and is left out.
+
+### On creature cards
+
+A creature card draws the same parts in the same order, at the card's
+sizes; a table row fits the card's narrower columns by the same rule. When
+the card is too full, the named blocks are given up first, all together
+(see [Creature cards](../cards/creature-cards.md#when-the-card-is-full)).
 
 ## The entries chapter
 
@@ -366,8 +523,9 @@ const fonts = await api.compileFonts(); // the bundled fonts, then the vault fon
   asked; `data` is an object of note properties (keys in any case), the band
   is `options.heading`, else `data.name`, else `—`.
 - Without an `entries` statblock in the preset it answers
-  `{ok: false, reason: "no-settings", message}`; with no stat and no attack
-  in the data `{ok: false, reason: "no-statblock", message}`.
+  `{ok: false, reason: "no-settings", message}`; with no stat, row value,
+  attack or block item in the data
+  `{ok: false, reason: "no-statblock", message}`.
 - The icon files are read from the vault once per path (until the preset
   changes); a missing icon is drawn as an empty cell and reported as
   `STATBLOCK_ICON_MISSING`. The file `o2t-icons/<n>.svg` is the icon of the
