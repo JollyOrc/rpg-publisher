@@ -2,7 +2,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {gzipSync} from 'node:zlib';
+import {gunzipSync} from 'node:zlib';
 import {describe, expect, it} from 'vitest';
 import {decodeWasm, lazyWasm} from '../../src/plugin/compiler/wasm-codec';
 import {gzipBase64} from '../../build/embed.mjs';
@@ -34,9 +34,12 @@ describe('US-007 AC-12: decoding the embedded compiler', () => {
     );
     const text = gzipBase64(bytes);
     expect(text).toMatch(/^[A-Za-z0-9+/]+=*$/);
-    expect(
-      Buffer.from(text, 'base64').equals(gzipSync(bytes, {level: 9})),
-    ).toBe(true);
+    // Standard gzip (amended 2026-12-12, US-009 #25): the magic bytes and
+    // deflate method, and a standard reader returns the input; not one
+    // compressor's exact bytes (those are US-009 AC-1's pin).
+    const gz = Buffer.from(text, 'base64');
+    expect([...gz.subarray(0, 3)]).toEqual([0x1f, 0x8b, 0x08]);
+    expect(gunzipSync(gz).equals(Buffer.from(bytes))).toBe(true);
   });
 
   it('US-007 AC-12: the real compiler WASM decodes to the same hash and is smaller embedded than raw', async () => {

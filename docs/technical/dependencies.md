@@ -14,7 +14,9 @@ every version was already the same in all three (checked 2026-12-10).
 Dev: `@eslint/js` 10.0.1, eslint 10.16.0, typescript-eslint 8.74.0,
 prettier 3.9.10, typescript 5.9.3, vitest 5.0.5, esbuild 0.28.2,
 `@types/node` 22.20.5, `@types/markdown-it` 14.2.0, obsidian 1.14.4 (types),
-globals 17.13.0.
+globals 17.13.0, fflate 0.8.4 (MIT; build time only: the two `embed.mjs`
+helpers gzip the embedded texts with it, the same bytes on any machine,
+US-009 #25; not bundled into `main.js`).
 
 ## Sources of the parts (#1, 2026-12-10)
 

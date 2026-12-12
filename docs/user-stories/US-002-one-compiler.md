@@ -26,9 +26,13 @@ changed on purpose (worker-core 290 vs 427 lines). Differences that matter:
 
 ## Acceptance criteria
 
-- **AC-1 (one compiler).** The bundle embeds the compiler WASM once and the
-  renderer WASM once. `main.js` is at most O2T 0.27.2's `main.js`
-  (18,364,590 bytes) + 1 MB. Measured at G2 on the first build.
+- **AC-1 (one compiler; amended 2026-12-12).** The bundle embeds the
+  compiler WASM once and the renderer WASM once. `main.js` is at most O2T
+  0.27.2's `main.js` (18,364,590 bytes) + 1.5 MB (19,864,590 bytes).
+  Measured at G2 on the first build. Amendment (owner 2026-12-12, US-009
+  #25): the limit was + 1 MB; fflate's deterministic gzip (US-009 decision 1)
+  makes `main.js` 491,112 bytes larger (18,967,475 → 19,458,587), 93,997
+  bytes over the old limit.
 - **AC-2 (fonts).** Embedded: Libertinus Serif ×4, DejaVu Sans Mono ×2,
   RPGAwesome — the union. A book export embeds no RPGAwesome unless the
   document uses it (checked by the PDF's font list, SCAR-015).

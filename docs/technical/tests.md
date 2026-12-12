@@ -29,6 +29,11 @@ the full ones. Until the code tickets, the quick tests are **red by design**
 | US-006 | AC-6 (two publishes a second apart, same zip; no `/CreationDate`) | `tests/integration/publish.test.ts`, `tests/unit/us-006-publish-entries.test.ts` (`withoutDate` moves no line) | green (#6) |
 | US-006 | AC-4, AC-8, AC-11 (busy, date, link, progress) | `tests/unit/us-005-006-wiring.test.ts` | green (#6) |
 | US-006 | AC-10 (no part entry writes settings, SCAR-017) | `tests/unit/us-006-publish-entries.test.ts` | green (#6) |
+| US-009 | AC-1, AC-2 (the helpers: header, pinned bytes, two fresh processes, no `node:zlib`, decode) | `tests/unit/us-009-embed.test.ts` | green (#25, 2026-12-12) |
+| US-009 | AC-1, AC-2 (the real build: every embedded text, decode to source, no fflate bundled, two fresh builds) | `tests/integration/us-009-build.test.ts` | green (#25, 2026-12-12) |
+| US-009 | AC-3, AC-4, AC-7 (`.nvmrc`, engines, the release check, the workflow, the release steps) | `tests/unit/us-009-release.test.ts` | red by design (G2 2026-12-11) |
+| US-009 | AC-2 (publish outputs unchanged) | `tests/integration/us-007-same-output.test.ts` (existing hash list) | green |
+| US-009 | AC-5, AC-6, AC-8, AC-9 | workflow runs, recorded in the ticket with their links; AC-8 by the gate | — |
 
 Counts: 189 quick tests in 8 files; 26 full tests as todos.
 

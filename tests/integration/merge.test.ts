@@ -287,13 +287,13 @@ describe('US-002 AC-3, AC-4: each part keeps its worker behaviour', () => {
 
 describe('US-002 AC-1, AC-2: one compiler', () => {
   it(
-    'main.js embeds the compiler WASM once and the renderer WASM once; size ≤ 18,364,590 + 1,000,000 bytes',
+    'main.js embeds the compiler WASM once and the renderer WASM once; size ≤ 18,364,590 + 1,500,000 bytes (amended 2026-12-12, US-009 #25)',
     async () => {
       // SCAR-047: built into a private temp folder, not over the repo's main.js.
       const dir = mkdtempSync(join(tmpdir(), 'rpgp-build-'));
       const outfile = join(dir, 'main.js');
       const {size} = await buildPlugin({outfile, logLevel: 'error'});
-      expect(size).toBeLessThanOrEqual(18_364_590 + 1_000_000);
+      expect(size).toBeLessThanOrEqual(18_364_590 + 1_500_000);
       const main = readFileSync(outfile, 'utf8');
       // A stretch from inside each embedded text (gzip headers are alike).
       const count = (text: string) => {
