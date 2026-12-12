@@ -209,3 +209,14 @@ What stays, and why:
   API needs Obsidian 1.13; the owner chose to leave it out (AC-10).
 - `no-deprecated` on `setWarning` (2, Compile and Cards): its replacement
   `setDestructive` exists from Obsidian 1.13.0, above `minAppVersion` 1.7.2.
+
+Scorecard browser-feature findings left on purpose (#17, owner 2026-12-12):
+
+- *Unexpected browser feature "multicolumn"* (3, `parts/book/styles.css`):
+  `column-gap` on flex boxes (statblock band, details row), not multi-column
+  text. The checker counts `column-gap` under the multi-column feature;
+  Chromium supports it on flex boxes from version 84.
+- *Unexpected browser feature "css-text-indent"* (2, same file): a plain
+  `text-indent: -1em` hanging indent; "partial" concerns only the keywords
+  `hanging` and `each-line`, which are not used. Rewriting the indent could
+  change the statblock's look for no user benefit.
