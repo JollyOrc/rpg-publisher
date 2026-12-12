@@ -1,7 +1,7 @@
 {
   "id": "rpg-publisher",
   "name": "RPG Publisher",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minAppVersion": "1.7.2",
   "description": "Turns a game written in your vault into its published files: compiled text, book PDFs, card sheets and one versioned release.",
   "author": "JollyOrc",
