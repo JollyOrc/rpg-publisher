@@ -70,7 +70,9 @@ adds it as a child: it loads and unloads with RPG Publisher.
   Advanced switches the running logger. The initial settings read finishes
   before registration. Synchronous snapshots supply the controls, and
   queued field patches merge against the last successful write.
-  Child tabs contribute definitions when available. Until #36–#38,
+  Compile contributes path fields and Maps, Headings and Entry data pages.
+  Drafts update both path previews. A confirmed reset synchronises mounted
+  fields and the Enter/blur baseline. Until Cards and Book migrate,
   a temporary render row mounts each old editor and releases its listeners
   on removal. Late registrations refresh the index.
 - **More options (AC-3).** Each part has an `openOwnSettings` (VC: new, used
@@ -203,12 +205,12 @@ What stays, and why:
 | `parts/cards/src/plugin/settings/store.ts` | `adapter.exists` / `copy` | the one-time backup of Cards' `data.json` in the config folder; switched off inside RPG Publisher (US-003 AC-2) |
 | Node `fs`: `src/plugin/publish/{disk,parts,command}.ts`, Book's and Cards' `disk-writer.ts`, Compile's `OutputWriter` | write, read, stat | only for folders **outside** the vault: release folders, exports and card folders chosen outside the vault |
 
-## Settings migration (US-012 #35)
+## Settings migration (US-012 #36)
 
 The desktop minimum is 1.13.0. Keep historical release mappings intact.
-At #35 the guideline run reports zero errors and 20 warnings. Three
-parts still need definitions, seven refresh calls each trigger two
-warnings, two buttons use setWarning and one display call mounts the
+At #36 the guideline run reports zero errors and 14 warnings. Two
+parts still need definitions, five refresh calls each trigger two
+warnings, one button uses setWarning and one display call mounts the
 old editors. Remove the bridge with the last part. #39 requires zero
 warnings. No intermediate release.
 

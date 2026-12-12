@@ -88,6 +88,7 @@ export class RpgPublisherSettingTab extends PluginSettingTab {
     if (!tab) return [];
     const items = tab.getSettingDefinitions();
     if (items.length) {
+      this.mounted.add(tab);
       if (
         items.every(
           (item): item is SettingGroupItem =>
@@ -282,6 +283,7 @@ export class RpgPublisherSettingTab extends PluginSettingTab {
   override hide(): void {
     for (const commit of this.flush) commit();
     this.flush.clear();
+    // Native editors can lose focus before their render cleanup runs.
     for (const tab of this.mounted) tab.hide();
     this.mounted.clear();
   }

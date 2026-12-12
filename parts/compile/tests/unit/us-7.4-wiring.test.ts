@@ -102,22 +102,8 @@ describe('US-7.4 AC-3, AC-10: the compile (main.ts)', () => {
 });
 
 describe('US-7.4 AC-11 to AC-13: the settings tab (settings-tab.ts)', () => {
-  it('the header row: the version and the bug button that copies the debug info', () => {
-    const tab = flat(read('settings-tab.ts'));
-    assert.match(
-      tab,
-      /setDesc\(STRINGS\.tab\.version\(this\.plugin\.manifest\.version\)\)/,
-    );
-    assert.match(tab, /setIcon\('bug'\)[\s\S]{0,200}copyDebugInfo\(/);
-  });
-  it('the sections come from SETTINGS_SECTIONS; each ends with its reset behind ConfirmModal', () => {
-    const tab = read('settings-tab.ts');
-    assert.match(tab, /SETTINGS_SECTIONS/);
-    assert.match(
-      flat(tab),
-      /new ConfirmModal\(\s*this\.app,\s*resetQuestion\([\s\S]{0,300}sectionReset\(/,
-    );
-  });
+  // The merged shell owns About and Copy debug info (US-012 #35).
+  // US-012 #36 exercises section actions through their actual callbacks.
   it('text fields commit through attachCommit; no delayed save any more', () => {
     const tab = read('settings-tab.ts');
     assert.match(tab, /attachCommit\(/);

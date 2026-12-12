@@ -582,12 +582,9 @@ describe('US-004 AC-2, AC-3', () => {
   // Re-pinned 2026-12-12 for US-010 (#31): Book's tab asks
   // `window.requestAnimationFrame` for its scroll frame (one line); the diff
   // was read, the save behaviour is unchanged.
-  it('each part keeps its save behaviour (VC/O2T on Enter or blur, GCC on change)', () => {
+  it('each part keeps its save behaviour (single-line fields on Enter or blur)', () => {
     const pinned: [string, string][] = [
-      [
-        'parts/compile/plugin/src/settings-tab.ts',
-        'a2c08f8881c3705e0f780b80d307aa251f8c706a6aaed8b314ed7fbd7d852854',
-      ],
+      // US-012 #36 exercises Compile through the public row callbacks.
       [
         'parts/compile/plugin/src/settings-layout.ts',
         '5c066ff2448affc75d42786d5329d68e20e05294ce67b681ac7bb7c88d7d4b2a',

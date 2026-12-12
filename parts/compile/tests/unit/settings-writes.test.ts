@@ -84,31 +84,8 @@ describe('US-7.2 AC-3, US-7.4 AC-4: what a compile from the dialog saves', () =>
 });
 
 describe('US-7.4 AC-12 (amends US-7.1 AC-S1): settings text fields commit on Enter or blur', () => {
-  it('every text row commits through attachCommit; toggles and Choose folder save at once', () => {
-    const textRow = between(TAB, 'private textRow(', '\n  }\n');
-    assert.match(textRow, /attachCommit\(t\.inputEl,[\s\S]*saveSettings\(\)/);
-    assert.doesNotMatch(
-      between(TAB, 't.onChange(', 'this.commits.push('),
-      /saveSettings\(/,
-      'typing saves nothing',
-    );
-    assert.match(
-      between(TAB, 'private toggleRow(', '\n  }\n'),
-      /onChange\(async[\s\S]*saveSettings\(\)/,
-    );
-  });
-
-  it('US-7.1 AC-S2 kept: the starting file, folder and filename refresh both resolved-path places while typing', () => {
-    assert.match(
-      between(TAB, 't.onChange(', 'this.commits.push('),
-      /key === 'startingFile' \|\|\s*key === 'outputFolder' \|\|\s*key === 'outputFile'[\s\S]*this\.showPaths\(\)/,
-    );
-    assert.match(
-      between(TAB, 'this.showPaths = () => {', '};'),
-      /folderRow\?\.setDesc[\s\S]*resolvedRow\?\.setDesc/,
-    );
-  });
-
+  // US-012 #36 covers draft previews, immediate choices and save timing
+  // through actual definitions in rpgp-us-012-settings.test.ts.
   it('closing the settings window and switching the plugin off save a value still being typed', () => {
     assert.match(between(TAB, 'hide(): void {', '\n  }\n'), /flushAll\(\)/);
     assert.match(

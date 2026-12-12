@@ -35,7 +35,7 @@ export class ConfirmModal extends Modal {
       .addButton((b) =>
         b
           .setButtonText(this.question.confirmLabel)
-          .setWarning()
+          .setDestructive()
           .onClick(() => this.finish(true)),
       );
   }

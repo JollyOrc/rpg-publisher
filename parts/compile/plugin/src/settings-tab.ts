@@ -1,9 +1,11 @@
-// US-7.4 AC-11 to AC-13: the settings tab — the header row, the sections, the
-// resets; text fields saved on Enter or leaving them (US-7.1 AC-S1 amended).
+// US-012 #36: the shell owns the header. Compile provides its own fields
+// and three searchable pages. Render callbacks bind the live field values.
 import {
-  Modal,
+  Notice,
   PluginSettingTab,
-  Setting,
+  type Setting,
+  type SettingGroupItem,
+  type SettingDefinition,
   type App,
   type Plugin,
 } from 'obsidian';
@@ -25,7 +27,6 @@ export interface SettingsTabHost extends Plugin {
   saveSettings(): Promise<void>;
   resolveOutputLocation(run?: CompileRun): OutputLocationResult;
   pickOutputFolder(current: string): Promise<string | null>;
-  copyDebugInfo(): Promise<void>;
 }
 
 type TextKey = {
@@ -99,17 +100,14 @@ const ROWS: Record<
 };
 
 export class VaultCompilerSettingTab extends PluginSettingTab {
-  /** US-7.4 | AC-11: open sections, kept for the session. */
-  private readonly open = new Set<string>([STRINGS.sections.compile]);
-  /** US-7.4 | AC-12: the commits of the drawn text fields, flushed on hide. */
-  private commits: {flush(): void}[] = [];
-  /** US-7.1 | AC-S2: the values being typed, for the resolved path. */
-  private draft: CompileRun = {
-    startingFile: '',
-    outputFolder: '',
-    outputFile: '',
-  };
-  private showPaths: () => void = () => undefined;
+  private readonly editors = new Set<{
+    key: keyof VaultCompilerSettings;
+    flush(): void;
+    reload(): void;
+  }>();
+  private readonly previews = new Set<() => void>();
+  private visit = 0;
+  private readonly draft: Partial<CompileRun> = {};
 
   constructor(
     app: App,
@@ -118,166 +116,190 @@ export class VaultCompilerSettingTab extends PluginSettingTab {
     super(app, plugin);
   }
 
-  /** US-7.4 | AC-12: a value typed just before the window closes is still saved. */
-  hide(): void {
+  /** US-012 AC-3: switching tabs and unloading can remove a focused field. */
+  override hide(): void {
+    this.visit++;
     this.flushAll();
   }
 
-  /** US-7.4 | AC-12: saves every text field still being typed (also on unload). */
+  /** US-7.4 AC-12: the plugin also calls this before unloading. */
   flushAll(): void {
-    for (const c of this.commits) c.flush();
+    for (const editor of this.editors) editor.flush();
   }
 
-  /** US-7.4 | AC-11: the header row, then the sections. */
-  display(): void {
-    this.flushAll();
-    this.commits = [];
-    const {containerEl} = this;
-    containerEl.empty();
-    const {settings} = this.plugin;
-    this.draft = {
-      startingFile: settings.startingFile,
-      outputFolder: settings.outputFolder,
-      outputFile: settings.outputFile,
-    };
-    // US-7.4 AC-13: the version and Copy debug info in the first line.
-    new Setting(containerEl.createDiv({cls: 'vc-tab-header'}))
-      .setDesc(STRINGS.tab.version(this.plugin.manifest.version))
-      .addExtraButton((b) =>
-        b
-          .setIcon('bug')
-          .setTooltip(STRINGS.tab.copyDebugInfo)
-          .onClick(() => void this.plugin.copyDebugInfo()),
-      );
-    let folderRow: Setting | null = null;
-    let resolvedRow: Setting | null = null;
-    this.showPaths = () => {
-      const path = outputPathText(
-        this.plugin.resolveOutputLocation(this.draft),
-      );
-      folderRow?.setDesc(STRINGS.tab.outputFolderDesc(path));
-      resolvedRow?.setDesc(path);
-    };
+  /** US-012 AC-2/5: keep the three path fields at the More options target. */
+  override getSettingDefinitions(): SettingGroupItem[] {
+    const result: SettingGroupItem[] = [];
     for (const section of SETTINGS_SECTIONS) {
-      const details = containerEl.createEl('details', {
-        cls: 'vc-settings-section',
-      });
-      details.open = this.open.has(section.name);
-      details.createEl('summary', {text: section.name});
-      details.addEventListener('toggle', () => {
-        if (details.open) this.open.add(section.name);
-        else this.open.delete(section.name);
-      });
-      const gear = new Set(section.feature?.gear ?? []);
-      for (const key of section.keys) {
-        if (gear.has(key)) continue;
-        if (section.feature?.toggle === key) {
-          this.featureRow(details, key as ToggleKey, section.feature.gear);
-          continue;
-        }
-        const row =
-          typeof settings[key] === 'boolean'
-            ? this.toggleRow(details, key as ToggleKey)
-            : this.textRow(details, key as TextKey);
-        if (key === 'outputFolder') {
-          folderRow = row;
-          row.addButton((b) =>
-            b.setButtonText(STRINGS.dialog.chooseFolder).onClick(async () => {
-              const chosen = await this.plugin.pickOutputFolder(
-                settings.outputFolder,
-              );
-              if (chosen === null) return;
-              settings.outputFolder = chosen;
-              await this.plugin.saveSettings();
-              this.display();
-            }),
-          );
-        }
-        if (key === 'outputFile')
-          resolvedRow = new Setting(details).setName(STRINGS.tab.resolvedPath);
+      const items: SettingDefinition[] = section.keys.map((key) => ({
+        name: ROWS[key].name,
+        desc: ROWS[key].desc,
+        render: (row) =>
+          typeof this.plugin.settings[key] === 'boolean'
+            ? this.toggleRow(row, key as ToggleKey)
+            : this.textRow(row, key as TextKey),
+      }));
+      if (section.name === STRINGS.sections.compile) {
+        items.push({
+          name: STRINGS.tab.resolvedPath,
+          render: (row) => this.watchPath(row, false),
+        });
       }
-      this.resetRow(details, section.name);
+      items.push({
+        name: STRINGS.tab.resetSection,
+        action: () => this.reset(section.name, section.keys),
+      });
+      if (section.name === STRINGS.sections.compile) result.push(...items);
+      else result.push({type: 'page', name: section.name, items});
     }
-    this.showPaths();
+    return result;
   }
 
-  /** US-7.4 | AC-12: a text row saved on Enter or leaving it; the path follows typing. */
-  private textRow(parent: HTMLElement, key: TextKey): Setting {
-    const row = ROWS[key];
-    const setting = new Setting(parent).setName(row.name);
-    if (row.desc) setting.setDesc(row.desc);
-    setting.addText((t) => {
-      t.setPlaceholder(row.placeholder ?? STRINGS.empty).setValue(
+  /** US-012 AC-5: both previews use the same resolver as the compile command. */
+  private watchPath(row: Setting, folder: boolean): () => void {
+    const draw = () => {
+      const {startingFile, outputFolder, outputFile} = this.plugin.settings;
+      const path = outputPathText(
+        this.plugin.resolveOutputLocation({
+          startingFile,
+          outputFolder,
+          outputFile,
+          ...this.draft,
+        }),
+      );
+      row.setDesc(folder ? STRINGS.tab.outputFolderDesc(path) : path);
+    };
+    this.previews.add(draw);
+    draw();
+    return () => {
+      this.previews.delete(draw);
+    };
+  }
+
+  /** US-012 AC-3/5: preview drafts immediately. Only commit valid key events or blur. */
+  private textRow(row: Setting, key: TextKey): () => void {
+    const stop = key === 'outputFolder' ? this.watchPath(row, true) : undefined;
+    let dispose = () => {};
+    row.addText((t) => {
+      t.setPlaceholder(ROWS[key].placeholder ?? STRINGS.empty).setValue(
         this.plugin.settings[key],
       );
-      t.onChange((v) => {
+      let revision = 0;
+      const preview = (value: string) => {
+        revision++;
         if (
           key === 'startingFile' ||
           key === 'outputFolder' ||
           key === 'outputFile'
         ) {
-          this.draft[key] = v;
-          this.showPaths();
+          this.draft[key] = value;
+          for (const draw of this.previews) draw();
         }
+      };
+      t.onChange(preview);
+      const binding = attachCommit(t.inputEl, (value) => {
+        if (!this.editors.has(editor)) return;
+        this.plugin.settings = {...this.plugin.settings, [key]: value};
+        void this.save();
       });
-      this.commits.push(
-        attachCommit(t.inputEl, (v) => {
-          this.plugin.settings[key] = v;
-          void this.plugin.saveSettings();
-        }),
-      );
+      const editor = {
+        key,
+        flush: () => binding.flush(),
+        reload: () => {
+          const value = this.plugin.settings[key];
+          t.setValue(value);
+          binding.sync();
+          preview(value);
+        },
+      };
+      this.editors.add(editor);
+      if (key === 'outputFolder') {
+        row.addButton((button) =>
+          button
+            .setButtonText(STRINGS.dialog.chooseFolder)
+            .onClick(async () => {
+              const visit = this.visit;
+              const request = ++revision;
+              const chosen = await this.plugin.pickOutputFolder(t.getValue());
+              if (
+                chosen === null ||
+                visit !== this.visit ||
+                request !== revision ||
+                !this.editors.has(editor)
+              )
+                return;
+              t.setValue(chosen);
+              preview(chosen);
+              binding.flush();
+            }),
+        );
+      }
+      dispose = () => {
+        binding.flush();
+        this.editors.delete(editor);
+        if (
+          key === 'startingFile' ||
+          key === 'outputFolder' ||
+          key === 'outputFile'
+        ) {
+          delete this.draft[key];
+        }
+        stop?.();
+      };
     });
-    return setting;
+    return dispose;
   }
 
-  /** A toggle saved at once (US-7.1, unchanged). */
-  private toggleRow(parent: HTMLElement, key: ToggleKey): Setting {
-    const row = ROWS[key];
-    return new Setting(parent)
-      .setName(row.name)
-      .setDesc(row.desc ?? STRINGS.empty)
-      .addToggle((t) =>
-        t.setValue(this.plugin.settings[key]).onChange(async (v) => {
-          this.plugin.settings[key] = v;
-          await this.plugin.saveSettings();
-        }),
-      );
+  /** US-012 AC-5: switches write immediately and follow a section reset in place. */
+  private toggleRow(row: Setting, key: ToggleKey): () => void {
+    let dispose = () => {};
+    row.addToggle((toggle) => {
+      const editor = {
+        key,
+        flush: () => {},
+        reload: () => {
+          toggle.setValue(this.plugin.settings[key]);
+        },
+      };
+      this.editors.add(editor);
+      editor.reload();
+      toggle.onChange(async (value) => {
+        if (!this.editors.has(editor)) return;
+        this.plugin.settings = {...this.plugin.settings, [key]: value};
+        await this.save();
+      });
+      dispose = () => {
+        this.editors.delete(editor);
+      };
+    });
+    return dispose;
   }
 
-  /** US-7.4 | AC-11: a feature row: its toggle, and a gear with the rows behind it. */
-  private featureRow(
-    parent: HTMLElement,
-    key: ToggleKey,
-    gear: readonly (keyof VaultCompilerSettings)[],
+  /** US-012 AC-8: Cancel first, then refresh just the confirmed section. */
+  private reset(
+    name: string,
+    keys: readonly (keyof VaultCompilerSettings)[],
   ): void {
-    this.toggleRow(parent, key).addExtraButton((b) =>
-      b
-        .setIcon('gear')
-        .setTooltip(STRINGS.tab.mapSettings)
-        .onClick(() => {
-          const modal = new Modal(this.app);
-          modal.setTitle(STRINGS.tab.mapSettings);
-          for (const k of gear) {
-            if (typeof this.plugin.settings[k] === 'boolean')
-              this.toggleRow(modal.contentEl, k as ToggleKey);
-            else this.textRow(modal.contentEl, k as TextKey);
-          }
-          modal.onClose = () => this.flushAll();
-          modal.open();
-        }),
-    );
+    new ConfirmModal(this.app, resetQuestion(name), (yes) => {
+      if (!yes) return;
+      this.plugin.settings = sectionReset(this.plugin.settings, name);
+      for (const editor of this.editors) {
+        if (keys.includes(editor.key)) editor.reload();
+      }
+      void this.save();
+    }).open();
   }
 
-  /** US-7.4 | AC-11: `Reset this section to defaults`, behind the question. */
-  private resetRow(parent: HTMLElement, name: string): void {
-    new Setting(parent).addButton((b) =>
-      b.setButtonText(STRINGS.tab.resetSection).onClick(() => {
-        new ConfirmModal(this.app, resetQuestion(name), (yes) => {
-          if (!yes) return;
-          this.plugin.settings = sectionReset(this.plugin.settings, name);
-          void this.plugin.saveSettings().then(() => this.display());
-        }).open();
-      }),
-    );
+  /** US-012 AC-9: surface storage errors and leave the queue usable. */
+  private async save(): Promise<void> {
+    try {
+      await this.plugin.saveSettings();
+    } catch (error) {
+      new Notice(
+        STRINGS.tab.saveFailed(
+          error instanceof Error ? error.message : String(error),
+        ),
+      );
+    }
   }
 }

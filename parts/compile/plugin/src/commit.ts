@@ -25,7 +25,7 @@ export interface CommitInput {
 export function attachCommit(
   input: CommitInput,
   save: (value: string) => void,
-): {flush(): void} {
+): {flush(): void; sync(): void} {
   let saved = input.value;
   const commit = () => {
     if (input.value === saved) return;
@@ -43,5 +43,11 @@ export function attachCommit(
       commit();
   });
   input.addEventListener('blur', () => commit());
-  return {flush: commit};
+  // US-012 AC-8: a confirmed reset already persisted this new baseline.
+  return {
+    flush: commit,
+    sync: () => {
+      saved = input.value;
+    },
+  };
 }

@@ -84,6 +84,7 @@ export const STRINGS = {
     outputFolderDesc: (path: string): string =>
       `Vault-relative folder for the compiled master file, or an absolute folder outside the vault (desktop app only). Resolved output path: ${path}`,
     outputFileDesc: 'Filename of the compiled master file.',
+    saveFailed: (reason: string): string => `Could not save Compile settings: ${reason}`,
     resolvedPath: 'Resolved output path',
     pathNotUsable: (reason: string): string => `not usable: ${reason}`,
     textMapper: 'Enable TextMapper rendering',
