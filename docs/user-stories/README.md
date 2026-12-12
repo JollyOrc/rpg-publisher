@@ -20,6 +20,7 @@ plugin does exactly what the three did), then US-005 → US-006 (Publish Game).
 | US-008 | Statblocks for other game systems | Done (1.1.0, 2026-12-12, #19–#24, M5) |
 | US-009 | Reproducible, attested releases | Done (1.1.0, 2026-12-12, #25–#28) |
 | US-010 | Book's views ready for pop-out windows (#15) | Done (2026-12-12, #29–#32; not released) |
+| US-011 | What the plugin does, said plainly; a contributing guide (#18) | Done (2026-12-12, #34; not released) |
 
 ## Terms (used in every story)
 

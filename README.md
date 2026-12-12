@@ -43,15 +43,35 @@ keys and presets stay as they are. Details:
   only where you tell it to: the release folder of Publish Game, and any export
   or card folder you choose outside the vault. Publish Game replaces only an
   earlier run of the same version, and asks first (unless you switched the
-  question off).
+  question off). This uses Node's file system access, which is why the plugin is
+  desktop only.
 - **Files inside your vault.** It writes the compiled book note, warnings
   notes, the publish report and the vault copies you ask for, in the folders
   you set. It changes your own notes only where a command says so.
 - **Network.** RPG Publisher sends nothing. The only download: when a map is
   compiled with a font that your own CSS (a theme or snippet) loads from the
-  web, that font file is fetched so it can be embedded in the map.
+  web, that font file is fetched so it can be embedded in the map. This is
+  the plugin's only network call. The Typst compiler has download code of
+  its own; it is never used, because the plugin hands it the files it
+  carries.
 - **No telemetry, no ads, no account, no payment.** *Copy debug info* in the
   settings copies versions and settings to your clipboard; nothing is sent.
+  The plugin only writes to the clipboard and never reads it.
+- **List of vault files.** It lists your vault's files to find the notes
+  and images a game note links to, and to offer notes and images in its
+  dialogs. The list stays on your computer.
+- **WebAssembly.** It carries two WebAssembly modules from the
+  [typst.ts](https://github.com/Myriad-Dreamin/typst.ts) project, licence
+  Apache-2.0, version 0.7.0: the Typst compiler
+  (`@myriaddreamin/typst-ts-web-compiler`) and the page renderer of the
+  preview (`@myriaddreamin/typst-ts-renderer`). Both are built into
+  `main.js` and run only on your computer.
+- **Code generated at run time.** The Scorecard's `new Function` comes
+  from the compiler's generated glue code (wasm-bindgen), not from RPG
+  Publisher's own code. Nothing is downloaded and run.
+- **Base64.** Base64 unpacks the compiler and the fonts built into
+  `main.js`, and embeds fonts and map drawings when maps are compiled. It
+  hides nothing.
 - **Size.** The plugin is large (about 18 MB) because it carries the Typst
   compiler and the fonts it needs to typeset offline.
 - **Obsidian Sync.** Its `main.js` is larger than the 5 MB file limit of the
@@ -63,6 +83,7 @@ keys and presets stay as they are. Details:
 
 - Help: the [manual](manual/manual.md).
 - Problems and ideas: [GitHub issues](https://github.com/JollyOrc/rpg-publisher/issues).
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
 - Licence: [MIT](LICENSE). Third-party components and their licences:
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - How it was built and tested: [docs/](docs/), starting with the
