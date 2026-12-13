@@ -8,6 +8,7 @@ export const STRINGS = {
   commands: {
     compile: 'Compile vault',
     compileDialog: 'Compile vault…',
+    cancelMapRendering: 'Cancel map rendering',
     ribbon: 'Compile vault…',
   },
   menus: {
@@ -120,6 +121,8 @@ export const STRINGS = {
     encounterCalloutDesc: 'Callout type of an encounter list (empty: off)',
   },
   errors: {
+    mapRenderCancelled: 'TextMapper rendering cancelled',
+    mapRenderTimedOut: 'TextMapper rendering timed out',
     newVaultFile: (path: string): string =>
       `Unexpected new vault file created during compilation: ${path}`,
     vaultFileModified: (path: string): string =>

@@ -1,4 +1,5 @@
 import type {OutputWriter} from './output-writer.ts';
+import {STRINGS} from './strings.ts';
 import {commentText, computeContentHash, escapeRegExp} from './utils.ts';
 
 /**
@@ -138,18 +139,51 @@ export async function renderMapSvg(
   plugin: TextMapperPluginLike | null,
   code: string,
   dom: MapDom,
+  signal?: AbortSignal,
 ): Promise<string> {
   if (plugin === null) {
     throw new Error('TextMapper plugin is not installed or enabled');
   }
   const container = dom.createContainer();
   const ctx = {docId: mapDocId(code), addChild: () => undefined};
-  await plugin.processMarkdown(code, container, ctx);
+  const drawing = plugin.processMarkdown(code, container, ctx);
+  await waitForDrawing(drawing, signal);
+  signal?.throwIfAborted();
   const svg = container.querySelector('svg');
   if (!svg) {
     throw new Error('TextMapper could not draw this map');
   }
   return dom.serialize(svg);
+}
+
+/** US-4.2 | AC-7: preserve the abort error for the Markdown placeholder. */
+function renderAbortError(signal: AbortSignal): Error {
+  const reason: unknown = signal.reason;
+  return reason instanceof Error
+    ? reason
+    : new Error(STRINGS.errors.mapRenderCancelled);
+}
+
+/** US-4.2 | AC-7: detach the compiler's waiter when the external plugin stalls. */
+async function waitForDrawing(
+  drawing: unknown,
+  signal: AbortSignal | undefined,
+): Promise<void> {
+  if (!signal) {
+    await drawing;
+    return;
+  }
+  let abort = () => {};
+  try {
+    await new Promise<void>((resolve, reject) => {
+      abort = () => reject(renderAbortError(signal));
+      signal.addEventListener('abort', abort, {once: true});
+      if (signal.aborted) abort();
+      Promise.resolve(drawing).then(() => resolve(), reject);
+    });
+  } finally {
+    signal.removeEventListener('abort', abort);
+  }
 }
 
 /**
@@ -485,39 +519,61 @@ export async function renderTextMapperBlock(
   writer: OutputWriter,
   mapFont: MapFont,
   tidyLabels: boolean,
-): Promise<{
-  skipped: string[];
-  unbreakable: boolean;
-  skippedDirectives: string[];
-}> {
-  let svg = await renderMapSvg(getTextMapperPlugin(app), code, {
-    createContainer: () => createDiv(),
-    serialize: (element) => new XMLSerializer().serializeToString(element),
-  });
-  let report = {skipped: [] as string[], unbreakable: false};
-  if (tidyLabels) {
-    const tidied = tidyMapLabels(
+  cancellation: AbortSignal,
+) {
+  const deadline = new AbortController();
+  const signal = AbortSignal.any([deadline.signal, cancellation]);
+  signal.throwIfAborted();
+  const timeoutMs = 30_000;
+  const expiresAt = performance.now() + timeoutMs;
+  const timeout = () =>
+    deadline.abort(new Error(STRINGS.errors.mapRenderTimedOut));
+  const timer = window.setTimeout(timeout, timeoutMs);
+  try {
+    let svg = await renderMapSvg(
+      getTextMapperPlugin(app),
+      code,
+      {
+        createContainer: () => createDiv(),
+        serialize: (element) => new XMLSerializer().serializeToString(element),
+      },
+      signal,
+    );
+    signal.throwIfAborted();
+    let report = {skipped: [] as string[], unbreakable: false};
+    if (tidyLabels) {
+      const tidied = tidyMapLabels(
+        svg,
+        mapDocId(code),
+        canvasMeasure(mapFont.family),
+        isHorizontalMap(code),
+      );
+      svg = tidied.svg;
+      report = {skipped: tidied.skipped, unbreakable: tidied.unbreakable};
+    }
+    // US-4.10 | AC-6: directives after tidying, with tidying on and off.
+    const directives = applyMapDirectives(
       svg,
       mapDocId(code),
-      canvasMeasure(mapFont.family),
-      isHorizontalMap(code),
+      parseMapDirectives(code),
     );
-    svg = tidied.svg;
-    report = {skipped: tidied.skipped, unbreakable: tidied.unbreakable};
+    svg = directives.svg;
+    const prepared = prepareMapSvg(svg, mapFont.family, mapFont.css);
+    const {width, height} = computePngDimensions(
+      ...(Object.values(parseSvgDimensions(prepared)) as [number, number]),
+    );
+    const bytes = writer.exists(destinationPath)
+      ? null
+      : await svgToPngBytes(prepared, width, height, signal);
+    // A synchronous renderer can hold up the event loop past the timer.
+    if (performance.now() >= expiresAt) timeout();
+    signal.throwIfAborted();
+    if (bytes !== null)
+      await writer.writeBinaryIfAbsent(destinationPath, bytes);
+    return {...report, skippedDirectives: directives.skipped};
+  } finally {
+    window.clearTimeout(timer);
   }
-  // US-4.10 | AC-6: directives after tidying, with tidying on and off.
-  const directives = applyMapDirectives(
-    svg,
-    mapDocId(code),
-    parseMapDirectives(code),
-  );
-  svg = directives.svg;
-  const prepared = prepareMapSvg(svg, mapFont.family, mapFont.css);
-  const {width, height} = computePngDimensions(
-    ...(Object.values(parseSvgDimensions(prepared)) as [number, number]),
-  );
-  await writePngFromSvg(writer, prepared, destinationPath, width, height);
-  return {...report, skippedDirectives: directives.skipped};
 }
 
 /**
@@ -921,22 +977,6 @@ function canvasMeasure(
 }
 
 /**
- * US-4.5 | AC-8.1-W: Converts the SVG to PNG and writes it through the output
- * writer, which checks the path; an existing PNG is kept.
- */
-async function writePngFromSvg(
-  writer: OutputWriter,
-  svg: string,
-  destinationPath: string,
-  width = 1024,
-  height = 1024,
-): Promise<void> {
-  if (writer.exists(destinationPath)) return;
-  const bytes = await svgToPngBytes(svg, width, height);
-  await writer.writeBinaryIfAbsent(destinationPath, bytes);
-}
-
-/**
  * US-4.5 | AC-8.1-W: The UTF-8 bytes of `text` as a binary string (one char
  * per byte), for `btoa`; the same as the deprecated
  * `unescape(encodeURIComponent(text))`.
@@ -947,33 +987,47 @@ export function utf8BinaryString(text: string): string {
   );
 }
 
+/** US-4.2 | AC-7: releases image callbacks on completion or interruption. */
 async function svgToPngBytes(
   svg: string,
   width: number,
   height: number,
+  signal: AbortSignal,
 ): Promise<ArrayBuffer> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      try {
-        const canvas = createEl('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error('Canvas context unavailable');
-        ctx.drawImage(img, 0, 0, width, height);
-        canvas.toBlob((blob) => {
-          if (!blob) {
-            reject(new Error('PNG conversion failed'));
-            return;
-          }
-          blob.arrayBuffer().then(resolve).catch(reject);
-        }, 'image/png');
-      } catch (error) {
-        reject(error instanceof Error ? error : new Error(String(error)));
-      }
-    };
-    img.onerror = () => reject(new Error('SVG load failed'));
-    img.src = `data:image/svg+xml;base64,${btoa(utf8BinaryString(svg))}`;
-  });
+  signal.throwIfAborted();
+  const img = new Image();
+  let abort = () => {};
+  try {
+    return await new Promise<ArrayBuffer>((resolve, reject) => {
+      abort = () => reject(renderAbortError(signal));
+      signal.addEventListener('abort', abort, {once: true});
+      img.onload = () => {
+        try {
+          const canvas = createEl('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Canvas context unavailable');
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob((blob) => {
+            if (signal.aborted) return;
+            if (!blob) {
+              reject(new Error('PNG conversion failed'));
+              return;
+            }
+            blob.arrayBuffer().then(resolve).catch(reject);
+          }, 'image/png');
+        } catch (error) {
+          reject(error instanceof Error ? error : new Error(String(error)));
+        }
+      };
+      img.onerror = () => reject(new Error('SVG load failed'));
+      img.src = `data:image/svg+xml;base64,${btoa(utf8BinaryString(svg))}`;
+    });
+  } finally {
+    signal.removeEventListener('abort', abort);
+    img.onload = null;
+    img.onerror = null;
+    if (signal.aborted) img.removeAttribute('src');
+  }
 }

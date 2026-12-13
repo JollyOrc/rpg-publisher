@@ -1220,6 +1220,15 @@ stroke-width="3"` draws the black hex outlines.
   `TextMapper plugin is not installed or enabled`, and one notice per compile
   says so. There is no fallback renderer (decided 2026-10-27; US-4.3 withdrawn).
 - **AC-6** The compiler never modifies, patches or copies the plugin.
+- **AC-7 Render deadline and cancellation ([#51](https://github.com/JollyOrc/rpg-publisher/issues/51)).**
+  Each map has 30 seconds to produce PNG bytes. The command **Cancel map rendering**
+  stops pending maps for active compiles. Unloading Compile also cancels pending
+  maps. Compile finishes the Markdown with a render-failure placeholder for
+  each interrupted map. For example, a TextMapper call still pending after
+  30 seconds produces a `TextMapper rendering timed out` placeholder and
+  no PNG for that map. The compiler releases its deadline and cancellation
+  handlers. The external TextMapper API offers no abort hook, so any late
+  result is discarded.
 
 ### US-4.3 Bundle a fallback copy of the TextMapper parser — withdrawn
 

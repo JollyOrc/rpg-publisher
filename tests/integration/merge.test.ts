@@ -395,9 +395,10 @@ describe('US-001 AC-4, AC-8, AC-10', () => {
         (id) => `game-card-creator:${id}`,
       ),
     ];
-    expect(registered).toHaveLength(9);
-    const known = COMMANDS.map((c) => c.was);
-    for (const was of registered) expect(known, was).toContain(was);
+    const known = COMMANDS.map((c) => c.registeredBy ?? c.was).filter(
+      (id) => id !== null,
+    );
+    expect(registered.sort()).toEqual(known.sort());
   });
   it('creature cards get the statblock from the Book part; answer equals fixture o2t-statblock-answer.json', async () => {
     const kept = readFileSync(

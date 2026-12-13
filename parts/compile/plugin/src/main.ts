@@ -82,6 +82,7 @@ export default class VaultCompilerPlugin extends Plugin {
   settings!: VaultCompilerSettings;
   /** US-7.4 | AC-12: the settings tab, flushed on unload. */
   private settingTab: VaultCompilerSettingTab | null = null;
+  private readonly mapRenders = new Set<AbortController>();
 
   async onload() {
     await this.loadSettings();
@@ -102,6 +103,15 @@ export default class VaultCompilerPlugin extends Plugin {
           this.settingsRun(),
           'settings',
         ).open(),
+    });
+    this.addCommand({
+      id: 'cancel-map-rendering',
+      name: STRINGS.commands.cancelMapRendering,
+      checkCallback: (checking) => {
+        if (this.mapRenders.size === 0) return false;
+        if (!checking) this.cancelMapRendering();
+        return true;
+      },
     });
     this.addRibbonIcon('combine', STRINGS.commands.ribbon, () =>
       new CompileDialog(this.app, this, this.settingsRun(), 'settings').open(),
@@ -146,7 +156,16 @@ export default class VaultCompilerPlugin extends Plugin {
 
   /** US-7.4 | AC-12: a value typed just before switching off is still saved. */
   onunload() {
+    this.cancelMapRendering();
     this.settingTab?.flushAll();
+  }
+
+  /** US-4.2 | AC-7: cancel pending maps for every active compile. */
+  private cancelMapRendering(): void {
+    for (const render of this.mapRenders) {
+      render.abort(new Error(STRINGS.errors.mapRenderCancelled));
+    }
+    this.mapRenders.clear();
   }
 
   /**
@@ -326,6 +345,7 @@ export default class VaultCompilerPlugin extends Plugin {
 
     // US-7.4 AC-3: the tool replaces its own output; no question, no start notice.
     const outputFile = location.outputPath;
+    const mapRender = new AbortController();
 
     try {
       const sourceSnapshot = new Map(
@@ -427,6 +447,7 @@ export default class VaultCompilerPlugin extends Plugin {
         }
         const skippedSteps = new Set<string>();
         const skippedDirectives = new Set<string>();
+        if (refs.size > 0) this.mapRenders.add(mapRender);
         for (const ref of refs) {
           const hash = parseMapAssetRef(ref)?.hash;
           const code = hash ? blockMap.get(hash) : undefined;
@@ -447,6 +468,7 @@ export default class VaultCompilerPlugin extends Plugin {
               writer,
               mapFont,
               this.settings.tidyMapLabels,
+              mapRender.signal,
             );
             tidy.skipped.forEach((step) => skippedSteps.add(step));
             tidy.skippedDirectives.forEach((directive) =>
@@ -466,6 +488,7 @@ export default class VaultCompilerPlugin extends Plugin {
             );
           }
         }
+        this.mapRenders.delete(mapRender);
         if (skippedSteps.size > 0) {
           // US-4.9 | AC-6: once per compile.
           new Notice(
@@ -514,6 +537,8 @@ export default class VaultCompilerPlugin extends Plugin {
     } catch (error) {
       new Notice(failedNotice((error as Error).message), 5000);
       return {ok: false, reason: (error as Error).message};
+    } finally {
+      this.mapRenders.delete(mapRender);
     }
   }
 

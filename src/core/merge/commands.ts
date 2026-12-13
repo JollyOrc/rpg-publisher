@@ -5,6 +5,8 @@
 export interface CommandEntry {
   /** The old full id, or null for a new command. */
   was: string | null;
+  /** Where a new command is registered when it comes from an embedded part. */
+  registeredBy?: string;
   /** The new id; Obsidian shows it as `rpg-publisher:<id>`. */
   id: string;
   /** The new name; Obsidian shows it as `RPG Publisher: <name>`. */
@@ -22,6 +24,12 @@ export const COMMANDS: readonly CommandEntry[] = [
     was: 'obsidian-vault-compiler:compile-vault-dialog',
     id: 'compile-vault-dialog',
     name: 'Compile vault…',
+  },
+  {
+    was: null,
+    registeredBy: 'obsidian-vault-compiler:cancel-map-rendering',
+    id: 'cancel-map-rendering',
+    name: 'Cancel map rendering',
   },
   {
     was: 'obsidian2typst:export-current-note',
@@ -61,13 +69,14 @@ export const COMMANDS: readonly CommandEntry[] = [
   {was: null, id: 'publish-game', name: 'Publish game…'},
 ];
 
-/** US-001 | AC-2: the entry for an old plugin's command, or null if it has none. */
+/** US-001 | AC-2: the entry for an embedded part's command, or null if it has none. */
 export function commandFor(
   oldPluginId: string,
   oldCommandId: string,
 ): CommandEntry | null {
+  const partCommand = `${oldPluginId}:${oldCommandId}`;
   return (
-    COMMANDS.find((c) => c.was === `${oldPluginId}:${oldCommandId}`) ?? null
+    COMMANDS.find((c) => (c.registeredBy ?? c.was) === partCommand) ?? null
   );
 }
 

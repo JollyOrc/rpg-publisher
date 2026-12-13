@@ -2,7 +2,7 @@
 // (AC-7, D3), the pause while old plugins are enabled (AC-9, D5).
 import {readFileSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
-import {COMMANDS, RIBBON} from '../../src/core/merge/commands';
+import {COMMANDS, RIBBON, commandFor} from '../../src/core/merge/commands';
 import {gotoLink, parseGoto} from '../../src/core/merge/goto-link';
 import {pauseNotice} from '../../src/core/merge/pause';
 
@@ -19,6 +19,7 @@ describe('US-001 AC-2: every old command has its new one', () => {
         'compile-vault-dialog',
         'Compile vault…',
       ],
+      [null, 'cancel-map-rendering', 'Cancel map rendering'],
       [
         'obsidian2typst:export-current-note',
         'book-export-current-note',
@@ -52,6 +53,16 @@ describe('US-001 AC-2: every old command has its new one', () => {
       ],
       [null, 'publish-game', 'Publish game…'],
     ]);
+  });
+
+  it('routes the new cancel command from Compile into the shell', () => {
+    expect(
+      commandFor('obsidian-vault-compiler', 'cancel-map-rendering'),
+    ).toMatchObject({
+      was: null,
+      id: 'cancel-map-rendering',
+      name: 'Cancel map rendering',
+    });
   });
 
   it('ids are unique', () => {

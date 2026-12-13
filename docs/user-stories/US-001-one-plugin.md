@@ -28,6 +28,7 @@ its reason. The old plugins' tests come along unchanged where they test
   |---|---|---|
   | `obsidian-vault-compiler:compile-vault` | `compile-vault` | Compile vault |
   | `obsidian-vault-compiler:compile-vault-dialog` | `compile-vault-dialog` | Compile vault… |
+  | new | `cancel-map-rendering` | Cancel map rendering |
   | `obsidian2typst:export-current-note` | `book-export-current-note` | Export current note as book |
   | `obsidian2typst:export-dialog` | `book-export-dialog` | Export book… |
   | `obsidian2typst:open-style-panel` | `book-open-style-panel` | Open book style panel |

@@ -443,7 +443,7 @@ describe('US-4.9 AC-7: one setting, on by default, read at compile time', () => 
     );
     assert.match(
       main,
-      /renderTextMapperBlock\(\s*this\.app,\s*code,\s*destinationPath,\s*writer,\s*mapFont,\s*this\.settings\.tidyMapLabels,?\s*\)/,
+      /renderTextMapperBlock\(\s*this\.app,\s*code,\s*destinationPath,\s*writer,\s*mapFont,\s*this\.settings\.tidyMapLabels,\s*mapRender\.signal,?\s*\)/,
     );
   });
 
