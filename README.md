@@ -7,6 +7,11 @@ them in one run and collects them into one versioned release folder and zip.
 
 Requires Obsidian **1.13.0 or later** on desktop.
 
+The project is the result of an exercise in vibe coding. None of the code here
+is handcrafted, but instead completely written by Claude and ChatGPT. You can
+check the tickets and user stories though, to learn what the code is supposed
+to do, and how the tests verify this.
+
 ## What it does
 
 - **Compile** many notes into one book note, following the links of a
