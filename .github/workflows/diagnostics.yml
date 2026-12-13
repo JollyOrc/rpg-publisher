@@ -1,0 +1,84 @@
+# #52: report coverage and measure Compile without adding release thresholds.
+name: Diagnostics
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: Coverage (${{ matrix.component }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: shell
+            directory: .
+            source: src
+            suites: tests/unit tests/integration
+          - component: book
+            directory: parts/book
+            source: src
+            suites: tests/unit tests/plugin tests/tooling tests/integration
+          - component: compile
+            directory: parts/compile/plugin
+            source: plugin/src
+            suites: tests/unit tests/fuzz tests/tooling tests/integration tests/sanity
+          - component: cards
+            directory: parts/cards
+            source: src
+            suites: tests/unit tests/plugin tests/tooling tests/integration
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - name: Run existing suites with coverage
+        working-directory: ${{ matrix.directory }}
+        shell: bash
+        env:
+          TEST_SUITES: ${{ matrix.suites }}
+          COVERAGE_SOURCE: ${{ matrix.source }}
+        run: |
+          read -r -a suites <<< "$TEST_SUITES"
+          npx --no-install vitest run "${suites[@]}" --coverage \
+            --coverage.include="$COVERAGE_SOURCE/**/*.ts" \
+            --coverage.reporter=text --coverage.reporter=html \
+            --coverage.reporter=json-summary \
+            --coverage.reportsDirectory="$RUNNER_TEMP/coverage"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-${{ matrix.component }}
+          path: ${{ runner.temp }}/coverage
+          if-no-files-found: error
+
+  compile-baseline:
+    name: Compile performance baseline
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - name: Measure fixed workload
+        shell: bash
+        run: |
+          set -o pipefail
+          node build/compile-baseline.mjs | tee "$RUNNER_TEMP/compile-baseline.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compile-baseline
+          path: ${{ runner.temp }}/compile-baseline.json
+          if-no-files-found: error
