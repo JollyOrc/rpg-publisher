@@ -25,11 +25,11 @@ describe('US-002 AC-7: typstString', () => {
 });
 
 describe('US-002 AC-7: the emitter writes user text only through typstString', () => {
-  const source = readFileSync(
-    // The builder moved from skill/sheet.ts to card/sheet.ts (US-003 #6).
-    join(process.cwd(), 'src', 'core', 'card', 'sheet.ts'),
-    'utf8',
-  );
+  const source = ['sheet.ts', 'blocks.ts', 'creature-typst.ts']
+    .map((file) =>
+      readFileSync(join(process.cwd(), 'src', 'core', 'card', file), 'utf8'),
+    )
+    .join('\n');
   const code = source
     .split('\n')
     .filter((l) => !l.trim().startsWith('//') && !l.trim().startsWith('*'));
