@@ -292,6 +292,7 @@ export async function readLayoutFacts(
               const r = st as {
                 line?: number;
                 spread?: boolean;
+                previous?: boolean;
                 page?: number;
                 y?: unknown;
               };
@@ -306,6 +307,7 @@ export async function readLayoutFacts(
                 spans.push({
                   line: r.line,
                   spread: r.spread === true,
+                  ...(r.previous === true ? {previous: true} : {}),
                   start: r.page,
                   end: end.page,
                   // US-053 AC-7: the end below the page's bottom margin.

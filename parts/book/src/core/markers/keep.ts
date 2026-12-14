@@ -41,6 +41,10 @@ export interface KeepRegion {
   heading?: HeadingNode;
   /** The region's top-level blocks, in order (references into `root`). */
   blocks: BlockNode[];
+  /** RPG Publisher #44: try normal image fitting, then keep on one page. */
+  withPrevious?: boolean;
+  /** RPG Publisher #44: fall back to the style's ordinary box keep. */
+  keepCallout?: boolean;
 }
 
 /** US-052 AC-1: what the scan returns. */
@@ -141,18 +145,41 @@ const stripInline = (
  * kept style; the caller reads callouts) is one keep region at its first
  * line, unless it lies in a region already (AC-6: no second region, no
  * warning) or `skip` holds it (an entry body). Returns the regions of
- * `existing` and the new ones, in note order.
+ * `existing` and the new ones, in note order. #44 pairs eligible neighbours
+ * before considering the callout on its own.
  */
 export function calloutRegions(
   root: readonly BlockNode[],
   kept: (block: BlockNode) => boolean,
   existing: readonly KeepRegion[],
   skip: ReadonlySet<BlockNode> = new Set(),
+  previousOf?: (block: BlockNode, previous: BlockNode) => boolean,
 ): KeepRegion[] {
   const inRegion = new Set(existing.flatMap((r) => r.blocks));
-  const added: KeepRegion[] = root
-    .filter((b) => !inRegion.has(b) && !skip.has(b) && kept(b))
-    .map((b) => ({openLine: b.line, blocks: [b]}));
+  const added: KeepRegion[] = [];
+  for (const [index, block] of root.entries()) {
+    if (inRegion.has(block) || skip.has(block)) continue;
+    const previous = root[index - 1];
+    if (
+      previous !== undefined &&
+      !inRegion.has(previous) &&
+      !skip.has(previous) &&
+      previousOf?.(block, previous) === true
+    ) {
+      const keepCallout = kept(block);
+      added.push({
+        openLine: keepCallout ? previous.line : block.line,
+        blocks: [previous, block],
+        withPrevious: true,
+        keepCallout,
+      });
+      inRegion.add(previous);
+      inRegion.add(block);
+    } else if (kept(block)) {
+      added.push({openLine: block.line, blocks: [block]});
+      inRegion.add(block);
+    }
+  }
   if (added.length === 0) return [...existing];
   return [...existing, ...added].sort((a, b) => a.openLine - b.openLine);
 }

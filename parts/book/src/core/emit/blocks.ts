@@ -709,6 +709,53 @@ function chapterEndsAt(
   return false;
 }
 
+/** US-053 AC-7 and #44: emit the keep probes, wrapper and optional break. */
+function keepText(
+  inner: string,
+  line: number,
+  facingPages: boolean,
+  withPrevious: boolean,
+): string {
+  const spread = facingPages && !withPrevious ? 'true' : 'false';
+  const previous = withPrevious ? ', previous: true' : '';
+  // The fit-helper pattern (image.ts): `#context [#metadata(…) <label>]`
+  // — the outer `[...]` is content, the inner `#metadata(…)` a call, and
+  // the label attaches in markup mode. A bare `[...]` would print the call
+  // as text; a `{ … }` code block rejects the label (M45, 2nd failure).
+  // US-053 AC-7b (#235): the records carry `y` (pt from the page top)
+  // for the fit test of an unneeded break.
+  const rec = (label: string) =>
+    `#context [#metadata((line: ${line}, spread: ${spread}${previous}, page: here().page(), y: here().position().y / 1pt)) <${label}>]`;
+  // US-052 AC-4 (#228): on facing pages the region may flow from the
+  // left onto the right page of one spread, so the wrapper is breakable
+  // and a forced break before it comes from `o2t-keep-break-before`;
+  // without facing pages the wrapper is unbreakable unless dropped.
+  // US-053 AC-7: the start and end records are the wrapper's first and
+  // last lines, so they read the pages the region is really on. Outside
+  // the wrapper (0.26.0) the start record stayed behind when the block
+  // moved and the end record was pushed onto the next page after a full
+  // one, and their own lines took space — a false KEEP_TOO_LONG (measured
+  // at G4 #232, 2026-12-08: region on p. 3, records p. 2 and p. 4).
+  // The end record also says whether it lies below the page's bottom
+  // margin (`o2t-keep-over`): a region taller than a page runs over the
+  // page foot on one page, so its pages alone would not show it.
+  const end = `#context [#metadata((line: ${line}, spread: ${spread}, page: here().page(), y: here().position().y / 1pt, over: o2t-keep-over())) <o2t-keep-end>]`;
+  const body = `${rec('o2t-keep-start')}\n${inner}\n${end}`;
+  const wrap =
+    facingPages || withPrevious
+      ? `#block(width: 100%)[\n${body}\n]`
+      : `#block(breakable: o2t-keep-dropped.contains(${line}), width: 100%)[\n${body}\n]`;
+  // US-053 AC-7b (#235): the pre record right before the break line —
+  // where the text before the region ends (measured 2026-12-08: it takes
+  // no space; without a break it reads the region's own start).
+  const brk = withPrevious
+    ? keepBreakBeforeLine(line, false)
+    : facingPages
+      ? `#context [#metadata((line: ${line}, ..o2t-keep-pos())) <${KEEP_PRE_LABEL}>]\n${keepBreakBeforeLine(line)}`
+      : '';
+  return [brk, wrap].filter((part) => part !== '').join('\n');
+}
+
 /** The pieces of one level of blocks (`renderBlocks` joins them). */
 function renderPieces(
   blocks: readonly BlockNode[],
@@ -764,43 +811,52 @@ function renderPieces(
   const pieces: Piece[] = blocks.map((block, position): Piece => {
     const keep = keepAt.get(position);
     if (keep !== undefined) {
-      const inner = renderBlocks(keep.blocks, ctx, true, outer);
       const line = keep.openLine;
-      const spread = outer.facingPages ? 'true' : 'false';
-      // The fit-helper pattern (image.ts): `#context [#metadata(…) <label>]`
-      // — the outer `[...]` is content, the inner `#metadata(…)` a call, and
-      // the label attaches in markup mode. A bare `[...]` would print the call
-      // as text; a `{ … }` code block rejects the label (M45, 2nd failure).
-      // US-053 AC-7b (#235): the records carry `y` (pt from the page top)
-      // for the fit test of an unneeded break.
-      const rec = (label: string) =>
-        `#context [#metadata((line: ${line}, spread: ${spread}, page: here().page(), y: here().position().y / 1pt)) <${label}>]`;
-      // US-052 AC-4 (#228): on facing pages the region may flow from the
-      // left onto the right page of one spread, so the wrapper is breakable
-      // and a forced break before it comes from `o2t-keep-break-before`;
-      // without facing pages the wrapper is unbreakable unless dropped.
-      // US-053 AC-7: the start and end records are the wrapper's first and
-      // last lines, so they read the pages the region is really on. Outside
-      // the wrapper (0.26.0) the start record stayed behind when the block
-      // moved and the end record was pushed onto the next page after a full
-      // one, and their own lines took space — a false KEEP_TOO_LONG (measured
-      // at G4 #232, 2026-12-08: region on p. 3, records p. 2 and p. 4).
-      // The end record also says whether it lies below the page's bottom
-      // margin (`o2t-keep-over`): a region taller than a page runs over the
-      // page foot on one page, so its pages alone would not show it.
-      const end = `#context [#metadata((line: ${line}, spread: ${spread}, page: here().page(), y: here().position().y / 1pt, over: o2t-keep-over())) <o2t-keep-end>]`;
-      const body = `${rec('o2t-keep-start')}\n${inner}\n${end}`;
-      const wrap = outer.facingPages
-        ? `#block(width: 100%)[\n${body}\n]`
-        : `#block(breakable: o2t-keep-dropped.contains(${line}), width: 100%)[\n${body}\n]`;
-      // US-053 AC-7b (#235): the pre record right before the break line —
-      // where the text before the region ends (measured 2026-12-08: it takes
-      // no space; without a break it reads the region's own start).
-      const brk = outer.facingPages
-        ? `#context [#metadata((line: ${line}, ..o2t-keep-pos())) <${KEEP_PRE_LABEL}>]\n${keepBreakBeforeLine(line)}`
-        : '';
+      const [previous, callout] = keep.blocks;
+      // When both options are enabled, defer the ordinary box keep until
+      // the pair has been dropped. The box body is emitted exactly once.
+      if (keep.keepCallout && previous !== undefined && callout !== undefined) {
+        const paragraph = renderBlocks([previous], ctx, true, outer);
+        const box = renderBlocks([callout], ctx, true, outer);
+        const fallback = keepText(
+          '#box-body',
+          callout.line,
+          outer.facingPages,
+          false,
+        );
+        const together = keepText(
+          '#intro\n\n#box-body',
+          line,
+          outer.facingPages,
+          true,
+        );
+        return {
+          text: `#{
+let intro = [
+${paragraph}
+]
+let box-body = [
+${box}
+]
+if o2t-keep-dropped.contains(${line}) [
+#intro
+
+${fallback}
+] else [
+${together}
+]
+}`,
+          kind: 'other',
+        };
+      }
+      const inner = renderBlocks(keep.blocks, ctx, true, outer);
       return {
-        text: [brk, wrap].filter((part) => part !== '').join('\n'),
+        text: keepText(
+          inner,
+          line,
+          outer.facingPages,
+          keep.withPrevious === true,
+        ),
         kind: 'other',
       };
     }

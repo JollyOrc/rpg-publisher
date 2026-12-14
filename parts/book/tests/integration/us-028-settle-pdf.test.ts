@@ -446,3 +446,162 @@ describe('#43: explicitly sized images with image fitting off', () => {
     expect(run.report).not.toContain('IMAGE_LOW_DPI');
   });
 });
+
+describe('RPG Publisher #44: keep the preceding paragraph with a callout', () => {
+  const anchor = 'LanternAnchor stands beside the harbour.';
+  const title = 'LanternBox';
+  const fillerParagraph =
+    'Filler words about the lantern by the harbour. '.repeat(5);
+  const callout = (style = 'example', body = '> ![](assets/map.png)') =>
+    `> [!${style}] ${title}\n${body}`;
+  const source = (count: number, previous = anchor, box = callout()) =>
+    [
+      '# Book',
+      ...Array<string>(count).fill(fillerParagraph),
+      previous,
+      box,
+      'Next paragraph.',
+    ].join('\n\n');
+  const preset = (minScale = 70, keepWithPrevious?: boolean) => ({
+    ...fit(minScale, {
+      callouts: {
+        example: keepWithPrevious === undefined ? {} : {keepWithPrevious},
+      },
+    }),
+    facingPages: false,
+  });
+  const locate = (pages: Exported['pages']) => ({
+    paragraph: pages.findIndex((page) => page.text.includes(anchor)),
+    title: pages.findIndex((page) => page.text.includes(title)),
+    images: pages.flatMap((page, index) =>
+      page.images.map(({height}) => ({page: index, height})),
+    ),
+  });
+
+  it('keeps the original page when shrinking the image is enough', async () => {
+    const run = await exportBook(source(4), preset(70, true));
+    expect(locate(run.pages)).toEqual({
+      paragraph: 0,
+      title: 0,
+      images: [{page: 0, height: expect.closeTo(185.8, 1)}],
+    });
+  });
+
+  it.each([70, 100])(
+    'moves the paragraph, title and full-size image together at minScale %i',
+    async (minScale) => {
+      const run = await exportBook(source(5), preset(minScale, true));
+      const {compiler} = freshCompiler();
+      try {
+        const rebuilt = await compiler.compile({
+          file: 'Rules.typ',
+          source: run.typ,
+          files: run.files,
+          fonts: [...BOOK_FONTS],
+        });
+        expect(rebuilt.ok).toBe(true);
+        if (rebuilt.ok) {
+          expect(locate(readPdfPages(rebuilt.pdf))).toEqual(locate(run.pages));
+        }
+      } finally {
+        compiler.dispose();
+      }
+
+      expect(locate(run.pages)).toEqual({
+        paragraph: 1,
+        title: 1,
+        images: [{page: 1, height: expect.closeTo(200, 1)}],
+      });
+      const text = run.pages[1]?.text ?? '';
+      expect(text.indexOf(anchor)).toBeLessThan(text.indexOf(title));
+      expect(run.report).not.toContain('KEEP_TOO_LONG');
+    },
+  );
+
+  it.each([undefined, false])(
+    'keeps the baseline layout with keepWithPrevious set to %s',
+    async (enabled) => {
+      const run = await exportBook(source(5), preset(70, enabled));
+      expect(locate(run.pages)).toEqual({
+        paragraph: 0,
+        title: 0,
+        images: [{page: 1, height: expect.closeTo(200, 1)}],
+      });
+    },
+  );
+
+  it('keeps the callout and preceding paragraph together with facing pages', async () => {
+    const options = {...preset(70, true), facingPages: true};
+    const run = await exportBook(source(16), options, {facingPages: true});
+    const {paragraph, title: titlePage, images} = locate(run.pages);
+    expect(paragraph).toBeGreaterThanOrEqual(0);
+    expect(paragraph).toBe(titlePage);
+    expect(images).toEqual([{page: titlePage, height: expect.closeTo(200, 1)}]);
+  });
+
+  it('tries fitting with both keep options and retains the box keep for a pair that is too tall', async () => {
+    const options = {
+      ...fit(70, {callouts: {example: {keep: true, keepWithPrevious: true}}}),
+      facingPages: false,
+    };
+    const fits = await exportBook(source(4), options);
+    expect(locate(fits.pages)).toEqual({
+      paragraph: 0,
+      title: 0,
+      images: [{page: 0, height: expect.closeTo(185.8, 1)}],
+    });
+
+    const longParagraph = `${anchor} ${fillerParagraph.repeat(9)}`;
+    const oversized = await exportBook(source(0, longParagraph), options);
+    const placement = locate(oversized.pages);
+    expect(placement.paragraph).toBe(0);
+    expect(placement.title).toBeGreaterThan(placement.paragraph);
+    expect(placement.images).toEqual([
+      {page: placement.title, height: expect.closeTo(200, 1)},
+    ]);
+    expect(oversized.report).toMatch(/\| KEEP_TOO_LONG \| [^\n]+ \| 3 \|/);
+  });
+
+  it('does not apply the option to another callout style', async () => {
+    const note = source(5, anchor, callout('note'));
+    const control = await exportBook(note, preset());
+    const optedIn = await exportBook(note, preset(70, true));
+    expect(locate(optedIn.pages)).toEqual(locate(control.pages));
+    expect(locate(control.pages).images).toHaveLength(1);
+  });
+
+  it.each([
+    ['heading', '### Intervening heading'],
+    ['list', '- Intervening item'],
+    ['quote', '> Intervening quote'],
+    ['explicit break', '```o2t-break\npage\n```'],
+  ])(
+    'does not pull a paragraph across an intervening %s',
+    async (_label, block) => {
+      const note = source(5, `${anchor}\n\n${block}`);
+      const control = await exportBook(note, preset());
+      const optedIn = await exportBook(note, preset(70, true));
+      expect(locate(optedIn.pages)).toEqual(locate(control.pages));
+      expect(locate(control.pages).images).toHaveLength(1);
+    },
+  );
+
+  it('preserves every part of an oversized callout and reports its source line', async () => {
+    const body = Array.from(
+      {length: 5},
+      (_, index) => `> ![](assets/map.png)\n>\n> LanternPart${index}.\n>`,
+    ).join('\n');
+    const run = await exportBook(
+      source(0, anchor, callout('example', body)),
+      preset(100, true),
+    );
+    const text = run.pages.map((page) => page.text).join(' ');
+    expect(text).toContain(anchor);
+    expect(text).toContain(title);
+    for (let index = 0; index < 5; index++) {
+      expect(text).toContain(`LanternPart${index}.`);
+    }
+    expect(locate(run.pages).images).toHaveLength(5);
+    expect(run.report).toMatch(/\| KEEP_TOO_LONG \| [^\n]+ \| [35] \|/);
+  });
+});

@@ -26,6 +26,7 @@ plugin does exactly what the three did), then US-005 → US-006 (Publish Game).
 | US-014 | Report Typst variable-font warnings (#45) | In progress |
 | US-015 | Resolve wiki block links in compiled Markdown (#42) | In progress |
 | US-016 | Keep sized images within their containers (#43) | In progress |
+| US-017 | Keep a preceding paragraph with its callout (#44) | In progress |
 
 ## Terms (used in every story)
 

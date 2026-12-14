@@ -280,3 +280,13 @@ Left for the code tickets (named, not pinned here):
   points `process.cwd()` at `parts/cards` for Cards' font loading (restored
   after); it copies `words14` because `creature-fixtures` reads a file at
   import time.
+
+
+## US-017 (#44): Keep a preceding paragraph with its callout
+
+- AC-1–AC-3: `parts/book/tests/integration/us-028-settle-pdf.test.ts`
+  checks PDF placement with fitting on and off, facing pages, unchanged
+  presets and styles, intervening blocks, and the warning for oversized content.
+- AC-4: the same Book suite recompiles the exported Typst and compares its
+  layout. `tests/integration/publish.test.ts` checks the resulting PDF against
+  a control preset through Publish Game.

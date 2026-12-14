@@ -363,6 +363,8 @@ export interface KeepPre {
 export interface KeepSpan {
   line: number;
   spread: boolean;
+  /** RPG Publisher #44: move the two blocks after the initial fit pass. */
+  previous?: boolean;
   start: number;
   end: number;
   /** US-053 AC-7: the end lies below the page's bottom margin (too tall). */
@@ -509,7 +511,8 @@ export interface KeepPassResult {
  * lies between the last unchanged break (or the document start) and it: a
  * forced break starts its region on a left page, so the layout after an
  * unchanged break does not depend on what comes before it. `given` is not
- * changed.
+ * changed. #44 pairs use a single page in either mode, try one forced break
+ * after the normal fit pass, and drop the rule if they still cross.
  */
 export function keepPass(
   spans: readonly unknown[],
@@ -536,8 +539,8 @@ export function keepPass(
   let clean = true;
   for (const span of valid) {
     const line = span.line;
-    const crosses = crossesOf(span, facingPages);
-    if (!facingPages) {
+    const crosses = crossesOf(span, facingPages && span.previous !== true);
+    if (!facingPages && span.previous !== true) {
       if (crosses) {
         tooLong.push(line);
         dropped.add(line);

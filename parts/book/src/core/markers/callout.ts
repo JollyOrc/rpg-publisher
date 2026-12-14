@@ -156,6 +156,8 @@ export interface CalloutPresetStyle {
   icon?: string | null;
   /** US-053 AC-12: keep every top-level callout of the style together. */
   keep?: boolean | null;
+  /** RPG Publisher #44: keep an image-led callout with its preceding paragraph. */
+  keepWithPrevious?: boolean | null;
 }
 
 /** The preset field `callouts`: styles by name (US-016 AC-7). */
@@ -237,21 +239,22 @@ function styleName(
 }
 
 /**
- * US-053 AC-12: whether callouts of type `type` (lower case) are kept
- * together: the style's `keep`, else `callouts.default`'s, else false (the
+ * US-053 AC-12 and #44: whether the pagination option `key` is enabled
+ * for `type` (lower case): the style's value, else the default's, else false (the
  * built-in styles say nothing). The name is found as for the look, so an
- * alias uses its target's `keep`. Kept apart from {@link CalloutStyle}, so
+ * alias uses its target's value. Kept apart from {@link CalloutStyle}, so
  * the Typst style dictionary never gains the field (AC-14).
  */
 export function resolveCalloutKeep(
   type: string,
   settings: CalloutsSettings = {},
+  key: 'keep' | 'keepWithPrevious' = 'keep',
 ): boolean {
   const {name} = styleName(type, settings);
   return (
     first(
-      own(settings, name) ? settings[name]?.keep : undefined,
-      own(settings, 'default') ? settings['default']?.keep : undefined,
+      own(settings, name) ? settings[name]?.[key] : undefined,
+      own(settings, 'default') ? settings['default']?.[key] : undefined,
     ) ?? false
   );
 }

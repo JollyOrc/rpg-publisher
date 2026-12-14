@@ -125,6 +125,19 @@ there). A box inside a keep-together region is part of that region. A box
 longer than one page (or spread) is split as before and gives
 `KEEP_TOO_LONG`.
 
+### Keeping an image-led box with its paragraph
+
+Set `keepWithPrevious: true` under a style such as `callouts.example`.
+When a top-level callout starts with an image, Book first tries the normal
+image fit. If the box still splits, Book moves it and the paragraph directly
+above it to the next page, including in facing-page books. A heading, break
+or other block between them stops the rule.
+
+If the pair is taller than a page, Book keeps the content and reports
+`KEEP_TOO_LONG` with its source line. The box's own `keep` rule still applies
+if enabled. The option defaults to false. Publish Game uses the setting from
+each Book preset in the game note.
+
 ## Seeing the result
 
 The [style panel](preview-panel.md) redraws when you save a change to the

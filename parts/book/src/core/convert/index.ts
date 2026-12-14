@@ -67,6 +67,7 @@ import {
 } from '../markers';
 import {detailsModel, type DetailsModel} from '../details/model';
 import {indexHeadings, parse, type BlockNode} from '../parse';
+import {isImageNode} from '../emit/inline';
 import {
   boxColumnLabel,
   statblockModel,
@@ -654,6 +655,9 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
   );
   // US-053 AC-13: every top-level callout of a kept style is a keep region
   // (not in an entry body, not inside a region already).
+  const originalIndex = new Map(
+    parsed.root.map((block, index) => [block.line, index]),
+  );
   const keeps = calloutRegions(
     root,
     (block) => {
@@ -666,6 +670,39 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     },
     keepScan.regions,
     placed.bodies,
+    (block, previous) => {
+      if (
+        block.kind !== 'blockquote' ||
+        previous.kind !== 'paragraph' ||
+        glossary.consumed.has(previous) ||
+        !previous.children.some(
+          (node) =>
+            node.kind !== 'comment' &&
+            node.kind !== 'softbreak' &&
+            node.kind !== 'break' &&
+            !isImageNode(node),
+        )
+      )
+        return false;
+      // Check the original neighbours too: the scans remove break fences
+      // and other markers before the emitter sees the body.
+      const at = originalIndex.get(block.line);
+      if (at === undefined || originalIndex.get(previous.line) !== at - 1)
+        return false;
+      const callout = findCallout(block);
+      if (
+        callout === null ||
+        !resolveCalloutKeep(
+          callout.header.type,
+          input.settings.callouts,
+          'keepWithPrevious',
+        )
+      )
+        return false;
+      const first = callout.body[0];
+      const lead = first?.kind === 'paragraph' ? first.children[0] : undefined;
+      return lead !== undefined && isImageNode(lead);
+    },
   );
   // US-038 AC-3: a details block under a heading that also has an entry
   // block, or under a glossary term, is dropped.

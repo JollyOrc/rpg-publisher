@@ -511,15 +511,15 @@ function readCalloutStyle(
     problems,
   );
   if (icon !== undefined) out.icon = icon;
-  // US-053 AC-12: `keep` keeps every top-level callout of the style together;
-  // only true or false (also `null` is refused: it would read as unset).
-  if (Object.hasOwn(style, 'keep')) {
-    const keep = style['keep'];
-    if (typeof keep === 'boolean') out.keep = keep;
+  // US-053 AC-12 and #44: the two pagination options accept booleans.
+  for (const key of ['keep', 'keepWithPrevious'] as const) {
+    if (!Object.hasOwn(style, key)) continue;
+    const value = style[key];
+    if (typeof value === 'boolean') out[key] = value;
     else
       problems.push({
-        path: `${at}.keep`,
-        message: `${at}.keep must be true or false`,
+        path: `${at}.${key}`,
+        message: `${at}.${key} must be true or false`,
       });
   }
   return out;

@@ -594,7 +594,8 @@ export function entriesLayoutHelper(bandSize: string): string {
  * a spread boundary — the only other `#pagebreak(` writer, next to
  * `breakLines` (SCAR-017).
  */
-export function keepBreakBeforeLine(line: number): string {
-  // US-053 AC-7: to the next left (even) page, so the region starts a spread.
-  return `#if o2t-keep-break-before.contains(${line}) [#pagebreak(to: "even", weak: true)]`;
+export function keepBreakBeforeLine(line: number, spread = true): string {
+  // US-053 AC-7 starts a spread. #44 moves the pair to the next page.
+  const target = spread ? 'to: "even", ' : '';
+  return `#if o2t-keep-break-before.contains(${line}) [#pagebreak(${target}weak: true)]`;
 }

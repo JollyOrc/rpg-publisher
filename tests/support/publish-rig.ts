@@ -144,6 +144,8 @@ export const DATA = {
 };
 
 export interface RigOptions {
+  /** Adds synthetic notes and assets before the preset store reads them. */
+  prepareVault?: (root: string) => void;
   /** Replace Book compiler input for a synthetic diagnostic test. */
   editBookSource?: (source: string) => string;
   /** Injects synthetic variable-font warnings into successful Book results. */
@@ -163,6 +165,7 @@ export async function publishRig(options: RigOptions = {}) {
   const releases = join(base, 'Releases');
   mkdirSync(releases, {recursive: true});
   writeVault(root, lanternCoast(releases));
+  options.prepareVault?.(root);
   const dataPath = join(base, 'data.json');
   // Obsidian's saveData writes JSON with two spaces.
   const writeData = (d: unknown) =>

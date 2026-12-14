@@ -14,11 +14,13 @@ import {
 } from 'node:fs';
 import {join} from 'node:path';
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
+import {png} from '../../parts/book/tests/support/images';
 import {openPdf} from '../../parts/book/src/core/pdf/reader';
 import {readPdfPages} from '../../parts/book/tests/support/pdf';
 import {
   COMPILED_NOTE,
   GAME_NOTE,
+  PRESETS_FOLDER,
   SENTENCES,
 } from '../fixtures/lantern-coast/generate';
 import {publishRig} from '../support/publish-rig';
@@ -622,3 +624,78 @@ describe('#45: variable-font warnings in Publish Game', () => {
     HEAVY,
   );
 });
+
+it(
+  'RPG Publisher #44: Publish Game uses the chosen Book preset to keep an example with its paragraph',
+  async () => {
+    const anchor = 'LanternAnchor stands beside the harbour.';
+    const title = 'LanternBox';
+    const rig = await publishRig({
+      prepareVault: (root) => {
+        const filler = 'Filler words about the lantern by the harbour. '.repeat(
+          5,
+        );
+        const note = [
+          '# Lantern Coast',
+          ...Array<string>(7).fill(filler),
+          anchor,
+          `> [!example] ${title}\n> ![](assets/map.png)`,
+          'Next paragraph.',
+        ].join('\n\n');
+        writeFileSync(join(root, 'Lantern Coast Book.md'), note);
+        mkdirSync(join(root, 'assets'), {recursive: true});
+        writeFileSync(join(root, 'assets/map.png'), png(300, 200));
+        mkdirSync(join(root, 'Compiled/assets'), {recursive: true});
+        writeFileSync(join(root, 'Compiled/assets/map.png'), png(300, 200));
+        for (const [name, enabled] of [
+          ['A5 Lantern Print', true],
+          ['A4 Lantern Screen', false],
+        ] as const) {
+          const preset = [
+            '---',
+            'schemaVersion: 1',
+            'page:',
+            '  trimSize: A5',
+            '  facingPages: false',
+            'images:',
+            '  minScale: 70',
+            'callouts:',
+            '  example:',
+            `    keepWithPrevious: ${enabled}`,
+            '---',
+            '',
+          ].join('\n');
+          writeFileSync(join(root, PRESETS_FOLDER, `${name}.md`), preset);
+        }
+      },
+    });
+    try {
+      expect(await rig.publish()).toMatchObject({
+        kind: 'published',
+        result: {complete: true},
+      });
+      const pages = (preset: string) =>
+        readPdfPages(
+          readFileSync(
+            join(rig.release, `Lantern Coast 1.2.0 - ${preset}.pdf`),
+          ),
+        );
+      const control = pages('A4 Lantern Screen');
+      const keep = pages('A5 Lantern Print');
+      const paragraph = (pdf: typeof keep) =>
+        pdf.findIndex((page) => page.text.includes(anchor));
+      const boxTitle = (pdf: typeof keep) =>
+        pdf.findIndex((page) => page.text.includes(title));
+      const map = (pdf: typeof keep) =>
+        pdf.findIndex((page) => page.images.length > 0);
+      expect(paragraph(control)).toBeGreaterThanOrEqual(0);
+      expect(map(control)).toBeGreaterThan(paragraph(control));
+      expect(paragraph(keep)).toBe(map(control));
+      expect(boxTitle(keep)).toBe(paragraph(keep));
+      expect(map(keep)).toBe(paragraph(keep));
+    } finally {
+      rig.dispose();
+    }
+  },
+  HEAVY,
+);
