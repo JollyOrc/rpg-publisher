@@ -1,5 +1,6 @@
 # Releases
 
+- [v1.3.0](v1.3.0.md) — 2026-12-14 — Book diagnostics and pagination, plus Compile block links
 - [v1.2.0](v1.2.0.md) — 2026-12-12 — searchable settings, requires Obsidian Desktop 1.13.0 or later
 - [v1.1.1](v1.1.1.md) — 2026-12-12 — Book's views ready for pop-out windows
 - [v1.1.0](v1.1.0.md) — 2026-12-12 — statblocks for other game systems; reproducible, attested releases
@@ -7,6 +8,7 @@
 
 | Version | Release Notes | Download |
 |---------|---------------|----------|
+| v1.3.0 | [release notes](v1.3.0.md) | [⬇ GitHub release 1.3.0](https://github.com/JollyOrc/rpg-publisher/releases/tag/1.3.0) |
 | v1.2.0 | [release notes](v1.2.0.md) | [⬇ GitHub release 1.2.0](https://github.com/JollyOrc/rpg-publisher/releases/tag/1.2.0) |
 | v1.1.1 | [release notes](v1.1.1.md) | [⬇ GitHub release 1.1.1](https://github.com/JollyOrc/rpg-publisher/releases/tag/1.1.1) |
 | v1.1.0 | [release notes](v1.1.0.md) | [⬇ GitHub release 1.1.0](https://github.com/JollyOrc/rpg-publisher/releases/tag/1.1.0) |

@@ -22,11 +22,11 @@ plugin does exactly what the three did), then US-005 → US-006 (Publish Game).
 | US-010 | Book's views ready for pop-out windows (#15) | Done (2026-12-12, #29–#32; not released) |
 | US-011 | What the plugin does, said plainly; a contributing guide (#18) | Done (2026-12-12, #34; not released) |
 | US-012 | Find RPG Publisher settings in Obsidian (#16) | Done (2026-12-12, #35–#39, awaiting release) |
-| US-013 | Book export errors point to Markdown (#46) | In progress |
-| US-014 | Report Typst variable-font warnings (#45) | In progress |
-| US-015 | Resolve wiki block links in compiled Markdown (#42) | In progress |
-| US-016 | Keep sized images within their containers (#43) | In progress |
-| US-017 | Keep a preceding paragraph with its callout (#44) | In progress |
+| US-013 | Book export errors point to Markdown (#46) | Done (awaiting 1.3.0) |
+| US-014 | Report Typst variable-font warnings (#45) | Done (awaiting 1.3.0) |
+| US-015 | Resolve wiki block links in compiled Markdown (#42) | Done (awaiting 1.3.0) |
+| US-016 | Keep sized images within their containers (#43) | Done (awaiting 1.3.0) |
+| US-017 | Keep a preceding paragraph with its callout (#44) | Done (awaiting 1.3.0) |
 
 ## Terms (used in every story)
 

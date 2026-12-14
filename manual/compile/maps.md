@@ -9,6 +9,7 @@ picture (PNG) in `assets/textmapper/`.
 ## Contents
 
 - [How maps are drawn](#how-maps-are-drawn)
+- [Cancelling and timeouts](#cancelling-and-timeouts)
 - [Map font and tidy labels](#map-font-and-tidy-labels)
 - [Maps in your own style: no outlines, no glow](#maps-in-your-own-style-no-outlines-no-glow)
 - [A caption for a map](#a-caption-for-a-map)
@@ -29,6 +30,18 @@ picture (PNG) in `assets/textmapper/`.
 
 Old map pictures are not removed: delete `assets/textmapper/` in the output
 folder to clear out pictures of maps you have changed or removed.
+
+## Cancelling and timeouts
+
+While Compile is rendering maps, open Obsidian’s command palette and choose
+**Cancel map rendering**. This skips the current and remaining maps in active
+compiles. Completed map images are kept, and Compile finishes writing the
+Markdown.
+
+Each map has up to 30 seconds to render. If one times out, Compile moves on
+to the next map. An interrupted render writes no partial PNG. The compiled
+Markdown uses a hidden placeholder, and the warning names the source line
+where the map starts. Run Compile again when you want to retry skipped maps.
 
 ## Map font and tidy labels
 

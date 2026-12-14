@@ -91,6 +91,8 @@ See [Links and assets](links-and-assets.md).
 | Warning | What it means | How to fix it |
 | --- | --- | --- |
 | TextMapper render failed: … | A map could not be drawn; a placeholder stands in its place. | Check the map in Obsidian. |
+| TextMapper render failed: TextMapper rendering timed out | The map exceeded its 30-second deadline. Compile leaves a placeholder and continues with the remaining maps. | Check the map in Obsidian, then compile again. |
+| TextMapper render failed: TextMapper rendering cancelled | Compile skipped this map after map rendering was cancelled. The Markdown still finishes. | Run Compile again to render the skipped maps. |
 | TextMapper renderer not available | The Text Mapper plugin is not installed or switched on. | Install or switch it on. |
 | Map directive "…" is unknown and was ignored | A word in a `# vault-compiler:` line is misspelt. | Use `no-outlines`, `no-glow` or `caption`. |
 | Map caption contains "\|"; Obsidian2Typst ends the caption there | A map's caption holds a `\|`. | Use another character. |
