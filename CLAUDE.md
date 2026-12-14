@@ -63,10 +63,12 @@ from the tagged commit; nothing is built or uploaded by hand.
    read `git show --stat` before anything else.
 5. The tag `X.Y.Z` (no `v`) and its push, and the push of the commit: only on
    the owner's word.
-6. The workflow runs: gate, build on Linux and macOS with the SHA-256 of both
-   compared, release check, attestations of `main.js`, `manifest.json`,
-   `styles.css`, and a **draft** release with exactly those three files and
-   the notes. A red run makes no release; fix, and tag only a new version.
+6. The release workflow runs the gate and build on Linux, checks and attests
+   `main.js`, `manifest.json`, and `styles.css`, then creates a **draft**
+   with those files and the notes. A red run makes no release; fix, and tag
+   only a new version. Cross-platform build comparison runs separately when
+   dependencies, build tooling or bundled assets change, and can also run
+   on demand.
 7. The owner reads the draft and publishes it on GitHub.
 8. Download the published `main.js` and compare its SHA-256 with a local
    build of the tag; `gh attestation verify <file> --repo JollyOrc/rpg-publisher`

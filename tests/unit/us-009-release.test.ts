@@ -10,6 +10,7 @@ import {parse} from 'yaml';
 const root = process.cwd();
 const read = (p: string) => readFileSync(join(root, p), 'utf8');
 const WORKFLOW = '.github/workflows/release.yml';
+const COMPARISON = '.github/workflows/build-comparison.yml';
 const SHIPPED = ['main.js', 'manifest.json', 'styles.css'];
 
 type Step = {
@@ -27,8 +28,8 @@ type Job = {
   needs?: string | string[];
 };
 
-const workflow = () =>
-  parse(read(WORKFLOW)) as {
+const workflow = (path = WORKFLOW) =>
+  parse(read(path)) as {
     on: Record<string, unknown>;
     jobs: Record<string, Job>;
     permissions?: Record<string, string>;
@@ -192,28 +193,44 @@ describe('US-009 AC-4: the release workflow', () => {
     );
   });
 
-  it('AC-1: builds on ubuntu-latest and macos-latest and stops when the two main.js differ', () => {
-    const build = jobs().find(([, j]) => j.strategy?.matrix?.os !== undefined);
-    expect(build?.[1].strategy?.matrix?.os).toEqual(
-      expect.arrayContaining(['ubuntu-latest', 'macos-latest']),
+  it('runs the full release gate on Linux without a cross-platform dependency', () => {
+    const {jobs} = workflow();
+    expect(Object.keys(jobs).sort()).toEqual(['build', 'release']);
+    expect(jobs.build?.['runs-on']).toBe('ubuntu-latest');
+    expect(jobs.build?.strategy).toBeUndefined();
+    expect(jobs.release?.needs).toBe('build');
+    expect(jobs.release?.['runs-on']).toBe('ubuntu-latest');
+  });
+
+  it('AC-1: compares Linux and macOS hashes independently of release', () => {
+    const comparison = workflow(COMPARISON);
+    expect(comparison.on).toHaveProperty('workflow_dispatch');
+    expect(comparison.on).toHaveProperty('push.branches', ['main']);
+    expect(comparison.on).toHaveProperty(
+      'push.paths',
+      expect.arrayContaining([
+        'package-lock.json',
+        'build/**',
+        'parts/*/assets/**',
+      ]),
     );
-    // Each runner hashes its main.js; a later job takes both results and
-    // compares them, failing on a difference.
-    const [buildName, buildJob] = build!;
+    expect(comparison.jobs.build?.strategy?.matrix?.os).toEqual([
+      'ubuntu-latest',
+      'macos-latest',
+    ]);
+    const buildSteps = comparison.jobs.build?.steps ?? [];
     expect(
-      (buildJob.steps ?? []).some((s) =>
-        /sha256sum|shasum -a 256/.test(s.run ?? ''),
+      buildSteps.some((s) =>
+        /shasum -a 256 main\.js styles\.css/.test(s.run ?? ''),
       ),
     ).toBe(true);
-    const compare = jobs().find(([, j]) =>
-      ([] as string[]).concat(j.needs ?? []).includes(buildName),
-    );
-    expect(compare).toBeDefined();
-    const cSteps = compare![1].steps ?? [];
+    expect(comparison.jobs.compare?.needs).toBe('build');
     expect(
-      cSteps.some((s) => s.uses?.startsWith('actions/download-artifact@')),
+      comparison.jobs.compare?.steps?.some((s) =>
+        /diff hash-ubuntu-latest\.txt hash-macos-latest\.txt/.test(s.run ?? ''),
+      ),
     ).toBe(true);
-    expect(cSteps.some((s) => /\b(cmp|diff)\b/.test(s.run ?? ''))).toBe(true);
+    expect(Object.keys(comparison.jobs).sort()).toEqual(['build', 'compare']);
   });
 
   it('runs the release check with the tag before any attestation or release', () => {

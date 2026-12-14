@@ -84,13 +84,19 @@ Tickets: #25, #26, #27, #28 (G3 2026-12-12).
 - The parts' `build/release.mjs` (zip with `node:zlib`) are not used by the
   merged plugin's release; unchanged.
 
+The owner approved separating the cross-platform comparison from the
+release gate on 2026-12-14 so availability of a macOS runner does not delay
+Linux verification and draft creation.
+
 ## Acceptance criteria
 
 - **AC-1 The same bytes on any machine.** Every embedded text (compiler,
   renderer, seven fonts) is gzip from fflate, level 9, `mtime` 0, so its
   header is `1f 8b 08 00 00 00 00 00 02 03` on every machine. `main.js`
   built from one commit on `ubuntu-latest` and on `macos-latest` has one
-  SHA-256; the workflow compares the two and stops on a difference.
+  SHA-256. The separate build comparison workflow checks the hashes of
+  `main.js` and `styles.css` on demand and after changes to dependencies,
+  tooling or bundled assets on `main`. A difference fails that check.
 - **AC-2 Same content.** Decoded through the plugin's own reader
   (`decodeWasm`), each embedded text equals its source file byte for byte
   (example: the compiler, 28,325,178 bytes, SHA-256 `1fc968438a67…`). The
@@ -103,8 +109,7 @@ Tickets: #25, #26, #27, #28 (G3 2026-12-12).
 - **AC-4 Release workflow.** Pushing a tag `X.Y.Z` (no `v`) runs
   `.github/workflows/release.yml`: checkout with full history and the
   `scars` submodule; `npm ci`; the quality gate, stopping on any failure,
-  its whole output kept as a workflow artefact; the build on both runners
-  (AC-1); a check (`build/release-check.mjs`) that the tag is `X.Y.Z`, equals
+  its whole output kept as a workflow artefact; the Linux build; a check (`build/release-check.mjs`) that the tag is `X.Y.Z`, equals
   the `version` of `manifest.json` and of `package.json`, and has its
   `versions.json` entry, and that the release holds exactly the three files,
   none empty (amended at G2: `package.json` and "exactly");
@@ -117,8 +122,8 @@ Tickets: #25, #26, #27, #28 (G3 2026-12-12).
   and makes no attestation and no release (SCAR-006). The run's link goes
   into the ticket.
 - **AC-6 Tried before it is needed.** The workflow also runs by hand
-  (`workflow_dispatch`): everything up to and including the byte
-  comparison, no attestation, no release. It runs once before the first
+  (`workflow_dispatch`): the Linux quality gate and build, no attestation
+  and no release. The cross-platform comparison runs on its own. It runs once before the first
   tag, and its environment is written into the ticket against the local
   one: Node version, clone depth, submodule, token permissions, the
   longest test times (SCAR-045, SCAR-030).
