@@ -26,7 +26,9 @@ describe('US-003 AC-1b (amended): size-only alt text in the PDF', () => {
     const text = book.pages.map((p) => p.text).join(' ');
     expect(text).toContain('ExampleEnd');
     expect(text).not.toMatch(/\b500\b|300x200/);
-    expect(book.typ).toContain('#image("assets/map.png", width: 375pt)');
+    expect(book.typ).toContain(
+      '#o2t-sized-image("assets/map.png", 6, width: 375pt)',
+    );
     expect(book.pages.some((p) => p.hasImage)).toBe(true);
   });
 

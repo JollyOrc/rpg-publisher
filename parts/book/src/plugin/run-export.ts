@@ -32,6 +32,7 @@ import {CANCELLED_NOTICE, failedNotice} from '../core/report';
 import {
   entryPages,
   imageFacts,
+  imageWidthWarnings,
   lowDpiWarnings,
   pixelWidths,
 } from '../core/checks/print';
@@ -398,6 +399,7 @@ export async function runExport(
       // US-034 AC-2, AC-3, decision 1: images below the print resolution
       // (after the strict check: never stops an export).
       warnings.push(
+        ...imageWidthWarnings(result.images ?? []),
         ...lowDpiWarnings(
           [
             ...(done.fallback === undefined

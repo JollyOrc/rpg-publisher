@@ -78,19 +78,19 @@ describe('US-003 AC-1b pipe in the alt text', () => {
 
   it('US-003 AC-1b: reads a numeric part after the pipe as the size', () => {
     expect(typ2('![A crypt|300](assets/crypt.png)')).toBe(
-      '#figure(image("assets/crypt.png", width: 225pt), caption: [A crypt], numbering: none)',
+      '#figure(o2t-sized-image("assets/crypt.png", 1, width: 225pt), caption: [A crypt], numbering: none)',
     );
   });
 
   it('US-003 AC-1b: places an image with an empty caption and a size without a caption', () => {
     expect(typ2('![|300](assets/crypt.png)')).toBe(
-      '#image("assets/crypt.png", width: 225pt)',
+      '#o2t-sized-image("assets/crypt.png", 1, width: 225pt)',
     );
   });
 
   it('US-003 AC-1b: ignores other parts after the pipe and takes the first size', () => {
     expect(typ2('![A|abc|200x100|300](a.png)')).toBe(
-      '#figure(image("assets/a.png", width: 150pt, height: 75pt), caption: [A], numbering: none)',
+      '#figure(o2t-sized-image("assets/a.png", 1, width: 150pt, height: 75pt), caption: [A], numbering: none)',
     );
   });
 
@@ -107,19 +107,19 @@ describe('US-003 AC-1b pipe in the alt text', () => {
 describe('US-003 AC-1b amendment: a size-only alt text is the size', () => {
   it('US-003 AC-1b (amended): ![500](…) is width 500 px = 375pt, no caption', () => {
     expect(typ2('![500](assets/crypt.png)')).toBe(
-      '#image("assets/crypt.png", width: 375pt)',
+      '#o2t-sized-image("assets/crypt.png", 1, width: 375pt)',
     );
   });
 
   it('US-003 AC-1b (amended): ![300x200](…) is width and height, no caption', () => {
     expect(typ2('![300x200](assets/crypt.png)')).toBe(
-      '#image("assets/crypt.png", width: 225pt, height: 150pt)',
+      '#o2t-sized-image("assets/crypt.png", 1, width: 225pt, height: 150pt)',
     );
   });
 
   it('US-003 AC-1b (amended): blanks around the size are trimmed', () => {
     expect(typ2('![ 500 ](assets/crypt.png)')).toBe(
-      '#image("assets/crypt.png", width: 375pt)',
+      '#o2t-sized-image("assets/crypt.png", 1, width: 375pt)',
     );
   });
 
@@ -134,13 +134,15 @@ describe('US-003 AC-1b amendment: a size-only alt text is the size', () => {
 
   it('US-003 AC-1b (amended): in a callout, as in the book', () => {
     const typ = typ2('> [!example]\n> ![500](assets/map.png)\n> After.');
-    expect(typ).toContain('#image("assets/map.png", width: 375pt)');
+    expect(typ).toContain(
+      '#o2t-sized-image("assets/map.png", 2, width: 375pt)',
+    );
     expect(typ).not.toContain('caption: [500]');
   });
 
   it('US-003 AC-1b (guard): a number caption with a pipe stays a caption', () => {
     expect(typ2('![2024|300](assets/crypt.png)')).toBe(
-      '#figure(image("assets/crypt.png", width: 225pt), caption: [2024], numbering: none)',
+      '#figure(o2t-sized-image("assets/crypt.png", 1, width: 225pt), caption: [2024], numbering: none)',
     );
   });
 
@@ -264,29 +266,31 @@ describe('US-003 AC-1d image in a heading, link, footnote', () => {
 describe('US-003 AC-2 embeds with size', () => {
   it('US-003 AC-2: converts ![[crypt.png|300]] to width: 225pt', () => {
     expect(typ2('![[crypt.png|300]]')).toBe(
-      '#image("assets/crypt.png", width: 225pt)',
+      '#o2t-sized-image("assets/crypt.png", 1, width: 225pt)',
     );
   });
 
   it('US-003 AC-2: converts ![[crypt.png|300x200]] to width: 225pt, height: 150pt', () => {
     expect(typ2('![[crypt.png|300x200]]')).toBe(
-      '#image("assets/crypt.png", width: 225pt, height: 150pt)',
+      '#o2t-sized-image("assets/crypt.png", 1, width: 225pt, height: 150pt)',
     );
   });
 
   it('US-003 AC-2: writes pixels times 0.75 without trailing zeros', () => {
     expect(typ2('![[a.png|301]]')).toBe(
-      '#image("assets/a.png", width: 225.75pt)',
+      '#o2t-sized-image("assets/a.png", 1, width: 225.75pt)',
     );
     expect(typ2('![[a.png|1x2]]')).toBe(
-      '#image("assets/a.png", width: 0.75pt, height: 1.5pt)',
+      '#o2t-sized-image("assets/a.png", 1, width: 0.75pt, height: 1.5pt)',
     );
-    expect(typ2('![[a.png|400]]')).toBe('#image("assets/a.png", width: 300pt)');
+    expect(typ2('![[a.png|400]]')).toBe(
+      '#o2t-sized-image("assets/a.png", 1, width: 300pt)',
+    );
   });
 
   it('US-003 AC-2c: takes alt text and size from ![[a.png|A crypt|300]] in any order', () => {
     expect(typ2('![[a.png|A crypt|300]]')).toBe(
-      '#figure(image("assets/a.png", width: 225pt), caption: [A crypt], numbering: none)',
+      '#figure(o2t-sized-image("assets/a.png", 1, width: 225pt), caption: [A crypt], numbering: none)',
     );
     expect(typ2('![[a.png|300|A crypt]]')).toBe(typ2('![[a.png|A crypt|300]]'));
   });
@@ -297,7 +301,7 @@ describe('US-003 AC-2 embeds with size', () => {
 
   it('US-003 AC-1b: trims blanks around the caption', () => {
     expect(typ2('![ Cap |300](a.png)')).toBe(
-      '#figure(image("assets/a.png", width: 225pt), caption: [Cap], numbering: none)',
+      '#figure(o2t-sized-image("assets/a.png", 1, width: 225pt), caption: [Cap], numbering: none)',
     );
   });
 

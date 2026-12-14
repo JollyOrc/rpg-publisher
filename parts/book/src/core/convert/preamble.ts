@@ -12,6 +12,7 @@ import {
   FIT_FLOW_HELPER,
   FIT_HINT_LINES,
   FIT_IMAGE_HELPER,
+  SIZED_IMAGE_HELPER,
   FOOTNOTE_RESTART_RULE,
   headingNumberingRule,
 } from '../emit';
@@ -34,6 +35,8 @@ export interface PreambleContext {
   settings: ConvertSettings;
   /** True when a found image is placed with the `fit-image` helper. */
   usesFitImage: boolean;
+  /** US-016 AC-1: a block image is drawn with explicitly requested dimensions. */
+  usesSizedImage?: boolean;
   /** US-028 AC-3: true when an image is written with the `fit-flow` call. */
   usesFitFlow?: boolean;
   /** The cover pages (US-011), or null when there is no cover. */
@@ -129,6 +132,11 @@ export const PREAMBLE_RULES: readonly PreambleRule[] = [
     id: 'fit-image',
     order: 80,
     render: ({usesFitImage}) => (usesFitImage ? FIT_IMAGE_HELPER : null),
+  },
+  {
+    id: 'sized-image',
+    order: 80.5,
+    render: ({usesSizedImage}) => (usesSizedImage ? SIZED_IMAGE_HELPER : null),
   },
   {
     // US-028 AC-3: after the image helper, once, only when an image uses it;

@@ -22,14 +22,18 @@ refused.
 | `![A map](assets/map.png)` | the image with the caption `A map` |
 | `![[map.png]]` | the image, no caption |
 | `![[map.png\|A map]]` | the image with the caption `A map` |
-| `![[map.png\|300]]` | 300 px wide |
-| `![[map.png\|300x200]]` | 300 × 200 px |
+| `![[map.png\|300]]` | requests a width of 300 px |
+| `![[map.png\|300x200]]` | requests a 300 × 200 px frame |
 | `![[map.png\|A map\|300]]` | caption and width |
 
 Obsidian sizes are in CSS pixels; 1 px is printed as 0.75 pt (300 px become
 225 pt, about 79 mm). Without a size, an image
 gets its natural size but is never wider than the text area and never taller
 than the page's text height; small images are not enlarged.
+With image fitting off, Book caps an explicitly sized image at the width
+available in its column, callout or list. If both dimensions are specified,
+the height scales with the width. The export reports `IMAGE_WIDTH_CAPPED`
+for each image it caps.
 
 An image is always a block of its own. If a paragraph has text and an image,
 the paragraph is split: the text before, the image, the text after.
@@ -131,9 +135,9 @@ The `.typ` in
 the export folder is always the one the PDF came from, so it compiles to the
 same pages on its own. If 30 compiles are not enough, the export compiles the
 note once more with image fit off (as `images.minScale: 100`) and reports
-`IMAGE_FIT_OFF`; your images are then at their full size, as without the
-rule. The preview compiles only once, so in a long book it may differ from
-the export.
+`IMAGE_FIT_OFF`. The usual sizing rules for images with fitting off apply,
+including the container width cap. The preview compiles only once, so in a
+long book it may differ from the export.
 
 ## A smallest size per picture
 

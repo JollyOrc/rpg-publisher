@@ -25,6 +25,7 @@ plugin does exactly what the three did), then US-005 → US-006 (Publish Game).
 | US-013 | Book export errors point to Markdown (#46) | In progress |
 | US-014 | Report Typst variable-font warnings (#45) | In progress |
 | US-015 | Resolve wiki block links in compiled Markdown (#42) | In progress |
+| US-016 | Keep sized images within their containers (#43) | In progress |
 
 ## Terms (used in every story)
 

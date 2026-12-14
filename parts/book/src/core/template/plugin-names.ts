@@ -57,6 +57,7 @@ export const PLUGIN_NAMES: readonly string[] = Object.freeze([
   'o2t-section-end',
   'o2t-sheet',
   'o2t-sheet-row',
+  'o2t-sized-image',
   'o2t-statblock',
   'o2t-tail-header',
   'o2t-wrap',

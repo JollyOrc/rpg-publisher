@@ -1027,6 +1027,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       noteName: input.noteName,
       settings: input.settings,
       usesFitImage: ctx.fitImagePlaced,
+      usesSizedImage: ctx.sizedImagePlaced,
       usesFitFlow: ctx.fitFlowPlaced,
       cover: coverPages,
       fonts: resolved === null ? null : emitFonts(resolved.fonts),

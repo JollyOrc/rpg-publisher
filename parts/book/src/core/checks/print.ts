@@ -79,6 +79,29 @@ export function imageFacts(values: readonly unknown[]): ImageFact[] {
   });
 }
 
+/** US-016 AC-3: one warning for each capped image in the retained compile. */
+export function imageWidthWarnings(values: readonly unknown[]): Warning[] {
+  return values.flatMap((value) => {
+    if (typeof value !== 'object' || value === null) return [];
+    const {file, line, requestedPt, widthPt} = value as Record<string, unknown>;
+    if (
+      typeof file !== 'string' ||
+      typeof line !== 'number' ||
+      typeof requestedPt !== 'number' ||
+      typeof widthPt !== 'number' ||
+      !(widthPt < requestedPt)
+    )
+      return [];
+    return [
+      {
+        code: 'IMAGE_WIDTH_CAPPED',
+        message: `"${file}": capped from ${Number(requestedPt.toFixed(1))} pt to ${Number(widthPt.toFixed(1))} pt to fit its container`,
+        line,
+      },
+    ];
+  });
+}
+
 export {
   entryPages,
   scanWordGaps,

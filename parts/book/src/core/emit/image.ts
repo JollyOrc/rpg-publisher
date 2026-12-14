@@ -4,7 +4,6 @@
 //
 // Transforms used (shared-utility register): escapeMarkup (caption and
 // placeholder text), typstString (paths; US-028 the name as written).
-import {MM_PER_INCH} from '../values';
 import {
   extensionOf,
   SUPPORTED_IMAGE_EXTENSIONS,
@@ -31,6 +30,20 @@ export const FIT_IMAGE_HELPER = [
   '  let dw = w * calc.min(1, size.height / h)',
   `  [#metadata((file: path, widthMm: dw / 1mm)) <${IMAGE_FACT_LABEL}>]`,
   '  image(path, width: dw)',
+  '})',
+].join('\n');
+
+/**
+ * US-016 AC-1 to AC-4: cap the requested frame at the local layout width.
+ * Keep the existing crop proportions and record the actual frame width for
+ * print checks, with the original requested width and source line.
+ */
+export const SIZED_IMAGE_HELPER = [
+  '#let o2t-sized-image(path, line, width: 0pt, height: auto) = layout(size => {',
+  '  let w = calc.min(width, size.width)',
+  `  [#metadata((file: path, widthMm: w / 1mm, widthPt: w / 1pt, requestedPt: width / 1pt, line: line)) <${IMAGE_FACT_LABEL}>]`,
+  '  if height == auto { image(path, width: w) }',
+  '  else { image(path, width: w, height: height * (w / width)) }',
   '})',
 ].join('\n');
 
@@ -590,9 +603,10 @@ export function emitImage(
     ctx.markFitImagePlaced();
     return place(`fit-image(${path})`);
   }
-  // US-034 AC-2: the width written is the width drawn (1 px = 0.75 pt).
-  ctx.fixedImage(found, (size.width * 0.75 * MM_PER_INCH) / 72);
+  ctx.markSizedImagePlaced();
   const dimensions = [`width: ${points(size.width)}`];
   if (size.height !== null) dimensions.push(`height: ${points(size.height)}`);
-  return place(`image(${path}, ${dimensions.join(', ')})`);
+  return place(
+    `o2t-sized-image(${path}, ${node.line}, ${dimensions.join(', ')})`,
+  );
 }

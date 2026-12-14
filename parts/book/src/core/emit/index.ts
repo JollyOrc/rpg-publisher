@@ -17,6 +17,7 @@ export {
   FIT_FLOW_HELPER,
   FIT_HINT_LINES,
   FIT_IMAGE_HELPER,
+  SIZED_IMAGE_HELPER,
   IMAGE_FACT_LABEL,
   effectiveMinOf,
   fitDecisionWarnings,

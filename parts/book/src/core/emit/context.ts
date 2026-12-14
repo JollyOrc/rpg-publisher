@@ -30,6 +30,7 @@ export class EmitContext {
   private comments = 0;
   private firstCommentLine = 0;
   private fitImage = false;
+  private sizedImage = false;
   private fitFlows = 0;
   private readonly fixed: ImageFact[] = [];
 
@@ -56,6 +57,16 @@ export class EmitContext {
     return this.fitImage;
   }
 
+  /** US-016 AC-1: record that a placed image needs the sized-image helper. */
+  markSizedImagePlaced(): void {
+    this.sizedImage = true;
+  }
+
+  /** US-016 AC-1: whether the preamble needs the sized-image helper. */
+  get sizedImagePlaced(): boolean {
+    return this.sizedImage;
+  }
+
   /**
    * US-028 AC-3: the number of the next `o2t-fit-N` label (1, 2, …); one
    * counter per export, so the labels follow the document order (rule 7).
@@ -67,8 +78,8 @@ export class EmitContext {
 
   /**
    * US-034 AC-2: records an image whose drawn width is fixed by its call (a
-   * size written in the note, the cover filling the sheet); the helpers that
-   * size an image during layout record `<o2t-image>` in the compile instead.
+   * cover filling the sheet); the helpers that size an image during layout
+   * record `<o2t-image>` in the compile instead.
    */
   fixedImage(file: string, widthMm: number): void {
     this.fixed.push({file, widthMm});

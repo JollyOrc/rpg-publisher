@@ -188,6 +188,7 @@ path refers to the compiled note used to build the book.
 | `ENTRY_UNPAIRED` | A page entry has no partner; its right page stays blank. |
 | `ENTRY_BLANK_PAGE` | A blank page was added before an entry or a section opener. |
 | `SECTION_INTRO_OVERFLOW` | A section's intro runs over its opener page. |
+| `IMAGE_WIDTH_CAPPED` | With image fitting off, a sized image was reduced to fit its container. The warning shows the requested and rendered widths. |
 | `IMAGE_LOW_DPI` | An image prints below `images.minDpi`. |
 | `TEXT_WIDE_GAP` | A justified line has a word gap wider than `entries.maxWordGap`. |
 | `TEXT_GAP_SCAN_FAILED` | The word-gap scan could not read the PDF; no line was checked. |

@@ -168,6 +168,7 @@ describe('US-015 AC-2 skeleton and fixed order', () => {
       ['heading-numbering', 60],
       ['footnote-restart', 70],
       ['fit-image', 80],
+      ['sized-image', 80.5],
       // US-028 AC-3 (TICKET-091): the image fit helper.
       ['fit-flow', 81],
       // US-052 AC-5 (#227): the keep-dropped line.

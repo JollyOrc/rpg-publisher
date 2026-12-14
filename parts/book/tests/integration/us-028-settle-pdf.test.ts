@@ -126,6 +126,7 @@ async function exportBook(
       typ: result.typ,
       warnings: result.warnings as Warning[],
       uses: result.assets,
+      fixedImages: result.images,
       readAsset: async (from: string) => BOOK_IMAGES[from] as Uint8Array,
       template: null,
       exportDir: '/out',
@@ -137,6 +138,7 @@ async function exportBook(
       fallback: async () => ({
         typ: at100.typ,
         warnings: at100.warnings,
+        images: at100.images,
         uses: at100.assets,
       }),
       ...more,
@@ -372,3 +374,75 @@ describe(
     }
   },
 );
+
+describe('#43: explicitly sized images with image fitting off', () => {
+  const opening = 'Opening paragraph.\n\n';
+  const nested = (image: string) =>
+    `${opening}> [!note] Outer\n>\n> > [!note] Inner\n> >\n> > ${image}`;
+
+  it('caps an oversized body image at the same width as the unsized image and reports the print resolution there', async () => {
+    const control = await exportBook(`${opening}![[wide.png]]`, fit(100));
+    const sized = await exportBook(`${opening}![[wide.png|800]]`, fit(100), {
+      minDpi: 300,
+    });
+    const [natural] = control.pages.flatMap((page) => page.images);
+    const images = sized.pages.flatMap((page) => page.images);
+    expect(images).toHaveLength(1);
+    expect(images[0]?.width).toBeCloseTo(natural?.width ?? 0, 2);
+    expect(images[0]?.width).toBeCloseTo(320.31, 1);
+    expect(sized.report).toMatch(
+      /\| IMAGE_WIDTH_CAPPED \| .*wide\.png.*600(?:\.0)? pt.*320(?:\.3\d?)? pt.* \| 3 \|/,
+    );
+    expect(sized.report).toContain('| IMAGE_WIDTH_CAPPED | 1 |');
+    expect(sized.report).toContain(
+      '"assets/wide.png": 180 dpi at 113.0 mm (min 300)',
+    );
+    expect(control.report).not.toContain('IMAGE_WIDTH_CAPPED');
+  });
+
+  it('scales both dimensions of a captioned frame inside a nested callout', async () => {
+    const run = await exportBook(
+      nested('![[wide.png|800x200|Chart of the coast]]'),
+      fit(100),
+    );
+    expect(run.pages).toHaveLength(1);
+    const page = run.pages[0];
+    expect(page?.text).toContain('Chart of the coast');
+    expect(page?.images).toHaveLength(1);
+    expect(page?.clip?.width).toBeCloseTo(288.31, 1);
+    expect(page?.clip?.height).toBeCloseTo(72.08, 1);
+    expect(run.report).toMatch(
+      /\| IMAGE_WIDTH_CAPPED \| .*wide\.png.* \| 7 \|/,
+    );
+  });
+
+  it('keeps an explicit width that fits and reports no cap', async () => {
+    const run = await exportBook(nested('![[wide.png|200]]'), fit(100));
+    const images = run.pages.flatMap((page) => page.images);
+    expect(images).toHaveLength(1);
+    expect(images[0]?.width).toBeCloseTo(150, 2);
+    expect(run.report).not.toContain('IMAGE_WIDTH_CAPPED');
+  });
+
+  it('reports the capped image from the retained image-fit fallback only', async () => {
+    const source = `${opening}![[wide.png|800]]`;
+    const fitting = await convertBook(source, fit(70));
+    // Force only the fitting pass to be unsettled, then use the real 100% conversion.
+    const run = await exportBook(source, fit(70), {
+      typ: `${fitting.typ}\n${NO_CONVERGE}`,
+      fitCompileLimit: 1,
+      minDpi: 150,
+    });
+    expect(run.compiles).toBe(2);
+    expect(run.report).toContain('IMAGE_FIT_OFF');
+    expect(run.report).not.toContain('LAYOUT_NOT_SETTLED');
+    const images = run.pages.flatMap((page) => page.images);
+    expect(images).toHaveLength(1);
+    expect(images[0]?.width).toBeCloseTo(320.31, 1);
+    expect(run.report).toContain('| IMAGE_WIDTH_CAPPED | 1 |');
+    expect(run.report).toMatch(
+      /\| IMAGE_WIDTH_CAPPED \| .*wide\.png.* \| 3 \|/,
+    );
+    expect(run.report).not.toContain('IMAGE_LOW_DPI');
+  });
+});

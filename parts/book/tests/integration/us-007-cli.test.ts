@@ -14,7 +14,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {afterAll, describe, expect, it} from 'vitest';
 import {createAssetResolver} from '../../src/core/assets';
-import {FIT_IMAGE_HELPER} from '../../src/core/emit';
+import {FIT_IMAGE_HELPER, SIZED_IMAGE_HELPER} from '../../src/core/emit';
 import {blocks} from '../support/blocks';
 import {png} from '../support/images';
 
@@ -51,7 +51,7 @@ describe('US-007 AC-5: the official typst CLI', () => {
       writeFileSync(join(tmp, 'assets/crypt.png'), png(40, 40));
       writeFileSync(
         join(tmp, 'Rules.typ'),
-        `${FIT_IMAGE_HELPER}\n${out.typ}\n`,
+        `${FIT_IMAGE_HELPER}\n${SIZED_IMAGE_HELPER}\n${out.typ}\n`,
       );
       const run = spawnSync(
         'typst',

@@ -7,7 +7,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {describe, expect, it} from 'vitest';
 import {createAssetResolver} from '../../src/core/assets';
-import {FIT_IMAGE_HELPER} from '../../src/core/emit';
+import {FIT_IMAGE_HELPER, SIZED_IMAGE_HELPER} from '../../src/core/emit';
 import {blocks} from '../support/blocks';
 import {
   SAMPLE_DIR,
@@ -29,7 +29,7 @@ const PAGE = '#set page(width: 300pt, height: 400pt, margin: 20pt)';
 
 /** Compiles `typ` and returns what `expression` (over images `is`, figures `fs`) gives. */
 async function ask(typ: string, expression: string, files: Files = FILES) {
-  const source = `${PAGE}\n${FIT_IMAGE_HELPER}\n${SHOW}\n${typ}\n#context { let is = query(image); let fs = query(figure); assert.eq(${expression}, "@@") }\n`;
+  const source = `${PAGE}\n${FIT_IMAGE_HELPER}\n${SIZED_IMAGE_HELPER}\n${SHOW}\n${typ}\n#context { let is = query(image); let fs = query(figure); assert.eq(${expression}, "@@") }\n`;
   const diagnostics = await diagnose(source, files);
   const first = diagnostics.find((d) => d.severity === 'error');
   const match =
@@ -227,7 +227,7 @@ describe('US-003 the sample note', () => {
     const standIns = Object.fromEntries(
       resolver.uses().map((u) => [u.to, standIn(u.to)]),
     );
-    const source = `${FIT_IMAGE_HELPER}\n${withCalloutHarness(result.typ)}\n`;
+    const source = `${FIT_IMAGE_HELPER}\n${SIZED_IMAGE_HELPER}\n${withCalloutHarness(result.typ)}\n`;
     const errors = (await diagnose(source, standIns)).filter(
       (d) => d.severity === 'error',
     );
