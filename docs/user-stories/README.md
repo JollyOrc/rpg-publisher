@@ -23,6 +23,7 @@ plugin does exactly what the three did), then US-005 → US-006 (Publish Game).
 | US-011 | What the plugin does, said plainly; a contributing guide (#18) | Done (2026-12-12, #34; not released) |
 | US-012 | Find RPG Publisher settings in Obsidian (#16) | Done (2026-12-12, #35–#39, awaiting release) |
 | US-013 | Book export errors point to Markdown (#46) | In progress |
+| US-014 | Report Typst variable-font warnings (#45) | In progress |
 
 ## Terms (used in every story)
 

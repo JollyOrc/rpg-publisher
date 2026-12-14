@@ -112,6 +112,8 @@ async function queryList(
 export interface LayoutFacts {
   /** False when Typst warned that the layout did not converge. */
   settled?: boolean;
+  /** US-014 AC-1: distinct variable-font warnings from the compiler. */
+  fontWarnings?: string[];
   /** The image fit decisions in document order. */
   fitDecisions?: unknown[];
   /** US-032 AC-10: the entries' `<o2t-entry>` and `<o2t-entry-end>` facts. */
@@ -139,6 +141,20 @@ const SHEET_FACTS = '<o2t-sheet>';
  */
 export const STATBLOCK_FACTS = 'room: d.room';
 
+const VARIABLE_FONT_DIAGNOSTIC =
+  /^.*: warning: (variable fonts are not currently supported and may render incorrectly(?:, hints: .*)?)$/;
+
+/** US-014 AC-1, AC-2: retain Typst's warning and hint, without its Typst location. */
+function variableFontWarnings(diagnostics: readonly unknown[]): string[] {
+  const warnings = new Set<string>();
+  for (const diagnostic of diagnostics) {
+    if (typeof diagnostic !== 'string') continue;
+    const message = VARIABLE_FONT_DIAGNOSTIC.exec(diagnostic)?.[1];
+    if (message !== undefined) warnings.add(message);
+  }
+  return [...warnings];
+}
+
 /**
  * US-028 | AC-14, AC-5: Opens one typst.ts world on the compiled main file
  * (`runWithWorld`), compiles it with `diagnostics: 'unix'` (options read
@@ -163,9 +179,12 @@ export async function readLayoutFacts(
       const compiled = await world.compile({diagnostics: 'unix'});
       const diagnostics = (compiled as {diagnostics?: unknown} | null)
         ?.diagnostics;
-      const facts: LayoutFacts = Array.isArray(diagnostics)
-        ? {settled: layoutSettled(diagnostics)}
-        : {};
+      const facts: LayoutFacts = {};
+      if (Array.isArray(diagnostics)) {
+        facts.settled = layoutSettled(diagnostics);
+        const fontWarnings = variableFontWarnings(diagnostics);
+        if (fontWarnings.length > 0) facts.fontWarnings = fontWarnings;
+      }
       // US-032 AC-10: the entries' facts, when the document places entries.
       if (entries) {
         try {

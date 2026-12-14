@@ -563,3 +563,62 @@ describe('#46: errors in the Publish Game report', () => {
     HEAVY,
   );
 });
+
+describe('#45: variable-font warnings in Publish Game', () => {
+  it(
+    'reports each book warning and counts it while still publishing the ZIP',
+    async () => {
+      const warning =
+        'variable fonts are not currently supported and may render incorrectly, hints: try installing a static version of "lantern variable" instead';
+      let fontWarnings: string[] = [];
+      const rig = await publishRig({bookFontWarnings: () => fontWarnings});
+      try {
+        const baseline = await rig.publish();
+        expect(baseline).toMatchObject({
+          kind: 'published',
+          result: {complete: true},
+        });
+        if (baseline.kind !== 'published')
+          throw new Error('Baseline did not publish');
+
+        const reportPath = join(rig.release, '_build', 'publish report.md');
+        const bookCounts = (report: string): number[] =>
+          report
+            .split('\n')
+            .filter((line) => line.includes('| Book |'))
+            .map((line) => Number(line.split('|')[5]?.trim().split(' ')[0]));
+        const baselineCounts = bookCounts(readFileSync(reportPath, 'utf8'));
+        expect(baselineCounts).toHaveLength(2);
+
+        fontWarnings = [warning];
+        const outcome = await rig.publish();
+        expect(outcome).toMatchObject({
+          kind: 'published',
+          result: {complete: true, zip: true},
+        });
+        expect(zipNames(rig.zip)).toEqual(RELEASE_FILES);
+        for (const preset of ['A5 Lantern Print', 'A4 Lantern Screen']) {
+          const notes = join(
+            rig.release,
+            '_build',
+            'book',
+            preset,
+            'export-warnings.md',
+          );
+          const warnings = readFileSync(notes, 'utf8');
+          expect(warnings).toContain(warning);
+          expect(warnings.split(warning)).toHaveLength(2);
+        }
+        expect(bookCounts(readFileSync(reportPath, 'utf8'))).toEqual(
+          baselineCounts.map((count) => count + 1),
+        );
+        expect(outcome).toMatchObject({
+          result: {warnings: baseline.result.warnings + 2},
+        });
+      } finally {
+        rig.dispose();
+      }
+    },
+    HEAVY,
+  );
+});

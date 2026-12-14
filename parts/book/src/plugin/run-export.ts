@@ -366,6 +366,10 @@ export async function runExport(
                 : []),
             ];
       if (result.settled === false) warnings.push(LAYOUT_NOT_SETTLED_WARNING);
+      // US-014 AC-2: only the retained PDF's font diagnostics are reported.
+      for (const message of result.fontWarnings ?? []) {
+        warnings.push({code: 'FONT_VARIABLE_UNSUPPORTED', message, line: 0});
+      }
       // US-052 AC-5 (#227): one KEEP_TOO_LONG per dropped keep region, at the
       // opening marker's line (post-compile; strict mode reports it but never
       // stops, as the other post-compile warnings).

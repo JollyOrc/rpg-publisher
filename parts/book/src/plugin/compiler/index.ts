@@ -123,6 +123,7 @@ interface WorkerAnswer {
   vector?: ArrayBuffer;
   fitDecisions?: unknown;
   settled?: unknown;
+  fontWarnings?: unknown;
   entryPlaces?: unknown;
   entryEnds?: unknown;
   entrySections?: unknown;
@@ -157,6 +158,13 @@ function layoutFacts(message: WorkerAnswer) {
       ? {fitDecisions: message.fitDecisions as unknown[]}
       : {}),
     ...(typeof message.settled === 'boolean' ? {settled: message.settled} : {}),
+    ...(Array.isArray(message.fontWarnings)
+      ? {
+          fontWarnings: message.fontWarnings.filter(
+            (warning: unknown) => typeof warning === 'string',
+          ),
+        }
+      : {}),
     // US-032 AC-10: the entries' facts, when the worker sent both.
     ...(Array.isArray(message.entryPlaces) && Array.isArray(message.entryEnds)
       ? {

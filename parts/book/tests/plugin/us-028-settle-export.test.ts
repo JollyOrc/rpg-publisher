@@ -63,7 +63,14 @@ class FakeHost implements RunExportHost {
   async writeVaultFile(): Promise<void> {}
 }
 
-type Scripted = {settled?: boolean; fitDecisions?: unknown[]};
+const variableFontWarning = (family: string): string =>
+  `variable fonts are not currently supported and may render incorrectly, hints: try installing a static version of "${family}" instead`;
+
+type Scripted = {
+  settled?: boolean;
+  fitDecisions?: unknown[];
+  fontWarnings?: string[];
+};
 
 /** A compiler that answers compile `i` with `script[i]` and records the sources. */
 function scripted(script: Scripted[]) {
@@ -543,6 +550,22 @@ describe("US-028 AC-14 the worker reads Typst's warnings", () => {
     });
   });
 
+  it('#45: forwards distinct variable-font warnings and preserves their hints', async () => {
+    const warning = variableFontWarning('lantern variable');
+    const otherFace = variableFontWarning('harbour variable');
+    const sample = world(() => [
+      `/Rules.typ:1:17: warning: ${warning}`,
+      `/Rules.typ:9:17: warning: ${warning}`,
+      `/Rules.typ:11:17: warning: ${otherFace}`,
+      '/Rules.typ:13:17: warning: unknown font family: unused',
+    ]);
+    await expect(read(sample.compiler, '/Rules.typ', false)).resolves.toEqual({
+      settled: true,
+      fontWarnings: [warning, otherFace],
+    });
+    expect(sample.asked).toEqual([['/Rules.typ', {diagnostics: 'unix'}]]);
+  });
+
   it('US-028 AC-14, AC-5: with decisions asked, the same world also reads them (one world, one compile)', async () => {
     const both = world(() => [], [dec(1, 'float')]);
     await expect(read(both.compiler, '/R.typ', true)).resolves.toEqual({
@@ -707,5 +730,40 @@ describe('#46: diagnostic locations across image-fit compiles', () => {
         markdown: {path: 'Sample/Rules.md', lines: fallbackMap},
       },
     ]);
+  });
+});
+
+describe('#45: variable-font warnings in Book export', () => {
+  it('reports the retained compile warning once and writes the PDF in strict mode', async () => {
+    const host = new FakeHost();
+    const warning = variableFontWarning('retained variable');
+    const discarded = variableFontWarning('discarded variable');
+    const {compiler, sources} = scripted([
+      {
+        settled: false,
+        fitDecisions: [dec(1, 'full')],
+        fontWarnings: [discarded, warning],
+      },
+      {
+        settled: true,
+        fitDecisions: [dec(1, 'full')],
+        fontWarnings: [warning],
+      },
+    ]);
+    const result = await runExport(
+      options(host, compiler, {
+        settings: {...DEFAULT_WARNING_SETTINGS, strictMode: true},
+      }),
+    );
+    expect(result.status).toBe('exported');
+    expect(sources).toHaveLength(2);
+    expect(host.bytes.get('/out/run1/Rules.pdf')).toEqual(PDF(2));
+    const text = report(host);
+    expect(text).toContain(warning);
+    expect(text.split(warning)).toHaveLength(2);
+    expect(text).not.toContain(discarded);
+    expect(host.notices).toContainEqual(
+      expect.stringContaining('1 warning (see export-warnings.md)'),
+    );
   });
 });

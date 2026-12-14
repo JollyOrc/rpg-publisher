@@ -146,6 +146,8 @@ export const DATA = {
 export interface RigOptions {
   /** Replace Book compiler input for a synthetic diagnostic test. */
   editBookSource?: (source: string) => string;
+  /** Injects synthetic variable-font warnings into successful Book results. */
+  bookFontWarnings?: () => readonly string[];
   /** false: the index never shows the compiled note (step 3 times out). */
   indexed?: boolean;
   /** Clock for the index wait: real by default. */
@@ -243,7 +245,14 @@ export async function publishRig(options: RigOptions = {}) {
   await presets.load();
   const bookLock = createExportLock();
   const bookCompiler = createTypstCompiler({
-    createWorker: () => new LoopbackWorker(options.editBookSource),
+    createWorker: () =>
+      new LoopbackWorker(options.editBookSource, (answer) => {
+        const message = answer as {type?: string};
+        return options.bookFontWarnings !== undefined &&
+          message.type === 'compiled'
+          ? {...message, fontWarnings: options.bookFontWarnings()}
+          : answer;
+      }),
     compilerWasm: async () => WASM,
   });
   const bookRun = publishExportRun({

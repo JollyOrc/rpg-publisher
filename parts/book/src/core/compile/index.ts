@@ -67,6 +67,8 @@ export type CompileResult =
        * converge; absent when the warnings could not be read.
        */
       settled?: boolean;
+      /** US-014 AC-1: Typst variable-font diagnostics for this compile. */
+      fontWarnings?: string[];
       /**
        * US-032 AC-10: the entries' `<o2t-entry>` and `<o2t-entry-end>` facts;
        * absent when the document places no entries or the query failed.

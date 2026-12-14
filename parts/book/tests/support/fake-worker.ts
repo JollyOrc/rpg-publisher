@@ -44,10 +44,18 @@ export class LoopbackWorker implements WorkerLike {
   private readonly core = createWorkerCore((message) => {
     // The real postMessage is asynchronous too.
     queueMicrotask(() => {
-      if (this.terminated === 0) this.onmessage?.({data: message});
+      if (this.terminated === 0) {
+        this.onmessage?.({
+          data:
+            this.editAnswer === undefined ? message : this.editAnswer(message),
+        });
+      }
     });
   });
-  constructor(private readonly editSource?: (source: string) => string) {}
+  constructor(
+    private readonly editSource?: (source: string) => string,
+    private readonly editAnswer?: (answer: unknown) => unknown,
+  ) {}
   postMessage(message: unknown): void {
     const request = message as {source?: unknown};
     const input =

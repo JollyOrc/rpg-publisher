@@ -133,6 +133,7 @@ path refers to the compiled note used to build the book.
 | `FONT_FOLDER_MISSING` | The font folder does not exist. |
 | `FONT_ARCHIVE_IGNORED` | A `.zip` file in the font folder was not read. |
 | `FONT_FILE_INVALID` | A font file could not be read. |
+| `FONT_VARIABLE_UNSUPPORTED` | Typst warns that a variable font may render incorrectly and may suggest installing a static version. The PDF is still written. |
 | `FONT_GLYPH_MISSING` | A font lacks characters the note uses. |
 | `TEMPLATE_MISSING` | The template file does not exist. |
 | `TEMPLATE_SHADOWS_BUILTIN` | The template redefines a Typst built-in. |
