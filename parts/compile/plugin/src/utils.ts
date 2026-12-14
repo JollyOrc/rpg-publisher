@@ -82,7 +82,7 @@ const FENCE = /^\s*(```|~~~)/;
  * KD-3 (US-6.6); US-1.4 | AC-1: the fence a line opens or closes with — its
  * character and how many of them — or null.
  */
-function fenceOf(
+export function fenceOf(
   line: string,
 ): {char: string; length: number; info: string} | null {
   if (!FENCE.test(line)) return null;

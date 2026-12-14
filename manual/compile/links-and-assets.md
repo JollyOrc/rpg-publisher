@@ -65,7 +65,19 @@ Links to websites and e-mail addresses stay as they are.
   (0.24.0 or later) finds each one without an *ambiguous link* warning. If
   nothing tells them apart (two notes with the same title side by side), the
   link goes to the first, with a warning.
-- Links to a block (`[[#^id]]`) are not converted yet.
+## Links to blocks
+
+A wiki link such as `[[#^id]]` or `[[Combat#^id|Read the rule]]` becomes a
+Markdown link to the block in the compiled note. Compile keeps the link's
+alias when supplied and otherwise uses the destination heading or filename.
+When several blocks share an ID, the link opens the first one in the compiled
+note. If the requested note contributes no block with that ID, Compile
+reports a warning at the source link.
+
+These block destinations are for reading compiled Markdown in Obsidian.
+Existing Markdown block links such as `[Read the rule](#^id)` pass through.
+Book export can report an unresolved link for these fragments. With strict
+mode enabled, that warning stops the PDF export.
 
 ## Links that would lead nowhere
 

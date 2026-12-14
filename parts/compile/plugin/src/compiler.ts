@@ -2883,7 +2883,7 @@ export class InMemoryVaultCompiler {
    */
   private finishDetails(content: string, sourceTexts: string[]): void {
     if (!this.entryBlocks.some((block) => typeof block !== 'string')) return;
-    const doc = outlineOf(content);
+    const doc = outlineOf(content, codeRanges(content, isProvenanceLine));
     for (const found of content.matchAll(/^<!-- __ventry__:(\d+) -->$/gm)) {
       const index = Number(found[1]);
       const block = this.entryBlocks[index];
@@ -2973,9 +2973,9 @@ export class InMemoryVaultCompiler {
     headingLines: boolean,
     sourceTexts: string[],
   ): string {
-    const doc = outlineOf(content);
-    // US-1.4 | AC-2: links inside code stay as written.
+    // US-1.4 | AC-2: links and block IDs inside code stay as written.
     const code = codeRanges(content, isProvenanceLine);
+    const doc = outlineOf(content, code);
     return content.replace(
       LINK,
       (
@@ -3011,7 +3011,10 @@ export class InMemoryVaultCompiler {
     const label = display ? display.trim() : null;
     const hash = raw.indexOf('#');
     const headingPart = hash === -1 ? '' : raw.slice(hash + 1);
-    const toHeading = headingPart.trim() !== '' && !headingPart.startsWith('^');
+    if (headingPart.startsWith('^')) {
+      return this.wikiBlockLink(raw, hash, headingPart.slice(1), label, at);
+    }
+    const toHeading = headingPart.trim() !== '';
     if (hash === 0 && toHeading) {
       const same = this.sameNoteLink(headingPart, label, raw, null, at);
       if (same !== null) return same;
@@ -3049,6 +3052,41 @@ export class InMemoryVaultCompiler {
       return this.headingLink(resolved.path, headingPart, label, raw, at);
     }
     return this.noteLink(resolved.path, label, raw, at);
+  }
+
+  /**
+   * US-015 AC-1 to AC-4: validate the block in the requested note's compiled
+   * content, then link to the first occurrence of its ID in the output.
+   */
+  private wikiBlockLink(
+    raw: string,
+    hash: number,
+    id: string,
+    label: string | null,
+    at: LinkPlace,
+  ): string {
+    const {file, line} = this.locate(at);
+    const resolved = hash === 0 ? null : this.resolve(raw.slice(0, hash), file);
+    const target = resolved?.missing
+      ? undefined
+      : at.doc.blockDestination(id, resolved?.path ?? file);
+    if (target === undefined) {
+      const message = 'Missing block anchor';
+      this.stats.missingReferences += 1;
+      this.report(message, raw, file, line);
+      return `<!-- Warning: ${commentText(message)} -->`;
+    }
+    if (resolved?.ambiguity) this.report(resolved.ambiguity, raw, file, line);
+    const heading =
+      target.heading === undefined
+        ? ''
+        : flattenLinks(target.heading)
+            .replace(/(\*{1,3}|_{1,3}|~~|==|`+)(\S(?:.*?\S)?)\1/g, '$2')
+            .replace(/<\/?[A-Za-z][^>]*>/g, '')
+            .trim();
+    const text =
+      label ?? (heading || this.basename(target.path).replace(/\.md$/i, ''));
+    return `[${text.replace(/[[\]]/g, '\\$&')}](#^${id})`;
   }
 
   /** US-2.3 | AC-1, AC-3 to AC-5: one markdown link `[text](rawPath)`. */

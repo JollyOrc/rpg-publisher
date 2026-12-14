@@ -1,5 +1,18 @@
 import {LINE_MARKER, PROVENANCE_SENTINEL} from './provenance.ts';
-import {codeBlockMask, matchHeading} from './utils.ts';
+import {
+  codeBlockMask,
+  fenceOf,
+  inRanges,
+  matchHeading,
+  splitQuote,
+} from './utils.ts';
+
+interface BlockDestination {
+  path: string;
+  heading?: string;
+}
+
+const BLOCK_END = /(?:^|[ \t])\^([A-Za-z0-9-]+)[ \t]*$/;
 
 /**
  * US-2.3 | AC-3 to AC-7: the headings of the assembled document and the parts
@@ -20,6 +33,8 @@ export interface DocOutline {
   regionAt(pos: number, path: string): number;
   /** The first heading inside part `region`, or -1. */
   firstHeadingIn(region: number): number;
+  /** US-015 AC-3: first output block with this ID, if the named note has it. */
+  blockDestination(id: string, path: string): BlockDestination | undefined;
 }
 
 /**
@@ -28,7 +43,10 @@ export interface DocOutline {
  * read from the provenance sentinels. A heading belongs to the innermost
  * part around it.
  */
-export function outlineOf(content: string): DocOutline {
+export function outlineOf(
+  content: string,
+  code?: Array<[number, number]>,
+): DocOutline {
   const sentinels = [...content.matchAll(PROVENANCE_SENTINEL)];
   const regions: Array<{path: string; start: number; end: number}> = [];
   const open: number[] = [];
@@ -40,6 +58,11 @@ export function outlineOf(content: string): DocOutline {
   }> = [];
   const lineStarts: number[] = [];
   const headingStarts = new Set<number>();
+  const lastHeading = new Map<number, string>();
+  const blocks = new Map<
+    string,
+    {first: BlockDestination; paths: Set<string>}
+  >();
   const lines = content.split('\n');
   const inCode = codeBlockMask(lines);
   let next = 0;
@@ -67,14 +90,33 @@ export function outlineOf(content: string): DocOutline {
     const heading = inCode[i]
       ? null
       : matchHeading(line.replace(LINE_MARKER, ''));
+    const region = open[open.length - 1] ?? -1;
     if (heading && heading.rest.trim() !== '') {
-      headings.push({
-        level: heading.level,
-        text: heading.rest.trim(),
-        offset,
-        region: open.length > 0 ? open[open.length - 1] : -1,
-      });
+      const text = heading.rest.trim();
+      headings.push({level: heading.level, text, offset, region});
       headingStarts.add(offset);
+      lastHeading.set(region, text);
+    } else if (code !== undefined && region !== -1 && line.includes('^')) {
+      // US-015 AC-1, AC-3: use the assembled lines, where excluded
+      // sections are already gone and the first occurrence is known.
+      const block = BLOCK_END.exec(line);
+      if (
+        block !== null &&
+        !inRanges(code, offset + line.lastIndexOf('^')) &&
+        fenceOf(splitQuote(line).body) === null
+      ) {
+        const path = regions[region].path;
+        const id = block[1];
+        const target = blocks.get(id);
+        if (target === undefined) {
+          blocks.set(id, {
+            first: {path, heading: lastHeading.get(region)},
+            paths: new Set([path]),
+          });
+        } else {
+          target.paths.add(path);
+        }
+      }
     }
     offset += line.length + 1;
   });
@@ -105,6 +147,10 @@ export function outlineOf(content: string): DocOutline {
           best = i;
       });
       return best;
+    },
+    blockDestination: (id, path) => {
+      const block = blocks.get(id);
+      return block?.paths.has(path) ? block.first : undefined;
     },
     firstHeadingIn: (region) =>
       headings.findIndex(
