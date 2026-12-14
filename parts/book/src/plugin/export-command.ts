@@ -2,6 +2,7 @@
 // which settings, which folder, and what the export run gets. Everything the
 // command needs from Obsidian is injected, so it runs without Obsidian.
 import type {AssetUse} from '../core/assets';
+import type {LineMapEntry} from '../core/convert/types';
 import type {ImageFact, Warning} from '../core/emit';
 import type {FontSet} from './fonts';
 import {
@@ -24,6 +25,7 @@ export interface ExportRequest {
   noteName: string;
   source: ExportSource;
   typ: string;
+  lineMap: readonly LineMapEntry[];
   warnings: readonly Warning[];
   uses: readonly AssetUse[];
   readAsset: (vaultPath: string) => Promise<Uint8Array>;
@@ -241,6 +243,7 @@ export function runPrepared(
     noteName: noteNameOf(path),
     source: {path, inVault: true},
     typ: prepared.typ,
+    lineMap: prepared.lineMap,
     warnings: prepared.warnings,
     uses: prepared.uses,
     readAsset: deps.vault.readBytes,
@@ -272,7 +275,9 @@ export function runPrepared(
         source: prepared.source,
         imagesOff: true,
       });
-      return at100.ok ? {typ: at100.typ, images: at100.fixedImages} : null;
+      return at100.ok
+        ? {typ: at100.typ, lineMap: at100.lineMap, images: at100.fixedImages}
+        : null;
     },
   });
 }

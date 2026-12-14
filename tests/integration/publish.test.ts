@@ -16,7 +16,11 @@ import {join} from 'node:path';
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
 import {openPdf} from '../../parts/book/src/core/pdf/reader';
 import {readPdfPages} from '../../parts/book/tests/support/pdf';
-import {GAME_NOTE, SENTENCES} from '../fixtures/lantern-coast/generate';
+import {
+  COMPILED_NOTE,
+  GAME_NOTE,
+  SENTENCES,
+} from '../fixtures/lantern-coast/generate';
 import {publishRig} from '../support/publish-rig';
 
 /** SCAR-030: set after the first measured run (see tests.md). */
@@ -500,6 +504,58 @@ describe('US-006 AC-4, AC-11 with real files', () => {
         expect(rig.notices).toEqual([
           '⚠️ Lantern Coast 1.2.0 cancelled: 2 of 5 artefacts made, no zip. Report in Out/.',
         ]);
+      } finally {
+        rig.dispose();
+      }
+    },
+    HEAVY,
+  );
+});
+
+describe('#46: errors in the Publish Game report', () => {
+  it(
+    'reports the compiled Markdown line, keeps the other artefacts and omits the ZIP',
+    async () => {
+      const rig = await publishRig({
+        editBookSource: (source) =>
+          source.replace(
+            /^= Lantern Coast .*$/m,
+            '#missing-publish-test-variable',
+          ),
+      });
+      try {
+        expect(await rig.publish()).toMatchObject({
+          kind: 'published',
+          result: {complete: false},
+        });
+        expect(existsSync(rig.zip)).toBe(false);
+        expect(readdirSync(rig.release).sort()).toEqual([
+          'Character Sheet - Lantern Coast.pdf',
+          'Lantern Coast 1.2.0 - Skills cards.pdf',
+          'Lantern Coast 1.2.0 - Spell Deck cards.pdf',
+          '_build',
+        ]);
+
+        const compiledLine =
+          readFileSync(rig.at(COMPILED_NOTE), 'utf8')
+            .split('\n')
+            .findIndex((line) => line === '# Lantern Coast') + 1;
+        expect(compiledLine).toBeGreaterThan(0);
+        const report = readFileSync(
+          join(rig.release, '_build', 'publish report.md'),
+          'utf8',
+        );
+        const failedBooks = report
+          .split('\n')
+          .filter((line) => line.includes('| Book | failed:'));
+        expect(failedBooks).toHaveLength(2);
+        for (const book of failedBooks) {
+          expect(book).toMatch(/Lantern Coast Book\.typ:\d+:\d+:/);
+          expect(book).toContain(
+            'unknown variable: missing-publish-test-variable',
+          );
+          expect(book).toContain(`${COMPILED_NOTE}:${compiledLine}`);
+        }
       } finally {
         rig.dispose();
       }

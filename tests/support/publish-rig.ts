@@ -144,6 +144,8 @@ export const DATA = {
 };
 
 export interface RigOptions {
+  /** Replace Book compiler input for a synthetic diagnostic test. */
+  editBookSource?: (source: string) => string;
   /** false: the index never shows the compiled note (step 3 times out). */
   indexed?: boolean;
   /** Clock for the index wait: real by default. */
@@ -241,7 +243,7 @@ export async function publishRig(options: RigOptions = {}) {
   await presets.load();
   const bookLock = createExportLock();
   const bookCompiler = createTypstCompiler({
-    createWorker: () => new LoopbackWorker(),
+    createWorker: () => new LoopbackWorker(options.editBookSource),
     compilerWasm: async () => WASM,
   });
   const bookRun = publishExportRun({

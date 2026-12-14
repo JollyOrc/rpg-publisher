@@ -80,11 +80,20 @@ a strict export.
 
 ## Typst errors
 
-A Typst error is not a warning: the PDF is not written. The notice shows the
-first error with file, line and column, for example
-`❌ Export failed: Typst error at Book.typ:41:8: unknown variable: foo`. The `.typ` file and the
-report are still written. Errors usually come from a
-[template](templates.md).
+A Typst error stops the book PDF export. The notice shows the first error
+with its Typst file, line and column. When Book can trace that line to
+Markdown, the notice adds the note path and line:
+
+```text
+Typst error at Book.typ:41:8: unknown variable: foo (Markdown: Rules/Book.md:12)
+```
+
+Open the indicated note at line 12. Errors in a [template](templates.md) or
+on an unmapped generated line show the Typst location alone. The export
+keeps the generated `.typ` file and writes the warnings report.
+
+Publish Game includes the diagnostic in its publish report. The Markdown
+path refers to the compiled note used to build the book.
 
 ## All warnings
 

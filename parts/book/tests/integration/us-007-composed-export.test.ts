@@ -118,13 +118,25 @@ function baseFonts(pdf: Uint8Array): string[] {
   ];
 }
 
-async function exportComposed(): Promise<{
+async function exportComposed(
+  editSource?: (source: string) => string,
+  template?: string,
+): Promise<{
   out: string;
   notices: string[];
   status: string;
 }> {
   const out = join(root, 'export');
-  const vault = new FakeVault({[`${PRESETS}/Composed.md`]: PRESET}, [PRESETS]);
+  const presetText =
+    template === undefined
+      ? PRESET
+      : PRESET.replace(
+          'schemaVersion: 1',
+          'schemaVersion: 1\ntemplate: fixture.typ',
+        );
+  const vault = new FakeVault({[`${PRESETS}/Composed.md`]: presetText}, [
+    PRESETS,
+  ]);
   const data: PluginData = JSON.parse(
     JSON.stringify(DEFAULT_PLUGIN_DATA),
   ) as PluginData;
@@ -137,7 +149,7 @@ async function exportComposed(): Promise<{
   });
   await store.load();
   const compiler = createTypstCompiler({
-    createWorker: () => new LoopbackWorker(),
+    createWorker: () => new LoopbackWorker(editSource),
     compilerWasm: async () => wasm,
   });
   const files = [NOTE, FONT_PATH, ...IMAGES.keys()];
@@ -166,7 +178,8 @@ async function exportComposed(): Promise<{
       files: () => files,
       readHead: async (path, length = 16) => bytes(path).subarray(0, length),
       readBytes: async (path) => bytes(path),
-      readText: async () => null,
+      readText: async (path) =>
+        path === 'fixture.typ' ? (template ?? null) : null,
     },
     presets: store,
     fonts,
@@ -226,5 +239,52 @@ describe('US-007 AC-7 the composed export', () => {
     );
     expect(names.some((n) => n.startsWith('DejaVuSansMono'))).toBe(true);
     expect(names.some((n) => n.startsWith('LibertinusSerif'))).toBe(true);
+  });
+});
+
+describe('#46: errors from Book export', () => {
+  it('reports the Markdown line and original Typst diagnostic', async () => {
+    // Replace a marked heading in the worker input without shifting any line.
+    const {out, notices, status} = await exportComposed((source) =>
+      source.replace(/^= Rules .*$/m, '#missing-book-test-variable'),
+    );
+    expect(status).toBe('compile-error');
+    const typstLine =
+      readFileSync(join(out, 'Rules.typ'), 'utf8')
+        .split('\n')
+        .findIndex((line) => line.startsWith('= Rules ')) + 1;
+    expect(typstLine).toBeGreaterThan(0);
+    const message = notices.join('\n');
+    expect(message).toContain(`Rules.typ:${typstLine}:`);
+    expect(message).toContain('unknown variable: missing-book-test-variable');
+    expect(message).toContain('Sample/Rules.md:3');
+  });
+
+  it('reports a generated preamble error without guessing a Markdown line', async () => {
+    const {notices, status} = await exportComposed((source) =>
+      source.replace(/^.*$/m, '#missing-preamble-test-variable'),
+    );
+    expect(status).toBe('compile-error');
+    const message = notices.join('\n');
+    expect(message).toContain('Rules.typ:1:');
+    expect(message).toContain(
+      'unknown variable: missing-preamble-test-variable',
+    );
+    expect(message).not.toContain('Sample/Rules.md:');
+  });
+  it('keeps the location in an imported template even when the line number matches the book map', async () => {
+    const withTemplate = await exportComposed(undefined, '// empty');
+    const headingLine =
+      readFileSync(join(withTemplate.out, 'Rules.typ'), 'utf8')
+        .split('\n')
+        .findIndex((line) => line.startsWith('= Rules ')) + 1;
+    expect(headingLine).toBeGreaterThan(0);
+    const template = `// empty${'\n'.repeat(headingLine - 1)}#missingtemplatevariable`;
+    const {notices, status} = await exportComposed(undefined, template);
+    expect(status).toBe('compile-error');
+    const message = notices.join('\n');
+    expect(message).toContain(`template.typ:${headingLine}:`);
+    expect(message).toContain('unknown variable: missingtemplatevariable');
+    expect(message).not.toContain('Sample/Rules.md:');
   });
 });

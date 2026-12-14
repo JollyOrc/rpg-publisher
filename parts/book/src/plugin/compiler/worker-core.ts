@@ -311,14 +311,14 @@ export async function readLayoutFacts(
   }
 }
 
-
 /**
  * RPG Publisher US-007: typst.ts 0.7 hands `getModule()`'s result straight to
  * the wasm-bindgen loader, which reads `{module_or_path}` first and logs a
  * "deprecated parameters" warning for bare bytes.
  */
-const wasmRef = (bytes: Uint8Array): WebAssemblyModuleRef =>
-  ({module_or_path: bytes});
+const wasmRef = (bytes: Uint8Array): WebAssemblyModuleRef => ({
+  module_or_path: bytes,
+});
 
 /** The worker logic: `handle` takes the messages of the plugin, one at a time. */
 export function createWorkerCore(post: Post): {
@@ -367,13 +367,26 @@ export function createWorkerCore(post: Post): {
     };
     const pdf = outcome.result;
     if (pdf === undefined) {
-      const lines = (outcome.diagnostics ?? []).map(diagnosticLine);
+      const diagnostics = outcome.diagnostics ?? [];
+      const lines = diagnostics.map(diagnosticLine);
       if (lines.length === 0) {
         throw new Error(
           `the compiler returned no ${vector ? 'vector document' : 'PDF'}`,
         );
       }
-      post({type: 'compile-error', id: message.id, message: lines.join('\n')});
+      // #46: match the first error displayed by formatCompileError. An
+      // imported file or a missing range cannot identify a Markdown line.
+      const firstError = diagnostics.find((d) => d.severity === 'error');
+      const range =
+        firstError?.path === main || firstError?.path === message.file
+          ? /^(\d+):\d+/.exec(firstError.range)
+          : null;
+      post({
+        type: 'compile-error',
+        id: message.id,
+        message: lines.join('\n'),
+        ...(range === null ? {} : {mainErrorLine: Number(range[1]) + 1}),
+      });
       return;
     }
     const buffer = pdf.buffer.slice(

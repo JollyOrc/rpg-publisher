@@ -2,6 +2,7 @@
 // exported files, the text of a compile error, and the request/result types.
 // No Obsidian, Node or I/O imports.
 
+import type {LineMapEntry} from '../convert/types';
 import {CORE_STRINGS} from '../strings';
 
 export {
@@ -43,6 +44,8 @@ export interface CompileRequest {
   file: string;
   /** The Typst source of the main file. */
   source: string;
+  /** #46: the Markdown path and marked lines for this exact Typst source. */
+  markdown?: {path: string; lines: readonly LineMapEntry[]};
   /** Files the document reads (assets, template), by path below the export folder. */
   files: Readonly<Record<string, Uint8Array>>;
   /** Font files (US-010). */

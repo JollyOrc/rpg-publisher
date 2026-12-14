@@ -26,6 +26,7 @@ import {
   type RetryScore,
 } from '../core/compile';
 import type {AssetUse} from '../core/assets';
+import type {LineMapEntry} from '../core/convert/types';
 import type {ExportProgress} from '../core/export-progress';
 import {CANCELLED_NOTICE, failedNotice} from '../core/report';
 import {
@@ -103,6 +104,7 @@ export interface RunExportOptions {
   noteName: string;
   source: ExportSource;
   typ: string;
+  lineMap?: readonly LineMapEntry[];
   warnings: readonly Warning[];
   /** The assets to copy (US-003). */
   uses: readonly AssetUse[];
@@ -152,6 +154,7 @@ export interface RunExportOptions {
 /** US-028 AC-16: the note converted again without image fit. */
 export interface FallbackNote {
   typ: string;
+  lineMap?: readonly LineMapEntry[];
   /** US-034 AC-2: its fixed-width images (sized images lose `fit-flow`). */
   images?: readonly ImageFact[];
 }
@@ -233,32 +236,34 @@ export async function runExport(
         );
         files[names.template] = new TextEncoder().encode(options.template);
       }
-      let fallbackImages: readonly ImageFact[] = [];
+      // #46: fit and keep passes replace lines in place. A reconverted
+      // fallback has its own map, and the separate encounter sheet has none.
+      const compileBook = (
+        source: string,
+        lineMap: readonly LineMapEntry[] | undefined,
+      ) =>
+        compile({
+          file: names.typ,
+          source,
+          files,
+          fonts: options.fonts,
+          ...(lineMap === undefined
+            ? {}
+            : {markdown: {path: options.source.path, lines: lineMap}}),
+        });
       // US-028 AC-15, AC-16: compile until the layout settles, else fall
       // back to the note at 100 (`compileSettled`); one compile without the
       // hints lines (the rule is off) as before.
       const done = await compileSettled({
         typ: options.typ,
-        compile: (source) =>
-          compile({
-            file: names.typ,
-            source,
-            files,
-            fonts: options.fonts,
-          }),
+        lineMap: options.lineMap,
+        compile: compileBook,
         step: (n, limit) => progress?.step({kind: 'compile', n, limit}),
         cancelled,
         // AC-16: the note at 100 uses the same images as compile 1 (image
         // fit changes no image list; a US-008 test pins it), so nothing more
         // is copied.
-        fallback:
-          options.fallback === undefined
-            ? undefined
-            : async () => {
-                const note = await options.fallback?.();
-                fallbackImages = note?.images ?? [];
-                return note?.typ ?? null;
-              },
+        fallback: options.fallback,
         limit: options.fitCompileLimit ?? FIT_COMPILE_LIMIT,
       });
       if (done === null || cancelled()) return {cancelled: true};
@@ -316,12 +321,10 @@ export async function runExport(
           withKeepBreakBefore(base, keep.breaks),
           keep.dropped,
         );
-        const recompiled = await compile({
-          file: names.typ,
-          source: next,
-          files,
-          fonts: options.fonts,
-        });
+        const recompiled = await compileBook(
+          next,
+          done.fallback === undefined ? options.lineMap : done.fallback.lineMap,
+        );
         if (cancelled()) return {cancelled: true};
         if (!recompiled.ok) {
           keepWarnings.push(keepRecompileFailedWarning(recompiled.error));
@@ -346,21 +349,22 @@ export async function runExport(
       // pinned result also the images it kept where they would rather not
       // be; AC-16: none after the fallback, which reports IMAGE_FIT_OFF;
       // AC-14: a layout that did not settle.
-      const warnings = done.fellBack
-        ? [IMAGE_FIT_OFF_WARNING]
-        : [
-            ...fitDecisionWarnings(result.fitDecisions ?? []),
-            // US-048 AC-7 (#214): an undefined `kind <name>` warns once per
-            // picture, read from the same records (post-compile: strict mode
-            // reports it but never stops, as the other image warnings).
-            ...fitKindWarnings(
-              result.fitDecisions ?? [],
-              Object.keys(options.imageKinds ?? {}),
-            ),
-            ...(done.pinned
-              ? unsettledFitWarnings(result.fitDecisions ?? [])
-              : []),
-          ];
+      const warnings =
+        done.fallback !== undefined
+          ? [IMAGE_FIT_OFF_WARNING]
+          : [
+              ...fitDecisionWarnings(result.fitDecisions ?? []),
+              // US-048 AC-7 (#214): an undefined `kind <name>` warns once per
+              // picture, read from the same records (post-compile: strict mode
+              // reports it but never stops, as the other image warnings).
+              ...fitKindWarnings(
+                result.fitDecisions ?? [],
+                Object.keys(options.imageKinds ?? {}),
+              ),
+              ...(done.pinned
+                ? unsettledFitWarnings(result.fitDecisions ?? [])
+                : []),
+            ];
       if (result.settled === false) warnings.push(LAYOUT_NOT_SETTLED_WARNING);
       // US-052 AC-5 (#227): one KEEP_TOO_LONG per dropped keep region, at the
       // opening marker's line (post-compile; strict mode reports it but never
@@ -392,7 +396,9 @@ export async function runExport(
       warnings.push(
         ...lowDpiWarnings(
           [
-            ...(done.fellBack ? fallbackImages : (options.fixedImages ?? [])),
+            ...(done.fallback === undefined
+              ? (options.fixedImages ?? [])
+              : (done.fallback.images ?? [])),
             ...imageFacts(result.images ?? []),
           ],
           pixelWidths(files),
@@ -471,13 +477,17 @@ export async function runExport(
 interface SettleOptions {
   /** The converted text; the hints lines make it loop (AC-15). */
   typ: string;
-  compile: (source: string) => Promise<CompileResult>;
+  lineMap: readonly LineMapEntry[] | undefined;
+  compile: (
+    source: string,
+    lineMap: readonly LineMapEntry[] | undefined,
+  ) => Promise<CompileResult>;
   /** US-042 AC-7: announces compile `n` of up to `limit` (the progress). */
   step: (n: number, limit: number) => void;
   /** US-042 AC-9: true once the export was cancelled. */
   cancelled: () => boolean;
   /** The text at 100, or null; none: keep the last compile. */
-  fallback: (() => Promise<string | null>) | undefined;
+  fallback: RunExportOptions['fallback'];
   limit: number;
 }
 
@@ -485,7 +495,7 @@ interface SettleOptions {
 interface Settled {
   result: CompileResult;
   source: string;
-  fellBack: boolean;
+  fallback?: FallbackNote;
   /**
    * US-028 AC-20: the result is a pinned compile that settled — the loop's
    * own, or a kept US-049 retry (AC-7: its warnings are its own).
@@ -525,7 +535,7 @@ function retryScoreOf(result: CompileResult & {ok: true}): RetryScore {
  * (`FIT_HINT_LINES`, the rule off) is compiled once. After each compile
  * `nextFitCompile` picks the result, the next compile (`withFitHints` on
  * `typ`) or `'stuck'`; at `'stuck'` or after `limit` compiles the fallback's
- * text is compiled once (`fellBack`), or, without one, the last compile is
+ * text is compiled once (`fallback`), or, without one, the last compile is
  * kept. A failed compile ends the loop at once. `pinned` is true only for a
  * pinned compile of the loop that settled and is the result (AC-20); a kept
  * last compile that did not settle is never `pinned`. US-042 AC-7, AC-9: each
@@ -550,15 +560,15 @@ async function compileSettled(options: SettleOptions): Promise<Settled | null> {
   for (let n = 1; ; n++) {
     if (cancelled()) return null;
     announce(n, limit);
-    const result = await compile(source);
+    const result = await compile(source, options.lineMap);
     if (cancelled()) return null;
     if (!result.ok || !looping) {
-      return {result, source, fellBack: false, pinned: false};
+      return {result, source, pinned: false};
     }
     const next = nextFitCompile(step, result.settled, result.fitDecisions);
     if (next === null) {
       const pinned = step.mode === 'pinned' && result.settled === true;
-      if (!pinned) return {result, source, fellBack: false, pinned};
+      if (!pinned) return {result, source, pinned};
       // US-049 AC-1 to AC-12: the retry steps after a settled pinned result.
       const retries = retrySteps(
         step,
@@ -571,14 +581,13 @@ async function compileSettled(options: SettleOptions): Promise<Settled | null> {
         if (cancelled()) return null;
         announce(n + ++tries, limit);
         const retrySource = withFitHints(typ, retry.hints, true);
-        const retryResult = await compile(retrySource);
+        const retryResult = await compile(retrySource, options.lineMap);
         if (cancelled()) return null;
         // AC-8, AC-10: a retry is one compile; a failed one ends the loop.
         if (!retryResult.ok) {
           return {
             result: retryResult,
             source: retrySource,
-            fellBack: false,
             pinned: false,
           };
         }
@@ -588,25 +597,24 @@ async function compileSettled(options: SettleOptions): Promise<Settled | null> {
           return {
             result: retryResult,
             source: retrySource,
-            fellBack: false,
             pinned: true,
           };
         }
       }
       // AC-4: no keepable retry — the loop's settled pinned result stands.
-      return {result, source, fellBack: false, pinned: true};
+      return {result, source, pinned: true};
     }
     if (next === 'stuck' || n >= limit) {
       const at100 = fallback === undefined ? null : await fallback();
       if (at100 === null) {
-        return {result, source, fellBack: false, pinned: false};
+        return {result, source, pinned: false};
       }
       if (cancelled()) return null;
       announce(1, limit);
       return {
-        result: await compile(at100),
-        source: at100,
-        fellBack: true,
+        result: await compile(at100.typ, at100.lineMap),
+        source: at100.typ,
+        fallback: at100,
         pinned: false,
       };
     }

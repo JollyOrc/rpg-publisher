@@ -673,3 +673,39 @@ describe('US-047 AC-4 the needed scale in a settled export', () => {
     expect(moved[0]).toContain(sentence(45));
   });
 });
+
+describe('#46: diagnostic locations across image-fit compiles', () => {
+  it('sends the separately converted line map to the fallback compile', async () => {
+    const host = new FakeHost();
+    const requests: CompileRequest[] = [];
+    const {compiler} = scripted([]);
+    compiler.compile = async (request) => {
+      requests.push(request);
+      return request.source === FALLBACK_TYP
+        ? {ok: false, kind: 'typst', error: 'Typst error at Rules.typ:2:1'}
+        : {
+            ok: true,
+            pdf: PDF(1),
+            settled: false,
+            fitDecisions: [dec(1, 'float')],
+          };
+    };
+    const lineMap = [{typLine: 5, sourceLine: 12}];
+    const fallbackMap = [{typLine: 2, sourceLine: 12}];
+    const result = await runExport(
+      options(host, compiler, {
+        lineMap,
+        fitCompileLimit: 1,
+        fallback: async () => ({typ: FALLBACK_TYP, lineMap: fallbackMap}),
+      }),
+    );
+    expect(result.status).toBe('compile-error');
+    expect(requests.map(({source, markdown}) => ({source, markdown}))).toEqual([
+      {source: TYP, markdown: {path: 'Sample/Rules.md', lines: lineMap}},
+      {
+        source: FALLBACK_TYP,
+        markdown: {path: 'Sample/Rules.md', lines: fallbackMap},
+      },
+    ]);
+  });
+});

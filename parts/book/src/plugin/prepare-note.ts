@@ -3,6 +3,7 @@
 // effective settings. Everything it needs from Obsidian is injected.
 import type {AssetUse} from '../core/assets';
 import {convert} from '../core/convert';
+import type {LineMapEntry} from '../core/convert/types';
 import {ENTRY_BUILTINS} from '../core/markers';
 import type {ImageFact, Warning} from '../core/emit';
 import {MIN_DPI_BUILTIN} from '../core/layout/page-setup';
@@ -67,6 +68,7 @@ export interface PreparedNote {
   ok: true;
   active: string;
   typ: string;
+  lineMap: readonly LineMapEntry[];
   warnings: Warning[];
   uses: AssetUse[];
   /** The text of the template to copy; null when none applies. */
@@ -283,6 +285,7 @@ export async function convertNote(
     ok: true,
     active,
     typ: converted.typ,
+    lineMap: converted.lineMap,
     warnings,
     uses: converted.assets,
     template: templateText,

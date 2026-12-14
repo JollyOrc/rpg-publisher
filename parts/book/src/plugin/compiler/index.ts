@@ -118,6 +118,7 @@ interface WorkerAnswer {
   type?: string;
   id?: string;
   message?: string;
+  mainErrorLine?: number;
   pdf?: ArrayBuffer;
   vector?: ArrayBuffer;
   fitDecisions?: unknown;
@@ -129,6 +130,18 @@ interface WorkerAnswer {
   sheets?: unknown;
   keepSpans?: unknown;
   statblocks?: unknown;
+}
+
+/** #46: append the Markdown location for a marked line in the main file. */
+function compileError(answer: WorkerAnswer, request: CompileRequest): string {
+  const error = formatCompileError(answer.message ?? '');
+  const markdown = request.markdown;
+  const entry = markdown?.lines.find(
+    (line) => line.typLine === answer.mainErrorLine,
+  );
+  return markdown === undefined || entry === undefined
+    ? error
+    : `${error} (Markdown: ${markdown.path}:${entry.sourceLine})`;
 }
 
 /**
@@ -270,7 +283,7 @@ export function createTypstCompiler(
             finish({
               ok: false,
               kind: 'typst',
-              error: formatCompileError(message.message ?? ''),
+              error: compileError(message, request),
             });
           } else if (message.type === 'failed') {
             finish(failure(message.message ?? STRINGS.compiler.unknownError));
@@ -352,7 +365,7 @@ export function createTypstCompiler(
             result: {
               ok: false as const,
               kind: 'typst' as const,
-              error: formatCompileError(answer.message ?? ''),
+              error: compileError(answer, request),
             },
             retry: false,
           };

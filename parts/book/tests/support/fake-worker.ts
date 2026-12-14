@@ -47,8 +47,14 @@ export class LoopbackWorker implements WorkerLike {
       if (this.terminated === 0) this.onmessage?.({data: message});
     });
   });
+  constructor(private readonly editSource?: (source: string) => string) {}
   postMessage(message: unknown): void {
-    void this.core.handle(message).catch((error: unknown) => {
+    const request = message as {source?: unknown};
+    const input =
+      typeof request.source === 'string' && this.editSource !== undefined
+        ? {...request, source: this.editSource(request.source)}
+        : message;
+    void this.core.handle(input).catch((error: unknown) => {
       this.onerror?.({message: String(error)});
     });
   }
