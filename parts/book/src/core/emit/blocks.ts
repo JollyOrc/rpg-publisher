@@ -730,7 +730,10 @@ function keepText(
   // break (Typst refuses a page break inside a container).
   const facingPages = facingPagesAsked && !column;
   const spread = facingPages && !withPrevious ? 'true' : 'false';
-  const previous = withPrevious ? ', previous: true' : '';
+  // RPG Publisher US-018 D2 (#61): a column region says so, and the keep
+  // pass then reads a split into the next column as a crossing.
+  const previous =
+    (withPrevious ? ', previous: true' : '') + (column ? ', column: true' : '');
   // The fit-helper pattern (image.ts): `#context [#metadata(…) <label>]`
   // — the outer `[...]` is content, the inner `#metadata(…)` a call, and
   // the label attaches in markup mode. A bare `[...]` would print the call
@@ -811,6 +814,9 @@ function renderPieces(
       if (within) inColumn.add(start);
     }
   }
+  // US-018 AC-7 (#61): the blocks set inside a column stretch.
+  const inSection = (position: number): boolean =>
+    ranges.some((r) => position >= r.from && position < r.to);
   // US-025, US-026, US-027: the lines put in front of the top-level blocks
   // of the body and after the last one; US-028 reads them before the blocks
   // are written (a page break after an image's paragraph). Not inside a
@@ -843,11 +849,14 @@ function renderPieces(
     if (keep !== undefined) {
       const line = keep.openLine;
       const [previous, callout] = keep.blocks;
+      // US-018 AC-7 (#61): a region kept within a column fits its images
+      // to the column, as every block of the section does.
+      const held = inColumn.has(position) ? within(outer, NO_RESERVE) : outer;
       // When both options are enabled, defer the ordinary box keep until
       // the pair has been dropped. The box body is emitted exactly once.
       if (keep.keepCallout && previous !== undefined && callout !== undefined) {
-        const paragraph = renderBlocks([previous], ctx, true, outer);
-        const box = renderBlocks([callout], ctx, true, outer);
+        const paragraph = renderBlocks([previous], ctx, true, held);
+        const box = renderBlocks([callout], ctx, true, held);
         const fallback = keepText(
           '#box-body',
           callout.line,
@@ -881,7 +890,7 @@ ${together}
           kind: 'other',
         };
       }
-      const inner = renderBlocks(keep.blocks, ctx, true, outer);
+      const inner = renderBlocks(keep.blocks, ctx, true, held);
       return {
         text: keepText(
           inner,
@@ -905,10 +914,15 @@ ${together}
         ? {...outer, inExplanation: true}
         : outer;
     // US-031 AC-13 (G0-C5): an entry's body is written without image fit.
+    // RPG Publisher US-018 AC-7 (#61): a block of a column section is set
+    // inside the stretch's column block, a container: its images are fitted
+    // to the column (`layout`) and never float, as in a callout.
     const env =
       !nested && inTerm.fit?.plain?.has(block) === true
         ? {...inTerm, fit: undefined}
-        : inTerm;
+        : inSection(position)
+          ? within(inTerm, NO_RESERVE)
+          : inTerm;
     switch (block.kind) {
       case 'paragraph': {
         // US-017 AC-4: printed by the run-in term before it.

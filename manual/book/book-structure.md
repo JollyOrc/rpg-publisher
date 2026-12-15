@@ -201,7 +201,16 @@ Rules:
   `typst-break`) are honoured inside a section: the columns close above the
   break, the page breaks, and the columns resume on the new page.
 - A kept passage inside a column section is kept within one column; where it
-  would otherwise break the page it breaks to the next column.
+  would otherwise break the page it breaks to the next column. The same holds
+  for a kept callout and for a callout kept with the paragraph before it
+  (`keepWithPrevious`). A passage taller than a column is not kept
+  (`KEEP_TOO_LONG`).
+- Pictures inside a column section fit the column. A picture with a size
+  wider than the column is set at the column width (`IMAGE_WIDTH_CAPPED`).
+  With `images.minScale` below 100 (see
+  [Keeping images with their text](images-and-cover.md#keeping-images-with-their-text))
+  a picture shrinks to the room left in its column; one that does not fit moves to the
+  next column. Pictures inside the columns never float to the next page.
 
 ## Colophon and back notes
 

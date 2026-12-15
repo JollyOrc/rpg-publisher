@@ -293,6 +293,7 @@ export async function readLayoutFacts(
                 line?: number;
                 spread?: boolean;
                 previous?: boolean;
+                column?: boolean;
                 page?: number;
                 y?: unknown;
               };
@@ -308,6 +309,8 @@ export async function readLayoutFacts(
                   line: r.line,
                   spread: r.spread === true,
                   ...(r.previous === true ? {previous: true} : {}),
+                  // RPG Publisher US-018 D2 (#61): a region inside a column.
+                  ...(r.column === true ? {column: true} : {}),
                   start: r.page,
                   end: end.page,
                   // US-053 AC-7: the end below the page's bottom margin.

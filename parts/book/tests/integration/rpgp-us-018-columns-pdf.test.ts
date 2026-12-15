@@ -572,7 +572,10 @@ describe('RPG Publisher US-018 AC-7 content inside the columns', () => {
         return a.page === b.page && a.column === b.column;
       };
       let splitWithout = 0;
-      for (const lead of [4, 6, 8, 10, 12, 14]) {
+      // #61 (SCAR-023): every lead from 4 to 14. The first sweep (4, 6 … 14)
+      // never split the control; at lead 7 the paragraph ends the left
+      // column (measured 2026-12-15).
+      for (let lead = 4; lead <= 14; lead++) {
         const on = await exportBook(source(lead), preset(true));
         expect(together(on.pages), `lead ${lead}`).toBe(true);
         const off = await exportBook(source(lead), preset(false));

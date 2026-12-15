@@ -365,6 +365,11 @@ export interface KeepSpan {
   spread: boolean;
   /** RPG Publisher #44: move the two blocks after the initial fit pass. */
   previous?: boolean;
+  /**
+   * RPG Publisher US-018 D2 (#61): the region stands in a column stretch;
+   * kept together means one column.
+   */
+  column?: boolean;
   start: number;
   end: number;
   /** US-053 AC-7: the end lies below the page's bottom margin (too tall). */
@@ -441,7 +446,26 @@ export function withKeepBreakBefore(
 function crossesOf(span: KeepSpan, facingPages: boolean): boolean {
   const of = (page: number): number =>
     facingPages ? Math.floor(page / 2) : page;
-  return of(span.end) !== of(span.start) || span.over === true;
+  return (
+    of(span.end) !== of(span.start) ||
+    span.over === true ||
+    columnCrossed(span)
+  );
+}
+
+/**
+ * RPG Publisher US-018 D2 (#61): true when a column region ends on its
+ * start page above its start — it went on in the next column. A region of
+ * one column only grows downwards, so a higher end is a split.
+ */
+function columnCrossed(span: KeepSpan): boolean {
+  return (
+    span.column === true &&
+    span.start === span.end &&
+    typeof span.startY === 'number' &&
+    typeof span.endY === 'number' &&
+    span.endY < span.startY
+  );
 }
 
 /**
@@ -539,7 +563,11 @@ export function keepPass(
   let clean = true;
   for (const span of valid) {
     const line = span.line;
-    const crosses = crossesOf(span, facingPages && span.previous !== true);
+    // US-018 D2: a column region is kept to one column, never a spread.
+    const crosses = crossesOf(
+      span,
+      facingPages && span.previous !== true && span.column !== true,
+    );
     if (!facingPages && span.previous !== true) {
       if (crosses) {
         tooLong.push(line);
