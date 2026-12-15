@@ -17,6 +17,7 @@ export {
   FIT_FLOW_HELPER,
   FIT_HINT_LINES,
   FIT_IMAGE_HELPER,
+  PLACE_HELPER,
   SIZED_IMAGE_HELPER,
   IMAGE_FACT_LABEL,
   effectiveMinOf,
@@ -25,9 +26,11 @@ export {
   imageKindWarning,
   imageRequest,
   parseImagePieces,
+  piecesOfNode,
   type EffectiveMin,
   type ImageRefPieces,
   type MinSource,
+  type PlaceEnv,
 } from './image';
 export {headingNumberingRule} from './heading';
 export {FOOTNOTE_RESTART_RULE, type NoteEnv} from './footnote';

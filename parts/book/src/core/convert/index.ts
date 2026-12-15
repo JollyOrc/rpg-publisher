@@ -2,7 +2,13 @@
 // copy, the warnings and the line map out. Pure: no Obsidian, Node, or I/O
 // imports; the vault is only read through the injected `AssetIndex`.
 import {HEX_COLOUR} from '../values';
-import {createAssetResolver, extensionOf, readImageSize} from '../assets';
+import {
+  createAssetResolver,
+  extensionOf,
+  readImageSize,
+  type ImageSize,
+} from '../assets';
+import {fillArea} from '../cover';
 import {
   EmitContext,
   GLOSSARY_HELPER,
@@ -25,6 +31,7 @@ import {
   escapeMarkup,
   findImage,
   parseImagePieces,
+  piecesOfNode,
   statblockLook,
   paddingEndLines,
   pageRefHelper,
@@ -210,6 +217,13 @@ function bookLines(
   return {before, end, noBreak};
 }
 
+/** US-026 AC-5: the blocks of the back notes, from their first to the end. */
+function backNoteBlocks(arranged: ArrangedParts): BlockNode[] {
+  return arranged.backNotes === null
+    ? []
+    : arranged.blocks.slice(arranged.blocks.indexOf(arranged.backNotes));
+}
+
 /**
  * US-028 | AC-1, AC-2, AC-3, AC-10 (decisions 1, 7): the image fit of the
  * body, or undefined at `images.minScale` 100 (the built-in; the output is
@@ -232,15 +246,11 @@ function imageFit(
   | undefined {
   const {minScale, kinds} = {...DEFAULT_IMAGES, ...settings.images};
   if (minScale >= 100) return undefined;
-  const start =
-    arranged.backNotes === null
-      ? arranged.blocks.length
-      : arranged.blocks.indexOf(arranged.backNotes);
   return {
     min: minScale / 100,
     sides: settings.page.facingPages,
     kinds,
-    noFloat: new Set(arranged.blocks.slice(start)),
+    noFloat: new Set(backNoteBlocks(arranged)),
     // US-031 AC-13 (G0-C5): the entries' bodies are written without fit.
     plain,
   };
@@ -577,7 +587,15 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       ...coverFile,
       ...calloutIconNames(root, callouts),
     ]),
-    new Set([...coverFile, ...illustrations]),
+    new Set([
+      ...coverFile,
+      ...illustrations,
+      // RPG Publisher US-019 AC-3: the size of a placed picture (its crop).
+      ...referencedImageNames(
+        root,
+        (node) => piecesOfNode(node).place !== null,
+      ),
+    ]),
   );
   const none = new Uint8Array(0);
   const resolver = createAssetResolver({
@@ -758,6 +776,14 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     const path = findImage(ill.node, ctx, resolver);
     entry.illustration = path === null ? null : {...ill, path};
   }
+  /** The pixel size of a resolved image whose head was read for it, or null. */
+  const sizeOfImage = (path: string): ImageSize | null => {
+    const from = resolver.uses().find((use) => use.to === path)?.from;
+    const head = from === undefined ? undefined : heads.get(from);
+    return from === undefined || head === undefined
+      ? null
+      : readImageSize(extensionOf(from), head);
+  };
   // US-031 AC-1 to AC-4, AC-7: the layout of each entry, written only when a
   // chapter places one (else the output is as before).
   const entryLayout = planEntryLayout(
@@ -765,13 +791,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     placed,
     contents === null ? 0 : toc.depth,
     input.settings,
-    (path) => {
-      const from = resolver.uses().find((use) => use.to === path)?.from;
-      const head = from === undefined ? undefined : heads.get(from);
-      return from === undefined || head === undefined
-        ? null
-        : readImageSize(extensionOf(from), head);
-    },
+    sizeOfImage,
   );
   // US-033 AC-6 (decision 3): with an entries chapter the outline lists
   // every heading not unlisted.
@@ -1024,6 +1044,14 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     book: pageLines,
     unlistNested: contents !== null,
     fit: imageFit(input.settings, arranged, placed.bodies),
+    // RPG Publisher US-019 AC-1, AC-10: whether the image fit is on or not;
+    // never in the back notes or a creature entry.
+    place: {
+      area: fillArea(input.settings.page),
+      cropWarningPercent: input.settings.cover?.cropWarningPercent ?? null,
+      sizeOf: sizeOfImage,
+      never: new Set([...backNoteBlocks(arranged), ...placed.bodies]),
+    },
     keeps,
     facingPages: input.settings.page.facingPages === true,
     statblocks,
@@ -1096,6 +1124,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       usesFitImage: ctx.fitImagePlaced,
       usesSizedImage: ctx.sizedImagePlaced,
       usesFitFlow: ctx.fitFlowPlaced,
+      usesPlace: ctx.picturePlaced,
       cover: coverPages,
       fonts: resolved === null ? null : emitFonts(resolved.fonts),
       callouts: calloutStylesRule(styleEntries),

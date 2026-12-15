@@ -87,9 +87,11 @@ pictures. "Page n" is the PDF page.
   size in pixels and the page size, at the picture's line.
 
   Example (measured 2026-12-15): a 300 × 200 px picture on the A5 page is
-  drawn 918 × 612 pt and cropped to 437 pt wide: 52.4 % cut off →
+  drawn 918 × 612 pt and cropped to 437 pt wide: 52.5 % cut off →
   `IMAGE_BLEED_CROPPED` with 5 % (built-in); none with
-  `cropWarningPercent: 60`.
+  `cropWarningPercent: 60`. (Corrected at #65: the first number, 52.4 %, was
+  worked out from the rounded points 437 / 918; the sheet of 154 × 216 mm
+  gives 52.47 %, rounded by the cover's rule to 52.5 %.)
 
 - **AC-4. `page` fit.** The picture and its caption fit the text area of
   the page (inside the margins), centred horizontally and vertically, at the

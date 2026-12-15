@@ -6,6 +6,7 @@ import {
   IMAGE_SIZE_READ_BYTES,
   SUPPORTED_IMAGE_EXTENSIONS,
 } from '../assets';
+import type {AnyImageNode} from '../emit/image';
 import {isImageNode} from '../emit/inline';
 import {
   findCallout,
@@ -37,10 +38,12 @@ const isSupported = (path: string): boolean =>
  * The file names (NFC) that the images of `blocks` can mean: every image and
  * embed of the tree, in marks, links, headings, tables, quotes, items and
  * footnotes. Remote addresses and unsupported types are left out, because the
- * emitter does not ask the resolver for them.
+ * emitter does not ask the resolver for them. With `only`, the images it
+ * accepts (RPG Publisher US-019 AC-3: the placed ones, whose size is read).
  */
 export function referencedImageNames(
   blocks: readonly BlockNode[],
+  only: (node: AnyImageNode) => boolean = () => true,
 ): Set<string> {
   const names = new Set<string>();
   const visit = (node: BlockNode | InlineNode): void => {
@@ -52,7 +55,8 @@ export function referencedImageNames(
           : (image as {file: string}).file;
       if (
         !(image.kind === 'image' && isRemote(target)) &&
-        isSupported(target)
+        isSupported(target) &&
+        only(image)
       ) {
         names.add(nfc(nameOf(target)));
       }

@@ -261,7 +261,7 @@ describe('RPG Publisher US-019 AC-3 IMAGE_BLEED_CROPPED', () => {
   const SRC = `${BOOK}\n\n![[harbour.png|bleed]]`;
   const AT = lineOf(SRC, '![[');
 
-  it('AC-3: a 300 × 200 px picture on the A5 page (52.4 % cut off) warns at cropWarningPercent 0, 5 and 50', async () => {
+  it('AC-3: a 300 × 200 px picture on the A5 page (52.5 % cut off) warns at cropWarningPercent 0, 5 and 50', async () => {
     for (const percent of [0, 5, 50]) {
       const {warnings} = await convertWith(SRC, {cropWarningPercent: percent});
       expect(storyWarnings(warnings), `${percent}`).toEqual([
@@ -285,7 +285,7 @@ describe('RPG Publisher US-019 AC-3 IMAGE_BLEED_CROPPED', () => {
     const {warnings} = await convertWith(SRC, {cropWarningPercent: 5});
     const w = warnings.find((x) => x.code === 'IMAGE_BLEED_CROPPED');
     expect(w?.line).toBe(AT);
-    expect(w?.message).toMatch(/52\.4\s*%/);
+    expect(w?.message).toMatch(/52\.5\s*%/);
     expect(w?.message).toMatch(/300\s*[×x]\s*200/);
     // The A5 test page: 148 × 210 mm trim plus 3 mm bleed on each side.
     expect(w?.message).toMatch(/154\s*[×x]\s*216/);
@@ -941,5 +941,49 @@ describe('RPG Publisher US-019 AC-14 books without a placement are unchanged', (
     expect(withPlace.typ.split('#let o2t-place(').length - 1).toBe(1);
     const without = await convertWith(`${BOOK}\n\n![[harbour.png]]`);
     expect(without.typ).not.toContain('o2t-place');
+  });
+});
+
+// Added while coding #65 (2026-12-15): cases the G2 tests left open.
+describe('RPG Publisher US-019 AC-1, AC-3 placing without the other settings', () => {
+  it('AC-1, AC-3: placed with the image fit off (minScale 100)', async () => {
+    const src = `${BOOK}\n\n![[harbour.png|bleed]]\n\n![[chart.png|page]]`;
+    const {typ, warnings} = await convertWith(src, {
+      images: {minScale: 100},
+      withCover: true,
+    });
+    expect(placedList(typ)).toEqual([
+      'bleed:assets/harbour.png',
+      'page:assets/chart.png',
+    ]);
+    expect(storyWarnings(warnings)).toEqual([
+      `IMAGE_BLEED_CROPPED@${lineOf(src, 'harbour')}`,
+    ]);
+  });
+
+  it('AC-3: without cover settings (a bare `convert` call; the plugin always has them) there is no threshold and no crop warning, as for the cover', async () => {
+    const {typ, warnings} = await convertWith(
+      `${BOOK}\n\n![[harbour.png|bleed]]`,
+    );
+    expect(placedList(typ)).toEqual(['bleed:assets/harbour.png']);
+    expect(storyWarnings(warnings)).toEqual([]);
+  });
+
+  it('AC-1: a picture in the middle of a paragraph is placed; the text around it stays', async () => {
+    const {typ} = await convertWith(
+      `${BOOK}\n\nBefore it ![[chart.png|page]] and after.`,
+    );
+    expect(placedList(typ)).toEqual(['page:assets/chart.png']);
+    expect(typ).toContain('Before it');
+    expect(typ).toContain('and after.');
+  });
+
+  it('AC-1: a missing file is not placed: the placeholder and ASSET_MISSING as today, no helper', async () => {
+    const {typ, warnings} = await convertWith(
+      `${BOOK}\n\n![[nowhere.png|bleed]]`,
+    );
+    expect(typ).not.toContain('o2t-place');
+    expect(typ).toContain('Missing image: nowhere.png');
+    expect(warnings.map((w) => w.code)).toEqual(['ASSET_MISSING']);
   });
 });

@@ -9,11 +9,18 @@ import {
   SUPPORTED_IMAGE_EXTENSIONS,
   type AssetRequest,
   type AssetResolver,
+  type ImageSize,
 } from '../assets';
+import {cropMessage, cropPercent, fillWidth, type PageMm} from '../cover/crop';
 import type {ImageNode, WikilinkNode} from '../parse';
 import type {EmitContext, Warning} from './context';
 import {FIT_DECISION_LABEL, IMAGE_FACT_LABEL} from './fit-label';
-import {kindMin, type ImageKinds} from '../layout/page-setup';
+import {
+  IMAGE_PLACES,
+  kindMin,
+  type ImageKinds,
+  type ImagePlace,
+} from '../layout/page-setup';
 import {escapeMarkup} from './escape-markup';
 import {typstString} from './typst-string';
 
@@ -47,6 +54,34 @@ export const SIZED_IMAGE_HELPER = [
   '  else { image(path, width: w, height: height * (w / width)) }',
   '})',
 ].join('\n');
+
+/**
+ * RPG Publisher US-019 | AC-2 to AC-4: the helper of a picture on a page of
+ * its own: `bleed` or `page`, the path, the source line, the caption of a
+ * `page` picture. Written into the preamble only when a picture is placed
+ * (AC-14). For now it draws the picture in the flow, whole and inside the
+ * text area; its own page follows with #66.
+ */
+export const PLACE_HELPER = [
+  '#let o2t-place(kind, path, line: 0, caption: none) = {',
+  '  let body = image(path, width: 100%, height: 50%, fit: "contain")',
+  '  if caption == none { body }',
+  '  else { figure(body, caption: caption, numbering: none) }',
+  '}',
+].join('\n');
+
+/**
+ * RPG Publisher US-019 | AC-1, AC-3: what placing a picture needs; given only
+ * where a placement has an effect (the top level of the body).
+ */
+export interface PlaceEnv {
+  /** Trim plus bleed in mm: what a `bleed` picture fills (`fillArea`). */
+  area: PageMm;
+  /** `cover.cropWarningPercent`: a larger cropped share warns; null without cover settings (no check, as for the cover). */
+  cropWarningPercent: number | null;
+  /** The pixel size of a found picture by its Typst path; null when unknown. */
+  sizeOf: (path: string) => ImageSize | null;
+}
 
 /**
  * US-028 | AC-3, AC-6, AC-12: the arguments of one `#fit-flow(…)` call
@@ -321,16 +356,22 @@ interface Size {
  * flexible; N whole 10–100; anything else stays in `rest`), `kind` the name
  * of an accepted `kind <name>` piece as written (letters, digits, hyphens).
  * The first recognized piece of each kind wins.
+ * RPG Publisher US-019 AC-1: `place` is a whole `page` or `bleed` piece, in
+ * any case; here the last one wins, and `placeConflict` says that both were
+ * written. Nothing is reported here (SCAR-038).
  */
 export interface ImageRefPieces {
   min: number | null;
   kind: string | null;
+  place: ImagePlace | null;
+  placeConflict: boolean;
   rest: string[];
 }
 
 export function parseImagePieces(parts: readonly string[]): ImageRefPieces {
   let min: number | null = null;
   let kind: string | null = null;
+  const places: ImagePlace[] = [];
   const rest: string[] = [];
   for (const part of parts) {
     const t = part.trim();
@@ -347,9 +388,20 @@ export function parseImagePieces(parts: readonly string[]): ImageRefPieces {
       if (kind === null) kind = k[1] as string;
       continue;
     }
+    const place = IMAGE_PLACES.find((p) => p === t.toLowerCase());
+    if (place !== undefined) {
+      places.push(place);
+      continue;
+    }
     rest.push(part);
   }
-  return {min, kind, rest};
+  return {
+    min,
+    kind,
+    place: places.at(-1) ?? null,
+    placeConflict: new Set(places).size > 1,
+    rest,
+  };
 }
 
 /** US-048 #213 (AC-5): where the effective min came from. */
@@ -417,6 +469,18 @@ export function altPieces(alt: string): {caption: string; parts: string[]} {
     return {caption: '', parts: [first]};
   }
   return {caption: first, parts: pieces.slice(1)};
+}
+
+/**
+ * US-048 #211 | RPG Publisher US-019 AC-1: the recognized pieces of an image
+ * reference of either form (`![caption|…](…)`, `![[file|…]]`).
+ */
+export function piecesOfNode(node: AnyImageNode): ImageRefPieces {
+  return parseImagePieces(
+    node.kind === 'image'
+      ? altPieces(node.alt).parts
+      : (node.alias ?? '').split('|'),
+  );
 }
 
 /** Pixels to points (1 px = 0.75 pt), without trailing zeros. */
@@ -527,6 +591,57 @@ export function isImageSize(part: string): boolean {
 }
 
 /**
+ * RPG Publisher US-019 | AC-1, AC-3, AC-6, AC-12: the `#o2t-place(…)` call of
+ * one found picture, with its warnings at the picture's line. A `bleed`
+ * picture has no caption (`IMAGE_BLEED_CAPTION` when one is written), fills
+ * `env.area` (its drawn width is recorded for the print check) and warns
+ * `IMAGE_BLEED_CROPPED` above the threshold; without a readable size neither
+ * is known and both are left out, as for the cover. A `page` picture keeps
+ * its caption and is never cropped.
+ */
+function placedImage(
+  picture: {
+    place: ImagePlace;
+    path: string;
+    name: string;
+    caption: string;
+    line: number;
+  },
+  ctx: EmitContext,
+  env: PlaceEnv,
+): string {
+  const {place, path, name, caption, line} = picture;
+  ctx.markPicturePlaced();
+  const args = [`"${place}"`, typstString(path), `line: ${line}`];
+  if (place === 'page') {
+    if (caption !== '') {
+      args.push(`caption: [${escapeMarkup(caption, {atBlockStart: true})}]`);
+    }
+    return `#o2t-place(${args.join(', ')})`;
+  }
+  if (caption !== '') {
+    ctx.warn(
+      'IMAGE_BLEED_CAPTION',
+      `Image "${name}" is placed bleed, which has no caption; "${caption}" is not printed`,
+      line,
+    );
+  }
+  const size = env.sizeOf(path);
+  if (size !== null) {
+    ctx.fixedImage(path, fillWidth(size, env.area));
+    const percent = cropPercent(size, env.area);
+    if (env.cropWarningPercent !== null && percent > env.cropWarningPercent) {
+      ctx.warn(
+        'IMAGE_BLEED_CROPPED',
+        cropMessage(percent, size, env.area, `Image "${name}"`),
+        line,
+      );
+    }
+  }
+  return `#o2t-place(${args.join(', ')})`;
+}
+
+/**
  * US-003 AC-1 to AC-7: the Typst for one image, with its warnings reported
  * into `ctx`. Asks `assets` once for a file (never for a remote or an
  * unsupported type). The result is one block, written as `#...`.
@@ -536,12 +651,18 @@ export function isImageSize(part: string): boolean {
  * the link target as written, `min`, `sides`, `floats`, `reserve`, the
  * Obsidian size, the caption); a missing or refused image is written as
  * today (its placeholder). The label number is taken only for a call.
+ *
+ * RPG Publisher US-019 | AC-1, AC-3, AC-6, AC-12: with `place` a found image
+ * that has a `page` or `bleed` piece is written as one `#o2t-place(…)` call
+ * instead, with no fit and no Obsidian size. Without `place` (a container, a
+ * heading, …) the piece only leaves the caption.
  */
 export function emitImage(
   node: AnyImageNode,
   ctx: EmitContext,
   assets: AssetResolver,
   fit?: ImageFit,
+  placing?: PlaceEnv,
 ): string {
   let target: string;
   let caption: string;
@@ -578,8 +699,22 @@ export function emitImage(
     const text = escapeMarkup(caption, {atBlockStart: true});
     return `#figure(${call}, caption: [${text}], numbering: none)`;
   };
+  if (placing !== undefined && ref.place !== null && ref.placeConflict) {
+    ctx.warn(
+      'IMAGE_PLACE_CONFLICT',
+      `Image "${target}" has both page and bleed; the last one, ${ref.place}, is used`,
+      node.line,
+    );
+  }
   const found = findImage(node, ctx, assets);
   if (found === null) return place(PLACEHOLDER(target));
+  if (placing !== undefined && ref.place !== null) {
+    return placedImage(
+      {place: ref.place, path: found, name: target, caption, line: node.line},
+      ctx,
+      placing,
+    );
+  }
   const path = typstString(found);
   if (fit !== undefined) {
     const label = `o2t-fit-${ctx.nextFitLabel()}`;

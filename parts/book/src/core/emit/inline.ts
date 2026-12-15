@@ -32,7 +32,12 @@ import type {EmitContext} from './context';
 import {wrapEmphasis} from './emphasis';
 import {escapeMarkup} from './escape-markup';
 import {footnoteCall, type NoteEnv} from './footnote';
-import {emitImage, type AnyImageNode, type ImageFit} from './image';
+import {
+  emitImage,
+  type AnyImageNode,
+  type ImageFit,
+  type PlaceEnv,
+} from './image';
 import {pageRefCall, type PageRefEnv} from './page-refs';
 import {rawInline} from './raw';
 import {typstString} from './typst-string';
@@ -92,6 +97,12 @@ export interface InlineOptions {
    * for the paragraphs the rule applies to. Default: none (today's output).
    */
   fit?: InlineFit;
+  /**
+   * RPG Publisher US-019 AC-1: place the `page` and `bleed` images of the
+   * paragraph itself (not inside a mark or a link). Set only for paragraphs
+   * at the top level of the body.
+   */
+  place?: PlaceEnv;
 }
 
 /**
@@ -135,6 +146,8 @@ interface Env {
   where: Where;
   /** US-028: set only for the pieces of the paragraph itself. */
   fit: InlineFit | undefined;
+  /** RPG Publisher US-019: set only for the pieces of the paragraph itself. */
+  place: PlaceEnv | undefined;
 }
 type Token = Item | {t: 'open' | 'close'; name: 'u' | 'span'; line: number};
 
@@ -249,9 +262,14 @@ function tokensOf(
             reserve: outer.fit.reserve,
             kinds: outer.fit.kinds,
           };
-    return [{t: 'block', value: emitImage(node, ctx, outer.assets, fit)}];
+    return [
+      {t: 'block', value: emitImage(node, ctx, outer.assets, fit, outer.place)},
+    ];
   }
-  const env = outer.fit === undefined ? outer : {...outer, fit: undefined};
+  const env =
+    outer.fit === undefined && outer.place === undefined
+      ? outer
+      : {...outer, fit: undefined, place: undefined};
   if (env.notes !== undefined) {
     if (node.kind === 'footnote-ref') {
       const nested = env.where === 'footnote';
@@ -957,6 +975,7 @@ export function emitInline(
     pageRefs: options.pageRefs,
     where: options.where ?? 'body',
     fit: options.fit,
+    place: options.place,
   };
   const prepared = prepare(nodes, ctx, env);
   const items =

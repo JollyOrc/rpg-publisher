@@ -625,6 +625,12 @@ without `min`, no `IMAGE_KIND_UNDEFINED` for a defined kind without `min`, a
 group without `place`, and a bad number after the place word. US-019 now has
 163 tests, 106 red.
 
+**#65 coded (2026-12-15):** its 26 tests are green, and 4 were added to the
+convert file: placed with the image fit off, no crop check without cover
+settings, a picture inside a text paragraph, a missing file. The crop share
+of the AC-3 example is corrected from 52.4 % to 52.5 % in the story and the
+tests (the first number came from rounded points).
+
 Green guards are assigned to the ticket whose code could break them. The
 AC-13 recompile of the AC-2 example needs only #65 and #66 and may turn
 green early; it stays with #70, which owns the route. A test that needs two

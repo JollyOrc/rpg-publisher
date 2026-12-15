@@ -31,6 +31,7 @@ export class EmitContext {
   private firstCommentLine = 0;
   private fitImage = false;
   private sizedImage = false;
+  private placedPicture = false;
   private fitFlows = 0;
   private columnStretches = 0;
   private readonly fixed: ImageFact[] = [];
@@ -68,6 +69,16 @@ export class EmitContext {
     return this.sizedImage;
   }
 
+  /** RPG Publisher US-019 AC-14: records a picture on a page of its own. */
+  markPicturePlaced(): void {
+    this.placedPicture = true;
+  }
+
+  /** RPG Publisher US-019 AC-14: whether the preamble needs `o2t-place`. */
+  get picturePlaced(): boolean {
+    return this.placedPicture;
+  }
+
   /**
    * US-028 AC-3: the number of the next `o2t-fit-N` label (1, 2, …); one
    * counter per export, so the labels follow the document order (rule 7).
@@ -79,7 +90,7 @@ export class EmitContext {
 
   /**
    * US-034 AC-2: records an image whose drawn width is fixed by its call (a
-   * cover filling the sheet); the helpers that size an image during layout
+   * cover or a `bleed` picture filling the sheet); the helpers that size an image during layout
    * record `<o2t-image>` in the compile instead.
    */
   fixedImage(file: string, widthMm: number): void {

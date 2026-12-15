@@ -238,7 +238,7 @@ describe('RPG Publisher US-019 AC-2 deferred placement', HEAVY, () => {
 describe('RPG Publisher US-019 AC-3, AC-5 bleed covers the page', HEAVY, () => {
   const source = `# Harbour\n\n${before(6)}\n\n${BLEED}\n\n${after(8)}`;
 
-  it('AC-3: the picture is drawn 918 × 612 pt and clipped to the 437 × 612 pt page, centred; the export warns IMAGE_BLEED_CROPPED (52.4 % cut, built-in 5 %)', async () => {
+  it('AC-3: the picture is drawn 918 × 612 pt and clipped to the 437 × 612 pt page, centred; the export warns IMAGE_BLEED_CROPPED (52.5 % cut, built-in 5 %)', async () => {
     const run = await exportBook(source);
     expect(run.pages).toHaveLength(2);
     expectBleedPage(run.pages[1]);

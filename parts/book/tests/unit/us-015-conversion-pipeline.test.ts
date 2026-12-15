@@ -171,6 +171,7 @@ describe('US-015 AC-2 skeleton and fixed order', () => {
       ['sized-image', 80.5],
       // US-028 AC-3 (TICKET-091): the image fit helper.
       ['fit-flow', 81],
+      ['place', 81.5],
       // US-052 AC-5 (#227): the keep-dropped line.
       ['keep-dropped', 82],
       // RPG Publisher US-018 (#60): the column gap and stretch helper.

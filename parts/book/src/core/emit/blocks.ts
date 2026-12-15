@@ -80,6 +80,7 @@ import {
   type BreakOptions,
 } from './breaks';
 import type {BreakRule, ImageKinds} from '../layout/page-setup';
+import type {PlaceEnv} from './image';
 import {ptLength} from './length';
 import {KEEP_PRE_LABEL} from './fit-label';
 import {rawBlock} from './raw';
@@ -123,6 +124,8 @@ interface BlockEnv {
   unlistNested: boolean;
   /** US-028: the image fit; undefined when the rule is off or in a footnote. */
   fit: BlockFit | undefined;
+  /** RPG Publisher US-019: the placing of pictures; undefined where a placement has no effect. */
+  place: BlockPlace | undefined;
   /** US-030: the statblocks of the entry headings; undefined without any. */
   statblocks: StatblockEnv | undefined;
   /** US-038: the detail rows of the headings; undefined without any. */
@@ -317,6 +320,12 @@ interface BlockFit {
   /** US-031 AC-13: top-level blocks whose images are written without fit. */
   plain?: ReadonlySet<BlockNode>;
   reserve: Reserve | null;
+}
+
+/** RPG Publisher US-019 AC-1, AC-10: the placing of the body's pictures. */
+interface BlockPlace extends PlaceEnv {
+  /** Top-level blocks whose images are not placed (back notes, entry bodies). */
+  never: ReadonlySet<BlockNode>;
 }
 
 const NO_RESERVE: Reserve = {pt: 0, em: 0};
@@ -944,6 +953,12 @@ ${together}
             block,
             top !== null && pageBreakAfter(blocks, position, top),
           ),
+          // RPG Publisher US-019 AC-1: only the top level of the body (`top`
+          // is null in containers, kept passages, notes and entry bodies).
+          place:
+            top !== null && env.place?.never.has(block) === false
+              ? env.place
+              : undefined,
         });
         const joined = first ? [lead, text].filter((p) => p !== '') : [text];
         return {
@@ -1122,7 +1137,10 @@ ${together}
                 b.children.some((n) => isImageNode(n))
               )
                 break;
-              const text = renderPieces([b], ctx, nested, env)[0]?.text ?? '';
+              // RPG Publisher US-019 AC-10: no placement beside a statblock.
+              const text =
+                renderPieces([b], ctx, nested, {...env, place: undefined})[0]
+                  ?.text ?? '';
               beside.add(k);
               if (text !== '')
                 gathered.push({kind: wrapKind(b, env), body: text});
@@ -1632,6 +1650,12 @@ export interface BlockOptions {
     plain?: ReadonlySet<BlockNode>;
   };
   /**
+   * RPG Publisher US-019 AC-1: how `page` and `bleed` images are placed at
+   * the top level of the body; never in the
+   * `never` blocks. Default: none (the pieces only leave the caption).
+   */
+  place?: BlockPlace;
+  /**
    * US-030 AC-10, AC-16: the statblocks of the entry headings; an entry
    * heading is followed by its statblock call. Default: none.
    */
@@ -1704,6 +1728,7 @@ export function emitBlocks(
     hidden: options.hidden ?? new Set<BlockNode>(),
     book: options.book,
     unlistNested: options.unlistNested ?? false,
+    place: undefined,
     statblocks: options.statblocks,
     details: options.details,
     encounters: options.encounters,
@@ -1734,6 +1759,7 @@ export function emitBlocks(
     where: 'body',
     inExplanation: false,
     fit,
+    place: options.place,
   });
   notes.finish();
   return text;

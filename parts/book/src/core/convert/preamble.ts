@@ -12,6 +12,7 @@ import {
   FIT_FLOW_HELPER,
   FIT_HINT_LINES,
   FIT_IMAGE_HELPER,
+  PLACE_HELPER,
   SIZED_IMAGE_HELPER,
   FOOTNOTE_RESTART_RULE,
   headingNumberingRule,
@@ -39,6 +40,8 @@ export interface PreambleContext {
   usesSizedImage?: boolean;
   /** US-028 AC-3: true when an image is written with the `fit-flow` call. */
   usesFitFlow?: boolean;
+  /** RPG Publisher US-019 AC-14: true when a picture is placed. */
+  usesPlace?: boolean;
   /** The cover pages (US-011), or null when there is no cover. */
   cover?: string | null;
   /** US-010 AC-2: the four font lines, or null without font settings. */
@@ -147,6 +150,12 @@ export const PREAMBLE_RULES: readonly PreambleRule[] = [
     order: 81,
     render: ({usesFitFlow}) =>
       usesFitFlow === true ? `${FIT_HINT_LINES}\n${FIT_FLOW_HELPER}` : null,
+  },
+  {
+    // RPG Publisher US-019 AC-14: once, only when a picture has its own page.
+    id: 'place',
+    order: 81.5,
+    render: ({usesPlace}) => (usesPlace === true ? PLACE_HELPER : null),
   },
   {
     // US-052 AC-5 (#227): the keep-dropped line, only when the note has

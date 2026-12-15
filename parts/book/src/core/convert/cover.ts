@@ -12,6 +12,8 @@ import {
   cropMessage,
   cropPercent,
   emitCoverPages,
+  fillArea,
+  fillWidth,
   findCoverImage,
   type CoverSettings,
 } from '../cover';
@@ -172,16 +174,10 @@ export function resolveCover(options: {
   const size = head === undefined ? null : readImageSize(extension, head);
   if (size !== null) {
     // The cover fills trim + bleed; the slug stays empty (US-009 AC-11).
-    const sheet = {
-      width: page.pageWidth - 2 * page.slug,
-      height: page.pageHeight - 2 * page.slug,
-    };
+    const sheet = fillArea(page);
     // US-034 AC-2: the cover fills the sheet; its drawn width is the
     // sheet's width, or more when the sheet is relatively taller (cropped).
-    ctx.fixedImage(
-      result.path,
-      Math.max(sheet.width, (sheet.height * size.width) / size.height),
-    );
+    ctx.fixedImage(result.path, fillWidth(size, sheet));
     const percent = cropPercent(size, sheet);
     if (percent > cover.cropWarningPercent) {
       ctx.warn('COVER_CROPPED', cropMessage(percent, size, sheet), target.line);

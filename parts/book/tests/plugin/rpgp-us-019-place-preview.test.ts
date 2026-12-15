@@ -10,6 +10,7 @@
 // caption text. Pattern: rpgp-us-018-columns-preview.test.ts.
 // SCAR-030: 0.03 to 0.2 s per test on the red run (measured 2026-12-15); 60 s limit.
 import {afterAll, describe, expect, it} from 'vitest';
+import {DEFAULT_COVER} from '../../src/core/cover';
 import {type PrepareDeps} from '../../src/plugin/prepare-note';
 import {preparePreview} from '../../src/plugin/preview/request';
 import {createPresetStore} from '../../src/plugin/presets/store';
@@ -170,8 +171,9 @@ describe(
       expect(exported.pages).toHaveLength(shown.pages.length);
     });
 
-    it('AC-13, AC-3: the preview counts the converter warnings the export has (IMAGE_BLEED_CROPPED for the 52.4 % crop)', async () => {
-      const converted = await convertBook(AC2);
+    it('AC-13, AC-3: the preview counts the converter warnings the export has (IMAGE_BLEED_CROPPED for the 52.5 % crop)', async () => {
+      // The plugin always passes cover settings (their crop threshold).
+      const converted = await convertBook(AC2, {over: {cover: DEFAULT_COVER}});
       expect(converted.warnings.map((w) => w.code)).toContain(
         'IMAGE_BLEED_CROPPED',
       );

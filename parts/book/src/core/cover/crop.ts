@@ -1,11 +1,32 @@
 // US-011 AC-6: how much of the cover image Typst's `fit: "cover"` cuts away,
 // and the words of the warning. Pure core.
 import type {ImageSize} from '../assets';
+import type {PageGeometry} from '../layout/page-setup';
 
 /** A page size in millimetres. */
 export interface PageMm {
   width: number;
   height: number;
+}
+
+/**
+ * US-009 AC-11 | US-011 AC-6: the area a filling picture covers: trim plus
+ * bleed, inside the slug. Shared by the cover and the `bleed` pictures (RPG
+ * Publisher US-019 AC-3).
+ */
+export function fillArea(page: PageGeometry): PageMm {
+  return {
+    width: page.pageWidth - 2 * page.slug,
+    height: page.pageHeight - 2 * page.slug,
+  };
+}
+
+/**
+ * US-034 AC-2: the drawn width in mm of a picture that fills `page`: the
+ * page's width, or more when the page is relatively taller (cropped).
+ */
+export function fillWidth(image: ImageSize, page: PageMm): number {
+  return Math.max(page.width, (page.height * image.width) / image.height);
 }
 
 /**
@@ -30,14 +51,18 @@ export function mmForMessage(value: number): string {
   return String(Number(value.toFixed(1)));
 }
 
-/** US-011 AC-6: the text of `COVER_CROPPED`. */
+/**
+ * US-011 AC-6: the text of `COVER_CROPPED`; with `what` the text of
+ * `IMAGE_BLEED_CROPPED` (RPG Publisher US-019 AC-3).
+ */
 export function cropMessage(
   percent: number,
   image: ImageSize,
   page: PageMm,
+  what = 'Cover image',
 ): string {
   return (
-    `Cover image is cropped by ${percent.toFixed(1)}% ` +
+    `${what} is cropped by ${percent.toFixed(1)}% ` +
     `(image ${image.width}×${image.height} px, ` +
     `page ${mmForMessage(page.width)}×${mmForMessage(page.height)} mm)`
   );
