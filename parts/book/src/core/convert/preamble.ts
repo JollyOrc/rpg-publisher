@@ -61,6 +61,8 @@ export interface PreambleContext {
   encounter?: string | null;
   /** US-052 AC-5 (#227): true when the note has keep regions. */
   keeps?: boolean;
+  /** RPG Publisher US-018 AC-1, AC-4: the gap and the stretch helper; null without a column stretch. */
+  columns?: string | null;
 }
 
 /** One rule of the preamble; `render` returns null when it writes nothing. */
@@ -155,6 +157,14 @@ export const PREAMBLE_RULES: readonly PreambleRule[] = [
       keeps === true
         ? `${KEEP_DROPPED_LINE}\n${KEEP_BREAK_BEFORE_LINE}\n${KEEP_OVER_DEF}`
         : null,
+  },
+  {
+    // RPG Publisher US-018 AC-1, AC-4, AC-9: the gap and the stretch helper,
+    // only when the body has a column stretch (a book without the switch is
+    // as before).
+    id: 'columns',
+    order: 82.5,
+    render: ({columns}) => columns ?? null,
   },
   {
     // US-016 AC-11: after the image helper, before the cover; only when the

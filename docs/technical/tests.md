@@ -429,9 +429,24 @@ test.
 
 **Tickets (G3, 2026-12-15):** Compile file → #58; gap unit and rows → #59 (the D6 export test also
 checks the gap line in the Typst, so it turns green with #60);
-convert file and the PDF tests for AC-1, AC-4, AC-6, D5 `o2t-break` and the
-contents → #60; PDF AC-7 → #61; PDF AC-5 and D5 h3 rule → #62; preview,
-Publish Game and the AC-8 recompile → #63.
+convert file and the PDF tests for the AC-1 control, AC-4 at 73 mm, both
+AC-6 tables and the contents → #60; PDF AC-7 → #61; PDF AC-5, D5 h3 rule,
+and (moved from #60, owner 2026-12-15) AC-1 placement, AC-4 at 0, 5 and
+8 mm, AC-6 entry and D5 `o2t-break` → #62; preview, Publish Game and the
+AC-8 recompile → #63.
+
+**G4 #60 finding (2026-12-15):** with the stretch set as Typst fills it (left
+column first, unbalanced, #60), the PDF tests that need text in the right
+column of a section shorter than one column cannot pass: AC-1 placement
+(3 + 3 paragraphs), AC-4 at gap 0, 5 and 8 (6 paragraphs), AC-6 entry (3
+paragraphs above, 6 below), D5 `o2t-break right` (8 paragraphs) and the
+Publish Game case (8 short paragraphs) set everything in the left column. The
+same tests with longer text (9, 14, 12 and 20 paragraphs) pass on #60's code,
+so they turn green with the balancing of #62 or with longer test text; the
+tests are unchanged. Gap 73 (narrow columns) passes today. Owner
+(2026-12-15): the six move to #62, unchanged; the Publish Game case stays
+with #63. The G3 assignment missed the G0 measurement that a short
+section fills only the left column.
 
 **Known weak spot:** the keepWithPrevious control has not yet been seen to
 split (the columns do not exist yet); if it never splits once they do, the

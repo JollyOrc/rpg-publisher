@@ -32,6 +32,7 @@ export class EmitContext {
   private fitImage = false;
   private sizedImage = false;
   private fitFlows = 0;
+  private columnStretches = 0;
   private readonly fixed: ImageFact[] = [];
 
   /** Reports one warning. */
@@ -93,6 +94,16 @@ export class EmitContext {
   /** US-028 AC-3: true when an image was written with the `fit-flow` call. */
   get fitFlowPlaced(): boolean {
     return this.fitFlows > 0;
+  }
+
+  /** RPG Publisher US-018 AC-9: records that a column stretch was written. */
+  markColumnsPlaced(): void {
+    this.columnStretches += 1;
+  }
+
+  /** RPG Publisher US-018 AC-9: true when the body has a column stretch (the preamble then has its helper and gap). */
+  get columnsPlaced(): boolean {
+    return this.columnStretches > 0;
   }
 
   /** The warnings of the export, ordered by line, with the comment summary. */

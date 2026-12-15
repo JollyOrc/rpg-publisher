@@ -115,3 +115,14 @@ export {
   type KeepScan,
   type KeepWarning,
 } from './keep';
+export {
+  COLUMNS_BLOCK_LANG,
+  NOTE_COLUMNS_KEY,
+  planColumns,
+  readNoteColumns,
+  scanColumns,
+  type ColumnsPlan,
+  type ColumnsScan,
+  type ColumnsScanOptions,
+  type ColumnsWarning,
+} from './columns';

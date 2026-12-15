@@ -10,6 +10,8 @@ import {
   backNotesStartLines,
   calloutStylesRule,
   chapterBreakLines,
+  COLUMNS_HELPER_DEF,
+  columnsGapLine,
   pageFurnitureRule,
   createCalloutRecorder,
   contentsLines,
@@ -36,6 +38,7 @@ import {
 } from '../emit';
 import {
   DEFAULT_BOOK,
+  DEFAULT_COLUMN_GAP_MM,
   DEFAULT_IMAGES,
   DEFAULT_TOC,
   MIN_DPI_BUILTIN,
@@ -59,6 +62,9 @@ import {
   scanBreakBlocks,
   attachNoteBreak,
   scanKeepRegions,
+  scanColumns,
+  planColumns,
+  readNoteColumns,
   calloutRegions,
   findCallout,
   resolveCalloutKeep,
@@ -475,7 +481,14 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
   // to one does not move its place), then the entry blocks.
   // US-043 AC-1 (SCAR-034): the encounter blocks are emptied first; their
   // markers keep the place where the rows are drawn.
-  const encounterScan = scanEncounterBlocks(parsed.root);
+  // RPG Publisher US-018 AC-1 to AC-3 (SCAR-034): the columns markers leave
+  // the tree before every other scan, so each of them sees the headings as
+  // they are printed (a marker is never part of a heading). The exported
+  // note's own `typst-columns: true` marks its first top-level heading.
+  const columnsScan = scanColumns(parsed.root, {
+    noteColumns: readNoteColumns(parsed.frontmatter),
+  });
+  const encounterScan = scanEncounterBlocks(columnsScan.root);
   const detailsScan = scanDetailsBlocks(encounterScan.root);
   const detailReads = detailsScan.found.map(readDetailsBlock);
   const scan = scanEntryBlocks(detailsScan.root);
@@ -587,6 +600,20 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
   // after it; one emitter call, so footnotes and labels stay one document.
   // Before the cover: a colophon changes the cover pages (AC-3).
   const arranged = arrangeParts(root, glossary.parts, input.settings.book);
+  // RPG Publisher US-018 AC-1, AC-3: the marked headings that open a column
+  // section, in the order the book is written (front matter and nesting).
+  // The keep scan may have replaced a marked heading by its own copy.
+  const columnsPlan = planColumns(
+    new Map(
+      [...columnsScan.marks].map(([heading, line]) => [
+        (keepRead.replaced.get(heading) ?? heading) as typeof heading,
+        line,
+      ]),
+    ),
+    arranged.blocks,
+    arranged.chapter,
+  );
+  for (const w of columnsPlan.warnings) ctx.warn(w.code, w.message, w.line);
   const book: BookSettings = {...DEFAULT_BOOK, ...input.settings.book};
   const folios = input.settings.pageFurniture?.folios === true;
   // US-027 AC-4, AC-5: the contents and their place; depth 0 (the built-in)
@@ -716,6 +743,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     ...scan.warnings,
     ...breakScan.warnings,
     ...keepScan.warnings,
+    ...columnsScan.warnings,
     ...detailPlan.warnings,
     ...entryPlan.warnings,
     ...placed.warnings,
@@ -1001,6 +1029,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     details,
     encounters: encounters.size === 0 ? undefined : encounters,
     entryLayout,
+    columns: columnsPlan.starts,
   });
   // US-010 AC-5: characters of the source that their family lacks.
   if (resolved !== null && fontInfo !== undefined) {
@@ -1086,6 +1115,13 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
           : null,
       // US-052 AC-5 (#227): the keep-dropped line when the note has regions.
       keeps: keeps.length > 0,
+      // RPG Publisher US-018 AC-1, AC-4, AC-9: the gap and the helper, only
+      // when the body has a column stretch.
+      columns: ctx.columnsPlaced
+        ? `${columnsGapLine(
+            input.settings.page.columnGap ?? DEFAULT_COLUMN_GAP_MM,
+          )}\n${COLUMNS_HELPER_DEF}`
+        : null,
       // US-031: the entry layout, only when a chapter places an entry.
       entries:
         entryLayout === undefined

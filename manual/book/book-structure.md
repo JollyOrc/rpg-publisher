@@ -14,6 +14,7 @@ settings tab, section **Page** or **Book** (except where noted).
 ## Contents
 
 - [Page breaks before headings](#page-breaks-before-headings)
+- [Two columns](#two-columns-columns)
 - [Colophon and back notes](#colophon-and-back-notes)
 - [Front matter and the first chapter](#front-matter-and-the-first-chapter)
 - [Signatures](#signatures)
@@ -144,6 +145,63 @@ Rules:
   heading inside it is dropped (`KEEP_BREAK_DROPPED`). A passage that holds a
   creature entry is not kept (same warning).
 - An unclosed `%% keep %%` runs to the end of the note (`KEEP_UNCLOSED`).
+
+## Two columns (`%% columns %%`)
+
+A section can be set in two columns, like the rules text of a printed game
+book. The heading spans the page, the text under it runs in two columns, and
+the next heading of the same or a higher level is full width again. Two ways
+to switch it on; the marks are never printed.
+
+**A heading marker.** Write `%% columns %%` on the heading line. The section
+runs to the next heading of the same or a higher level, sub-headings
+included; a marked level-one heading runs to the next level-one heading:
+
+```markdown
+## Rules %% columns %%
+### Moves
+Both sub-sections flow in two columns.
+### Gear
+## Tides
+Back to one column.
+```
+
+**The note's property.** `typst-columns: true` in a note's properties sets
+the note's section in columns. Exported directly, the note sets its first
+heading's section. In a book compiled by the Vault Compiler, the compiler
+writes an empty `o2t-columns` block before the note's heading, which marks
+that heading (see [Compile](../compile/output-location.md)). The block and a
+`%% columns %%` marker on the same heading make one section.
+
+The contents, the bookmarks and the running header show the plain heading
+text. The gap between the columns is **Column gap (mm)** in the page settings
+(see [Page layout](page-layout.md#column-gap)); the built-in gap is 5 mm.
+A book without a marker or block is exactly as before.
+
+Rules:
+
+- Only a heading carries the marker. A marker on a line of its own or in the
+  middle of body text is not read and not printed (`COLUMNS_NOT_ON_HEADING`);
+  inside a list, quote or callout, likewise (`COLUMNS_IN_CONTAINER`). In a
+  code block or inline code it is text and prints as written.
+- A marked heading inside a column section is ignored and stays in the outer
+  section (`COLUMNS_NESTED`). A marked heading in the front matter (before the
+  first chapter) is ignored (`COLUMNS_IN_FRONT_MATTER`).
+- An `o2t-columns` block with no heading after it is dropped
+  (`COLUMNS_NO_HEADING`). A block with text inside it is not the marker; it
+  prints as a code block.
+- With `%% keep %%` on the same heading, the section is kept together
+  (see above) and set in two columns.
+- Some things interrupt the columns and are set across the full width: a
+  creature entry (statblock layout), and a table whose natural width is more
+  than one column (narrower tables stay in their column). The text above
+  the interruption closes, the element is set full width, and two columns
+  resume below it until the section ends.
+- Page breaks before headings (the level rules above and a note's
+  `typst-break`) are honoured inside a section: the columns close above the
+  break, the page breaks, and the columns resume on the new page.
+- A kept passage inside a column section is kept within one column; where it
+  would otherwise break the page it breaks to the next column.
 
 ## Colophon and back notes
 

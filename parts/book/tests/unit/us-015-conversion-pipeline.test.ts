@@ -173,6 +173,8 @@ describe('US-015 AC-2 skeleton and fixed order', () => {
       ['fit-flow', 81],
       // US-052 AC-5 (#227): the keep-dropped line.
       ['keep-dropped', 82],
+      // RPG Publisher US-018 (#60): the column gap and stretch helper.
+      ['columns', 82.5],
       ['callouts', 85],
       ['glossary', 86],
       // US-030 AC-15 (G4 #125): the statblock helper.

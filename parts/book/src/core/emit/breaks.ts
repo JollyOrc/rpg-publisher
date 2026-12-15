@@ -592,9 +592,17 @@ export function entriesLayoutHelper(bandSize: string): string {
 /**
  * US-052 AC-4 (#228): the forced break before a keep region that would cross
  * a spread boundary — the only other `#pagebreak(` writer, next to
- * `breakLines` (SCAR-017).
+ * `breakLines` (SCAR-017). RPG Publisher US-018 D2: inside a column stretch
+ * (`column`) Typst refuses a page break, so the same rule breaks the column.
  */
-export function keepBreakBeforeLine(line: number, spread = true): string {
+export function keepBreakBeforeLine(
+  line: number,
+  spread = true,
+  column = false,
+): string {
+  if (column) {
+    return `#if o2t-keep-break-before.contains(${line}) [#colbreak(weak: true)]`;
+  }
   // US-053 AC-7 starts a spread. #44 moves the pair to the next page.
   const target = spread ? 'to: "even", ' : '';
   return `#if o2t-keep-break-before.contains(${line}) [#pagebreak(${target}weak: true)]`;

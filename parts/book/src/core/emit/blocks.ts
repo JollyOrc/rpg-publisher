@@ -67,6 +67,12 @@ import {
   type Where,
 } from './inline';
 import {
+  columnRanges,
+  stretchText,
+  type ColumnRange,
+  type StretchPart,
+} from './columns';
+import {
   breakLines,
   keepBreakBeforeLine,
   mergeRules,
@@ -131,6 +137,8 @@ interface BlockEnv {
   keeps: readonly KeepRegion[];
   /** US-052 AC-5 (#227): facing pages on; the keep records carry it. */
   facingPages: boolean;
+  /** RPG Publisher US-018 AC-1: the headings that open a column section → their marker's line. */
+  columns: ReadonlyMap<BlockNode, number>;
 }
 
 /** US-031 AC-12: lists of up to this many items are never broken (D26). */
@@ -713,9 +721,14 @@ function chapterEndsAt(
 function keepText(
   inner: string,
   line: number,
-  facingPages: boolean,
+  facingPagesAsked: boolean,
   withPrevious: boolean,
+  column = false,
 ): string {
+  // RPG Publisher US-018 D2: inside a column stretch "kept together" means
+  // one column; the spread rule does not apply and the break is a column
+  // break (Typst refuses a page break inside a container).
+  const facingPages = facingPagesAsked && !column;
   const spread = facingPages && !withPrevious ? 'true' : 'false';
   const previous = withPrevious ? ', previous: true' : '';
   // The fit-helper pattern (image.ts): `#context [#metadata(…) <label>]`
@@ -748,7 +761,9 @@ function keepText(
   // US-053 AC-7b (#235): the pre record right before the break line —
   // where the text before the region ends (measured 2026-12-08: it takes
   // no space; without a break it reads the region's own start).
-  const brk = withPrevious
+  const brk = column
+    ? keepBreakBeforeLine(line, false, true)
+    : withPrevious
     ? keepBreakBeforeLine(line, false)
     : facingPages
       ? `#context [#metadata((line: ${line}, ..o2t-keep-pos())) <${KEEP_PRE_LABEL}>]\n${keepBreakBeforeLine(line)}`
@@ -769,16 +784,31 @@ function renderPieces(
   // are covered by it.
   const keepAt = new Map<number, KeepRegion>();
   const keepCovered = new Set<number>();
+  // RPG Publisher US-018 AC-1: the column sections of this level of blocks
+  // (a marked heading is a top-level block, also of a keep region's blocks).
+  const ranges: ColumnRange[] =
+    outer.where === 'body' && outer.entryHeading === null
+      ? columnRanges(blocks, outer.columns)
+      : [];
+  // US-018 D2: the keep regions that lie wholly in one section keep within
+  // a column (a column break); one that starts in a section and leaves it
+  // interrupts the section instead (it is set full width, as before).
+  const inColumn = new Set<number>();
   if (!nested && outer.where === 'body' && outer.entryHeading === null) {
     for (const region of outer.keeps) {
       if (region.blocks.length === 0) continue;
       const start = blocks.indexOf(region.blocks[0] as BlockNode);
       if (start < 0) continue;
       keepAt.set(start, region);
+      const range = ranges.find((r) => start >= r.from && start < r.to);
+      let within = range !== undefined;
       for (const b of region.blocks) {
         const at = blocks.indexOf(b);
         if (at > start) keepCovered.add(at);
+        if (range !== undefined && (at < range.from || at >= range.to))
+          within = false;
       }
+      if (within) inColumn.add(start);
     }
   }
   // US-025, US-026, US-027: the lines put in front of the top-level blocks
@@ -823,12 +853,14 @@ function renderPieces(
           callout.line,
           outer.facingPages,
           false,
+          inColumn.has(position),
         );
         const together = keepText(
           '#intro\n\n#box-body',
           line,
           outer.facingPages,
           true,
+          inColumn.has(position),
         );
         return {
           text: `#{
@@ -856,6 +888,7 @@ ${together}
           line,
           outer.facingPages,
           keep.withPrevious === true,
+          inColumn.has(position),
         ),
         kind: 'other',
       };
@@ -1255,6 +1288,8 @@ ${together}
       }
     }
   });
+  // US-018: the text of each block before the lines in front of it are added.
+  const core = ranges.length === 0 ? [] : pieces.map((piece) => piece.text);
   // US-033 AC-1 to AC-3, AC-7: the openers of the entries chapters.
   if (!nested && outer.where === 'body' && outer.entryHeading === null) {
     const openers = openerLines(
@@ -1295,11 +1330,89 @@ ${together}
     });
     if (top.end !== null) pieces.push({text: top.end, kind: 'other'});
   }
+  if (ranges.length > 0) {
+    // RPG Publisher US-018 AC-1, AC-6, D1, D2, D5: the column stretches.
+    const apart = new Set<number>(
+      blocks.flatMap((block, i) =>
+        runs.at.has(i) ||
+        runs.covered.has(i) ||
+        (keepAt.has(i) && !inColumn.has(i)) ||
+        (block.kind === 'heading' && outer.statblocks?.models.has(block))
+          ? [i]
+          : [],
+      ),
+    );
+    placeColumns(pieces, core, blocks, ranges, apart, nested, ctx);
+  }
   if (lead !== undefined && blocks[0]?.kind !== 'paragraph') {
     // The first block is not a paragraph (or there is none): marker alone.
     pieces.unshift({text: lead, kind: 'paragraph'});
   }
   return pieces;
+}
+
+/**
+ * RPG Publisher US-018 | AC-1, AC-6, D1, D2, D5: writes each column section
+ * of `ranges` as stretches, in place: the blocks of a section are gathered
+ * into one `o2t-columns` call, which stands at the section's first block
+ * (the others become empty). The section is interrupted — the stretch closes
+ * and the next one opens after it — by a block that has lines in front of it
+ * (the page breaks of a heading rule, a note's `o2t-break`, the book's own
+ * lines: they stay outside, Typst refuses them inside a column block) and by
+ * a piece of `apart` (an entry, a keep region that leaves its section),
+ * which is written as it was. `core` holds each block's text without the
+ * lines in front of it. A table among the gathered blocks may span both
+ * columns (D1; decided by Typst). Assumes the lines in front are the whole
+ * difference between a piece's text and its core.
+ */
+function placeColumns(
+  pieces: Piece[],
+  core: readonly string[],
+  blocks: readonly BlockNode[],
+  ranges: readonly ColumnRange[],
+  apart: ReadonlySet<number>,
+  nested: boolean,
+  ctx: EmitContext,
+): void {
+  for (const range of ranges) {
+    let open: {prefix: string; parts: StretchPart[]; at: number[]} | null =
+      null;
+    const close = (): void => {
+      if (open === null) return;
+      const text = stretchText(open.parts, range.line, (parts) =>
+        join(parts, nested),
+      );
+      ctx.markColumnsPlaced();
+      const [first, ...rest] = open.at as [number, ...number[]];
+      pieces[first] = {
+        text: open.prefix === '' ? text : `${open.prefix}\n${text}`,
+        kind: 'other',
+      };
+      for (const k of rest) pieces[k] = {text: '', kind: 'other'};
+      open = null;
+    };
+    for (let k = range.from; k < range.to; k++) {
+      const piece = pieces[k] as Piece;
+      const body = core[k] as string;
+      if (piece.text === '') continue;
+      const prefix =
+        piece.text === body
+          ? ''
+          : body === ''
+            ? piece.text
+            : piece.text.slice(0, piece.text.length - body.length - 1);
+      if (prefix !== '' || body === '' || apart.has(k)) close();
+      if (body === '' || apart.has(k)) continue;
+      open ??= {prefix, parts: [], at: []};
+      open.parts.push({
+        text: body,
+        kind: piece.kind,
+        table: blocks[k]?.kind === 'table',
+      });
+      open.at.push(k);
+    }
+    close();
+  }
 }
 
 /** US-025, US-026, US-027: the lines in front of each top-level block and after the last. */
@@ -1522,7 +1635,14 @@ export interface BlockOptions {
   keeps?: readonly KeepRegion[];
   /** US-052 AC-5 (#227): facing pages on (default false). */
   facingPages?: boolean;
+  /**
+   * RPG Publisher US-018 AC-1 (#60): the headings that open a column section
+   * → the line of their marker or block (`planColumns`). Default: none.
+   */
+  columns?: ReadonlyMap<BlockNode, number>;
 }
+
+const NO_COLUMNS: ReadonlyMap<BlockNode, number> = new Map();
 
 /**
  * US-001 (block part of AC-1 to AC-16) | US-015 AC-12: Typst for the blocks of
@@ -1570,6 +1690,7 @@ export function emitBlocks(
     entryHeading: null,
     keeps: options.keeps ?? [],
     facingPages: options.facingPages ?? false,
+    columns: options.columns ?? NO_COLUMNS,
   };
   const fit: BlockFit | undefined =
     options.fit === undefined ? undefined : {...options.fit, reserve: null};
