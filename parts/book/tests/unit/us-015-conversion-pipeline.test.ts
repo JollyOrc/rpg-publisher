@@ -162,6 +162,8 @@ describe('US-015 AC-2 skeleton and fixed order', () => {
       ['template-import', 20],
       ['page', 30],
       ['text-and-fonts', 40],
+      // RPG Publisher US-019 (#66): before the furniture, which asks it.
+      ['place', 43],
       ['page-furniture', 45],
       ['page-refs', 47],
       ['highlight', 50],
@@ -171,7 +173,6 @@ describe('US-015 AC-2 skeleton and fixed order', () => {
       ['sized-image', 80.5],
       // US-028 AC-3 (TICKET-091): the image fit helper.
       ['fit-flow', 81],
-      ['place', 81.5],
       // US-052 AC-5 (#227): the keep-dropped line.
       ['keep-dropped', 82],
       // RPG Publisher US-018 (#60): the column gap and stretch helper.

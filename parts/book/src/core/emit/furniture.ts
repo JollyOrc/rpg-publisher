@@ -93,6 +93,11 @@ export interface BookFurniture {
   front: 'roman' | 'none' | null;
   /** US-032 AC-8: an entries chapter is laid out (the "(continued)" line). */
   continued?: boolean;
+  /**
+   * RPG Publisher US-019 AC-5: a picture has a page of its own; header and
+   * folio are off there (`o2t-placed-on`, written by `placeHelper`).
+   */
+  placed?: boolean;
 }
 
 /** US-026: no book parts; the furniture text is as before. */
@@ -179,7 +184,9 @@ export const O2T_TAIL_HEADER_HELPER = [
  * the header asks `o2t-blank` and prints nothing on an added page; the folio
  * stays. Without `breaks` the text is as before. US-026 AC-3, AC-4, AC-6:
  * `book` sets the front matter's numbering and lets the header skip the
- * no-header ranges; `NO_BOOK_FURNITURE` gives the text as before.
+ * no-header ranges; `NO_BOOK_FURNITURE` gives the text as before. RPG
+ * Publisher US-019 AC-5: with `book.placed` both are empty on the page of a
+ * placed picture; the page still counts.
  */
 export function pageFurnitureRule(
   furniture: PageFurniture | undefined,
@@ -194,6 +201,11 @@ export function pageFurnitureRule(
     ? 'if calc.even(here().page()) { left } else { right }'
     : 'center';
   const parts: string[] = [];
+  // RPG Publisher US-019 AC-5: nothing on a placed picture's own page.
+  const unlessPlaced = (body: string): string =>
+    book.placed === true
+      ? `if o2t-placed-on(here().page()).len() == 0 { ${body} }`
+      : body;
   // US-026 AC-3, AC-4: the front matter's numbering; the first chapter
   // switches to "1" (breaks.ts).
   const numbering =
@@ -224,8 +236,8 @@ export function pageFurnitureRule(
     // "<heading> (continued)" replaces the running header; the folio stays.
     parts.push(
       book.continued === true
-        ? `header: context { let c = o2t-continued(here().page()); if c != none { align(center, text(weight: "bold", c + " (continued)")) } else { ${chapterHeader} } }`
-        : `header: context { ${header} }`,
+        ? `header: context { ${unlessPlaced(`let c = o2t-continued(here().page()); if c != none { align(center, text(weight: "bold", c + " (continued)")) } else { ${chapterHeader} }`)} }`
+        : `header: context { ${unlessPlaced(header)} }`,
     );
   }
   if (folios) {
@@ -234,8 +246,8 @@ export function pageFurnitureRule(
     // F2: `3` on the colophon), so the footer asks for one.
     parts.push(
       book.front === 'none'
-        ? `footer: context { if here().page-numbering() != none { ${folio} } }`
-        : `footer: context { ${folio} }`,
+        ? `footer: context { ${unlessPlaced(`if here().page-numbering() != none { ${folio} }`)} }`
+        : `footer: context { ${unlessPlaced(folio)} }`,
     );
   }
   const line = `#set page(${parts.join(', ')})`;

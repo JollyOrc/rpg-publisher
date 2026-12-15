@@ -1182,6 +1182,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
           front: !frontMatter ? null : book.romanFrontMatter ? 'roman' : 'none',
           // US-032 AC-8: the "(continued)" line of overflowing entries.
           continued: entryLayout !== undefined,
+          placed: ctx.picturePlaced,
         },
       ),
       // US-018 AC-3: the word follows ` (` inside a content block.

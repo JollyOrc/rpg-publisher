@@ -20,6 +20,8 @@ export const TEXT_WIDTH_PT = 320.31;
 /** A picture small enough to show D3 (never enlarged): 40 × 40 px. */
 export const SMALL_PATH = 'Sample/assets/small.png';
 BOOK_IMAGES[SMALL_PATH] = png(40, 40);
+/** A picture larger than the text area (AC-4, scaled down): 600 × 900 px. */
+BOOK_IMAGES['Sample/assets/large.png'] = png(600, 900);
 
 /** The left text edge of PDF page `n` (1-based) with facing pages: 23 mm on a right page, 18 mm on a left page. */
 export const leftMarginPt = (n: number): number =>

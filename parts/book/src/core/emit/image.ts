@@ -14,8 +14,9 @@ import {
 import {cropMessage, cropPercent, fillWidth, type PageMm} from '../cover/crop';
 import type {ImageNode, WikilinkNode} from '../parse';
 import type {EmitContext, Warning} from './context';
-import {FIT_DECISION_LABEL, IMAGE_FACT_LABEL} from './fit-label';
+import {FIT_DECISION_LABEL, IMAGE_FACT_LABEL, PLACE_LABEL} from './fit-label';
 import {
+  formatMm,
   IMAGE_PLACES,
   kindMin,
   type ImageKinds,
@@ -56,19 +57,52 @@ export const SIZED_IMAGE_HELPER = [
 ].join('\n');
 
 /**
- * RPG Publisher US-019 | AC-2 to AC-4: the helper of a picture on a page of
- * its own: `bleed` or `page`, the path, the source line, the caption of a
- * `page` picture. Written into the preamble only when a picture is placed
- * (AC-14). For now it draws the picture in the flow, whole and inside the
- * text area; its own page follows with #66.
+ * RPG Publisher US-019 | AC-2 to AC-5, AC-12, D3: the helpers of a picture on
+ * a page of its own, for a page with `slugMm` of slug. Written into the
+ * preamble only when a picture is placed (AC-14), before the page furniture,
+ * whose header and footer ask `o2t-placed-on`.
+ *
+ * `o2t-place(kind, path, …)` writes a float as high as the text area (less
+ * 0.5 pt, so that rounding never makes it too high for an empty page): it
+ * waits for the next page with room for it, and the text after it fills the
+ * current page. The float carries the metadata `<o2t-place>`. `bleed`: the
+ * picture is drawn from the float over trim plus bleed (inside the slug, as
+ * the cover), centred and cropped; not as the page background, which would
+ * replace the background of a template on every page (US-023). `page`: the
+ * float holds the picture at its natural size, scaled down by one factor
+ * until it and its caption fit, centred, with its drawn width recorded for
+ * the print check (`<o2t-image>`; a `bleed` picture's width is known before
+ * the compile, `EmitContext.fixedImage`). Header and footer read where
+ * the float fell and change no layout (SCAR-021). Measured 2026-12-15
+ * with the bundled Typst 0.14.2 (G1).
  */
-export const PLACE_HELPER = [
-  '#let o2t-place(kind, path, line: 0, caption: none) = {',
-  '  let body = image(path, width: 100%, height: 50%, fit: "contain")',
-  '  if caption == none { body }',
-  '  else { figure(body, caption: caption, numbering: none) }',
-  '}',
-].join('\n');
+export function placeHelper(slugMm: number): string {
+  return [
+    `#let o2t-placed-on(p) = query(<${PLACE_LABEL}>).filter(m => m.location().page() == p)`,
+    '#let o2t-place(kind, path, line: 0, caption: none) = context {',
+    '  let th = page.height - page.margin.top.length - page.margin.bottom.length - 0.5pt',
+    '  place(top, float: true, clearance: 0pt, block(width: 100%, height: th, {',
+    `    [#metadata((kind: kind, path: path, line: line)) <${PLACE_LABEL}>]`,
+    '    if kind == "bleed" {',
+    '      context {',
+    '        let at = here().position()',
+    `        let slug = ${formatMm(slugMm)}`,
+    '        place(top + left, dx: slug - at.x, dy: slug - at.y, image(path, width: page.width - 2 * slug, height: page.height - 2 * slug, fit: "cover"))',
+    '      }',
+    '    } else {',
+    '      layout(size => {',
+    '        let m = measure(image(path))',
+    '        let fig(w) = if caption == none { image(path, width: w) } else { figure(image(path, width: w), caption: caption, numbering: none) }',
+    '        let cap = measure(block(width: size.width, fig(m.width))).height - m.height',
+    '        let w = m.width * calc.max(0.01, calc.min(1, size.width / m.width, (size.height - cap) / m.height))',
+    `        [#metadata((file: path, widthMm: w / 1mm)) <${IMAGE_FACT_LABEL}>]`,
+    '        block(width: size.width, height: size.height, align(center + horizon, fig(w)))',
+    '      })',
+    '    }',
+    '  }))',
+    '}',
+  ].join('\n');
+}
 
 /**
  * RPG Publisher US-019 | AC-1, AC-3: what placing a picture needs; given only

@@ -12,7 +12,7 @@ import {
   FIT_FLOW_HELPER,
   FIT_HINT_LINES,
   FIT_IMAGE_HELPER,
-  PLACE_HELPER,
+  placeHelper,
   SIZED_IMAGE_HELPER,
   FOOTNOTE_RESTART_RULE,
   headingNumberingRule,
@@ -101,6 +101,14 @@ export const PREAMBLE_RULES: readonly PreambleRule[] = [
     render: ({fonts}) => fonts ?? null,
   },
   {
+    // RPG Publisher US-019 AC-5, AC-14: once, only when a picture has its own
+    // page; before the furniture, whose header and footer ask it.
+    id: 'place',
+    order: 43,
+    render: ({usesPlace, settings}) =>
+      usesPlace === true ? placeHelper(settings.page.slug) : null,
+  },
+  {
     // US-019 AC-3: after the fonts (the header uses the body font), before
     // the highlight rule; only when folios or the header are on.
     id: 'page-furniture',
@@ -150,12 +158,6 @@ export const PREAMBLE_RULES: readonly PreambleRule[] = [
     order: 81,
     render: ({usesFitFlow}) =>
       usesFitFlow === true ? `${FIT_HINT_LINES}\n${FIT_FLOW_HELPER}` : null,
-  },
-  {
-    // RPG Publisher US-019 AC-14: once, only when a picture has its own page.
-    id: 'place',
-    order: 81.5,
-    render: ({usesPlace}) => (usesPlace === true ? PLACE_HELPER : null),
   },
   {
     // US-052 AC-5 (#227): the keep-dropped line, only when the note has

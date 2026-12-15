@@ -15,9 +15,13 @@
 // per sweep (35 compiles), to be re-measured at G4.
 import {afterAll, describe, expect, it} from 'vitest';
 import {
+  BOOK_IMAGES,
+  COVER_PATH,
   FURNITURE_ON,
+  MAP_PATH,
   compileBook,
   compileSource,
+  convertBook,
   disposeBookCompiler,
   filler,
   type BookOptions,
@@ -26,6 +30,7 @@ import {
   BUILTIN_PAGE_PRESETS,
   resolvePageSetup,
 } from '../../src/core/layout/page-setup';
+import {DEFAULT_COVER} from '../../src/core/cover';
 import {ENTRIES, entry} from '../support/entries';
 import {readPdfPages, type PdfPage, type PdfRun} from '../support/pdf';
 import {
@@ -139,8 +144,8 @@ describe('RPG Publisher US-019 AC-2 deferred placement', HEAVY, () => {
     expect(words(run.pages[0]!)).toBe(298);
     expectBleedPage(run.pages[1]);
     expect(isPicturePage(run.pages[2])).toBe(true);
-    expect(run.pages[2]!.images[0]!.width).toBeCloseTo(320, 0);
-    expect(run.pages[2]!.images[0]!.height).toBeCloseTo(214, 0);
+    expect(run.pages[2]!.images[0]!.width).toBeCloseTo(300, 0);
+    expect(run.pages[2]!.images[0]!.height).toBeCloseTo(200, 0);
   });
 
   /**
@@ -239,7 +244,11 @@ describe('RPG Publisher US-019 AC-3, AC-5 bleed covers the page', HEAVY, () => {
   const source = `# Harbour\n\n${before(6)}\n\n${BLEED}\n\n${after(8)}`;
 
   it('AC-3: the picture is drawn 918 × 612 pt and clipped to the 437 × 612 pt page, centred; the export warns IMAGE_BLEED_CROPPED (52.5 % cut, built-in 5 %)', async () => {
-    const run = await exportBook(source);
+    // The test book has no cover settings, and so no crop threshold (#65);
+    // the plugin always passes them.
+    const run = await exportBook(source, {
+      extra: {cover: {...DEFAULT_COVER, mode: 'none'}},
+    });
     expect(run.pages).toHaveLength(2);
     expectBleedPage(run.pages[1]);
     expect(run.pages[1]!.width).toBeCloseTo(PAGE_W, 0);
@@ -267,26 +276,56 @@ describe('RPG Publisher US-019 AC-3, AC-5 bleed covers the page', HEAVY, () => {
   });
 });
 
+describe('RPG Publisher US-019 AC-3 with a template', HEAVY, () => {
+  it("AC-3 (#66): a template's own page background (US-023) stays on the text pages of a book with a bleed picture, and the picture page is still covered", async () => {
+    const template = [
+      '#let template(doc) = {',
+      '  set page(background: image("assets/cover.png", width: 20mm))',
+      '  doc',
+      '}',
+    ].join('\n');
+    const source = `# Harbour\n\n${before(6)}\n\n${BLEED}\n\n${after(8)}`;
+    const converted = await convertBook(source, {
+      over: {template: true, templateHook: true},
+    });
+    const pages = readPdfPages(
+      await compileSource(converted.typ, {
+        'template.typ': new TextEncoder().encode(template),
+        'assets/cover.png': BOOK_IMAGES[COVER_PATH]!,
+        'assets/map.png': BOOK_IMAGES[MAP_PATH]!,
+      }),
+    );
+    expect(pages).toHaveLength(2);
+    const widths = pages.map((p) => p.images.map((i) => Math.round(i.width)));
+    expect(widths[0]).toEqual([57]);
+    // The picture is drawn after, so over, the background.
+    expect(widths[1]).toEqual([57, 918]);
+  });
+});
+
 describe('RPG Publisher US-019 AC-4, D3 page fit', HEAVY, () => {
   const lead = `# Harbour\n\n${before(6)}\n\n`;
 
   /** Chosen: the vertical centre of the text area, from the A5 test book's margins (21 mm top, 25 mm bottom). */
   const centreY = (TEXT_TOP_PT + TEXT_BOTTOM_PT) / 2;
 
-  it('AC-4 (measured): a 300 × 200 px picture without caption is drawn 320 × 214 pt, centred in the text area, on a page of its own', async () => {
+  it('AC-4 (measured): a 300 × 200 px picture without caption is drawn 300 × 200 pt (natural size), centred in the text area, on a page of its own', async () => {
     const run = await exportBook(`${lead}${PAGE}\n\n${after(8)}`);
     expect(run.pages).toHaveLength(2);
     const page = run.pages[1]!;
     expect(isPicturePage(page)).toBe(true);
     const image = page.images[0]!;
-    expect(image.width).toBeCloseTo(320, 0);
-    expect(image.height).toBeCloseTo(214, 0);
-    expect(image.x).toBeCloseTo(leftMarginPt(2), 0);
+    expect(image.width).toBeCloseTo(300, 0);
+    expect(image.height).toBeCloseTo(200, 0);
+    expect(image.x + image.width / 2).toBeCloseTo(
+      leftMarginPt(2) + TEXT_WIDTH_PT / 2,
+      0,
+    );
     expect(imageTop(page, image) + image.height / 2).toBeCloseTo(centreY, -1);
     expect(page.clip).toBeNull();
   });
 
-  it('AC-4 (measured): a 200 × 300 px picture with the caption "The harbour chart" is drawn about 313 × 469 pt inside the text area, the caption under it', async () => {
+  it('AC-4 (measured): a 200 × 300 px picture with the caption "The harbour chart" is drawn 200 × 300 pt (natural size) inside the text area, the caption under it', async () => {
     const run = await exportBook(
       `${lead}![[tall.png|page|The harbour chart]]\n\n${after(8)}`,
     );
@@ -296,8 +335,8 @@ describe('RPG Publisher US-019 AC-4, D3 page fit', HEAVY, () => {
     expect(page.footer).toBe('');
     expect(page.header).toBe('');
     const image = page.images[0]!;
-    expect(image.width).toBeCloseTo(313, -1);
-    expect(image.height).toBeCloseTo(469, -1);
+    expect(image.width).toBeCloseTo(200, 0);
+    expect(image.height).toBeCloseTo(300, 0);
     expect(image.x).toBeGreaterThanOrEqual(leftMarginPt(2) - 1);
     expect(image.x + image.width).toBeLessThanOrEqual(
       leftMarginPt(2) + TEXT_WIDTH_PT + 1,
@@ -312,6 +351,28 @@ describe('RPG Publisher US-019 AC-4, D3 page fit', HEAVY, () => {
     expect(caption, 'the caption on the picture page').toBeDefined();
     expect(caption!.top).toBeGreaterThan(imageTop(page, image) + image.height);
     expect(caption!.top).toBeLessThanOrEqual(TEXT_BOTTOM_PT + 1);
+  });
+
+  it('AC-4 (#66): larger pictures are scaled down to the text area: 800 × 400 px to 320 × 160 pt (the width), 600 × 900 px with a caption to about 313 × 469 pt (the height less the caption)', async () => {
+    for (const [piece, width, height, caption] of [
+      ['![[wide.png|page]]', 320, 160, ''],
+      ['![[large.png|page|The harbour chart]]', 313, 469, 'The harbour chart'],
+    ] as const) {
+      const run = await exportBook(`${lead}${piece}\n\n${after(8)}`);
+      expect(run.pages, piece).toHaveLength(2);
+      const page = run.pages[1]!;
+      expect(page.text.trim(), piece).toBe(caption);
+      const image = page.images[0]!;
+      expect(Math.abs(image.width - width), piece).toBeLessThan(2);
+      expect(Math.abs(image.height - height), piece).toBeLessThan(2);
+      expect(imageTop(page, image)).toBeGreaterThanOrEqual(TEXT_TOP_PT - 1);
+      for (const r of page.runs) {
+        expect(r.top, piece).toBeGreaterThan(
+          imageTop(page, image) + height - 2,
+        );
+        expect(r.top, piece).toBeLessThanOrEqual(TEXT_BOTTOM_PT + 1);
+      }
+    }
   });
 
   it('D3: a small picture (40 × 40 px) keeps the size an unplaced one has and is centred, not enlarged to the page', async () => {
@@ -365,27 +426,56 @@ describe(
       expect(run.pages.map((p) => p.footer)).toEqual(['1', '', '3']);
       expect(run.pages[1]!.header).toBe('');
       expect(run.pages[1]!.images).toHaveLength(1);
-      // Guard: the furniture is on in this book, so the empty header is the picture page's doing.
-      expect(
-        run.pages.some((p) => p.header.trim() !== ''),
-        'a running header on some page',
-      ).toBe(true);
+    });
+
+    // Corrected at #66: in the book above every text page starts a level-one
+    // heading, which prints no header (US-019 of Book), so it cannot show
+    // that the picture page is the cause. Here the pages around it can.
+    for (const facingPages of [true, false]) {
+      it(`AC-5: the running header and the folio are on the pages before and after the picture page and off on it (facing pages ${facingPages ? 'on' : 'off'})`, async () => {
+        const run = await exportBook(
+          `# Harbour\n\n## Quay\n\n${before(40)}\n\n${BLEED}\n\n${after(40)}`,
+          {facingPages},
+        );
+        const at = picturePages(run.pages);
+        expect(at).toHaveLength(1);
+        const n = at[0]!;
+        expect(n).toBeGreaterThan(2);
+        expect(n).toBeLessThan(run.pages.length);
+        expectBleedPage(run.pages[n - 1]);
+        for (const p of [n - 1, n + 1]) {
+          expect(run.pages[p - 1]!.header, `header, page ${p}`).toBe('Quay');
+          expect(run.pages[p - 1]!.footer, `folio, page ${p}`).toBe(String(p));
+        }
+      });
+    }
+
+    it('AC-2, AC-5: a picture first in the note is page 1, one last in the note is the last page; no empty page before, between or after', async () => {
+      const first = await exportBook(`${BLEED}\n\n${after(3)}`);
+      expect(first.pages).toHaveLength(2);
+      expectBleedPage(first.pages[0]);
+      expect(first.pages[1]!.footer).toBe('2');
+      const last = await exportBook(`# Harbour\n\n${before(3)}\n\n${PAGE}`);
+      expect(last.pages).toHaveLength(2);
+      expect(pageHolding(last.pages, 'BEFORE')).toBe(1);
+      expect(isPicturePage(last.pages[1])).toBe(true);
     });
 
     for (const rule of ['page', 'right', 'left']) {
       it(`D4 (measured): a picture before a "${rule}" level-one break: the picture page comes before the break page`, async () => {
         const run = await harbour(rule);
         const picture = picturePages(run.pages);
-        expect(picture).toEqual([2]);
-        expect(isPicturePage(run.pages[1])).toBe(true);
+        // `left`: the first chapter starts on page 2 too (corrected at #66).
+        const text = rule === 'left' ? 2 : 1;
+        expect(picture).toEqual([text + 1]);
+        expect(isPicturePage(run.pages[text])).toBe(true);
         const tides = pageHolding(run.pages, 'Tides');
-        expect(tides).toBeGreaterThan(2);
+        expect(tides).toBe(text + 2);
         if (rule === 'right') expect(tides % 2).toBe(1);
         if (rule === 'left') expect(tides % 2).toBe(0);
-        if (rule === 'page') expect(tides).toBe(3);
-        // The text before the picture is all on page 1.
-        expect(run.pages[0]!.text).toContain('Aw 1');
-        expect(run.pages[0]!.text).not.toContain('Tides');
+        // The text around the picture is all on the page before it.
+        expect(run.pages[text - 1]!.text).toContain('Aw 1');
+        expect(run.pages[text - 1]!.text).not.toContain('Tides');
       });
     }
   },
@@ -466,7 +556,7 @@ describe(
       expect(run.pages).toHaveLength(5);
       expect(picturePages(run.pages)).toEqual([3]);
       expect(isPicturePage(run.pages[2])).toBe(true);
-      expect(run.pages[2]!.images[0]!.width).toBeCloseTo(320, 0);
+      expect(run.pages[2]!.images[0]!.width).toBeCloseTo(300, 0);
       expect(pageHolding(run.pages, 'Tides')).toBe(5);
       expect(run.pages.map((p) => p.text.trim() !== '')).toEqual([
         true,
@@ -609,10 +699,20 @@ describe('RPG Publisher US-019 AC-12 fit, checks', HEAVY, () => {
     expect(warn.pages).toHaveLength(2);
     expect(warn.report).toContain('IMAGE_LOW_DPI');
     expect(warn.report).toMatch(
-      /\| IMAGE_LOW_DPI \| "assets\/map\.png": 24 dpi at 323\.\d mm \(min 30\) \|/,
+      /\| IMAGE_LOW_DPI \| "assets\/map\.png": 24 dpi at 324\.0 mm \(min 30\) \|/,
     );
     const quiet = await exportBook(source, {}, {minDpi: 20});
     expect(quiet.pages).toHaveLength(2);
+    expect(quiet.report).not.toContain('IMAGE_LOW_DPI');
+  });
+
+  it('AC-12: images.minDpi uses the drawn size of a page picture: 800 px over the text width (113.0 mm) is 180 dpi', async () => {
+    const wide = source.replace(BLEED, '![[wide.png|page]]');
+    const warn = await exportBook(wide, {}, {minDpi: 181});
+    expect(warn.report).toMatch(
+      /\| IMAGE_LOW_DPI \| "assets\/wide\.png": 180 dpi at 113\.0 mm \(min 181\) \|/,
+    );
+    const quiet = await exportBook(wide, {}, {minDpi: 180});
     expect(quiet.report).not.toContain('IMAGE_LOW_DPI');
   });
 });

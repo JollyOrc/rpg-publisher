@@ -98,9 +98,13 @@ pictures. "Page n" is the PDF page.
   largest size that fits, never enlarged (D3), never cropped.
 
   Example (measured): a 300 × 200 px picture without caption on the A5 page
-  is drawn 320 × 214 pt (the text width), centred. A 200 × 300 px picture
-  with the caption "The harbour chart" is drawn 313 × 469 pt with the
-  caption under it, all inside the text area.
+  is drawn 300 × 200 pt (its natural size), centred. A 200 × 300 px picture
+  with the caption "The harbour chart" is drawn 200 × 300 pt with the
+  caption under it. Larger pictures are scaled down: 800 × 400 px to
+  320 × 160 pt (the text width), 600 × 900 px with that caption to
+  313 × 469 pt, all inside the text area. (Corrected at #66, owner
+  2026-12-15: the first numbers, 320 × 214 and 313 × 469 pt for the two
+  small pictures, came from a probe that enlarged them, against D3.)
 
 - **AC-5. The placed picture's page.** No running header, no page number;
   the page counts. The next page's number is one more than if the picture's
@@ -254,8 +258,11 @@ Bundled Typst 0.14.2 through Book's converter, probes in
 - A full-text-height float as a slot plus a page background that draws the
   picture on the slot's page: no gap, edge to edge on the next page (short
   and long case). Header and folio print over it until switched off by the
-  same page query (AC-5).
-- 300 × 200 px picture: `bleed` drawn 918 × 612 pt; `page` 320 × 214 pt.
+  same page query (AC-5). (Changed at #66: the float draws the picture
+  itself, shifted to the sheet's edge. A page background of ours would
+  replace a template's own background on every page of the book.)
+- 300 × 200 px picture: `bleed` drawn 918 × 612 pt; `page` 320 × 214 pt
+  (enlarged by the probe; 300 × 200 pt since D3).
 
 G1, 2026-12-15 (`g1.probe.ts` → `g1.txt`, PNGs read at full page):
 header and folio switched off by the same page query in the header and the

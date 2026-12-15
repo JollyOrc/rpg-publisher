@@ -494,7 +494,7 @@ clip is known.
   shape of the page: no warning at 5.
 
 **AC-4 `page` fit**
-- 300 × 200 px: 320 × 214 pt, centred. 200 × 300 px with caption: inside
+- 300 × 200 px: 300 × 200 pt, centred. 200 × 300 px with caption: inside
   the text area, caption under it. A small picture: natural size, not
   enlarged (D3).
 
@@ -566,7 +566,7 @@ at the missing feature except the guards named.
 | AC-1 | `unit/rpgp-us-019-place-convert.test.ts`: both forms, 24 orders with kind/min/size/caption, case, `IMAGE_PLACE_CONFLICT` last wins; look-alikes `pages`, `full page`, `bleed 3`, `page.png` (guards, green) |
 | AC-2 | `integration/rpgp-us-019-place-pdf.test.ts`: measured example; heading above on a fresh page; two in a row; sweeps 0–34 for `bleed`, `page`, captioned `page` (picture page = page of the text before + 1, no text on it, every paragraph once); image-fit pictures before and after |
 | AC-3 | convert test: `IMAGE_BLEED_CROPPED` at 0/5/50/100 and a page-shaped picture; PDF test: 918 × 612 pt, clip = page, warning in the report |
-| AC-4, D3 | PDF test: 320 × 214 pt centred; tall with caption inside the text area; 40 × 40 px not enlarged |
+| AC-4, D3 | PDF test: 300 × 200 pt centred; large pictures scaled down; tall with caption inside the text area; 40 × 40 px not enlarged |
 | AC-5 | PDF test: folios `1, '', 3`, no header; slug 5 mm on the resolved 465 × 641 pt page (clip 14 pt, 437 × 612 pt) |
 | AC-6 | convert test: `IMAGE_BLEED_CAPTION`; `page` keeps the caption |
 | AC-7, D2 | `unit/rpgp-us-019-kinds.test.ts` (parse group/number, path-named problems, merge — 4 green guards, row text both ways); `plugin/rpgp-us-019-kinds-row.test.ts` (typed `plate: bleed` saved, preset group shown, draw → change → use; number form and a refused word — guards); convert test (kind group places) |
@@ -630,6 +630,17 @@ convert file: placed with the image fit off, no crop check without cover
 settings, a picture inside a text paragraph, a missing file. The crop share
 of the AC-3 example is corrected from 52.4 % to 52.5 % in the story and the
 tests (the first number came from rounded points).
+
+**#66 coded (2026-12-15):** its 20 tests are green. The AC-4 sizes
+320 × 214 and 313 × 469 pt enlarged the pictures against D3; the owner kept
+D3, and story and tests now say 300 × 200 and 200 × 300 pt. Six tests were
+added: large `page` pictures scaled down to the text area, header and folio on the pages around
+the picture page with facing pages on and off, a picture first and last in
+the note, a template's own page background, the print check of a `page`
+picture. Four expectations were corrected: with a `left` break the first
+chapter starts on page 2 too, so its picture is on page 3; the crop warning
+needs cover settings (#65); the drawn width is 324.0 mm, not 323.x; the
+header guard used a book in which no page can have a header.
 
 Green guards are assigned to the ticket whose code could break them. The
 AC-13 recompile of the AC-2 example needs only #65 and #66 and may turn

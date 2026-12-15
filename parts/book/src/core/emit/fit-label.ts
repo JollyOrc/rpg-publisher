@@ -22,3 +22,9 @@ export const KEEP_START_LABEL = 'o2t-keep-start';
 export const KEEP_END_LABEL = 'o2t-keep-end';
 /** US-053 AC-7b (#235): the pre record before a region's break line. */
 export const KEEP_PRE_LABEL = 'o2t-keep-pre';
+
+/**
+ * RPG Publisher US-019 | AC-5: the label of the metadata on the page of a
+ * placed picture; read only by the preamble's own header and footer.
+ */
+export const PLACE_LABEL = 'o2t-place';
