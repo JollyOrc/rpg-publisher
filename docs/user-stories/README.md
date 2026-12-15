@@ -28,6 +28,7 @@ plugin does exactly what the three did), then US-005 → US-006 (Publish Game).
 | US-016 | Keep sized images within their containers (#43) | Done (1.3.0, 2026-12-14) |
 | US-017 | Keep a preceding paragraph with its callout (#44) | Done (1.3.0, 2026-12-14) |
 | US-018 | Two-column sections (#40) | Done (not released, 2026-12-15, #58–#63, M12) |
+| US-019 | Full-page and full-bleed pictures (#48) | Draft (2026-12-15) |
 
 ## Terms (used in every story)
 
