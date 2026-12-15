@@ -72,6 +72,104 @@ export interface PdfPage {
   footerX: number | null;
   /** US-019 AC-3: false when the page label of the page has no style (`numbering: none`). */
   labelShown: boolean;
+  /**
+   * US-018 AC-1, AC-5: every body text run (one `TJ`/`Tj`) with where it
+   * starts: `x` from the left page edge, `top` from the top page edge to the
+   * run's baseline, both in points. Typst writes each run inside `q … Q`
+   * with a `cm` and a `Tm`; the run's origin is the `Tm` translation through
+   * the composed `cm` matrices of the open `q` levels (checked on known
+   * pages, `us-018-pdf-runs.test.ts`, SCAR-028). Header and footer runs are
+   * not included.
+   */
+  runs: PdfRun[];
+}
+
+/** US-018: one drawn text run and its start (see `PdfPage.runs`). */
+export interface PdfRun {
+  text: string;
+  x: number;
+  top: number;
+}
+
+type Matrix = [number, number, number, number, number, number];
+
+/** `m` applied first, then `n` (PDF row-vector order: `m × n`). */
+function times(m: Matrix, n: Matrix): Matrix {
+  const [a, b, c, d, e, f] = m;
+  const [a2, b2, c2, d2, e2, f2] = n;
+  return [
+    a * a2 + b * c2,
+    a * b2 + b * d2,
+    c * a2 + d * c2,
+    c * b2 + d * d2,
+    e * a2 + f * c2 + e2,
+    e * b2 + f * d2 + f2,
+  ];
+}
+
+/**
+ * US-018: the text runs of a content stream part with their start points.
+ * Tracks the graphics state stack (`q`, `Q`, `cm`) and the text matrix
+ * (`Tm`); `Td`/`TD` move the text matrix too. Decodes each run as `textOf`.
+ */
+function runsOf(
+  part: string,
+  fonts: Map<string, Map<number, string>>,
+  pageHeight: number,
+): PdfRun[] {
+  const out: PdfRun[] = [];
+  const stack: Matrix[] = [];
+  let ctm: Matrix = [1, 0, 0, 1, 0, 0];
+  let tm: Matrix = [1, 0, 0, 1, 0, 0];
+  let font = new Map<number, string>();
+  let name = '';
+  let nums: number[] = [];
+  let strings: number[][] = [];
+  let array: number[][] | null = null;
+  for (const token of contentTokens(part)) {
+    if (token.t === 'op' && /^-?[\d.]+$/.test(token.v)) {
+      nums.push(Number(token.v));
+      continue;
+    }
+    if (token.t === 'name') name = token.v;
+    else if (token.t === 'str') {
+      if (array !== null) array.push(token.bytes);
+      else strings = [token.bytes];
+    } else if (token.t === '[') array = [];
+    else if (token.t === ']') {
+      strings = array ?? [];
+      array = null;
+    } else if (token.t === 'op') {
+      const op = token.v;
+      if (op === 'q') stack.push(ctm);
+      else if (op === 'Q') ctm = stack.pop() ?? [1, 0, 0, 1, 0, 0];
+      else if (op === 'cm' && nums.length >= 6)
+        ctm = times(nums.slice(-6) as Matrix, ctm);
+      else if (op === 'BT') tm = [1, 0, 0, 1, 0, 0];
+      else if (op === 'Tm' && nums.length >= 6) tm = nums.slice(-6) as Matrix;
+      else if ((op === 'Td' || op === 'TD') && nums.length >= 2) {
+        const [tx, ty] = nums.slice(-2) as [number, number];
+        tm = times([1, 0, 0, 1, tx, ty], tm);
+      } else if (op === 'Tf') font = fonts.get(name) ?? new Map();
+      else if (op === 'TJ' || op === 'Tj') {
+        let text = '';
+        for (const bytes of strings) {
+          for (let i = 0; i + 1 < bytes.length; i += 2) {
+            const glyph =
+              ((bytes[i] as number) << 8) | (bytes[i + 1] as number);
+            text += font.get(glyph) ?? '\uFFFD';
+          }
+        }
+        if (text !== '') {
+          const [, , , , x, y] = times(tm, ctm);
+          out.push({text, x, top: pageHeight - y});
+        }
+        strings = [];
+      }
+      nums = [];
+    }
+  }
+  return out;
 }
 
 /** The base font names of the page's font resources, by resource name. */
@@ -327,6 +425,7 @@ export function readPdfPages(bytes: Uint8Array): PdfPage[] {
       bodySize: main.size,
       footerX: footerCm === null ? null : Number(footerCm[1]),
       labelShown: shownOf(index),
+      runs: runsOf(body, fonts, Number(box[2])),
     };
   });
 }

@@ -6,49 +6,49 @@ the full ones. Until the code tickets, the quick tests are **red by design**
 
 ## AC-to-test map (SCAR-003), G2 2026-12-10
 
-| Story | AC | Test | State |
-|---|---|---|---|
-| US-001 | AC-2, AC-3, AC-7, AC-9 | `tests/unit/us-001-shell.test.ts` (commands, ribbon, jump links, pause) | green (#2) |
-| US-001 | AC-4, AC-6, AC-8, AC-10 | `tests/integration/merge.test.ts` | AC-4 green (#2); AC-8 green (#7: Book's real answer = fixture; `cards-preset`); AC-10 text check todo |
-| US-001 | AC-8 (shell glue, API kept) | `tests/unit/us-001-shell.test.ts` (source checks) | green (#7) |
-| US-001 | AC-11 (one manual) | `tests/unit/us-001-manual.test.ts` (pages per part, front page, command table, links) | green (#7) |
-| US-002 | AC-1, AC-2, AC-3, AC-4, AC-5, AC-6 | `tests/integration/merge.test.ts` (+ the old suites) | green (#1, #4); statblock answer #7 |
-| US-003 | AC-3, AC-4, AC-5 | `tests/unit/us-003-004-settings.test.ts` | green (#3) |
-| US-003 | AC-1, AC-2 | `tests/integration/merge.test.ts` | green (#3) |
-| US-004 | AC-4 | `tests/unit/us-003-004-settings.test.ts` | green (#3) |
-| US-004 | AC-2, AC-3 | `tests/integration/merge.test.ts` (source checks; the look and the scroll: M1) | green (#3) |
-| US-005 | D6, AC-1, AC-2 (refusals, defaults) | `tests/unit/us-005-game-note.test.ts` | green (#5) |
-| US-005 | AC-2 (path tables) | `tests/unit/us-005-paths.test.ts` | green (#5) |
-| US-005 | AC-3 (menus, chooser list) | `tests/unit/us-005-006-wiring.test.ts`; keys of the chooser and the question: M2 | green (#6) |
-| US-005 | AC-4 (game note unchanged) | `tests/integration/publish.test.ts` | green (#6) |
-| US-006 | AC-2 (names, templates) | `tests/unit/us-006-names.test.ts` | green (#3, written early for the Publish section) |
-| US-006 | AC-1, AC-2, AC-7 (plan, clashes) | `tests/unit/us-006-plan.test.ts` | green (#5) |
-| US-006 | step 2, AC-4, AC-5, AC-7, AC-8, AC-11 | `tests/unit/us-006-run.test.ts` (fake parts) | green (#5) |
-| US-006 | AC-6, step 3 | `tests/unit/us-006-zip-index.test.ts` (`unzip -l/-p/-t`) | green (#5) |
-| US-006 | AC-3, AC-4, AC-9, AC-10, AC-11, step 3 | `tests/integration/publish.test.ts` (parts' real logic, real compiler) | green (#6) |
-| US-006 | AC-6 (two publishes a second apart, same zip; no `/CreationDate`) | `tests/integration/publish.test.ts`, `tests/unit/us-006-publish-entries.test.ts` (`withoutDate` moves no line) | green (#6) |
-| US-006 | AC-4, AC-8, AC-11 (busy, date, link, progress) | `tests/unit/us-005-006-wiring.test.ts` | green (#6) |
-| US-006 | AC-10 (no part entry writes settings, SCAR-017) | `tests/unit/us-006-publish-entries.test.ts` | green (#6) |
-| US-009 | AC-1, AC-2 (the helpers: header, pinned bytes, two fresh processes, no `node:zlib`, decode) | `tests/unit/us-009-embed.test.ts` | green (#25, 2026-12-12) |
-| US-009 | AC-1, AC-2 (the real build: every embedded text, decode to source, no fflate bundled, two fresh builds) | `tests/integration/us-009-build.test.ts` | green (#25, 2026-12-12) |
-| US-009 | AC-3, AC-4, AC-7 (`.nvmrc`, engines, the release check, the workflow, the release steps) | `tests/unit/us-009-release.test.ts` | red by design (G2 2026-12-11) |
-| US-009 | AC-2 (publish outputs unchanged) | `tests/integration/us-007-same-output.test.ts` (existing hash list) | green |
-| US-009 | AC-5, AC-6, AC-8, AC-9 | workflow runs, recorded in the ticket with their links; AC-8 by the gate | AC-8 green locally (#26, 2026-12-12); rest — |
-| US-010 | AC-1 (32 sites reached, same element trees as 9337a97) | `parts/book/tests/plugin/rpgp-us-010-same-dom.test.ts` + `parts/book/tests/fixtures/rpgp-us-010-same-dom.sha256` | green (guards no change; G2 2026-12-12; #29 code done, same trees) |
-| US-010 | AC-2 (canvas from `createEl`) | `parts/book/tests/plugin/rpgp-us-010-canvas.test.ts`; `us-012-canvas-helper`, `us-012-browser-downsample`, `us-012-panel-behavior` (fakes now of `createEl`) | green (#30 code done, 2026-12-12) |
-| US-010 | AC-3, AC-4 (timers on `window`) | `parts/book/tests/plugin/rpgp-us-010-window-timers.test.ts` (store); `us-012-panel-behavior` (frames), `us-012-settings` (shell navigation since #38); setup `parts/book/tests/support/window.ts` | green (#31 code done, 2026-12-12) |
-| US-010 | AC-5 (lint counts, no disable) | `tests/integration/us-010-lint.test.ts` | green since #31's code (2026-12-12); recorded at #32 |
-| US-010 | AC-6 | manual check `docs/technical/manual-checks/M6.md` | #32 |
-| US-010 | AC-7 (publish outputs unchanged) | `tests/integration/us-007-same-output.test.ts` (existing hash list) | green |
-| US-012 | AC-1 | us-007-community (minimum and previous release), us-010-lint (including hidden settings violations), us-009-release and release-check at release | minimum, lint and staged manifest tests green, actual package check at release |
-| US-012 | AC-2 | integration/us-012-settings (shell order, names, nested paths), M7–M10 (host search, navigation, repeat visits) | M7–M9 and M10b passed |
-| US-012 | AC-3, AC-4 | unit/us-012-settings (four templates and commit helpers), integration/us-012-settings (composition, invalid draft, reset, logging), M7 | shell and M7 passed |
-| US-012 | AC-5 | unit/us-012-settings (path, commit, reset), integration/us-012-settings (Compile editors), parts/compile/tests/unit/rpgp-us-012-settings (all fields, draft paths, picker, resets), M8 | automated checks and M8 passed |
-| US-012 | AC-6 | unit/us-012-settings (rule edits, warnings and first problem), integration/us-012-settings (Cards list and size editor), parts/cards/tests/plugin/rpgp-us-012-settings (rule order, suggestions, scoped reset and feedback), M9 | automated checks and M9 passed |
-| US-012 | AC-7 | unit/us-012-settings (groups, pending changes), integration/us-012-settings (Book list and margin), Book us-029-settings-tab and panel, M10 (late fonts and active preset) | late-load regression and M10b passed |
-| US-012 | AC-8 | unit/us-012-settings (reset scope, Cancel focus), M8–M10 (keyboard and stale views) | M8, M9 and M10b passed |
-| US-012 | AC-9 | unit/us-012-settings (overlapping saves, rejected write and reopen), M7 | store and M7 passed |
-| US-012 | AC-10 | [Inventory](settings-parity.md), combined index, M7–M10b, [M11](manual-checks/M11.md), full gate, manual and architecture review | automated gate and M11 passed |
+| Story  | AC                                                                                                      | Test                                                                                                                                                                                                                            | State                                                                                                 |
+| ------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| US-001 | AC-2, AC-3, AC-7, AC-9                                                                                  | `tests/unit/us-001-shell.test.ts` (commands, ribbon, jump links, pause)                                                                                                                                                         | green (#2)                                                                                            |
+| US-001 | AC-4, AC-6, AC-8, AC-10                                                                                 | `tests/integration/merge.test.ts`                                                                                                                                                                                               | AC-4 green (#2); AC-8 green (#7: Book's real answer = fixture; `cards-preset`); AC-10 text check todo |
+| US-001 | AC-8 (shell glue, API kept)                                                                             | `tests/unit/us-001-shell.test.ts` (source checks)                                                                                                                                                                               | green (#7)                                                                                            |
+| US-001 | AC-11 (one manual)                                                                                      | `tests/unit/us-001-manual.test.ts` (pages per part, front page, command table, links)                                                                                                                                           | green (#7)                                                                                            |
+| US-002 | AC-1, AC-2, AC-3, AC-4, AC-5, AC-6                                                                      | `tests/integration/merge.test.ts` (+ the old suites)                                                                                                                                                                            | green (#1, #4); statblock answer #7                                                                   |
+| US-003 | AC-3, AC-4, AC-5                                                                                        | `tests/unit/us-003-004-settings.test.ts`                                                                                                                                                                                        | green (#3)                                                                                            |
+| US-003 | AC-1, AC-2                                                                                              | `tests/integration/merge.test.ts`                                                                                                                                                                                               | green (#3)                                                                                            |
+| US-004 | AC-4                                                                                                    | `tests/unit/us-003-004-settings.test.ts`                                                                                                                                                                                        | green (#3)                                                                                            |
+| US-004 | AC-2, AC-3                                                                                              | `tests/integration/merge.test.ts` (source checks; the look and the scroll: M1)                                                                                                                                                  | green (#3)                                                                                            |
+| US-005 | D6, AC-1, AC-2 (refusals, defaults)                                                                     | `tests/unit/us-005-game-note.test.ts`                                                                                                                                                                                           | green (#5)                                                                                            |
+| US-005 | AC-2 (path tables)                                                                                      | `tests/unit/us-005-paths.test.ts`                                                                                                                                                                                               | green (#5)                                                                                            |
+| US-005 | AC-3 (menus, chooser list)                                                                              | `tests/unit/us-005-006-wiring.test.ts`; keys of the chooser and the question: M2                                                                                                                                                | green (#6)                                                                                            |
+| US-005 | AC-4 (game note unchanged)                                                                              | `tests/integration/publish.test.ts`                                                                                                                                                                                             | green (#6)                                                                                            |
+| US-006 | AC-2 (names, templates)                                                                                 | `tests/unit/us-006-names.test.ts`                                                                                                                                                                                               | green (#3, written early for the Publish section)                                                     |
+| US-006 | AC-1, AC-2, AC-7 (plan, clashes)                                                                        | `tests/unit/us-006-plan.test.ts`                                                                                                                                                                                                | green (#5)                                                                                            |
+| US-006 | step 2, AC-4, AC-5, AC-7, AC-8, AC-11                                                                   | `tests/unit/us-006-run.test.ts` (fake parts)                                                                                                                                                                                    | green (#5)                                                                                            |
+| US-006 | AC-6, step 3                                                                                            | `tests/unit/us-006-zip-index.test.ts` (`unzip -l/-p/-t`)                                                                                                                                                                        | green (#5)                                                                                            |
+| US-006 | AC-3, AC-4, AC-9, AC-10, AC-11, step 3                                                                  | `tests/integration/publish.test.ts` (parts' real logic, real compiler)                                                                                                                                                          | green (#6)                                                                                            |
+| US-006 | AC-6 (two publishes a second apart, same zip; no `/CreationDate`)                                       | `tests/integration/publish.test.ts`, `tests/unit/us-006-publish-entries.test.ts` (`withoutDate` moves no line)                                                                                                                  | green (#6)                                                                                            |
+| US-006 | AC-4, AC-8, AC-11 (busy, date, link, progress)                                                          | `tests/unit/us-005-006-wiring.test.ts`                                                                                                                                                                                          | green (#6)                                                                                            |
+| US-006 | AC-10 (no part entry writes settings, SCAR-017)                                                         | `tests/unit/us-006-publish-entries.test.ts`                                                                                                                                                                                     | green (#6)                                                                                            |
+| US-009 | AC-1, AC-2 (the helpers: header, pinned bytes, two fresh processes, no `node:zlib`, decode)             | `tests/unit/us-009-embed.test.ts`                                                                                                                                                                                               | green (#25, 2026-12-12)                                                                               |
+| US-009 | AC-1, AC-2 (the real build: every embedded text, decode to source, no fflate bundled, two fresh builds) | `tests/integration/us-009-build.test.ts`                                                                                                                                                                                        | green (#25, 2026-12-12)                                                                               |
+| US-009 | AC-3, AC-4, AC-7 (`.nvmrc`, engines, the release check, the workflow, the release steps)                | `tests/unit/us-009-release.test.ts`                                                                                                                                                                                             | red by design (G2 2026-12-11)                                                                         |
+| US-009 | AC-2 (publish outputs unchanged)                                                                        | `tests/integration/us-007-same-output.test.ts` (existing hash list)                                                                                                                                                             | green                                                                                                 |
+| US-009 | AC-5, AC-6, AC-8, AC-9                                                                                  | workflow runs, recorded in the ticket with their links; AC-8 by the gate                                                                                                                                                        | AC-8 green locally (#26, 2026-12-12); rest —                                                          |
+| US-010 | AC-1 (32 sites reached, same element trees as 9337a97)                                                  | `parts/book/tests/plugin/rpgp-us-010-same-dom.test.ts` + `parts/book/tests/fixtures/rpgp-us-010-same-dom.sha256`                                                                                                                | green (guards no change; G2 2026-12-12; #29 code done, same trees)                                    |
+| US-010 | AC-2 (canvas from `createEl`)                                                                           | `parts/book/tests/plugin/rpgp-us-010-canvas.test.ts`; `us-012-canvas-helper`, `us-012-browser-downsample`, `us-012-panel-behavior` (fakes now of `createEl`)                                                                    | green (#30 code done, 2026-12-12)                                                                     |
+| US-010 | AC-3, AC-4 (timers on `window`)                                                                         | `parts/book/tests/plugin/rpgp-us-010-window-timers.test.ts` (store); `us-012-panel-behavior` (frames), `us-012-settings` (shell navigation since #38); setup `parts/book/tests/support/window.ts`                               | green (#31 code done, 2026-12-12)                                                                     |
+| US-010 | AC-5 (lint counts, no disable)                                                                          | `tests/integration/us-010-lint.test.ts`                                                                                                                                                                                         | green since #31's code (2026-12-12); recorded at #32                                                  |
+| US-010 | AC-6                                                                                                    | manual check `docs/technical/manual-checks/M6.md`                                                                                                                                                                               | #32                                                                                                   |
+| US-010 | AC-7 (publish outputs unchanged)                                                                        | `tests/integration/us-007-same-output.test.ts` (existing hash list)                                                                                                                                                             | green                                                                                                 |
+| US-012 | AC-1                                                                                                    | us-007-community (minimum and previous release), us-010-lint (including hidden settings violations), us-009-release and release-check at release                                                                                | minimum, lint and staged manifest tests green, actual package check at release                        |
+| US-012 | AC-2                                                                                                    | integration/us-012-settings (shell order, names, nested paths), M7–M10 (host search, navigation, repeat visits)                                                                                                                 | M7–M9 and M10b passed                                                                                 |
+| US-012 | AC-3, AC-4                                                                                              | unit/us-012-settings (four templates and commit helpers), integration/us-012-settings (composition, invalid draft, reset, logging), M7                                                                                          | shell and M7 passed                                                                                   |
+| US-012 | AC-5                                                                                                    | unit/us-012-settings (path, commit, reset), integration/us-012-settings (Compile editors), parts/compile/tests/unit/rpgp-us-012-settings (all fields, draft paths, picker, resets), M8                                          | automated checks and M8 passed                                                                        |
+| US-012 | AC-6                                                                                                    | unit/us-012-settings (rule edits, warnings and first problem), integration/us-012-settings (Cards list and size editor), parts/cards/tests/plugin/rpgp-us-012-settings (rule order, suggestions, scoped reset and feedback), M9 | automated checks and M9 passed                                                                        |
+| US-012 | AC-7                                                                                                    | unit/us-012-settings (groups, pending changes), integration/us-012-settings (Book list and margin), Book us-029-settings-tab and panel, M10 (late fonts and active preset)                                                      | late-load regression and M10b passed                                                                  |
+| US-012 | AC-8                                                                                                    | unit/us-012-settings (reset scope, Cancel focus), M8–M10 (keyboard and stale views)                                                                                                                                             | M8, M9 and M10b passed                                                                                |
+| US-012 | AC-9                                                                                                    | unit/us-012-settings (overlapping saves, rejected write and reopen), M7                                                                                                                                                         | store and M7 passed                                                                                   |
+| US-012 | AC-10                                                                                                   | [Inventory](settings-parity.md), combined index, M7–M10b, [M11](manual-checks/M11.md), full gate, manual and architecture review                                                                                                | automated gate and M11 passed                                                                         |
 
 Counts: 189 quick tests in 8 files; 26 full tests as todos.
 
@@ -113,7 +113,8 @@ the backup, dropping Cards' `selection`) each caught; file restored by hash.
 Part tests moved to the new contract: VC `us-7.4-wiring` (More options goes
 through `openOwnSettings`), GCC `us-007-store` +1 (backup switched off).
 Old suites: VC 644 + 1221, O2T 3270 (+1 baseline failure, 5 skipped, 1 todo)
-+ 783, GCC 1312 + 189.
+
+- 783, GCC 1312 + 189.
 
 ## #4 (2026-12-10): one compiler
 
@@ -171,7 +172,7 @@ service through the one worker core and the build's fonts; Compile's
 own config). Only Obsidian is stood in for (vault, index, dialogs, progress
 tab); Compile's Obsidian glue (`compileForPublish`) is checked as text
 (`us-006-publish-entries`) and run in M2. Fixture: the invented vault
-*Lantern Coast* from `tests/fixtures/lantern-coast/generate.ts` (two book
+_Lantern Coast_ from `tests/fixtures/lantern-coast/generate.ts` (two book
 presets A5/A4, a spell deck, a skills folder, a one-page PDF extra), each
 test in its own temporary folder; it has no encounters, so the encounter
 sheet stays with the core tests.
@@ -231,7 +232,6 @@ the integration test and the runner test. The shell glue and Book's
 `statblockSourceFor` are text checks; their run in Obsidian is a manual
 check (creature cards inside RPG Publisher).
 
-
 ## US-008 (2026-12-11, G2): statblocks for other game systems
 
 Red by design until the US-008 code tickets; every file typechecks and lints
@@ -241,20 +241,20 @@ new fields — `extraRows`, since the model's `rows` is the box rows' count —
 the `<o2t-statblock>` additions `tables`, `height`, `room`, the preview
 classes, the pinned messages).
 
-| AC | Test | Today |
-|---|---|---|
-| AC-7 (item 21) | `parts/book/tests/integration/rpgp-us-008-same-output.test.ts` + `fixtures/rpgp-us-008-same-output.sha256` (Typst, PDF with compile time blanked, API answer, preview tree; plain and coloured look) | green: list taken before any code change |
-| AC-7 (item 21) | `parts/cards/tests/integration/rpgp-us-008-same-output.test.ts` + its `.sha256` (a fitting and a full card: Typst, PDF, fit facts) | green, same |
-| AC-1, 4, 5, 8 (items 22, 25, 28) | `parts/book/tests/unit/rpgp-us-008-settings.test.ts` (18) | green (#19, 5 mutants caught) |
-| AC-1–5, 10, item 31 | `parts/book/tests/unit/rpgp-us-008-model.test.ts` (24) | green (#20, 6 mutants caught) |
-| AC-1–5, 7, 10 (preview, API) | `parts/book/tests/plugin/rpgp-us-008-preview.test.ts` (30; 2 added at #22 G4: skills label on the emphasis path, both draws) | green (#22, 6 mutants caught) |
-| AC-1–5, 9, 10 (PDF) | `parts/book/tests/integration/rpgp-us-008-statblock-pdf.test.ts` (19) | green (#21, 7 mutants caught; AC-10's parts list corrected: the Fen Witch's `skills` is drawn) |
-| AC-3, 9 (report wiring) | `parts/book/tests/plugin/rpgp-us-008-statblock-report.test.ts` (4; export report, worker query, marker only in the extended helper) | green (#21, added at G4) |
-| AC-11 (item 32) | `parts/book/tests/integration/rpgp-us-008-manual-example.test.ts` (10; since M5 also the export's after-compile warnings) | green (#24) |
-| AC-11 (pages) | `tests/unit/us-001-manual.test.ts` (Book 16 pages with the example; links) | green (#24) |
-| AC-3 cards (decision 8) | `parts/cards/tests/unit/rpgp-us-008-too-wide.test.ts` (8: reader + run order), `parts/cards/tests/plugin/us-008-compiler.test.ts` (+2: the compile answers `statblocks`), `tests/integration/rpgp-us-008-cards.test.ts` (+2: Book's real answer on a card, too wide and fitting) | green (#24, 6 mutants caught) |
-| AC-6 (item 27) | `tests/integration/rpgp-us-008-cards.test.ts` (5; Book's real answer on Cards' sheet) | green (#23, 4 mutants caught; two lookups of the band corrected to the spaceless text they search) |
-| AC-6, AC-7 (answer reader) | `parts/cards/tests/unit/creature-statblock.test.ts` (3 added at #23 G4: `blocks` kept, a bad list refused, absent without it) | green (#23) |
+| AC                               | Test                                                                                                                                                                                                                                                                             | Today                                                                                              |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| AC-7 (item 21)                   | `parts/book/tests/integration/rpgp-us-008-same-output.test.ts` + `fixtures/rpgp-us-008-same-output.sha256` (Typst, PDF with compile time blanked, API answer, preview tree; plain and coloured look)                                                                             | green: list taken before any code change                                                           |
+| AC-7 (item 21)                   | `parts/cards/tests/integration/rpgp-us-008-same-output.test.ts` + its `.sha256` (a fitting and a full card: Typst, PDF, fit facts)                                                                                                                                               | green, same                                                                                        |
+| AC-1, 4, 5, 8 (items 22, 25, 28) | `parts/book/tests/unit/rpgp-us-008-settings.test.ts` (18)                                                                                                                                                                                                                        | green (#19, 5 mutants caught)                                                                      |
+| AC-1–5, 10, item 31              | `parts/book/tests/unit/rpgp-us-008-model.test.ts` (24)                                                                                                                                                                                                                           | green (#20, 6 mutants caught)                                                                      |
+| AC-1–5, 7, 10 (preview, API)     | `parts/book/tests/plugin/rpgp-us-008-preview.test.ts` (30; 2 added at #22 G4: skills label on the emphasis path, both draws)                                                                                                                                                     | green (#22, 6 mutants caught)                                                                      |
+| AC-1–5, 9, 10 (PDF)              | `parts/book/tests/integration/rpgp-us-008-statblock-pdf.test.ts` (19)                                                                                                                                                                                                            | green (#21, 7 mutants caught; AC-10's parts list corrected: the Fen Witch's `skills` is drawn)     |
+| AC-3, 9 (report wiring)          | `parts/book/tests/plugin/rpgp-us-008-statblock-report.test.ts` (4; export report, worker query, marker only in the extended helper)                                                                                                                                              | green (#21, added at G4)                                                                           |
+| AC-11 (item 32)                  | `parts/book/tests/integration/rpgp-us-008-manual-example.test.ts` (10; since M5 also the export's after-compile warnings)                                                                                                                                                        | green (#24)                                                                                        |
+| AC-11 (pages)                    | `tests/unit/us-001-manual.test.ts` (Book 16 pages with the example; links)                                                                                                                                                                                                       | green (#24)                                                                                        |
+| AC-3 cards (decision 8)          | `parts/cards/tests/unit/rpgp-us-008-too-wide.test.ts` (8: reader + run order), `parts/cards/tests/plugin/us-008-compiler.test.ts` (+2: the compile answers `statblocks`), `tests/integration/rpgp-us-008-cards.test.ts` (+2: Book's real answer on a card, too wide and fitting) | green (#24, 6 mutants caught)                                                                      |
+| AC-6 (item 27)                   | `tests/integration/rpgp-us-008-cards.test.ts` (5; Book's real answer on Cards' sheet)                                                                                                                                                                                            | green (#23, 4 mutants caught; two lookups of the band corrected to the spaceless text they search) |
+| AC-6, AC-7 (answer reader)       | `parts/cards/tests/unit/creature-statblock.test.ts` (3 added at #23 G4: `blocks` kept, a bad list refused, absent without it)                                                                                                                                                    | green (#23)                                                                                        |
 
 Totals at G2: 107 tests, 93 red, 14 green; all green since #24 (2026-12-11). Each green one at G2 held for its own
 reason: the old behaviour the story keeps (`Skills:` without a label, a
@@ -269,6 +269,7 @@ model's `Skills:`), each red, the source restored and checked clean
 quoted at G2), not on a broken test.
 
 Left for the code tickets (named, not pinned here):
+
 - The export and publish reports carry `STATBLOCK_TOO_TALL` and
   `STATBLOCK_VALUE_TOO_WIDE`: the PDF test pins
   `statblockWarnings(facts)` in `src/core/entries/report.ts`; the wiring
@@ -281,7 +282,6 @@ Left for the code tickets (named, not pinned here):
   after); it copies `words14` because `creature-fixtures` reads a file at
   import time.
 
-
 ## US-017 (#44): Keep a preceding paragraph with its callout
 
 - AC-1–AC-3: `parts/book/tests/integration/us-028-settle-pdf.test.ts`
@@ -290,3 +290,143 @@ Left for the code tickets (named, not pinned here):
 - AC-4: the same Book suite recompiles the exported Typst and compares its
   layout. `tests/integration/publish.test.ts` checks the resulting PDF against
   a control preset through Publish Game.
+
+## US-018 (#40): Two-column sections — test plan (G2 draft, 2026-12-15)
+
+Plain-language plan, shown to the owner before any test is written
+(working agreement 13). All notes are invented _Lantern Coast_ text. PDF
+checks run the bundled compiler on the A5 test book.
+
+**Reader first (SCAR-028).** Book's PDF test reader knows the text of a
+page, not where on the page it is. It gains the start position of every
+text run, checked on a page whose two columns are known before any test
+relies on it.
+
+**AC-1 Heading marker**
+
+- `## Rules %% columns %%` with two sub-sections and a following `## Tides`:
+  Rules is full width, the sub-sections' text is in two columns, Tides is
+  back to one column.
+- The left column is full before the right one starts, and the right one
+  is full before the next page.
+- The marker is not printed: not in the heading, contents, bookmarks or
+  running header.
+- Edges: a marked level-one heading runs to the next level-one heading. A
+  marked heading is the last one in the note. A marked heading inside an
+  embedded section.
+
+**AC-2 Note property** (Compile and Book)
+
+- `typst-columns: true` writes the `o2t-columns` block at every
+  occurrence of the note, and its section is in columns.
+- `false`, absent: nothing written. `"yes"`, `1`, a list: Compile's
+  warning, nothing written.
+- The property and a marker on one heading: one section, no warning.
+- No heading after the block: `COLUMNS_NO_HEADING`. Embedded in a quote:
+  skipped silently. The exported note's own property.
+- The existing entry-block test with `typst-columns: 2` stays green.
+
+**AC-3 Where the marker is read**
+
+- One case per warning, each with its line: in a callout, a quote, a list
+  item (`COLUMNS_IN_CONTAINER`); alone on a line and inside body text
+  (`COLUMNS_NOT_ON_HEADING`); nested (`COLUMNS_NESTED`); in the front
+  matter (`COLUMNS_IN_FRONT_MATTER`).
+- In a code block and in inline code: printed, no warning.
+- With `%% keep %%` on the same heading: the whole section moves to the
+  next page together, in columns.
+- Another `%% note %%` comment: as in 1.3.0.
+
+**AC-4 Column gap**
+
+- Column widths at 0, 5, 8 and 73 mm match the table in the story.
+- Refused: −1, text, 74 (a column under 20 mm). The preset stays valid;
+  the Defaults' gap or 5 mm is used, with a warning naming the line (D6,
+  owner 2026-12-15; first planned as "preset invalid").
+- The settings row: shows the value, writes it, and updates when the preset
+  changes while the tab is open.
+
+**AC-5 Balancing**
+
+- The story's example: 8 lines, 4 in each column, against 8 in the left
+  column without balancing.
+- A sweep: short, medium and long sections started at a dozen points down
+  the page, with and without a list, a callout and a picture. On every
+  case, every word is in the PDF, nothing lies below the text area or over
+  the following text, and the columns end within two lines unless a
+  picture or kept block prevents it.
+- The compile count never exceeds the budget (D4). A forced overrun gives
+  `COLUMNS_UNBALANCED` and an unbalanced section with every word printed.
+- Several column sections in one book settle together.
+
+**AC-6 Full-width elements, and D5**
+
+- An entry in the middle of a column section: balanced columns above, the
+  entry full width, columns again below, reading order kept.
+- A six-column table spans; a two-column table stays in its column (D1).
+- A level-one heading ends the section.
+- D5 once decided: a sub-heading with a page-break rule inside a column
+  section.
+
+**AC-7 Inside the columns**
+
+- An oversized sized image is capped to the column with
+  `IMAGE_WIDTH_CAPPED`; an unsized picture fits the column; image fitting
+  with `images.minScale` works there.
+- A keep region and a `keepWithPrevious` callout that would split move to
+  the next column, and compile without a page-break error (D2). Too tall
+  for a column: `KEEP_TOO_LONG`.
+
+**AC-8 Both forms, every route**
+
+- Re-compiling the exported Typst with its assets gives the same pages and
+  columns.
+- Publish Game's book and the Book preview give the same placement as the
+  export.
+
+**AC-9 No change without the switch**
+
+- The existing byte-identical checks of Typst and PDF output stay green.
+  A book without markers converts to the same Typst as 1.3.0.
+
+**Deliberately left out:** three or more columns; balancing any page but
+a stretch's last; footnotes inside a column section (followed as found);
+wide tables across a spread (#41); full-page images (#48); timing on a
+real book, which belongs to the book run at the story's close.
+
+### US-018 AC-to-test map (G2, 2026-12-15)
+
+All files are new unless marked; every new test is red until the code
+except the guards named below. Paths are under `parts/book/tests/` unless
+given in full. The prefix `rpgp-us-018-` keeps them apart from the Book
+part's own US-018 (statblock rows).
+
+| AC       | Tests                                                                                                                                                                                                                                                                                                                                                                            |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reader   | `integration/rpgp-us-018-pdf-runs.test.ts` (3, green): run positions on known pages; `support/pdf.ts` gains `PdfPage.runs`                                                                                                                                                                                                                                                       |
+| AC-1     | `unit/rpgp-us-018-columns-convert.test.ts` (stretch extent, H1 to H1, last heading, two sections, marker not printed, no COMMENT_DROPPED); `integration/rpgp-us-018-columns-pdf.test.ts` (placement, left before right, Tides full width; control without marker, green; contents, bookmarks and running header without the marker — guard, green today) |
+| AC-2     | `parts/compile/tests/integration/rpgp-us-018-columns-block.test.ts` (values, embeds, order break–keep–columns, embedded twice, quote, starting note, no frontmatter leak); convert test (block marks the heading, block plus marker, COLUMNS_NO_HEADING, exported note's own property)                                                                                           |
+| AC-3     | convert test: one case per warning with its line, code block and inline code, nested, front matter, keep plus columns, another comment                                                                                                                                                                                                                                           |
+| AC-4, D6 | `unit/rpgp-us-018-column-gap.test.ts` (parse, refused values leave the preset valid, default 5, geometry at 0/5/8/73, 74 refused by the page setup, fallback to the Defaults' gap or 5 mm with a warning naming the line, settings row after Gutter, shown value); `plugin/rpgp-us-018-gap-rows.test.ts` (typed value saved, preset value shown and locked, Details rows follow the preset, COLUMNS_GAP_REFUSED in the prepared note's warnings); convert test (`#let o2t-columns-gap = <g>mm`); PDF test (right column offset at 0/5/8/73); `tests/integration/publish.test.ts` (two presets, offsets differ by half the gap difference) |
+| AC-5     | PDF test: the 8-line example; sweep at leads 0–10 × plain/extras × 3 sections (every word, nothing below the text area, no overlap, balance within two lines, compiles ≤ control + 3, COLUMNS_UNBALANCED count); `columnCompileLimit: 0`                                                                                                                                         |
+| AC-6, D1 | convert test (entry ends and resumes the stretch); PDF test (entry spans, wide table spans — guard, green today; narrow table stays in its column — guard, green today)                                                                                                                                                                                                          |
+| D5       | convert test (h3 page rule, o2t-break right, no `#pagebreak` inside any stretch, six cases); PDF test (h3 rule: new page, balanced above, columns resume; o2t-break right: odd page)                                                                                                                                                                                             |
+| AC-7, D2 | PDF test (sized image capped at 54.0 mm with IMAGE_WIDTH_CAPPED, unsized fits; `images.minScale` 70 shrinks a picture to the column space somewhere in a six-lead sweep against 100, never wider than the column; keep sweep on single and facing pages against a no-keep control — guard, green today; KEEP_TOO_LONG for 10 paragraphs that fit a page but not a column, control without marker warns nothing; keepWithPrevious sweep against a control); convert test (keep inside a stretch uses a column break) |
+| AC-8     | PDF test (recompile of the written `.typ` gives the same runs and pictures); `plugin/rpgp-us-018-columns-preview.test.ts` (stretch and gap in the preview source; a preset gap edit reaches the next request); Publish Game case above                                                                                                                                           |
+| AC-9     | convert test (no `o2t-columns` or gap line without the switch); Compile test (no block without the property); the existing byte-identical checks                                                                                                                                                                                                                                 |
+
+Counts at G2 (after the owner's review, 2026-12-15): convert 33 (28
+red), column gap 18 (14 red), preview 2 (2 red), gap rows 5 (4 red), PDF
+23 (18 red; 5 green guards: the AC-1 control, the marker in contents and
+headers, both tables, the keep sweep), reader 3 (green), Compile 17 (10
+red), Publish Game 1 (red): 102 tests, 77 red. Every red fails at the
+missing feature, read one by one.
+
+**Plan items added after review (owner, 2026-12-15):** the settings row
+and Details pop-up, `images.minScale` inside a column, and the marker in
+the contents, bookmarks and running header. Every plan item now has a
+test.
+
+**Known weak spot:** the keepWithPrevious control has not yet been seen to
+split (the columns do not exist yet); if it never splits once they do, the
+sweep's leads are changed until it does (SCAR-023).

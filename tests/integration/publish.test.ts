@@ -699,3 +699,78 @@ it(
   },
   HEAVY,
 );
+
+// RPG Publisher US-018 (#40) AC-8: Publish Game sets marked sections in two
+// columns with each preset's own column gap. Red until the code (G2,
+// 2026-12-15). The gap is read by its expected name, `page.columnGap`. The
+// test compares the two presets with each other, so it needs no text width.
+it(
+  'RPG Publisher US-018 AC-8: Publish Game sets a marked section in two columns with each preset’s column gap',
+  async () => {
+    const words = (n: number, word: string) =>
+      Array.from(
+        {length: n},
+        (_, i) =>
+          `${word} ${i} lantern words about the harbour wall and the tide.`,
+      ).join('\n\n');
+    const rig = await publishRig({
+      prepareVault: (root) => {
+        const note = [
+          '# Lantern Coast',
+          '',
+          '## Rules %% columns %%',
+          '',
+          words(8, 'Col'),
+          '',
+          '## Tides',
+          '',
+          'The tide turns twice a day.',
+        ].join('\n');
+        writeFileSync(join(root, 'Lantern Coast Book.md'), note);
+        for (const [name, gap] of [
+          ['A5 Lantern Print', 0],
+          ['A4 Lantern Screen', 8],
+        ] as const) {
+          const preset = [
+            '---',
+            'schemaVersion: 1',
+            'page:',
+            '  trimSize: A5',
+            '  facingPages: false',
+            `  columnGap: ${gap}`,
+            '---',
+            '',
+          ].join('\n');
+          writeFileSync(join(root, PRESETS_FOLDER, `${name}.md`), preset);
+        }
+      },
+    });
+    try {
+      expect(await rig.publish()).toMatchObject({
+        kind: 'published',
+        result: {complete: true},
+      });
+      /** The distance from the left column's x to the right column's, in mm. */
+      const offset = (preset: string): number => {
+        const [page] = readPdfPages(
+          readFileSync(
+            join(rig.release, `Lantern Coast 1.2.0 - ${preset}.pdf`),
+          ),
+        );
+        const runs = (page?.runs ?? []).filter((r) => r.text.includes('Col '));
+        const xs = [...new Set(runs.map((r) => Math.round(r.x)))].sort(
+          (a, b) => a - b,
+        );
+        expect(xs, `${preset}: Col text in two columns`).toHaveLength(2);
+        return ((xs[1] as number) - (xs[0] as number)) / (72 / 25.4);
+      };
+      // Right column offset = (text width + gap) / 2: 8 mm more gap moves it 4 mm.
+      expect(
+        offset('A4 Lantern Screen') - offset('A5 Lantern Print'),
+      ).toBeCloseTo(4, 0);
+    } finally {
+      rig.dispose();
+    }
+  },
+  HEAVY,
+);

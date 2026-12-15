@@ -1,0 +1,244 @@
+# US-018 Two-column sections
+
+Related issue [#40](https://github.com/JollyOrc/rpg-publisher/issues/40).
+Origin: Obsidian2Typst #100, story C.
+
+Status: Draft. D1–D5 accepted as proposed, D6 decided (owner, 2026-12-15). G2 tests written
+(2026-12-15), red until the code.
+
+As a game author, I want to set chosen sections of my book in two columns,
+so rules text reads like a printed game book while chapter openings,
+statblocks and the contents keep the full page width.
+
+## Decisions
+
+The owner's answers, 2026-12-04 (Obsidian2Typst #100) and 2026-12-15:
+
+1. Columns are switched per section. No free-standing column-break marker.
+2. A heading carries the switch: `## Rules %% columns %%`. A note property
+   `typst-columns: true`, carried by Compile, does the same for the note's
+   section.
+3. Always two columns. The gap is a Page setting with a preset key.
+4. The marked heading spans the full width above the columns.
+5. Level-one headings, the contents, front matter, entries and the cover
+   stay full width. Body images fit the column. Wide tables span both
+   columns.
+6. An entry or wide table inside a column section interrupts it: the
+   columns above it close balanced, the element is set full width, and two
+   columns resume below it.
+7. The last page of every column stretch is balanced: both columns end at
+   about the same height, and the text after it starts below both.
+
+## Acceptance criteria
+
+The examples use the A5 test book (text width 113.0 mm, 10 pt body text)
+and invented *Lantern Coast* text.
+
+- **AC-1. Heading marker.** `%% columns %%` on a heading line switches that
+  heading's section to two columns. The section runs to the next heading of
+  the same or a higher level. The heading itself spans the full width above
+  the columns and prints without the marker. The contents, bookmarks and
+  running header show the plain heading text.
+
+  Example: in a note with `## Rules %% columns %%`, `### Moves`, `### Gear`,
+  `## Tides`, the heading "Rules" spans the page. "Moves", "Gear" and
+  their text flow in two columns, with the left column filled before the
+  right column and the right column filled before the next page. "Tides"
+  and its text are full width in one column. A `# Rules %% columns %%`
+  runs to the next level-one heading.
+
+- **AC-2. Note property.** A note whose properties hold
+  `typst-columns: true` (YAML boolean, an Obsidian checkbox) is compiled
+  with an `o2t-columns` block right before the note's heading, at every
+  place the note is embedded, as `typst-keep` writes `o2t-keep` (US-053).
+  Book marks the heading that follows the block (AC-1).
+  - `false` or no property: nothing is written. Any other value: Compile
+    warns `The property typst-columns of "<note>.md" must be true or false;
+    not carried`, at the note's first line, and writes nothing.
+  - With `typst-break` and `typst-keep` on the same note, the blocks come in
+    the order `o2t-break`, `o2t-keep`, `o2t-columns`, then the heading.
+  - A note embedded inside a quote: the block is skipped without a warning,
+    as for `typst-keep`.
+  - The starting note: carried when its text begins with a heading; if not,
+    Compile warns `The property typst-columns of "<note>.md" has no heading
+    to set in columns; not carried`.
+  - A property and a `%% columns %%` marker on the same heading make one
+    section.
+  - In Book, no heading after the block: `COLUMNS_NO_HEADING`, with the
+    block's line, and no section.
+  - The exported note's own property marks its first top-level heading;
+    `false` marks nothing.
+  - `typst-columns` never reaches the output frontmatter.
+
+- **AC-3. Where the marker is read.** The marker uses the keep marker's
+  reader (US-052, US-053):
+  - In a callout, quote or list item: not read, not printed,
+    `COLUMNS_IN_CONTAINER` with its line.
+  - On a line of its own, or inside a line of body text:
+    `COLUMNS_NOT_ON_HEADING` with its line, not printed.
+  - In a code block or inline code: printed as written, no warning.
+  - On a heading inside a column section (`### Gear %% columns %%` under
+    `## Rules %% columns %%`): ignored, `COLUMNS_NESTED` with its line. Gear
+    stays in the outer section's columns.
+  - On a heading of the front matter (text before the first chapter):
+    ignored, `COLUMNS_IN_FRONT_MATTER` with its line.
+  - On a heading that also carries `%% keep %%`: the section is kept
+    together (US-052) and set in two columns. It moves to the next page
+    as a whole.
+  - Other `%% … %%` comments behave as before.
+
+- **AC-4. Column gap.** `page.columnGap` sets the gap in millimetres, with
+  a default of 5. It is a preset key and a row in the Page settings beside
+  Gutter. The column width is half of the text width less the gap:
+
+  | `columnGap` | Each column |
+  |---|---|
+  | 0 | 56.5 mm |
+  | 5 (default) | 54.0 mm |
+  | 8 | 52.5 mm |
+  | 73 (largest valid) | 20.0 mm |
+
+  A negative value or text is refused as `page.columnGap must be a number
+  of at least 0`. A gap that leaves a column narrower than 20 mm (74 in the
+  test book) is refused as `Columns would be only 19.5 mm wide (minimum
+  20 mm)`. Neither makes the preset invalid (D6): the gap falls back to
+  the Defaults' gap, or to 5 mm when that is refused too, and the export
+  warns `COLUMNS_GAP_REFUSED`, for example `Preset "Book", line 4: Columns
+  would be only 19.5 mm wide (minimum 20 mm); the default 5 mm is used`.
+  The settings row saves a typed value, shows a preset's value as set by
+  the preset, and the Details pop-up shows the value in force when it is
+  changed elsewhere (SCAR-016).
+
+- **AC-5. Balancing.** The last page of each column stretch (a section's
+  end, or the stretch before an interruption, AC-6) is balanced:
+  - Example: two paragraphs of 4 lines each at column width, starting
+    mid-page, are set 4 lines in each column. Typst alone sets all 8 lines
+    in the left column. A section running onto a third page
+    fills pages 1 and 2 fully and splits its remaining lines on page 3
+    between the two columns.
+  - The two columns end within two lines of each other unless an unbreakable
+    block (an image, a kept region, a callout that may not break) prevents
+    it. Then the shortest balanced height that holds everything is used.
+  - The text after the stretch starts below the longer column.
+  - Every word of the section is printed. No line falls below the page's
+    text area or overlaps the text after it.
+  - If balancing does not fit within the export's compile budget,
+    the stretch is printed unbalanced (left column first, as Typst sets it)
+    and `COLUMNS_UNBALANCED` names its heading's line.
+
+- **AC-6. Full-width elements inside a column section.** An entry
+  (statblock layout) or a wide table (decision D1) interrupts the columns:
+  the stretch above it is balanced (AC-5), the element is set full width,
+  and two columns resume below it until the section ends. Reading order is
+  kept. A level-one heading always ends the section.
+
+- **AC-7. Content inside the columns.**
+  - Body images are fitted to the column width. An explicitly sized image
+    is capped at the column width with `IMAGE_WIDTH_CAPPED` (US-016). For
+    example, an image asking for 600 pt is set at 54.0 mm with the default
+    gap. Image fitting and `images.minScale` work within the column.
+  - Callouts, lists, quotes, headings and narrow tables take the column
+    width.
+  - A `%% keep %%` region, a kept callout and `keepWithPrevious` (US-017)
+    inside a column section keep their content within one column. Where the
+    rule would break the page, it breaks the column instead. Too tall for a
+    column: the rule is dropped with `KEEP_TOO_LONG` (decision D2).
+
+- **AC-8. Both forms and every route.** Book export, the Book preview and
+  the book in Publish Game give the same placement. The exported Typst,
+  recompiled with its assets, gives the same pages, columns and image sizes.
+
+- **AC-9. Books without the switch are unchanged.** A book with no marker
+  and no property converts to the same Typst and the same page placement as
+  1.3.0.
+
+## Decisions D1–D6
+
+D1–D4 accepted as proposed on 2026-12-15 (the owner's "go+").
+
+
+- **D1. What is a wide table?** A table whose natural width is more than
+  the column width spans both columns. Narrower tables stay in their
+  column. Measured through the bundled compiler: `measure(table(…)).width`
+  gives 70.6 pt for a two-column table and 399.5 pt for a six-column table,
+  against a column of 153.1 pt.
+- **D2. Keep inside columns.** Inside a column section, "kept together"
+  means one column, and the facing-page spread rule (US-052) does not apply.
+  Measured through the bundled compiler: Book's keep rule breaks with
+  `#pagebreak(…, weak: true)`. Inside a column block Typst refuses every
+  page break with "pagebreaks are not allowed inside of containers" and
+  suggests `#colbreak()`, which works there. The keep rule therefore writes
+  a column break inside a column section.
+- **D3. Narrowest column.** 20 mm. A gap that leaves less is refused
+  (AC-4).
+- **D4. Compile budget.** At most three extra compiles for balancing per
+  export, shared by every column section. The probe needed up to three
+  (see below).
+- **D5. Page breaks inside a column section.** Besides keep rules
+  (D2), Book writes page breaks before headings: by level (US-025
+  `page.breakBefore`) and from a note's `typst-break` (US-051). A sub-heading
+  inside a column section can carry either, and Typst would refuse the
+  break inside the column block. The break is honoured (owner, 2026-12-15):
+  the column stretch above it is balanced, the page breaks (to the side the
+  rule names), and the columns resume, as for an entry (AC-6).
+- **D6. A refused gap falls back to the default** (owner, 2026-12-15).
+  Unlike other page fields (US-008 AC-14), a refused `page.columnGap` does
+  not make the preset invalid: the Defaults' gap is used, or 5 mm, with
+  `COLUMNS_GAP_REFUSED` in the export warnings (AC-4).
+
+## Measurements (2026-12-15)
+
+Typst 0.14.2. Probes in `~/Documents/Scratch/rpg-publisher/layout-g0/`.
+
+- With the Typst CLI: `columns(2)` starts mid-page and does not balance.
+  `width: 100%` is the column width. A full-width element set between two
+  column blocks keeps reading order. A parent-scope float moves it to the
+  page top, ahead of earlier text.
+- With the Typst CLI: a fixed-height column block splits its height over the
+  pages it spans, so only the last page's columns shorten. Content that
+  does not fit runs below the block. It overlaps the following text or runs
+  off the page bottom.
+- With Book's converter and bundled compiler: 3 column sections (2, 9 and
+  26 paragraphs, with and without a sub-heading, list, callout and map
+  image), started at 12 positions: 24 exports, 72 sections. A balanced
+  height is worked out from each section's one-column height and its
+  actual start. A section counts as fitting when its last line ends at
+  least one line above the following text and inside the text area.
+  - A first count used a weaker check (the following text merely below the
+    last line's top) and a text width without the bleed (107.0 instead of
+    113.0 mm). It reported all 72 fitting while two sections ran their last
+    right-column lines down beside the following text. Corrected on
+    2026-12-15; the numbers below are the corrected ones.
+  - With repair compiles, each giving an overflowing section half its
+    overrun plus half a line more, all 72 fitted. Compiles per export:
+    1 (4 exports), 2 (12), 3 (5), 4 (2), 5 (1). With D4's three extra
+    compiles, 23 of 24 exports balance every section; the last would print
+    one section unbalanced with `COLUMNS_UNBALANCED`. The slowest compile
+    took 192 ms.
+  - Re-reading all positions on every pass instead did not settle within
+    six compiles. It alternated between two layouts.
+  - Space after a section: 12 to 125 pt, median 25 pt. The largest gaps
+    came from sections whose map image cannot split.
+- AC-5 example: the converter's two-paragraph filler, 4 paragraphs of lead
+  text above, default A5 test book. Rendered from the bundled converter's
+  Typst with the bundled fonts: 8 lines in the left column alone, 4 + 4
+  balanced.
+
+Not measured yet: the difference between the two column ends (the AC-5
+tolerance); image fitting, US-016 caps and US-017 inside a column;
+footnotes and page furniture in a column section; the preview's renderer
+with balanced columns; the cost inside the existing fit loop on a long
+book.
+
+## Test plan (outline for G2)
+
+Real-compiler PDF tests on synthetic notes. The PDF test reader needs a
+column position per text run, checked on a known page first (SCAR-028).
+Cases: each AC-1 to AC-3 example and warning, the four AC-4 gaps, a start
+position sweep across a page edge for short, medium and long sections
+(SCAR-021), every word present and no overlap (SCAR-015), an entry and a
+wide table interruption, an image and a callout in a column, keep inside a
+column, both output forms, Publish Game and the preview, and the AC-9
+byte-identical guard. Compile's `entry-block.test.ts` uses
+`typst-columns: 2` as a key that is left out of entry blocks. It stays a
+valid test and gains a neighbour for the real key.
