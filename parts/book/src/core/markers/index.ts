@@ -46,6 +46,7 @@ export {
   type TrackCell,
   EMPTY_ENTRY_PLAN,
   ENTRY_LAYOUTS,
+  entryBlocks,
   placeEntries,
   type EntryLayout,
   type EntryPlace,

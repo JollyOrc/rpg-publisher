@@ -49,6 +49,8 @@ interface Opts {
   sizes?: Record<string, readonly [number, number]>;
   withCover?: boolean;
   entries?: boolean;
+  /** More settings (heading rules, callout styles). */
+  over?: Record<string, unknown>;
 }
 
 const convertWith = (
@@ -74,6 +76,7 @@ const convertWith = (
         }
       : {}),
     ...(opts.entries === true ? {entries: ENTRIES} : {}),
+    ...opts.over,
   } as unknown as ConvertSettings;
   return convert({
     source,
@@ -861,6 +864,143 @@ describe('RPG Publisher US-019 AC-10 where a placement has no effect', () => {
   });
 });
 
+describe('RPG Publisher US-019 AC-10 (#68, SCAR-017) the other routes of a picture', () => {
+  const YAML = ['might: 4', 'wits: 2', 'speed: 5'];
+  const PIC = '![[harbour.png]]';
+  const KINDS = {plate: {place: 'bleed'}};
+  // Every route that writes a picture and is not a paragraph of the body.
+  const ROUTES: [string, string, Opts][] = [
+    ['a callout title', `${BOOK}\n\n> [!note] Tides ${PIC}\n> Text.`, {}],
+    ['bold text', `${BOOK}\n\n**${PIC}**`, {}],
+    [
+      'a callout in a list',
+      `${BOOK}\n\n- Item\n\n  > [!note] T\n  > ${PIC}`,
+      {},
+    ],
+    [
+      'the run-in text of a glossary term',
+      `${BOOK}\n\n## Glossary\n\n### Ebb\n\nWater falls. ${PIC}`,
+      {over: {headingRules: {Glossary: 'glossary'}}},
+    ],
+    [
+      'an entry of an entries chapter',
+      `# Creatures\n\n${entry('## Fen Hare', YAML, ['Quick and shy.', '', PIC])}`,
+      {entries: true, over: {headingRules: {Creatures: 'entries'}}},
+    ],
+    [
+      'a sub-heading of an entry outside the chapters',
+      `${BOOK}\n\n${entry('## Fen Hare', YAML)}\n\n### Habits\n\n${PIC}`,
+      {entries: true},
+    ],
+    [
+      'a nested entry',
+      `${BOOK}\n\n${entry('## Fen Hare', YAML)}\n\n${entry('### Leveret', YAML, [PIC])}`,
+      {entries: true},
+    ],
+    [
+      'a callout in a kept passage',
+      `${BOOK}\n\n%% keep %%\n\nKept.\n\n> [!note] T\n> ${PIC}\n\n%% /keep %%`,
+      {},
+    ],
+    [
+      'a kept passage in the back notes',
+      `${BOOK}\n\n# Back notes\n\n%% keep %%\n\nKept.\n\n${PIC}\n\n%% /keep %%`,
+      {},
+    ],
+    [
+      'a footnote called twice',
+      `${BOOK}\n\nOne.[^1] Two.[^1]\n\n[^1]: ${PIC}`,
+      {},
+    ],
+    [
+      'a callout in a column section',
+      `${BOOK}\n\n## Shoals %% columns %%\n\nText.\n\n> [!note] T\n> ${PIC}`,
+      {},
+    ],
+  ];
+
+  for (const [where, src, opts] of ROUTES) {
+    for (const minScale of [70, 100]) {
+      it(`AC-10: ${where}, minScale ${minScale}: own piece and region warn once and change nothing, a kind is silent`, async () => {
+        const withImages = {...opts, images: {kinds: KINDS, minScale}};
+        const today = await convertWith(src, withImages);
+        expect(today.typ).toContain('assets/harbour.png');
+        const own = src.replace(PIC, '![[harbour.png|bleed]]');
+        const got = await convertWith(own, withImages);
+        expect(got.typ).toBe(today.typ);
+        expect(storyWarnings(got.warnings)).toEqual([
+          `IMAGE_PLACE_IGNORED@${lineOf(own, 'harbour.png')}`,
+        ]);
+        const region = `%% images page %%\n\n${src}`;
+        const around = await convertWith(
+          `${region}\n\n%% /images %%`,
+          withImages,
+        );
+        const blank = await convertWith(`\n\n${src}`, withImages);
+        expect(around.typ).toBe(blank.typ);
+        expect(storyWarnings(around.warnings)).toEqual([
+          `IMAGE_PLACE_IGNORED@${lineOf(region, 'harbour.png')}`,
+        ]);
+        const kind = await convertWith(
+          src.replace(PIC, '![[harbour.png|kind plate]]'),
+          withImages,
+        );
+        expect(placedList(kind.typ)).toEqual([]);
+        expect(storyWarnings(kind.warnings)).toEqual([]);
+      });
+    }
+  }
+
+  it('AC-10: the illustration of an entry: an own piece warns at the block’s line, a kind does not; the output is the same', async () => {
+    const make = (ref: string): string =>
+      `${BOOK}\n\n${entry('## Fen Hare', [...YAML, `illustration: "${ref}"`])}`;
+    const opts: Opts = {entries: true, images: {kinds: KINDS}};
+    const today = await convertWith(make(PIC), opts);
+    const src = make('![[harbour.png|page]]');
+    const own = await convertWith(src, opts);
+    expect(own.typ).toBe(today.typ);
+    expect(storyWarnings(own.warnings)).toEqual([
+      `IMAGE_PLACE_IGNORED@${lineOf(src, 'o2t-entry')}`,
+    ]);
+    const kind = await convertWith(make('![[harbour.png|kind plate]]'), opts);
+    expect(storyWarnings(kind.warnings)).toEqual([]);
+  });
+
+  it('AC-10: after an entry’s end (a heading of its level) a picture is placed again', async () => {
+    const src = `${BOOK}\n\n${entry('### Fen Hare', YAML)}\n\n### Tides\n\n![[harbour.png|bleed]]`;
+    const {typ, warnings} = await convertWith(src, {entries: true});
+    expect(placedList(typ)).toEqual(['bleed:assets/harbour.png']);
+    expect(storyWarnings(warnings)).toEqual([]);
+  });
+
+  it('AC-10: an entry whose heading carries a keep marker: the picture in it is not placed', async () => {
+    const src = `${BOOK}\n\n${entry('### Fen Hare %% keep %%', YAML, ['![[harbour.png|bleed]]'])}`;
+    const {typ, warnings} = await convertWith(src, {entries: true});
+    expect(placedList(typ)).toEqual([]);
+    expect(storyWarnings(warnings)).toEqual([
+      // The entry's keep rule (US-053 AC-8), then the picture.
+      `KEEP_BREAK_DROPPED@${lineOf(src, '### Fen')}`,
+      `IMAGE_PLACE_IGNORED@${lineOf(src, 'harbour.png')}`,
+    ]);
+  });
+
+  it('AC-10: both pieces in a container: one warning, naming the last', async () => {
+    const src = `${BOOK}\n\n> ![[harbour.png|page|bleed]]`;
+    const {warnings} = await convertWith(src);
+    expect(storyWarnings(warnings)).toEqual([
+      `IMAGE_PLACE_IGNORED@${lineOf(src, 'harbour.png')}`,
+    ]);
+    expect(
+      warnings.find((w) => w.code === 'IMAGE_PLACE_IGNORED')?.message,
+    ).toContain('bleed');
+  });
+
+  it('AC-10: a missing picture in a container warns ASSET_MISSING only', async () => {
+    const {warnings} = await convertWith(`${BOOK}\n\n> ![[none.png|bleed]]`);
+    expect(warnings.map((w) => w.code)).toEqual(['ASSET_MISSING']);
+  });
+});
+
 describe('RPG Publisher US-019 AC-12 image fit and keep', () => {
   it('AC-12: a placed picture gets no fit-flow call, an unplaced one does (the fit is on)', async () => {
     const plain = await convertWith(`${BOOK}\n\n![[harbour.png]]`);
@@ -889,6 +1029,39 @@ describe('RPG Publisher US-019 AC-12 image fit and keep', () => {
     expect(storyWarnings(warnings)).toEqual([
       `KEEP_BREAK_DROPPED@${lineOf(src, '![[')}`,
     ]);
+  });
+
+  it('AC-12 (D7): own piece, region and kind are dropped alike; the output is that of an unplaced picture', async () => {
+    const opts: Opts = {images: {kinds: {plate: {place: 'bleed'}}}};
+    const make = (ref: string): string =>
+      `${BOOK}\n\n%% keep %%\n\nKept text.\n\n${ref}\n\n%% /keep %%\n\nAfter.`;
+    const today = await convertWith(make('![[harbour.png]]'), opts);
+    const own = make('![[harbour.png|page|bleed]]');
+    const got = await convertWith(own, opts);
+    expect(got.typ).toBe(today.typ);
+    expect(storyWarnings(got.warnings)).toEqual([
+      `KEEP_BREAK_DROPPED@${lineOf(own, '![[')}`,
+    ]);
+    // A kind's placement would have worked here without the keep, so it warns.
+    const kind = make('![[harbour.png|kind plate]]');
+    const byKind = await convertWith(kind, opts);
+    expect(placedList(byKind.typ)).toEqual([]);
+    expect(storyWarnings(byKind.warnings)).toEqual([
+      `KEEP_BREAK_DROPPED@${lineOf(kind, '![[')}`,
+    ]);
+    const region = `%% images page %%\n\n${make('![[harbour.png]]')}\n\n%% /images %%`;
+    const byRegion = await convertWith(region, opts);
+    expect(placedList(byRegion.typ)).toEqual([]);
+    expect(storyWarnings(byRegion.warnings)).toEqual([
+      `KEEP_BREAK_DROPPED@${lineOf(region, '![[')}`,
+    ]);
+  });
+
+  it('AC-12 (D7): the picture right after a kept passage is placed', async () => {
+    const src = `${BOOK}\n\n%% keep %%\n\nKept text.\n\n%% /keep %%\n\n![[harbour.png|bleed]]`;
+    const {typ, warnings} = await convertWith(src);
+    expect(placedList(typ)).toEqual(['bleed:assets/harbour.png']);
+    expect(storyWarnings(warnings)).toEqual([]);
   });
 });
 

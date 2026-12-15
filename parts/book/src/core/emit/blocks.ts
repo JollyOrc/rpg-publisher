@@ -328,6 +328,25 @@ interface BlockPlace extends PlaceEnv {
   never: ReadonlySet<BlockNode>;
 }
 
+/**
+ * RPG Publisher US-019 | AC-1, AC-10, AC-12 (D7): the placing of the pictures
+ * of one paragraph. `atTop`: the paragraph is a top-level block of the body.
+ * One that is itself a block of a keep region gets `kept`, so a placement is
+ * dropped with its warning. Undefined, so without effect, for every other
+ * paragraph (in a container, a note, an entry) and for the `never` blocks.
+ */
+function placeEnvOf(
+  env: BlockEnv,
+  block: BlockNode,
+  atTop: boolean,
+): PlaceEnv | undefined {
+  if (env.place === undefined || env.place.never.has(block)) return undefined;
+  if (atTop) return env.place;
+  return env.keeps.some((region) => region.blocks.includes(block))
+    ? {...env.place, kept: true}
+    : undefined;
+}
+
 const NO_RESERVE: Reserve = {pt: 0, em: 0};
 
 /**
@@ -953,12 +972,9 @@ ${together}
             block,
             top !== null && pageBreakAfter(blocks, position, top),
           ),
-          // RPG Publisher US-019 AC-1: only the top level of the body (`top`
-          // is null in containers, kept passages, notes and entry bodies).
-          place:
-            top !== null && env.place?.never.has(block) === false
-              ? env.place
-              : undefined,
+          // RPG Publisher US-019 AC-1: `top` is null in containers, kept
+          // passages, notes and entry bodies.
+          place: placeEnvOf(env, block, top !== null),
         });
         const joined = first ? [lead, text].filter((p) => p !== '') : [text];
         return {
@@ -1651,8 +1667,8 @@ export interface BlockOptions {
   };
   /**
    * RPG Publisher US-019 AC-1: how `page` and `bleed` images are placed at
-   * the top level of the body; never in the
-   * `never` blocks. Default: none (the pieces only leave the caption).
+   * the top level of the body; never in the `never` blocks. Default: none
+   * (no picture is placed; a piece warns `IMAGE_PLACE_IGNORED`).
    */
   place?: BlockPlace;
   /**

@@ -28,6 +28,7 @@ export {
   parseImagePieces,
   piecesOfNode,
   placeOf,
+  warnPlaceIgnored,
   type EffectiveMin,
   type ImageRefPieces,
   type MinSource,

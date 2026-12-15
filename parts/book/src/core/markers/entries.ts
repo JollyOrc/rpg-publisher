@@ -657,6 +657,28 @@ export function flattenLinks(nodes: readonly InlineNode[]): InlineNode[] {
   });
 }
 
+/**
+ * RPG Publisher US-019 | AC-10: the top-level blocks of every creature entry,
+ * in an entries chapter or not: from its heading up to the next heading of
+ * its level or higher (nested entries and sub-headings belong to it). Nothing
+ * in them is placed on a page of its own.
+ */
+export function entryBlocks(
+  root: readonly BlockNode[],
+  headings: ReadonlySet<BlockNode>,
+): Set<BlockNode> {
+  const out = new Set<BlockNode>();
+  let depth: number | null = null;
+  for (const block of root) {
+    if (block.kind === 'heading') {
+      if (depth !== null && block.depth <= depth) depth = null;
+      if (depth === null && headings.has(block)) depth = block.depth;
+    }
+    if (depth !== null) out.add(block);
+  }
+  return out;
+}
+
 /** A warning of the placement (US-031 AC-1 to AC-3). */
 export interface PlaceWarning {
   code:

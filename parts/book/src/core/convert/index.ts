@@ -33,6 +33,7 @@ import {
   parseImagePieces,
   piecesOfNode,
   placeOf,
+  warnPlaceIgnored,
   statblockLook,
   paddingEndLines,
   pageRefHelper,
@@ -63,6 +64,7 @@ import {
   headingRuleTable,
   type DetailsSettings,
   type EntryData,
+  entryBlocks,
   placeEntries,
   planDetails,
   planEntries,
@@ -782,6 +784,8 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     const ill = entry.illustration;
     if (ill === null) continue;
     const path = findImage(ill.node, ctx, resolver);
+    // RPG Publisher US-019 AC-10: the entry's layout places it, no piece does.
+    if (path !== null) warnPlaceIgnored(ill.node, ctx);
     entry.illustration = path === null ? null : {...ill, path};
   }
   /** The pixel size of a resolved image whose head was read for it, or null. */
@@ -1059,7 +1063,18 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       cropWarningPercent: input.settings.cover?.cropWarningPercent ?? null,
       kinds,
       sizeOf: sizeOfImage,
-      never: new Set([...backNoteBlocks(arranged), ...placed.bodies]),
+      never: new Set([
+        ...backNoteBlocks(arranged),
+        // The keep scan may have replaced a marked heading by its own copy.
+        ...entryBlocks(
+          root,
+          new Set<BlockNode>(
+            [...entryPlan.entries.keys()].map(
+              (heading) => keepRead.replaced.get(heading) ?? heading,
+            ),
+          ),
+        ),
+      ]),
     },
     keeps,
     facingPages: input.settings.page.facingPages === true,

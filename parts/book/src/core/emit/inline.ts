@@ -100,7 +100,8 @@ export interface InlineOptions {
   /**
    * RPG Publisher US-019 AC-1: place the `page` and `bleed` images of the
    * paragraph itself (not inside a mark or a link). Set only for paragraphs
-   * at the top level of the body.
+   * at the top level of the body and, with `kept`, of a kept passage; without
+   * it a piece warns `IMAGE_PLACE_IGNORED` (AC-10).
    */
   place?: PlaceEnv;
 }

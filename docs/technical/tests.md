@@ -655,6 +655,22 @@ value: an `%% images %%` marker without a piece warns `IMAGES_PIECE_UNKNOWN`,
 placement in a creature entry" is red since #67 (an entry outside an entries
 chapter is not yet excluded; own pieces had the same gap) and is #68's.
 
+**#68 coded (2026-12-15):** its 39 tests are green, and 29 were added to the
+convert file: eleven more routes of a picture at `minScale` 70 and 100
+(callout title, bold text, callout in a list, glossary run-in text, entry of an
+entries chapter, sub-heading of an entry, nested entry, callout in a kept
+passage, kept passage in the back notes, footnote called twice, callout in a
+column section), an entry's illustration, the picture after an entry's end, an
+entry heading with a keep marker, both pieces in a container, a missing
+picture, and in a kept passage own piece, region and kind alike and the picture
+right after it. Where the story gives no value: a kind's placement in a kept
+passage warns `KEEP_BREAK_DROPPED` too (it would work there without the keep,
+as a preset's heading break); a container inside a kept passage, and a kept
+passage in the back notes, warn `IMAGE_PLACE_IGNORED`; bold text and a glossary
+term's run-in text count as places without effect; a missing picture warns
+`ASSET_MISSING` only. On the code before #68, 26 of the 29 are red; the other
+three are guards (after an entry, a missing picture, after a kept passage).
+
 Green guards are assigned to the ticket whose code could break them. The
 AC-13 recompile of the AC-2 example needs only #65 and #66 and may turn
 green early; it stays with #70, which owns the route. A test that needs two

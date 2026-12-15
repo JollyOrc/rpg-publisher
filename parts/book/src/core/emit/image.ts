@@ -107,9 +107,13 @@ export function placeHelper(slugMm: number): string {
 
 /**
  * RPG Publisher US-019 | AC-1, AC-3: what placing a picture needs; given only
- * where a placement has an effect (the top level of the body).
+ * at the top level of the body and, with `kept`, directly inside a kept
+ * passage. Everywhere else there is none, and a placement has no effect
+ * (AC-10).
  */
 export interface PlaceEnv {
+  /** AC-12, D7: inside a kept passage: a placement is dropped with a warning. */
+  kept?: boolean;
   /** Trim plus bleed in mm: what a `bleed` picture fills (`fillArea`). */
   area: PageMm;
   /** `cover.cropWarningPercent`: a larger cropped share warns; null without cover settings (no check, as for the cover). */
@@ -648,6 +652,24 @@ export function isImageSize(part: string): boolean {
 }
 
 /**
+ * RPG Publisher US-019 | AC-10: reports `IMAGE_PLACE_IGNORED` for a found
+ * picture that stands where nothing is placed, when its own piece or its
+ * region's asks for a place. A place that comes from its kind is silent: the
+ * kind may be meant for pictures elsewhere. The one place of this message
+ * (SCAR-017): the image emitter and the entry illustration use it.
+ */
+export function warnPlaceIgnored(node: AnyImageNode, ctx: EmitContext): void {
+  const {place} = piecesOfNode(node);
+  if (place === null) return;
+  const name = node.kind === 'image' ? decode(node.src) : node.file;
+  ctx.warn(
+    'IMAGE_PLACE_IGNORED',
+    `Image "${name}": ${place} has no effect here; only a picture in the running text of the body gets a page of its own`,
+    node.line,
+  );
+}
+
+/**
  * RPG Publisher US-019 | AC-1, AC-3, AC-6, AC-12: the `#o2t-place(…)` call of
  * one found picture, with its warnings at the picture's line. A `bleed`
  * picture has no caption (`IMAGE_BLEED_CAPTION` when one is written), fills
@@ -711,8 +733,11 @@ function placedImage(
  *
  * RPG Publisher US-019 | AC-1, AC-3, AC-6, AC-12: with `place` a found image
  * placed by its own piece, its region or its kind is written as one
- * `#o2t-place(…)` call instead, with no fit and no Obsidian size. Without `place` (a container, a
- * heading, …) the piece only leaves the caption.
+ * `#o2t-place(…)` call instead, with no fit and no Obsidian size. AC-10:
+ * without `placing` (a container, a heading, …) the picture is set as if it
+ * had no placement, and an own or region piece warns `IMAGE_PLACE_IGNORED`.
+ * AC-12, D7: the same in a kept passage (`placing.kept`), where every
+ * placement, a kind's too, warns `KEEP_BREAK_DROPPED`.
  */
 export function emitImage(
   node: AnyImageNode,
@@ -753,7 +778,8 @@ export function emitImage(
     const text = escapeMarkup(caption, {atBlockStart: true});
     return `#figure(${call}, caption: [${text}], numbering: none)`;
   };
-  if (placing !== undefined && ref.placeConflict) {
+  const kept = placing?.kept === true;
+  if (placing !== undefined && !kept && ref.placeConflict) {
     ctx.warn(
       'IMAGE_PLACE_CONFLICT',
       `Image "${target}" has both page and bleed; the last one, ${String(ref.place)}, is used`,
@@ -763,7 +789,15 @@ export function emitImage(
   const found = findImage(node, ctx, assets);
   if (found === null) return place(PLACEHOLDER(target));
   const placement = placing === undefined ? null : placeOf(ref, placing.kinds);
-  if (placing !== undefined && placement !== null) {
+  if (placing === undefined) {
+    warnPlaceIgnored(node, ctx);
+  } else if (placement !== null && kept) {
+    ctx.warn(
+      'KEEP_BREAK_DROPPED',
+      `Image "${target}" is placed ${placement} inside a keep-together region; the placement is dropped`,
+      node.line,
+    );
+  } else if (placement !== null) {
     return placedImage(
       {place: placement, path: found, name: target, caption, line: node.line},
       ctx,
