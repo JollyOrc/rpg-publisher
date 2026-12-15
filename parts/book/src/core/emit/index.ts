@@ -27,6 +27,7 @@ export {
   imageRequest,
   parseImagePieces,
   piecesOfNode,
+  placeOf,
   type EffectiveMin,
   type ImageRefPieces,
   type MinSource,

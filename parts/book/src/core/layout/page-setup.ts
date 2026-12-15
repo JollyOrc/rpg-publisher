@@ -158,6 +158,17 @@ export function kindMin(kind: ImageKind): number | undefined {
   return typeof kind === 'number' ? kind : kind.min;
 }
 
+/**
+ * US-048 AC-4 | RPG Publisher US-019 AC-7: the kind named `name` in `kinds`,
+ * without case; undefined when it is not defined.
+ */
+export function kindOf(name: string, kinds: ImageKinds): ImageKind | undefined {
+  const wanted = name.toLowerCase();
+  return Object.entries(kinds).find(
+    ([key]) => key.toLowerCase() === wanted,
+  )?.[1];
+}
+
 /** US-034 AC-1: the built-in `images.minDpi`. */
 export const MIN_DPI_BUILTIN = 300;
 

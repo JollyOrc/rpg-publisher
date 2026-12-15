@@ -19,6 +19,7 @@ import {
   formatMm,
   IMAGE_PLACES,
   kindMin,
+  kindOf,
   type ImageKinds,
   type ImagePlace,
 } from '../layout/page-setup';
@@ -113,6 +114,8 @@ export interface PlaceEnv {
   area: PageMm;
   /** `cover.cropWarningPercent`: a larger cropped share warns; null without cover settings (no check, as for the cover). */
   cropWarningPercent: number | null;
+  /** AC-7: the effective `images.kinds`, whose `place` places a picture. */
+  kinds?: ImageKinds;
   /** The pixel size of a found picture by its Typst path; null when unknown. */
   sizeOf: (path: string) => ImageSize | null;
 }
@@ -463,17 +466,29 @@ export function effectiveMinOf(
   if (pieces.min !== null)
     return {min: pieces.min / 100, kind: pieces.kind, minOf: 'picture'};
   if (pieces.kind !== null && fit.kinds !== undefined) {
-    const wanted = pieces.kind.toLowerCase();
-    for (const [name, value] of Object.entries(fit.kinds)) {
-      if (name.toLowerCase() !== wanted) continue;
-      const min = kindMin(value);
-      // RPG Publisher US-019 AC-7: a placement without `min` has no floor of
-      // its own; the preset's applies.
-      if (min === undefined) break;
+    const value = kindOf(pieces.kind, fit.kinds);
+    const min = value === undefined ? undefined : kindMin(value);
+    // RPG Publisher US-019 AC-7: a placement without `min` has no floor of
+    // its own; the preset's applies.
+    if (min !== undefined)
       return {min: min / 100, kind: pieces.kind, minOf: 'picture'};
-    }
   }
   return {min: fit.min, kind: pieces.kind, minOf: 'run'};
+}
+
+/**
+ * RPG Publisher US-019 | AC-7, AC-9: the placement of a picture: its own or
+ * its region's piece (`piecesOfNode` has put them in order), else the `place`
+ * of its kind; null for none.
+ */
+export function placeOf(
+  pieces: ImageRefPieces,
+  kinds: ImageKinds | undefined,
+): ImagePlace | null {
+  if (pieces.place !== null) return pieces.place;
+  const kind =
+    pieces.kind === null ? undefined : kindOf(pieces.kind, kinds ?? {});
+  return typeof kind === 'object' ? kind.place : null;
 }
 
 /** US-003 AC-2c: `N` or `NxM` with whole numbers; null when not a size. */
@@ -507,14 +522,22 @@ export function altPieces(alt: string): {caption: string; parts: string[]} {
 
 /**
  * US-048 #211 | RPG Publisher US-019 AC-1: the recognized pieces of an image
- * reference of either form (`![caption|…](…)`, `![[file|…]]`).
+ * reference of either form (`![caption|…](…)`, `![[file|…]]`). AC-9: each
+ * sort the picture does not name itself comes from its `%% images %%` region;
+ * `placeConflict` is the picture's own (the region's was reported there).
  */
 export function piecesOfNode(node: AnyImageNode): ImageRefPieces {
-  return parseImagePieces(
+  const own = parseImagePieces(
     node.kind === 'image'
       ? altPieces(node.alt).parts
       : (node.alias ?? '').split('|'),
   );
+  return {
+    ...own,
+    min: own.min ?? node.region?.min ?? null,
+    kind: own.kind ?? node.region?.kind ?? null,
+    place: own.place ?? node.region?.place ?? null,
+  };
 }
 
 /** Pixels to points (1 px = 0.75 pt), without trailing zeros. */
@@ -687,8 +710,8 @@ function placedImage(
  * today (its placeholder). The label number is taken only for a call.
  *
  * RPG Publisher US-019 | AC-1, AC-3, AC-6, AC-12: with `place` a found image
- * that has a `page` or `bleed` piece is written as one `#o2t-place(…)` call
- * instead, with no fit and no Obsidian size. Without `place` (a container, a
+ * placed by its own piece, its region or its kind is written as one
+ * `#o2t-place(…)` call instead, with no fit and no Obsidian size. Without `place` (a container, a
  * heading, …) the piece only leaves the caption.
  */
 export function emitImage(
@@ -701,21 +724,18 @@ export function emitImage(
   let target: string;
   let caption: string;
   let size: Size | null = null;
-  let parts: string[];
   if (node.kind === 'image') {
     target = decode(node.src);
-    ({caption, parts} = altPieces(node.alt));
+    ({caption} = altPieces(node.alt));
   } else {
     target = node.file;
     caption = '';
-    parts = (node.alias ?? '').split('|');
   }
   // US-048 #211: the `min N%` / `kind <name>` pieces leave the caption in
   // every context (fit or not); unrecognized pieces stay caption as today.
-  const ref = parseImagePieces(parts);
-  parts = ref.rest;
+  const ref = piecesOfNode(node);
   let alt: string | null = null;
-  for (const part of parts) {
+  for (const part of ref.rest) {
     const found = sizeOf(part.trim());
     if (found === 'ignored') continue;
     if (found === null) {
@@ -733,18 +753,19 @@ export function emitImage(
     const text = escapeMarkup(caption, {atBlockStart: true});
     return `#figure(${call}, caption: [${text}], numbering: none)`;
   };
-  if (placing !== undefined && ref.place !== null && ref.placeConflict) {
+  if (placing !== undefined && ref.placeConflict) {
     ctx.warn(
       'IMAGE_PLACE_CONFLICT',
-      `Image "${target}" has both page and bleed; the last one, ${ref.place}, is used`,
+      `Image "${target}" has both page and bleed; the last one, ${String(ref.place)}, is used`,
       node.line,
     );
   }
   const found = findImage(node, ctx, assets);
   if (found === null) return place(PLACEHOLDER(target));
-  if (placing !== undefined && ref.place !== null) {
+  const placement = placing === undefined ? null : placeOf(ref, placing.kinds);
+  if (placing !== undefined && placement !== null) {
     return placedImage(
-      {place: ref.place, path: found, name: target, caption, line: node.line},
+      {place: placement, path: found, name: target, caption, line: node.line},
       ctx,
       placing,
     );

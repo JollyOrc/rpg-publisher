@@ -32,6 +32,7 @@ import {
   findImage,
   parseImagePieces,
   piecesOfNode,
+  placeOf,
   statblockLook,
   paddingEndLines,
   pageRefHelper,
@@ -71,6 +72,7 @@ import {
   attachNoteBreak,
   scanKeepRegions,
   scanColumns,
+  scanImageRegions,
   planColumns,
   readNoteColumns,
   calloutRegions,
@@ -496,7 +498,11 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
   // the tree before every other scan, so each of them sees the headings as
   // they are printed (a marker is never part of a heading). The exported
   // note's own `typst-columns: true` marks its first top-level heading.
-  const columnsScan = scanColumns(parsed.root, {
+  // RPG Publisher US-019 AC-8 (SCAR-034): before that, the images markers: the
+  // scan writes a region's pieces on its pictures, and every later step works
+  // on that tree.
+  const imagesScan = scanImageRegions(parsed.root);
+  const columnsScan = scanColumns(imagesScan.root, {
     noteColumns: readNoteColumns(parsed.frontmatter),
   });
   const encounterScan = scanEncounterBlocks(columnsScan.root);
@@ -558,6 +564,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
   const coverFile = coverNames(plan.target);
 
   const callouts = input.settings.callouts ?? {};
+  const {kinds} = {...DEFAULT_IMAGES, ...input.settings.images};
   // US-031 AC-4, AC-7: the illustrations' sizes are read like the cover's.
   const illustrations = referencedImageNames([
     {
@@ -593,7 +600,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       // RPG Publisher US-019 AC-3: the size of a placed picture (its crop).
       ...referencedImageNames(
         root,
-        (node) => piecesOfNode(node).place !== null,
+        (node) => placeOf(piecesOfNode(node), kinds) !== null,
       ),
     ]),
   );
@@ -763,6 +770,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     ...breakScan.warnings,
     ...keepScan.warnings,
     ...columnsScan.warnings,
+    ...imagesScan.warnings,
     ...detailPlan.warnings,
     ...entryPlan.warnings,
     ...placed.warnings,
@@ -1049,6 +1057,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     place: {
       area: fillArea(input.settings.page),
       cropWarningPercent: input.settings.cover?.cropWarningPercent ?? null,
+      kinds,
       sizeOf: sizeOfImage,
       never: new Set([...backNoteBlocks(arranged), ...placed.bodies]),
     },

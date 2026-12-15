@@ -115,6 +115,7 @@ export {
   type KeepScan,
   type KeepWarning,
 } from './keep';
+export {scanImageRegions, type ImagesScan, type ImagesWarning} from './images';
 export {
   COLUMNS_BLOCK_LANG,
   NOTE_COLUMNS_KEY,

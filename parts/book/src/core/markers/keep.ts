@@ -9,13 +9,14 @@
 // reader of the ` ```o2t-keep ` block (writer: Vault Compiler US-9.9) and,
 // AC-11, of the exported note's own `typst-keep` key once the plugin has read
 // it (`noteKeep`).
-import type {
-  BlockNode,
-  CodeNode,
-  CommentNode,
-  HeadingNode,
-  InlineNode,
-} from '../parse';
+import type {BlockNode, CodeNode, CommentNode, HeadingNode} from '../parse';
+import {
+  commentText,
+  headingMarkerOf,
+  same,
+  stripMarkers,
+  type MarkerReader,
+} from './marker-walk';
 
 /** US-053 AC-9: the info string of a keep block. */
 export const KEEP_BLOCK_LANG = 'o2t-keep';
@@ -70,22 +71,17 @@ export interface KeepScanOptions {
 const isKeepBlock = (block: BlockNode): block is CodeNode =>
   block.kind === 'code' && block.lang === KEEP_BLOCK_LANG;
 
-/** The comment's inner text, trimmed and lower-cased (`<!-- keep -->` → `keep`). */
-const innerText = (value: string): string =>
-  value.replace(/^<!--/, '').replace(/-->$/, '').trim().toLowerCase();
-
 const KEEP = 'keep';
 const END_KEEP = '/keep';
 
 const markerOf = (node: CommentNode): 'keep' | 'end' | null => {
-  const text = innerText(node.value);
+  const text = commentText(node).toLowerCase();
   if (text === KEEP) return 'keep';
   if (text === END_KEEP) return 'end';
   return null;
 };
 
-const same = (a: readonly unknown[], b: readonly unknown[]): boolean =>
-  a.length === b.length && a.every((x, i) => x === b[i]);
+const isMarker = (node: CommentNode): boolean => markerOf(node) !== null;
 
 /** US-053 AC-4: the one writer of the `KEEP_IN_CONTAINER` warning (SCAR-001). */
 const containerWarning = (line: number): KeepWarning => ({
@@ -109,36 +105,6 @@ const nested = (line: number): KeepWarning => ({
   message: 'A %% keep %% marker inside another keep region is ignored',
   line,
 });
-
-/**
- * US-052 AC-7, US-053 AC-3: takes the keep markers out of a line's inline
- * nodes (into formatting, links and inline notes too), one warning each from
- * `warn`. Code spans are their own node, so their text is never read.
- */
-const stripInline = (
-  children: readonly InlineNode[],
-  warn: (line: number) => void,
-): InlineNode[] => {
-  const out: InlineNode[] = [];
-  let changed = false;
-  for (const c of children) {
-    if (c.kind === 'comment' && markerOf(c) !== null) {
-      warn(c.line);
-      changed = true;
-      continue;
-    }
-    if ('children' in c) {
-      const inner = stripInline(c.children, warn);
-      if (!same(inner, c.children)) {
-        out.push({...c, children: inner});
-        changed = true;
-        continue;
-      }
-    }
-    out.push(c);
-  }
-  return changed ? out : (children as InlineNode[]);
-};
 
 /**
  * US-053 AC-13: each top-level block for which `kept` is true (a callout of a
@@ -183,12 +149,6 @@ export function calloutRegions(
   if (added.length === 0) return [...existing];
   return [...existing, ...added].sort((a, b) => a.openLine - b.openLine);
 }
-
-/** The heading's inline keep marker, if any (AC-2). */
-const headingMarker = (heading: HeadingNode): CommentNode | null =>
-  heading.children.find(
-    (c): c is CommentNode => c.kind === 'comment' && markerOf(c) !== null,
-  ) ?? null;
 
 /** The heading without its keep marker; text and label unchanged (AC-2). */
 const cleanHeading = (
@@ -268,28 +228,23 @@ export function scanKeepRegions(
     }
   };
 
-  // A marker in a line of text: in a container it is the container case
-  // (US-052 AC-7); at the top level or in a footnote's text it is not alone
-  // on its line (US-053 AC-3).
-  const lineWarn =
-    (inContainer: boolean, inFootnote: boolean) =>
-    (line: number): void => {
-      warnings.push(
-        inContainer && !inFootnote ? containerWarning(line) : notAlone(line),
-      );
-    };
+  // A marker in a container is the container case (US-052 AC-7); in a line of
+  // text at the top level or in a footnote's text it is not alone on its line
+  // (US-053 AC-3).
+  const reader: MarkerReader = {
+    isMarker,
+    isBlock: isKeepBlock,
+    inContainer: (line) => warnings.push(containerWarning(line)),
+    inLine: (line) => warnings.push(notAlone(line)),
+    cleanHeading,
+  };
 
-  const level = (
-    blocks: readonly BlockNode[],
-    inContainer: boolean,
-    inFootnote = false,
-  ): BlockNode[] => {
+  const topLevel = (): BlockNode[] => {
     const out: BlockNode[] = [];
-    for (const block of blocks) {
+    for (const block of root) {
       if (isKeepBlock(block)) {
-        // US-053 AC-10: in a container → the container case; a body → invalid.
-        if (inContainer) warnings.push(containerWarning(block.line));
-        else if (block.value.trim() !== '') {
+        // US-053 AC-10: a body → invalid.
+        if (block.value.trim() !== '') {
           warnings.push({
             code: 'KEEP_BLOCK_INVALID',
             message: 'The o2t-keep block must be empty; the block is dropped',
@@ -302,10 +257,6 @@ export function scanKeepRegions(
         const marker = markerOf(block);
         if (marker === null) {
           out.push(block);
-          continue;
-        }
-        if (inContainer) {
-          warnings.push(containerWarning(block.line));
           continue;
         }
         if (marker === 'keep') {
@@ -332,8 +283,8 @@ export function scanKeepRegions(
         }
         continue;
       }
-      if (!inContainer && block.kind === 'heading') {
-        const marker = headingMarker(block);
+      if (block.kind === 'heading') {
+        const marker = headingMarkerOf(block, isMarker);
         const blockLine = pendingBlock;
         pendingBlock = null;
         if (marker !== null || blockLine !== null || block === noteHeading) {
@@ -361,71 +312,14 @@ export function scanKeepRegions(
         out.push(block);
         continue;
       }
-      const kept = inner(block, inContainer, inFootnote);
-      if (!inContainer && open !== null) open.blocks.push(kept);
+      const kept = stripMarkers(block, reader);
+      if (open !== null) open.blocks.push(kept);
       out.push(kept);
     }
     return out;
   };
 
-  const inner = (
-    block: BlockNode,
-    inContainer: boolean,
-    inFootnote = false,
-  ): BlockNode => {
-    switch (block.kind) {
-      case 'blockquote':
-      case 'footnote-def': {
-        const children = level(
-          block.children,
-          true,
-          block.kind === 'footnote-def',
-        );
-        return same(children, block.children) ? block : {...block, children};
-      }
-      case 'list': {
-        const children = block.children.map(
-          (item) => inner(item, true) as typeof item,
-        );
-        return same(children, block.children) ? block : {...block, children};
-      }
-      case 'item': {
-        const children = level(block.children, true);
-        return same(children, block.children) ? block : {...block, children};
-      }
-      case 'heading': {
-        // A keep marker on a heading inside a container (AC-7).
-        const marker = headingMarker(block);
-        if (marker === null || !inContainer) return block;
-        warnings.push(containerWarning(block.line));
-        return cleanHeading(block, marker);
-      }
-      case 'paragraph': {
-        const children = stripInline(
-          block.children,
-          lineWarn(inContainer, inFootnote),
-        );
-        return same(children, block.children) ? block : {...block, children};
-      }
-      case 'table': {
-        const rows = block.children.map((row) => {
-          const cells = row.children.map((cell) => {
-            const children = stripInline(
-              cell.children,
-              lineWarn(inContainer, inFootnote),
-            );
-            return same(children, cell.children) ? cell : {...cell, children};
-          });
-          return same(cells, row.children) ? row : {...row, children: cells};
-        });
-        return same(rows, block.children) ? block : {...block, children: rows};
-      }
-      default:
-        return block;
-    }
-  };
-
-  const out = level(root, false);
+  const out = topLevel();
   if (pendingBlock !== null) {
     warnings.push({
       code: 'KEEP_NO_HEADING',
@@ -434,7 +328,7 @@ export function scanKeepRegions(
       line: pendingBlock,
     });
   }
-  // Read through an un-narrowed alias: `open` is assigned inside `level`'s
+  // Read through an un-narrowed alias: `open` is assigned inside
   // closures, which the control-flow analysis does not see. A heading-attached
   // region ends at the note's end without a warning (AC-2); only a block
   // opener without `/keep` warns (AC-8).

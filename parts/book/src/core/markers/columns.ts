@@ -12,13 +12,14 @@
 // emitter; which marked heading is nested or in the front matter is decided
 // by {@link planColumns}, which needs the order the book is written in.
 import {parse} from 'yaml';
-import type {
-  BlockNode,
-  CodeNode,
-  CommentNode,
-  HeadingNode,
-  InlineNode,
-} from '../parse';
+import type {BlockNode, CodeNode, CommentNode, HeadingNode} from '../parse';
+import {
+  commentText,
+  headingMarkerOf,
+  headingWithout,
+  stripMarkers,
+  type MarkerReader,
+} from './marker-walk';
 
 /** AC-2: the info string of a columns block (the writer is Compile, #58). */
 export const COLUMNS_BLOCK_LANG = 'o2t-columns';
@@ -82,16 +83,8 @@ const isColumnsBlock = (block: BlockNode): block is CodeNode =>
   block.value.trim() === '';
 
 /** True for a comment that is the columns marker (`<!-- columns -->`). */
-const isMarker = (node: InlineNode | BlockNode): node is CommentNode =>
-  node.kind === 'comment' &&
-  node.value
-    .replace(/^<!--/, '')
-    .replace(/-->$/, '')
-    .trim()
-    .toLowerCase() === 'columns';
-
-const same = (a: readonly unknown[], b: readonly unknown[]): boolean =>
-  a.length === b.length && a.every((x, i) => x === b[i]);
+const isMarker = (node: CommentNode): boolean =>
+  commentText(node).toLowerCase() === 'columns';
 
 /** AC-3: the one writer of the `COLUMNS_IN_CONTAINER` warning (SCAR-001). */
 const containerWarning = (line: number): ColumnsWarning => ({
@@ -108,62 +101,6 @@ const notOnHeading = (line: number): ColumnsWarning => ({
     'A %% columns %% marker must stand on a heading; not read and not printed',
   line,
 });
-
-/**
- * AC-3: takes the columns markers out of a line's inline nodes (into
- * formatting, links and inline notes too), one warning each from `warn`.
- * Code spans are their own node, so their text is never read.
- */
-const stripInline = (
-  children: readonly InlineNode[],
-  warn: (line: number) => void,
-): InlineNode[] => {
-  const out: InlineNode[] = [];
-  let changed = false;
-  for (const c of children) {
-    if (isMarker(c)) {
-      warn(c.line);
-      changed = true;
-      continue;
-    }
-    if ('children' in c) {
-      const inner = stripInline(c.children, warn);
-      if (!same(inner, c.children)) {
-        out.push({...c, children: inner});
-        changed = true;
-        continue;
-      }
-    }
-    out.push(c);
-  }
-  return changed ? out : (children as InlineNode[]);
-};
-
-/**
- * AC-1: the heading without its marker: the blanks that stood around the
- * marker are collapsed (`## Rules %% columns %%` reads `## Rules`), text and
- * label unchanged.
- */
-const cleanHeading = (
-  heading: HeadingNode,
-  marker: CommentNode,
-): HeadingNode => {
-  const children: InlineNode[] = [];
-  for (const c of heading.children) {
-    if (c === marker) continue;
-    const last = children[children.length - 1];
-    if (c.kind === 'text' && last?.kind === 'text') {
-      children[children.length - 1] = {...last, value: last.value + c.value};
-    } else children.push(c);
-  }
-  const last = children[children.length - 1];
-  if (last?.kind === 'text') {
-    const value = last.value.trimEnd();
-    if (value === '') children.pop();
-    else children[children.length - 1] = {...last, value};
-  }
-  return {...heading, children};
-};
 
 /**
  * AC-1 to AC-3: takes every columns marker out of `root` and finds the
@@ -196,108 +133,31 @@ export function scanColumns(
   // The first line of the `o2t-columns` blocks waiting for the next heading.
   let pendingBlock: number | null = null;
 
-  const lineWarn =
-    (inContainer: boolean, inFootnote: boolean) =>
-    (line: number): void => {
-      warnings.push(
-        inContainer && !inFootnote ? containerWarning(line) : notOnHeading(line),
-      );
-    };
-
-  const level = (
-    blocks: readonly BlockNode[],
-    inContainer: boolean,
-    inFootnote = false,
-  ): BlockNode[] => {
-    const out: BlockNode[] = [];
-    for (const block of blocks) {
-      if (isColumnsBlock(block)) {
-        if (inContainer) warnings.push(containerWarning(block.line));
-        else pendingBlock ??= block.line;
-        continue;
-      }
-      if (isMarker(block)) {
-        warnings.push(
-          inContainer ? containerWarning(block.line) : notOnHeading(block.line),
-        );
-        continue;
-      }
-      if (!inContainer && block.kind === 'heading') {
-        const marker = block.children.find(isMarker) ?? null;
-        const blockLine = pendingBlock;
-        pendingBlock = null;
-        if (marker !== null || blockLine !== null || block === noteHeading) {
-          const cleaned = marker === null ? block : cleanHeading(block, marker);
-          marks.set(cleaned, blockLine ?? block.line);
-          out.push(cleaned);
-          continue;
-        }
-        out.push(block);
-        continue;
-      }
-      out.push(inner(block, inContainer, inFootnote));
-    }
-    return out;
+  const reader: MarkerReader = {
+    isMarker,
+    isBlock: isColumnsBlock,
+    inContainer: (line) => warnings.push(containerWarning(line)),
+    inLine: (line) => warnings.push(notOnHeading(line)),
+    cleanHeading: headingWithout,
   };
 
-  const inner = (
-    block: BlockNode,
-    inContainer: boolean,
-    inFootnote = false,
-  ): BlockNode => {
-    switch (block.kind) {
-      case 'blockquote':
-      case 'footnote-def': {
-        const children = level(
-          block.children,
-          true,
-          block.kind === 'footnote-def',
-        );
-        return same(children, block.children) ? block : {...block, children};
-      }
-      case 'list': {
-        const children = block.children.map(
-          (item) => inner(item, true) as typeof item,
-        );
-        return same(children, block.children) ? block : {...block, children};
-      }
-      case 'item': {
-        const children = level(block.children, true);
-        return same(children, block.children) ? block : {...block, children};
-      }
-      case 'heading': {
-        // A columns marker on a heading inside a container (AC-3).
-        const marker = block.children.find(isMarker) ?? null;
-        if (marker === null || !inContainer) return block;
-        warnings.push(containerWarning(block.line));
-        return cleanHeading(block, marker);
-      }
-      case 'paragraph': {
-        const children = stripInline(
-          block.children,
-          lineWarn(inContainer, inFootnote),
-        );
-        return same(children, block.children) ? block : {...block, children};
-      }
-      case 'table': {
-        const rows = block.children.map((row) => {
-          const cells = row.children.map((cell) => {
-            const children = stripInline(
-              cell.children,
-              lineWarn(inContainer, inFootnote),
-            );
-            return same(children, cell.children) ? cell : {...cell, children};
-          });
-          return same(cells, row.children) ? row : {...row, children: cells};
-        });
-        return same(rows, block.children) ? block : {...block, children: rows};
-      }
-      default:
-        return block;
-    }
-  };
-
-  const out = level(root, false);
+  const out: BlockNode[] = [];
+  for (const block of root) {
+    if (isColumnsBlock(block)) {
+      pendingBlock ??= block.line;
+    } else if (block.kind === 'comment' && isMarker(block)) {
+      warnings.push(notOnHeading(block.line));
+    } else if (block.kind === 'heading') {
+      const marker = headingMarkerOf(block, isMarker);
+      const blockLine = pendingBlock;
+      pendingBlock = null;
+      if (marker !== null || blockLine !== null || block === noteHeading) {
+        const cleaned = marker === null ? block : headingWithout(block, marker);
+        marks.set(cleaned, blockLine ?? block.line);
+        out.push(cleaned);
+      } else out.push(block);
+    } else out.push(stripMarkers(block, reader));
+  }
   if (pendingBlock !== null) {
     warnings.push({
       code: 'COLUMNS_NO_HEADING',

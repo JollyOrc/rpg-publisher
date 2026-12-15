@@ -163,12 +163,14 @@ function unclosedNote(md: Md): void {
 }
 
 /**
- * US-053 AC-1: a keep marker line — `%% keep %%` or `%% /keep %%` alone on its
- * line, inner text trimmed and case ignored. Only these lines end the block
- * above them (owner G-1, 2026-12-08); every other `%%` line keeps its 0.26.0
+ * US-053 AC-1: a region marker line — `%% keep %%` or `%% /keep %%` alone on
+ * its line, inner text trimmed and case ignored; RPG Publisher US-019 AC-8:
+ * also `%% images <pieces> %%` and `%% /images %%`. Only these lines end the
+ * block above them (owner G-1, 2026-12-08); every other `%%` line keeps its 0.26.0
  * behaviour (AC-2).
  */
-const KEEP_MARKER_LINE = /^%%\s*\/?keep\s*%%$/i;
+const REGION_MARKER_LINE =
+  /^%%\s*(?:\/?keep|\/images|images(?:\s(?:(?!%%).)*)?)\s*%%$/i;
 
 /**
  * US-052 (#227 fix, M45): Obsidian's `%% … %%` comment as an inline rule, the
@@ -180,7 +182,7 @@ const KEEP_MARKER_LINE = /^%%\s*\/?keep\s*%%$/i;
 function obsidianComment(md: Md): void {
   // A line that is only a comment is a block-level comment (Obsidian's AST
   // does the same), so a standalone `%% keep %%` marker reaches the tree as a
-  // block comment node, not wrapped in a paragraph. US-053 AC-1: a keep marker
+  // block comment node, not wrapped in a paragraph. US-053 AC-1: a region marker
   // line also interrupts a paragraph, reference, quote or list (and, through
   // the `blockquote` terminators, a table); in that check (`silent`) only a
   // marker line matches, so other comment lines stay in their block (AC-2).
@@ -194,7 +196,7 @@ function obsidianComment(md: Md): void {
         .trim();
       const m = /^%%([\s\S]*?)%%$/.exec(line);
       if (m === null || m[1] === '') return false;
-      if (silent) return KEEP_MARKER_LINE.test(line);
+      if (silent) return REGION_MARKER_LINE.test(line);
       const token = state.push('html_block', '', 0);
       token.content = `<!--${m[1]}-->`;
       token.map = [startLine, startLine + 1];
@@ -222,7 +224,7 @@ function obsidianComment(md: Md): void {
 }
 
 /**
- * US-053 AC-1: an HTML block ends only at a blank line, so a keep marker line
+ * US-053 AC-1: an HTML block ends only at a blank line, so a region marker line
  * directly under one would be swallowed as HTML. This wrapper ends the HTML
  * block before the first marker line at its own indent; the marker line is
  * then read on its own.
@@ -250,7 +252,7 @@ function htmlBlockStopsAtMarker(md: Md): void {
         const text = state.src
           .slice(state.bMarks[line], state.eMarks[line])
           .trim();
-        if (!KEEP_MARKER_LINE.test(text)) continue;
+        if (!REGION_MARKER_LINE.test(text)) continue;
         const token = state.tokens[first];
         if (token !== undefined) {
           token.content = state.getLines(start, line, state.blkIndent, true);

@@ -987,3 +987,147 @@ describe('RPG Publisher US-019 AC-1, AC-3 placing without the other settings', (
     expect(warnings.map((w) => w.code)).toEqual(['ASSET_MISSING']);
   });
 });
+
+// Added while coding #67: cases the G2 tests do not cover.
+describe('RPG Publisher US-019 AC-7 to AC-9 regions and kinds, further cases (#67)', () => {
+  const KINDS = {diagram: 90, plate: {place: 'bleed'}, map: {place: 'page'}};
+
+  it('AC-8: markers directly above and below the text, without blank lines, are read as with keep', async () => {
+    for (const end of [
+      '![[eel.png]]',
+      'Text.',
+      '- item',
+      '> Quoted.',
+      '<b>x',
+    ]) {
+      const src = `${BOOK}\n%% images min 40% bleed %%\n![[crab.png]]\n\n${end}\n%% /images %%\n![[after.png]]`;
+      const {typ, warnings} = await convertWith(src);
+      expect(placedList(typ), end).toEqual([
+        'bleed:assets/crab.png',
+        ...(end.startsWith('![[') ? ['bleed:assets/eel.png'] : []),
+      ]);
+      expect(fitCalls(typ), end).toHaveLength(1);
+      expect(fitCalls(typ)[0], end).toContain('assets/after.png');
+      expect(storyWarnings(warnings), end).toEqual([]);
+    }
+  });
+
+  it('AC-8: a marker line with other text after it, or another %% line, does not end the paragraph', async () => {
+    const other = await convertWith(`${BOOK}\n%% imagesque %%\nMore.`);
+    expect(other.typ).toContain('The lantern burns.\nMore.');
+    const {warnings} = await convertWith(
+      `${BOOK}\n%% images bleed %% More.\n\n![[eel.png]]`,
+    );
+    expect(storyWarnings(warnings)).toEqual(['IMAGES_NOT_ALONE@4']);
+  });
+
+  it('AC-8: a region inside a heading region: nested, its closer is consumed, the heading region goes on', async () => {
+    const src = `${BOOK}\n\n## Shoals %% images bleed %%\n\n%% images page %%\n\n![[eel.png]]\n\n%% /images %%\n\n![[crab.png]]\n\n## Tides\n\n![[after.png]]`;
+    const {typ, warnings} = await convertWith(src);
+    expect(placedList(typ)).toEqual([
+      'bleed:assets/eel.png',
+      'bleed:assets/crab.png',
+    ]);
+    expect(storyWarnings(warnings)).toEqual([
+      `IMAGES_NESTED@${lineOf(src, '%% images page')}`,
+    ]);
+  });
+
+  it('AC-8: a marked heading of the same level opens its own region; a marked sub-heading is nested', async () => {
+    const src = `${BOOK}\n\n## Shoals %% images bleed %%\n\n### Deep %% images page %%\n\n![[eel.png]]\n\n## Tides %% images page %%\n\n![[crab.png]]`;
+    const {typ, warnings} = await convertWith(src);
+    expect(placedList(typ)).toEqual([
+      'bleed:assets/eel.png',
+      'page:assets/crab.png',
+    ]);
+    expect(storyWarnings(warnings)).toEqual([
+      `IMAGES_NESTED@${lineOf(src, '### Deep')}`,
+    ]);
+  });
+
+  it('AC-8: a closer without a region warns IMAGES_UNCLOSED; on a heading it is not alone', async () => {
+    const src = `${BOOK}\n\n%% /images %%\n\n## Shoals %% /images %%\n\n![[eel.png]]`;
+    const {typ, warnings} = await convertWith(src);
+    expect(placedList(typ)).toEqual([]);
+    expect(storyWarnings(warnings)).toEqual([
+      'IMAGES_UNCLOSED@5',
+      'IMAGES_NOT_ALONE@7',
+    ]);
+    expect(typ).toMatch(/^== Shoals\s+<h-shoals>$/m);
+  });
+
+  it('AC-8: page and bleed in one marker: the last wins, one conflict at the marker; no piece at all warns', async () => {
+    const src = `${BOOK}\n\n%% images page bleed %%\n\n![[eel.png]]\n\n![[crab.png]]\n\n%% /images %%`;
+    const {typ, warnings} = await convertWith(src);
+    expect(placedList(typ)).toEqual([
+      'bleed:assets/eel.png',
+      'bleed:assets/crab.png',
+    ]);
+    expect(storyWarnings(warnings)).toEqual(['IMAGE_PLACE_CONFLICT@5']);
+    const empty = await convertWith(
+      `${BOOK}\n\n%% images %%\n\n![[eel.png]]\n\n%% /images %%`,
+    );
+    expect(placedList(empty.typ)).toEqual([]);
+    expect(storyWarnings(empty.warnings)).toEqual(['IMAGES_PIECE_UNKNOWN@5']);
+  });
+
+  it('AC-8: `min 5%` is out of range: unknown, named whole; `min 40 %` and any case are read', async () => {
+    const src = `${BOOK}\n\n%% Images Kind Diagram min 5% %%\n\n![[eel.png]]\n\n%% /IMAGES %%`;
+    const low = await convertWith(src, {images: {kinds: KINDS}});
+    expect(minOf(fitCalls(low.typ)[0])).toBe('0.9');
+    expect(
+      low.warnings.find((w) => w.code === 'IMAGES_PIECE_UNKNOWN')?.message,
+    ).toContain('"min 5%"');
+    const wide = await convertWith(src.replace('min 5%', 'min 40 %'), {
+      images: {kinds: KINDS},
+    });
+    expect(minOf(fitCalls(wide.typ)[0])).toBe('0.4');
+    expect(storyWarnings(wide.warnings)).toEqual([]);
+  });
+
+  it('AC-8: on one heading with keep and columns, every marker is read and none printed', async () => {
+    const m = ['%% images min 40% %%', '%% keep %%', '%% columns %%'];
+    for (const order of permutations(m)) {
+      const {typ, warnings} = await convertWith(
+        `${BOOK}\n\n## Shoals ${order.join(' ')}\n\nText.\n\n![[eel.png]]`,
+      );
+      const where = order.join(' ');
+      expect(typ, where).toMatch(/== Shoals\s+<h-shoals>$/m);
+      expect(typ, where).not.toContain('%%');
+      expect(typ, where).toContain('<o2t-keep-start>');
+      expect(typ, where).toContain('#o2t-columns(');
+      expect(minOf(fitCalls(typ)[0]), where).toBe('0.4');
+      expect(
+        warnings.map((w) => w.code),
+        where,
+      ).toEqual([]);
+    }
+  });
+
+  it('AC-9: a region’s min reaches a picture in a callout, which stays in its box', async () => {
+    const {typ} = await convertWith(
+      `${BOOK}\n\n%% images min 40% %%\n\n> [!note] Box\n> Text.\n>\n> ![[eel.png]]\n\n%% /images %%`,
+    );
+    expect(minOf(/#fit-flow\(.*/.exec(typ)?.[0])).toBe('0.4');
+  });
+
+  it('AC-3, AC-7, AC-8: a picture placed by its region or kind is checked for its crop, with the image fit off too', async () => {
+    for (const body of [
+      '%% images bleed %%\n\n![[eel.png]]\n\n%% /images %%',
+      '%% images kind plate %%\n\n![[eel.png]]\n\n%% /images %%',
+      '\n\n![[eel.png|kind Plate]]\n\n',
+    ]) {
+      for (const minScale of [70, 100]) {
+        const {typ, warnings} = await convertWith(`${BOOK}\n\n${body}`, {
+          images: {minScale, kinds: KINDS},
+          cropWarningPercent: 5,
+        });
+        const where = `${body} at ${minScale}`;
+        expect(placedList(typ), where).toEqual(['bleed:assets/eel.png']);
+        expect(storyWarnings(warnings), where).toEqual([
+          'IMAGE_BLEED_CROPPED@7',
+        ]);
+      }
+    }
+  });
+});

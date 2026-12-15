@@ -642,6 +642,19 @@ chapter starts on page 2 too, so its picture is on page 3; the crop warning
 needs cover settings (#65); the drawn width is 324.0 mm, not 323.x; the
 header guard used a book in which no page can have a header.
 
+**#67 coded (2026-12-15):** its 35 tests are green, and 10 were added to the
+convert file: markers directly under or above text without a blank line (as
+keep, US-053 AC-1), a region inside a heading region, marked headings in a
+row, a closer without a region and on a heading, `page bleed` and no piece in
+one marker, `min 5%` and `min 40 %`, the marker with keep and columns on one
+heading, a region's min in a callout, the crop warning of a picture placed by
+its region or kind with the image fit on and off. Where the story gives no
+value: an `%% images %%` marker without a piece warns `IMAGES_PIECE_UNKNOWN`,
+`page bleed` in a marker warns `IMAGE_PLACE_CONFLICT` at the marker, a stray
+`%% /images %%` warns `IMAGES_UNCLOSED` (as keep). The AC-10 guard "a kind's
+placement in a creature entry" is red since #67 (an entry outside an entries
+chapter is not yet excluded; own pieces had the same gap) and is #68's.
+
 Green guards are assigned to the ticket whose code could break them. The
 AC-13 recompile of the AC-2 example needs only #65 and #66 and may turn
 green early; it stays with #70, which owns the route. A test that needs two

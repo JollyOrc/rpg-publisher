@@ -34,12 +34,24 @@ export interface LinkNode extends Base {
   markup: 'inline' | 'autolink' | 'linkify';
   children: InlineNode[];
 }
+/**
+ * RPG Publisher US-019 AC-8: the pieces an `%% images … %%` region gives to a
+ * picture inside it (`min` in whole percent); null for a piece it does not
+ * name.
+ */
+export interface ImageRegion {
+  min: number | null;
+  kind: string | null;
+  place: 'page' | 'bleed' | null;
+}
 export interface ImageNode extends Base {
   kind: 'image';
   /** As written in the source (not re-encoded). */
   src: string;
   alt: string;
   title: string | null;
+  /** Set by the images marker scan, never by the parser. */
+  region?: ImageRegion;
 }
 export interface WikilinkNode extends Base {
   kind: 'wikilink' | 'embed';
@@ -48,6 +60,8 @@ export interface WikilinkNode extends Base {
   anchor: string | null;
   /** Text after `|`: display text, or the size of an embed. */
   alias: string | null;
+  /** For an embed: set by the images marker scan, never by the parser. */
+  region?: ImageRegion;
 }
 export interface FootnoteRefNode extends Base {
   kind: 'footnote-ref';
