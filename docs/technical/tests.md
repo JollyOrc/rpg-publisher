@@ -671,6 +671,60 @@ term's run-in text count as places without effect; a missing picture warns
 `ASSET_MISSING` only. On the code before #68, 26 of the 29 are red; the other
 three are guards (after an entry, a missing picture, after a kept passage).
 
+**#69 coded (2026-12-15):** its 4 tests are green, the sweep with one expectation
+dropped (see below). 34 tests were added in two new files:
+`tests/unit/rpgp-us-019-columns-convert.test.ts` (17: the section is cut as
+stretch, picture, stretch with the picture in no stretch, for `bleed` and
+`page`, for the placement of an own piece, a region and a kind; a picture first,
+last or alone; two in a row; text on both sides of one and of two pictures; a
+table, an entry, two sections; and the pictures that must not cut: callout,
+quote, list item, entry, kept passage with an own piece and with a kind,
+missing file, no balance label in the call, none without a placed picture) and
+`tests/integration/rpgp-us-019-columns-pdf.test.ts` (11: text and pictures in
+one paragraph, two pictures in one paragraph, the picture alone against the
+picture in text, region and kind against an own piece, callout, kept passage
+and missing file in the PDF, the compiles of the two examples and of the 25
+leads). On the code before #69, 17 of the first 28 are red (11 convert, 6 PDF); the
+other 11 are guards (pictures that are not placed: 5 convert, 3 PDF; no
+placement: 1 convert; compiles: 2 PDF).
+
+Where the story gives no value, chosen: a paragraph that holds a placed picture
+is cut at the picture. The text before and after it stays in the columns, as
+two stretches; the paragraph is not split further than an inline picture
+already splits it (US-003 AC-1c: the text before and after a picture are paragraphs
+of their own). Several pictures in one paragraph: one cut each, the calls in
+order, so `bleed` then `page` give two picture pages in that order. Two pictures
+in a row, a picture first in the section and a picture last leave no empty
+stretch. Whether a picture was placed is read from the emitter (the calls
+`placedImage` wrote), not from the text of the line, so an ignored picture, one
+dropped in a kept passage, one in a creature entry or one that is missing
+does not cut. Own piece, region and kind reach the same code. The balance
+reader needed no change: it reads its records by the `o2t-columns-balance`
+label, and the placed call has none. Placement adds no compile of its own:
+measured with the bundled Typst 0.14.2, the 6/10 example takes 1 compile, the
+20/30 example 1 (without the picture 1 and 3), and the 25 leads of the sweep 1
+to 3 (the limit asserted is the first compile and the three of D4). The Typst
+of books without a placed picture in a column section is byte for byte the
+same as before (28 books compared old against new: sections with plain,
+unplaced and ignored pictures, tables, entries, keep, a missing file, and a
+top-level placed picture).
+
+The sweep expected "Tides" on or after the picture page. That contradicts AC-2
+(the text after a picture fills the current page first): in 11 of 25 leads (0
+to 4, 16 to 21) the text after the picture is short and "Tides" still fits on
+the page before it. The expectation was dropped (owner, 2026-12-15); the
+others hold for all 25 leads.
+
+Typst crash found and fixed at #69: some layouts stopped with "internal error:
+tags weren't properly closed" (typst-pdf 0.14.2), in the export and the
+preview, and also without columns, when a long callout follows a placed picture
+(so since #66). The picture's slot left 0.5 pt of its page free and Typst ran
+the box or columns after it through that rest. The slot is now as high as the
+text area. Measured: 680 layouts (five page sizes; callout, columns, text, two
+pictures; `bleed` and `page`) without a crash or a misplaced picture, also with
+a slot 5 pt too high. Six tests added to the columns PDF file (now 17), five of
+them red before the fix.
+
 Green guards are assigned to the ticket whose code could break them. The
 AC-13 recompile of the AC-2 example needs only #65 and #66 and may turn
 green early; it stays with #70, which owns the route. A test that needs two

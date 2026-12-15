@@ -578,7 +578,7 @@ describe(
     // three extra); a few seconds in the G1 probes; SWEEP limit 180 s, to be
     // re-measured at G4 (#69).
     it(
-      'AC-11, SCAR-021: sweep, 0 to 24 paragraphs before a bleed picture in a column section, 8 after: every paragraph once, one text-free picture page on the page after the text before it, nothing over text, Tides after it',
+      'AC-11, SCAR-021: sweep, 0 to 24 paragraphs before a bleed picture in a column section, 8 after: every paragraph once, one text-free picture page on the page after the text before it, nothing over text',
       async () => {
         for (let lead = 0; lead <= 24; lead++) {
           const where = `lead ${lead}`;
@@ -603,9 +603,8 @@ describe(
           expect(pic, where).toHaveLength(1);
           expect(isPicturePage(run.pages[pic[0]! - 1]), where).toBe(true);
           expect(pic[0], where).toBe(pageHolding(run.pages, 'BEFORE') + 1);
-          expect(pageHolding(run.pages, 'Tides'), where).toBeGreaterThanOrEqual(
-            pic[0]!,
-          );
+          // "Tides" may stand before the picture: the text after a picture
+          // fills the current page first (AC-2; owner, 2026-12-15).
           expect(overlaps(run.pages), where).toEqual([]);
           expectEveryParagraphOnce(
             run.pages,

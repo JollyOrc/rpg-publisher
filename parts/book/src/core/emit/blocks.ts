@@ -876,6 +876,9 @@ function renderPieces(
       : {at: new Map<number, string>(), covered: new Set<number>()};
   // US-030 AC-16: blocks written beside a statblock, not again in the flow.
   const beside = new Set<number>();
+  // US-019 AC-11 (#69): the paragraphs of a column section that hold a
+  // placed picture, cut at the picture.
+  const splits = new Map<number, readonly Segment[]>();
   const pieces: Piece[] = blocks.map((block, position): Piece => {
     const keep = keepAt.get(position);
     if (keep !== undefined) {
@@ -963,6 +966,15 @@ ${together}
         }
         // US-005 AC-6: the marker of a task item starts its first paragraph.
         const first = lead !== undefined && position === 0;
+        // RPG Publisher US-019 AC-1: `top` is null in containers, kept
+        // passages, notes and entry bodies.
+        let place = placeEnvOf(env, block, top !== null);
+        // AC-11 (#69): in a column section the pictures that really are
+        // placed are collected, to interrupt the section at them.
+        const calls: string[] = [];
+        if (place !== undefined && place.kept !== true && inSection(position)) {
+          place = {...place, calls};
+        }
         const text = emitInline(block.children, ctx, {
           ...inlineOf(env),
           atBlockStart: !first,
@@ -972,11 +984,13 @@ ${together}
             block,
             top !== null && pageBreakAfter(blocks, position, top),
           ),
-          // RPG Publisher US-019 AC-1: `top` is null in containers, kept
-          // passages, notes and entry bodies.
-          place: placeEnvOf(env, block, top !== null),
+          place,
         });
         const joined = first ? [lead, text].filter((p) => p !== '') : [text];
+        const segments = splitAtPlaced(text, calls);
+        if (segments !== null) {
+          splits.set(position, markFirstText(segments, env.mark(block.line)));
+        }
         return {
           text: marked(env, block.line, joined.join(' ')),
           kind: 'paragraph',
@@ -1394,7 +1408,7 @@ ${together}
           : [],
       ),
     );
-    placeColumns(pieces, core, blocks, ranges, apart, nested, ctx);
+    placeColumns(pieces, core, blocks, ranges, apart, splits, nested, ctx);
   }
   if (lead !== undefined && blocks[0]?.kind !== 'paragraph') {
     // The first block is not a paragraph (or there is none): marker alone.
@@ -1404,18 +1418,76 @@ ${together}
 }
 
 /**
- * RPG Publisher US-018 | AC-1, AC-6, D1, D2, D5: writes each column section
- * of `ranges` as stretches, in place: the blocks of a section are gathered
- * into one `o2t-columns` call, which stands at the section's first block
- * (the others become empty). The section is interrupted — the stretch closes
- * and the next one opens after it — by a block that has lines in front of it
- * (the page breaks of a heading rule, a note's `o2t-break`, the book's own
- * lines: they stay outside, Typst refuses them inside a column block) and by
- * a piece of `apart` (an entry, a keep region that leaves its section),
- * which is written as it was. `core` holds each block's text without the
- * lines in front of it. A table among the gathered blocks may span both
- * columns (D1; decided by Typst). Assumes the lines in front are the whole
- * difference between a piece's text and its core.
+ * RPG Publisher US-019 AC-11 (#69): one cut of a paragraph that holds a
+ * placed picture: the text before or after it, or the picture's call.
+ */
+type Segment = {text: string} | {place: string};
+
+/**
+ * RPG Publisher US-019 | AC-11 (#69): cuts the text of a paragraph at the
+ * `calls` of its placed pictures (taken from the emitter, in order, so what
+ * the picture's line says does not matter). The text between them keeps its
+ * own paragraphs, as an image's blank lines make them (US-003 AC-1c): no
+ * paragraph is split, only the stretch is interrupted. Null without a call,
+ * or when one is not found in the text (then nothing is cut and the
+ * paragraph stays as it was written).
+ */
+function splitAtPlaced(
+  text: string,
+  calls: readonly string[],
+): Segment[] | null {
+  if (calls.length === 0) return null;
+  const out: Segment[] = [];
+  let from = 0;
+  for (const call of calls) {
+    const at = text.indexOf(call, from);
+    if (at < 0) return null;
+    const before = text.slice(from, at).trim();
+    if (before !== '') out.push({text: before});
+    out.push({place: call});
+    from = at + call.length;
+  }
+  const rest = text.slice(from).trim();
+  if (rest !== '') out.push({text: rest});
+  return out;
+}
+
+/**
+ * RPG Publisher US-019 | AC-11 (#69): puts the line mark of a paragraph in
+ * front of its first cut, as `marked` does for the whole paragraph.
+ */
+function markFirstText(segments: Segment[], mark: string): Segment[] {
+  const [first, ...rest] = segments;
+  if (mark === '' || first === undefined) return segments;
+  return [
+    'place' in first ? {place: mark + first.place} : {text: mark + first.text},
+    ...rest,
+  ];
+}
+
+/**
+ * RPG Publisher US-018 | AC-1, AC-6, D1, D2, D5 | US-019 | AC-11 (#69):
+ * writes each column section of `ranges` as stretches, in place: the blocks
+ * of a section are gathered into one `o2t-columns` call, which stands at the
+ * section's first block (the others become empty). The section is
+ * interrupted — the stretch closes and the next one opens after it — by a
+ * block that has lines in front of it (the page breaks of a heading rule, a
+ * note's `o2t-break`, the book's own lines: they stay outside, Typst refuses
+ * them inside a column block) and by a piece of `apart` (an entry, a keep
+ * region that leaves its section), which is written as it was. `core` holds
+ * each block's text without the lines in front of it. A table among the
+ * gathered blocks may span both columns (D1; decided by Typst). Assumes the
+ * lines in front are the whole difference between a piece's text and its
+ * core.
+ *
+ * AC-11, D8: a paragraph in `splits` holds a placed picture. The text of the
+ * paragraph stays in the stretches, in order; at each picture the stretch
+ * closes, the `#o2t-place(…)` call is written outside the columns (as the
+ * probes `cols-split` and `cols-split-long` measured: not inside, not in the
+ * parent scope), and the next stretch opens right after it. A picture
+ * before any text of the section, or after the last, leaves no empty
+ * stretch. Several stretches and calls of one block are written one after
+ * the other at the block's place.
  */
 function placeColumns(
   pieces: Piece[],
@@ -1423,12 +1495,20 @@ function placeColumns(
   blocks: readonly BlockNode[],
   ranges: readonly ColumnRange[],
   apart: ReadonlySet<number>,
+  splits: ReadonlyMap<number, readonly Segment[]>,
   nested: boolean,
   ctx: EmitContext,
 ): void {
   for (const range of ranges) {
     let open: {prefix: string; parts: StretchPart[]; at: number[]} | null =
       null;
+    // What each block of the range now writes, in order (several only for
+    // the blocks of `splits`).
+    const written = new Map<number, string[]>();
+    const blanked: number[] = [];
+    const write = (at: number, text: string): void => {
+      written.set(at, [...(written.get(at) ?? []), text]);
+    };
     const close = (): void => {
       if (open === null) return;
       const id = ctx.markColumnsPlaced();
@@ -1439,11 +1519,8 @@ function placeColumns(
         id,
       );
       const [first, ...rest] = open.at as [number, ...number[]];
-      pieces[first] = {
-        text: open.prefix === '' ? text : `${open.prefix}\n${text}`,
-        kind: 'other',
-      };
-      for (const k of rest) pieces[k] = {text: '', kind: 'other'};
+      write(first, open.prefix === '' ? text : `${open.prefix}\n${text}`);
+      blanked.push(...rest);
       open = null;
     };
     for (let k = range.from; k < range.to; k++) {
@@ -1458,6 +1535,27 @@ function placeColumns(
             : piece.text.slice(0, piece.text.length - body.length - 1);
       if (prefix !== '' || body === '' || apart.has(k)) close();
       if (body === '' || apart.has(k)) continue;
+      const cuts = splits.get(k);
+      if (cuts !== undefined) {
+        // The lines in front stay outside, in front of the first stretch
+        // or, when a picture comes first, of the picture.
+        let lines = prefix;
+        for (const cut of cuts) {
+          if ('place' in cut) {
+            close();
+            write(k, lines === '' ? cut.place : `${lines}\n${cut.place}`);
+            lines = '';
+            continue;
+          }
+          if (open === null) {
+            open = {prefix: lines, parts: [], at: []};
+            lines = '';
+          }
+          open.parts.push({text: cut.text, kind: 'paragraph', table: false});
+          if (!open.at.includes(k)) open.at.push(k);
+        }
+        continue;
+      }
       open ??= {prefix, parts: [], at: []};
       open.parts.push({
         text: body,
@@ -1467,6 +1565,10 @@ function placeColumns(
       open.at.push(k);
     }
     close();
+    for (const k of blanked) pieces[k] = {text: '', kind: 'other'};
+    for (const [at, texts] of written) {
+      pieces[at] = {text: texts.join('\n\n'), kind: 'other'};
+    }
   }
 }
 

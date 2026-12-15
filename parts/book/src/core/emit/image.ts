@@ -63,10 +63,12 @@ export const SIZED_IMAGE_HELPER = [
  * preamble only when a picture is placed (AC-14), before the page furniture,
  * whose header and footer ask `o2t-placed-on`.
  *
- * `o2t-place(kind, path, …)` writes a float as high as the text area (less
- * 0.5 pt, so that rounding never makes it too high for an empty page): it
+ * `o2t-place(kind, path, …)` writes a float as high as the text area: it
  * waits for the next page with room for it, and the text after it fills the
- * current page. The float carries the metadata `<o2t-place>`. `bleed`: the
+ * current page. It leaves nothing of its page free: through a rest of 0.5 pt
+ * Typst ran the callout or columns after it and stopped with "tags weren't
+ * properly closed" (#69). Rounding is no risk: a float even 5 pt too high
+ * still takes its empty page (measured 2026-12-15). The float carries the metadata `<o2t-place>`. `bleed`: the
  * picture is drawn from the float over trim plus bleed (inside the slug, as
  * the cover), centred and cropped; not as the page background, which would
  * replace the background of a template on every page (US-023). `page`: the
@@ -81,7 +83,7 @@ export function placeHelper(slugMm: number): string {
   return [
     `#let o2t-placed-on(p) = query(<${PLACE_LABEL}>).filter(m => m.location().page() == p)`,
     '#let o2t-place(kind, path, line: 0, caption: none) = context {',
-    '  let th = page.height - page.margin.top.length - page.margin.bottom.length - 0.5pt',
+    '  let th = page.height - page.margin.top.length - page.margin.bottom.length',
     '  place(top, float: true, clearance: 0pt, block(width: 100%, height: th, {',
     `    [#metadata((kind: kind, path: path, line: line)) <${PLACE_LABEL}>]`,
     '    if kind == "bleed" {',
@@ -122,6 +124,12 @@ export interface PlaceEnv {
   kinds?: ImageKinds;
   /** The pixel size of a found picture by its Typst path; null when unknown. */
   sizeOf: (path: string) => ImageSize | null;
+  /**
+   * AC-11 (#69): a paragraph of a column section collects here the
+   * `#o2t-place(…)` call of every picture that really was placed, in order,
+   * so the section can be interrupted at them. Not set elsewhere.
+   */
+  calls?: string[];
 }
 
 /**
@@ -676,7 +684,8 @@ export function warnPlaceIgnored(node: AnyImageNode, ctx: EmitContext): void {
  * `env.area` (its drawn width is recorded for the print check) and warns
  * `IMAGE_BLEED_CROPPED` above the threshold; without a readable size neither
  * is known and both are left out, as for the cover. A `page` picture keeps
- * its caption and is never cropped.
+ * its caption and is never cropped. AC-11 (#69): the call is also pushed to
+ * `env.calls` when a column section collects them.
  */
 function placedImage(
   picture: {
@@ -692,11 +701,18 @@ function placedImage(
   const {place, path, name, caption, line} = picture;
   ctx.markPicturePlaced();
   const args = [`"${place}"`, typstString(path), `line: ${line}`];
+  // AC-11 (#69): the call is the same text everywhere; a column section
+  // keeps the list of the calls its paragraph really wrote.
+  const call = (): string => {
+    const text = `#o2t-place(${args.join(', ')})`;
+    env.calls?.push(text);
+    return text;
+  };
   if (place === 'page') {
     if (caption !== '') {
       args.push(`caption: [${escapeMarkup(caption, {atBlockStart: true})}]`);
     }
-    return `#o2t-place(${args.join(', ')})`;
+    return call();
   }
   if (caption !== '') {
     ctx.warn(
@@ -717,7 +733,7 @@ function placedImage(
       );
     }
   }
-  return `#o2t-place(${args.join(', ')})`;
+  return call();
 }
 
 /**
