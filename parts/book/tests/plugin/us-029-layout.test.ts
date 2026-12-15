@@ -54,6 +54,8 @@ const PAGE_SETUP = [
   'Slug (mm)',
   'Facing pages',
   'Gutter (mm)',
+  // RPG Publisher US-018 AC-4.
+  'Column gap (mm)',
 ];
 const BREAKS = [1, 2, 3, 4, 5, 6].map((n) => `Break before H${n}`);
 const FONTS = [
@@ -219,12 +221,13 @@ describe('US-029 AC-1, AC-2 the settings tab layout', () => {
     expect(JSON.parse(JSON.stringify(TAB_LAYOUT))).toEqual(EXPECTED_TAB);
   });
 
-  it('US-029 AC-1: every row of DEFAULT_ROWS and FONT_ROWS and every global row stands exactly once (39 + 10 + 3)', async () => {
+  it('US-029 AC-1: every row of DEFAULT_ROWS and FONT_ROWS and every global row stands exactly once (40 + 10 + 3)', async () => {
     const {TAB_LAYOUT} = await load();
     const labels = labelsOf(TAB_LAYOUT);
     // US-034 AC-1 (#132): Minimum print resolution added.
     // US-048 AC-3 (#212): Image kinds added.
-    expect(DEFAULT_ROWS).toHaveLength(39);
+    // RPG Publisher US-018 AC-4: Column gap added.
+    expect(DEFAULT_ROWS).toHaveLength(40);
     expect(FONT_ROWS).toHaveLength(10);
     const all = [
       ...DEFAULT_ROWS.map((r) => r.label),
@@ -390,7 +393,8 @@ describe('US-029 AC-3, AC-9 one built-in lookup for every row (SCAR-017)', () =>
       .filter((row) => effectiveValue({}, {}, row.path) === undefined)
       .map((row) => row.label);
     expect(missing).toEqual([]);
-    expect(checked).toHaveLength(35);
+    // RPG Publisher US-018 AC-4: Column gap added (built-in 5 mm).
+    expect(checked).toHaveLength(36);
     const value = (label: string): unknown =>
       effectiveValue(
         {},

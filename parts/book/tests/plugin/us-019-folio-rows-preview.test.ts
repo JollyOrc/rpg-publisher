@@ -23,9 +23,10 @@ import {FakeVault} from '../support/fake-vault';
 vi.mock('obsidian', async () => await import('../support/fake-obsidian'));
 
 describe('US-019 AC-2 the Defaults rows', () => {
-  it('US-019 AC-2: Page numbers, Running header and Running header level follow Gutter (mm), with their kinds', () => {
+  it('US-019 AC-2: Page numbers, Running header and Running header level follow Gutter (mm) and Column gap (mm), with their kinds', () => {
     const labels = DEFAULT_ROWS.map((r) => r.label);
-    const gutter = labels.indexOf('Gutter (mm)');
+    // RPG Publisher US-018 AC-4: Column gap (mm) stands right after Gutter.
+    const gutter = labels.indexOf('Column gap (mm)');
     expect(DEFAULT_ROWS.slice(gutter + 1, gutter + 4)).toEqual([
       {label: 'Page numbers', path: ['page', 'folios'], kind: 'toggle'},
       {

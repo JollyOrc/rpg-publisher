@@ -75,6 +75,8 @@ describe('US-008 AC-1 precedence of preset, Defaults and built-ins', () => {
         trimSize: 'A5',
         margins: {top: 18, bottom: 22, inside: 15, outside: 15},
         gutter: 5,
+        // RPG Publisher US-018 AC-4: the column gap.
+        columnGap: 5,
         bleed: 0,
         slug: 0,
         facingPages: true,
@@ -579,6 +581,8 @@ describe('US-008 AC-14 effective settings for the pipeline', () => {
         facingPages: true,
         slug: 0,
         margins: {top: 23, bottom: 27, inside: 25, outside: 20},
+        // RPG Publisher US-018 AC-4: the built-in column gap.
+        columnGap: 5,
       },
       highlightColor: '#ffeb3b',
       headingNumbering: '1.1',

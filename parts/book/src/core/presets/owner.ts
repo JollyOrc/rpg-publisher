@@ -2,7 +2,7 @@
 // preset or the Defaults. US-029 AC-3, AC-9: the value an export would use,
 // with the built-in value from the export's own merge. Pure core: no Obsidian
 // or I/O imports.
-import {MIN_DPI_BUILTIN} from '../layout/page-setup';
+import {DEFAULT_COLUMN_GAP_MM, MIN_DPI_BUILTIN} from '../layout/page-setup';
 import {resolveFields, type ResolvedFields} from './merge';
 
 /** Trim size, width and height are one group (US-009 AC-14). */
@@ -93,6 +93,10 @@ export function builtinValue(path: readonly string[]): unknown {
     }
     if (second === 'breakBefore') {
       return valueAt(builtins.breakBefore, rest);
+    }
+    // RPG Publisher US-018 AC-4: chosen by `effectiveSettings`, not merged.
+    if (second === 'columnGap' && rest.length === 0) {
+      return DEFAULT_COLUMN_GAP_MM;
     }
   }
   return valueAt(builtins, path);

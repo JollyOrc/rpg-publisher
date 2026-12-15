@@ -300,7 +300,7 @@ allowed then shows its message as a notice.
 
 | Section | Row | Kind | Options on the page |
 | --- | --- | --- | --- |
-| Page | Page setup | page | Trim size, Trim width / height, the four margins, Bleed, Slug, Facing pages, Gutter |
+| Page | Page setup | page | Trim size, Trim width / height, the four margins, Bleed, Slug, Facing pages, Gutter, Column gap |
 | Page | Page numbers | switch | — |
 | Page | Running header | switch, page | Running header level |
 | Page | Page breaks | page | Break before H1 … H6 |
@@ -332,6 +332,7 @@ The built-in value of every setting:
 | Slug (mm) | 0 | Empty area outside the bleed, for crop marks. | [Page layout](page-layout.md#page-size-and-margins) |
 | Facing pages | on | Left and right pages with inside and outside margins. | [Page layout](page-layout.md#facing-pages) |
 | Gutter (mm) | 5 | Extra inside margin for the binding; can be edited only while Facing pages is on in the Defaults. | [Page layout](page-layout.md#facing-pages) |
+| Column gap (mm) | 5 | Space between the two columns of a two-column section; a refused value falls back to the default with a warning. | [Page layout](page-layout.md#column-gap) |
 | Page numbers | on | Page numbers in the footer. | [Page layout](page-layout.md#page-numbers-and-running-header) |
 | Running header | on | The current chapter title at the top of the page. | [Page layout](page-layout.md#page-numbers-and-running-header) |
 | Running header level | 2 | Heading level shown in the header, 1 to 6. | [Page layout](page-layout.md#page-numbers-and-running-header) |

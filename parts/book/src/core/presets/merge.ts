@@ -12,6 +12,7 @@ import type {
 import {
   BREAK_LEVELS,
   DEFAULT_BOOK,
+  DEFAULT_COLUMN_GAP_MM,
   DEFAULT_IMAGES,
   DEFAULT_TOC,
   NO_BREAKS,
@@ -24,6 +25,8 @@ import {
   type PageSettingsInput,
   type TocSettings,
 } from '../layout/page-setup';
+import {isLength} from '../values';
+import type {Warning} from '../emit/context';
 import type {PresetError} from './parse';
 import {
   BUILTIN_DEFAULTS,
@@ -61,6 +64,8 @@ const FURNITURE_KEYS = [
   'runningHeaderLevel',
   // US-025 AC-1: the break rules are no geometry either.
   'breakBefore',
+  // RPG Publisher US-018 AC-4, D6: the gap is chosen by `effectiveSettings`.
+  'columnGap',
 ] as const;
 
 /** Copies the set values of `layer` over `target` (undefined is not set; null never gets here, the parser drops it). */
@@ -119,8 +124,9 @@ export function resolveFields(
     key: K,
   ): NonNullable<PresetFields[K]> | (typeof BUILTIN_DEFAULTS)[K] =>
     (preset[key] ?? defaults[key] ?? BUILTIN_DEFAULTS[key]);
-  const {folios, runningHeader, runningHeaderLevel, ...geometry} =
+  const {folios, runningHeader, runningHeaderLevel, columnGap, ...geometry} =
     BUILTIN_DEFAULTS.page;
+  void columnGap;
   const page: PageSettingsInput = {
     ...geometry,
     margins: {...BUILTIN_DEFAULTS.page.margins},
@@ -252,10 +258,21 @@ export interface EffectiveSettings {
   colorMode?: ColorMode;
 }
 
+/**
+ * RPG Publisher US-018 D6: a warning about a value that was not used; `line`
+ * is the preset note's line, null for a value from the Defaults.
+ */
+export interface SettingsWarning {
+  message: string;
+  line: number | null;
+}
+
 export type EffectiveResult =
   | {
       ok: true;
       settings: EffectiveSettings;
+      /** RPG Publisher US-018 D6: values replaced by a default; empty when none. */
+      warnings: SettingsWarning[];
       /** The selected template and whether it exists; null when none is set. */
       template: {path: string; exists: boolean} | null;
     }
@@ -289,12 +306,19 @@ export function effectiveSettings(
       },
     };
   }
+  const gap = chooseColumnGap(
+    resolved.page,
+    preset.fields.page?.columnGap,
+    defaults.page?.columnGap,
+    preset.lines['page.columnGap'] ?? null,
+  );
   const path = resolved.template;
   const exists = path !== null && templateExists(path);
   return {
     ok: true,
+    warnings: gap.warnings,
     settings: {
-      page: page.value,
+      page: {...page.value, columnGap: gap.value},
       pageFurniture: resolved.pageFurniture,
       breakBefore: resolved.breakBefore,
       book: resolved.book,
@@ -325,5 +349,67 @@ export function effectiveSettings(
         : {colorMode: preset.fields.colorMode}),
     },
     template: path === null ? null : {path, exists},
+  };
+}
+
+/**
+ * RPG Publisher US-018 AC-4, D6: the column gap in force. The preset's value
+ * if it is set and usable, else the Defaults' if set and usable, else 5 mm.
+ * Usable: a number of at least 0 that leaves two columns of at least 20 mm on
+ * this page (`resolvePageSetup`). The value that was asked for (the first set
+ * one) gives one warning when refused, naming what is used instead; a refused
+ * Defaults' gap under it is passed over silently. The preset is never made
+ * invalid.
+ */
+function chooseColumnGap(
+  page: PageSettingsInput,
+  fromPreset: unknown,
+  fromDefaults: unknown,
+  presetLine: number | null,
+): {value: number; warnings: SettingsWarning[]} {
+  const refusal = (value: unknown): string | null => {
+    if (!isLength(value)) return 'page.columnGap must be a number of at least 0';
+    const checked = resolvePageSetup({...page, columnGap: value});
+    return checked.ok ? null : (checked.errors[0]?.message ?? null);
+  };
+  const refused: {reason: string; line: number | null}[] = [];
+  let value = DEFAULT_COLUMN_GAP_MM;
+  for (const [candidate, line] of [
+    [fromPreset, presetLine],
+    [fromDefaults, null],
+  ] as const) {
+    if (candidate === undefined) continue;
+    const reason = refusal(candidate);
+    if (reason === null) {
+      value = candidate as number;
+      break;
+    }
+    refused.push({reason, line});
+  }
+  return {
+    value,
+    warnings: refused.slice(0, 1).map((r) => ({
+      message: `${r.reason}; the default ${value} mm is used`,
+      line: r.line,
+    })),
+  };
+}
+
+/**
+ * RPG Publisher US-018 D6: a settings warning as an export warning,
+ * `COLUMNS_GAP_REFUSED`, naming the preset and its line, or the Defaults
+ * (no line). Line 0: it belongs to no line of the exported note.
+ */
+export function columnsGapRefused(
+  preset: string,
+  warning: SettingsWarning,
+): Warning {
+  return {
+    code: 'COLUMNS_GAP_REFUSED',
+    message:
+      warning.line === null
+        ? `Defaults: ${warning.message}`
+        : `Preset "${preset}", line ${warning.line}: ${warning.message}`,
+    line: 0,
   };
 }

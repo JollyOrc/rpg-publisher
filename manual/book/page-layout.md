@@ -10,6 +10,7 @@ table of contents are in [Book structure](book-structure.md).
 
 - [Page size and margins](#page-size-and-margins)
 - [Facing pages](#facing-pages)
+- [Column gap](#column-gap)
 - [Page numbers and running header](#page-numbers-and-running-header)
 - [Page numbers after links](#page-numbers-after-links)
 - [Heading numbering](#heading-numbering)
@@ -85,6 +86,28 @@ was compiled.
 
 Facing pages also decide where page numbers stand and whether pages can be
 added to reach a left or right page (see [Book structure](book-structure.md)).
+
+## Column gap
+
+Sections set in two columns (see [Book structure](book-structure.md)) have
+a gap between the columns: `page.columnGap` in a preset note, or the
+**Column gap (mm)** row after Gutter in the settings tab. The built-in gap
+is 5 mm. Each column is half of the text width less the gap; on an A5 page
+with a 113 mm text width:
+
+| `columnGap` | Each column |
+|---|---|
+| 0 | 56.5 mm |
+| 5 (built-in) | 54.0 mm |
+| 8 | 52.5 mm |
+| 73 (largest) | 20.0 mm |
+
+A gap must be a number of at least 0, and each column must stay at least
+20 mm wide. Unlike the other page values, a gap that breaks a rule does not
+make the preset invalid: the export uses the Defaults' gap instead, or 5 mm
+when that one is unusable too, and warns `COLUMNS_GAP_REFUSED`, for example
+`Preset "Book", line 4: Columns would be only 19.5 mm wide (minimum 20 mm);
+the default 5 mm is used`.
 
 ## Page numbers and running header
 

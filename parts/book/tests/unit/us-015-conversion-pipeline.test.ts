@@ -290,6 +290,8 @@ describe('US-015 AC-3 settings', () => {
           facingPages: false,
           slug: 0,
           margins: {top: 20, bottom: 20, inside: 20, outside: 20},
+          // RPG Publisher US-018 AC-4.
+          columnGap: 5,
         },
       },
     });

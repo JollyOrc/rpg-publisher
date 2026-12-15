@@ -9,11 +9,13 @@ export {
 } from './edit';
 export {UNGROUPED_HEADING, groupPresets, type PresetGroup} from './groups';
 export {
+  columnsGapRefused,
   effectiveSettings,
   resolveFields,
   type EffectiveResult,
   type EffectiveSettings,
   type ResolvedFields,
+  type SettingsWarning,
 } from './merge';
 export {
   copyName,

@@ -467,7 +467,7 @@ it('US-012 AC-10: the combined index preserves every editor and action under its
    Compile / Entry data → Entry marker keys, Entry exclude keys, Entry image keys, Expect compiled folders, Detail marker keys, Encounter callout type, Reset this section to defaults
    Book / Presets / Presets → Lantern
    Book / Presets → New preset
-   Book / Page / Page setup → Trim size, Trim width (mm), Trim height (mm), Top margin (mm), Bottom margin (mm), Inside margin (mm), Outside margin (mm), Bleed (mm), Slug (mm), Facing pages, Gutter (mm)
+   Book / Page / Page setup → Trim size, Trim width (mm), Trim height (mm), Top margin (mm), Bottom margin (mm), Inside margin (mm), Outside margin (mm), Bleed (mm), Slug (mm), Facing pages, Gutter (mm), Column gap (mm)
    Book / Page → Page numbers, Reset this section to defaults
    Book / Page / Running header → Running header, Running header level
    Book / Page / Page breaks → Break before H1, Break before H2, Break before H3, Break before H4, Break before H5, Break before H6

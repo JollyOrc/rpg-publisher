@@ -50,6 +50,7 @@ const PAGE: LayoutSection = {
         STRINGS.labels.slug,
         STRINGS.labels.facingPages,
         STRINGS.labels.gutter,
+        STRINGS.labels.columnGap,
       ],
     },
     {

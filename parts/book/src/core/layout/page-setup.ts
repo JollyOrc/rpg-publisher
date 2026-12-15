@@ -17,6 +17,12 @@ export interface PageSettingsInput {
   margins: Margins;
   /** Added to the inside margin on facing pages only. Default 0. */
   gutter?: number;
+  /**
+   * RPG Publisher US-018 AC-4, D3: the gap between two columns in mm. When
+   * given, each column, (text width − gap) / 2, must be at least 20 mm;
+   * absent, the built-in 5 mm, not checked.
+   */
+  columnGap?: number;
   /** Added on all four sides. Default 0. */
   bleed?: number;
   /** Extra area outside the bleed for crop marks. Default 0. */
@@ -151,7 +157,14 @@ export interface PageGeometry {
   slug: number;
   /** For single pages `inside` is the left and `outside` the right margin. */
   margins: Margins;
+  /** RPG Publisher US-018 AC-4: the gap between two columns in mm. */
+  columnGap: number;
 }
+
+/** RPG Publisher US-018 AC-4: the gap when nothing sets it, in mm. */
+export const DEFAULT_COLUMN_GAP_MM = 5;
+/** RPG Publisher US-018 D3: the narrowest column, in mm. */
+export const MIN_COLUMN_MM = 20;
 
 export interface PageSetupError {
   field: string;
@@ -253,6 +266,9 @@ export function resolvePageSetup(input: PageSettingsInput): PageSetupResult {
     ['margins.inside', m.inside],
     ['margins.outside', m.outside],
     ['gutter', gutter],
+    ...(input.columnGap === undefined
+      ? []
+      : ([['columnGap', input.columnGap]] as [string, number][])),
     ['bleed', bleed],
     ['slug', slug],
   ];
@@ -289,6 +305,24 @@ export function resolvePageSetup(input: PageSettingsInput): PageSetupResult {
   }
   if (errors.length > 0) return {ok: false, errors};
 
+  // RPG Publisher US-018 AC-4, D3: a gap that is given leaves two columns of
+  // at least 20 mm.
+  const columnGap = input.columnGap ?? DEFAULT_COLUMN_GAP_MM;
+  if (input.columnGap !== undefined) {
+    const column = (textWidth - columnGap) / 2;
+    if (round2(column) < MIN_COLUMN_MM) {
+      return {
+        ok: false,
+        errors: [
+          {
+            field: 'columnGap',
+            message: `Columns would be only ${round2(column)} mm wide (minimum ${MIN_COLUMN_MM} mm)`,
+          },
+        ],
+      };
+    }
+  }
+
   // AC-3, AC-4, AC-9: bleed and slug on all four sides; gutter on facing pages only.
   const edge = bleed + slug;
   return {
@@ -304,6 +338,7 @@ export function resolvePageSetup(input: PageSettingsInput): PageSetupResult {
         inside: m.inside + (input.facingPages ? gutter : 0) + edge,
         outside: m.outside + edge,
       },
+      columnGap,
     },
   };
 }

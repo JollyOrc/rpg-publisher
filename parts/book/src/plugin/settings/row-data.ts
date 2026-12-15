@@ -162,6 +162,12 @@ export const DEFAULT_ROWS: readonly FieldRow[] = [
     kind: 'toggle',
   },
   {label: STRINGS.labels.gutter, path: ['page', 'gutter'], kind: 'number'},
+  // RPG Publisher US-018 AC-4: the column gap, right after Gutter.
+  {
+    label: STRINGS.labels.columnGap,
+    path: ['page', 'columnGap'],
+    kind: 'number',
+  },
   // US-019 AC-2: the page furniture, through the same row paths as above.
   {label: STRINGS.labels.pageNumbers, path: ['page', 'folios'], kind: 'toggle'},
   {

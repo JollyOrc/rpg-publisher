@@ -130,6 +130,9 @@ function readPage(value: unknown, problems: Problem[]): PagePresetFields {
         message: `page.${key} must be a number of at least 0`,
       });
   }
+  // RPG Publisher US-018 AC-4, D6: kept as written; never a problem here.
+  const columnGap = read(value, 'columnGap');
+  if (columnGap !== undefined) out.columnGap = columnGap;
   const facing = read(value, 'facingPages');
   if (facing !== undefined) {
     if (typeof facing === 'boolean') out.facingPages = facing;

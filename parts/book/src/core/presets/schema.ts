@@ -32,6 +32,12 @@ export interface PagePresetFields {
     outside?: number;
   };
   gutter?: number;
+  /**
+   * RPG Publisher US-018 AC-4, D6: the gap between two columns in mm, kept as
+   * written: a refused value does not make the preset invalid; it is checked
+   * when the settings are used (`effectiveSettings`), which falls back.
+   */
+  columnGap?: unknown;
   bleed?: number;
   slug?: number;
   facingPages?: boolean;
@@ -140,6 +146,7 @@ export interface BuiltinDefaults {
     trimSize: string;
     margins: {top: number; bottom: number; inside: number; outside: number};
     gutter: number;
+    columnGap: number;
     bleed: number;
     slug: number;
     facingPages: boolean;
@@ -162,6 +169,7 @@ export const BUILTIN_DEFAULTS: Readonly<BuiltinDefaults> = {
     trimSize: 'A5',
     margins: {top: 18, bottom: 22, inside: 15, outside: 15},
     gutter: 5,
+    columnGap: 5,
     bleed: 0,
     slug: 0,
     facingPages: true,

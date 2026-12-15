@@ -117,6 +117,8 @@ export const STRINGS = {
     slug: 'Slug (mm)',
     facingPages: 'Facing pages',
     gutter: 'Gutter (mm)',
+    // RPG Publisher US-018 AC-4: the gap between two columns.
+    columnGap: 'Column gap (mm)',
     pageNumbers: 'Page numbers',
     runningHeader: 'Running header',
     runningHeaderLevel: 'Running header level',
