@@ -28,6 +28,12 @@ export const COLUMNS_BALANCE_LABEL = 'o2t-columns-balance';
 export const COLUMNS_SLACK_LINE = '#let o2t-columns-slack = (:)';
 export const COLUMNS_OFF_LINE = '#let o2t-columns-off = ()';
 
+/**
+ * AC-8 (amended, #63): the off line of the preview, which compiles once:
+ * `auto` prints every segment unbalanced (left column first).
+ */
+export const COLUMNS_ALL_OFF_LINE = '#let o2t-columns-off = auto';
+
 /** AC-4: the gap of the preamble, in millimetres, as Typst reads it. */
 export const columnsGapLine = (gap: number): string =>
   `#let o2t-columns-gap = ${Number(gap.toFixed(4))}mm`;
@@ -51,7 +57,7 @@ ${COLUMNS_OFF_LINE}
     let top = mg.top.length
     let bottom = page.height - mg.bottom.length
     let pos = here().position()
-    let off = o2t-columns-off.contains(key)
+    let off = o2t-columns-off == auto or o2t-columns-off.contains(key)
     let h1 = measure(block(width: w, body)).height
     let r1 = bottom - pos.y
     let full = bottom - top

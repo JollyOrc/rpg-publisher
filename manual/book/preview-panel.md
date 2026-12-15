@@ -46,6 +46,9 @@ panel never writes a preset note.
 - When you switch to another note, the panel shows
   `Note changed; press Refresh` and keeps the old pages, greyed, until you
   press Refresh.
+- Sections in two columns are shown with the left column filled first;
+  only an export balances their last page (see
+  [Two columns](book-structure.md#two-columns-columns)).
 - While an export runs, the preview waits. The export's progress is shown in
   its own tab, not in the panel (see
   [While an export runs](manual.md#while-an-export-runs)).

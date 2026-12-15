@@ -14,6 +14,7 @@
 // line, at least half a line. Re-reading every position on every pass
 // alternated between two layouts and is not used.
 import {
+  COLUMNS_ALL_OFF_LINE,
   COLUMNS_OFF_LINE,
   COLUMNS_SLACK_LINE,
 } from '../emit/columns';
@@ -204,6 +205,18 @@ export function withColumnState(typ: string, state: ColumnState): string {
   return typ
     .replace(COLUMNS_SLACK_LINE, () => slack)
     .replace(COLUMNS_OFF_LINE, () => off);
+}
+
+/**
+ * AC-8 (amended, owner 2026-12-15, #63): `typ` for the preview, which
+ * compiles once and cannot repair an overflowing segment: every segment is
+ * printed unbalanced, left column first, so nothing runs below its columns.
+ * The only line changed is the off line; a text without column stretches
+ * is returned as it is.
+ */
+export function withColumnsUnbalanced(typ: string): string {
+  if (!typ.includes(COLUMNS_OFF_LINE)) return typ;
+  return typ.replace(COLUMNS_OFF_LINE, () => COLUMNS_ALL_OFF_LINE);
 }
 
 /**

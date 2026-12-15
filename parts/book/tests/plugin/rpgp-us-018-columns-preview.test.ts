@@ -7,7 +7,7 @@
 // root). Red until the code (G2, 2026-12-15); the Typst contract is the one
 // of rpgp-us-018-columns-convert.test.ts.
 import {describe, expect, it} from 'vitest';
-import {type PrepareDeps} from '../../src/plugin/prepare-note';
+import {prepareNote, type PrepareDeps} from '../../src/plugin/prepare-note';
 import {preparePreview} from '../../src/plugin/preview/request';
 import {createPresetStore} from '../../src/plugin/presets/store';
 import {
@@ -28,7 +28,7 @@ const preset = (gap: number): string =>
     '\n',
   );
 
-async function rig() {
+async function rig(source = SOURCE) {
   const vault = new FakeVault({[PRESET]: preset(8)}, [FOLDER]);
   const data: PluginData = JSON.parse(
     JSON.stringify(DEFAULT_PLUGIN_DATA),
@@ -42,7 +42,7 @@ async function rig() {
   });
   await presets.load();
   const deps: PrepareDeps = {
-    notes: {activePath: () => NOTE, read: async () => SOURCE},
+    notes: {activePath: () => NOTE, read: async () => source},
     vault: {
       files: () => [NOTE],
       readHead: async (path, length = 16) => standIn(path).subarray(0, length),
@@ -82,5 +82,33 @@ describe('RPG Publisher US-018 AC-8 the preview sets columns as the export', () 
     expect(before.request.source).toContain('#let o2t-columns-gap = 8mm');
     expect(after.request.source).toContain('#let o2t-columns-gap = 3mm');
     expect(after.request.source).not.toContain('o2t-columns-gap = 8mm');
+  });
+
+  // #63, AC-8 amended (owner, 2026-12-15): the preview compiles once, so it
+  // switches balancing off for every column section; its Typst differs from
+  // the export's in that one line only (US-012 AC-10 otherwise).
+  it('AC-8 (amended): the preview source is the export Typst with the one line that switches balancing off', async () => {
+    const {deps} = await rig();
+    const exported = await prepareNote(deps, NOTE);
+    const prepared = await preparePreview(deps, NOTE, none);
+    if (!exported.ok || !prepared.ok) throw new Error('prepared');
+    const a = exported.typ.split('\n');
+    const b = prepared.request.source.split('\n');
+    expect(b).toHaveLength(a.length);
+    const changed = a.flatMap((line, i) =>
+      line === b[i] ? [] : [[line, b[i]]],
+    );
+    expect(changed).toEqual([
+      ['#let o2t-columns-off = ()', '#let o2t-columns-off = auto'],
+    ]);
+  });
+
+  it('AC-8, AC-9: without a column section the preview source is the export Typst unchanged', async () => {
+    const {deps} = await rig(SOURCE.replace(' %% columns %%', ''));
+    const exported = await prepareNote(deps, NOTE);
+    const prepared = await preparePreview(deps, NOTE, none);
+    if (!exported.ok || !prepared.ok) throw new Error('prepared');
+    expect(prepared.request.source).not.toContain('o2t-columns');
+    expect(prepared.request.source).toBe(exported.typ);
   });
 });

@@ -216,6 +216,10 @@ Rules:
   is lost or overprinted either way. Footnotes in a column section take
   room at the page foot that balancing cannot see in advance; such a
   section is more often printed this way.
+- The preview panel compiles only once, so it does not balance: it shows
+  every column section with the left column filled first, as an export
+  prints a section it could not balance. The exported PDF and Publish Game
+  balance as described above.
 - Pictures inside a column section fit the column. A picture with a size
   wider than the column is set at the column width (`IMAGE_WIDTH_CAPPED`).
   With `images.minScale` below 100 (see

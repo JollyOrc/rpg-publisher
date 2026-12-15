@@ -381,8 +381,11 @@ relies on it.
 
 - Re-compiling the exported Typst with its assets gives the same pages and
   columns.
-- Publish Game's book and the Book preview give the same placement as the
-  export.
+- Publish Game's book gives the same placement as the export.
+- Amended (owner, 2026-12-15, #63): the Book preview compiles once and sets
+  every column section unbalanced, left column first; every word, nothing
+  below its columns or beside the following text; its Typst differs from
+  the export's in the off line only.
 
 **AC-9 No change without the switch**
 
@@ -412,7 +415,7 @@ part's own US-018 (statblock rows).
 | AC-6, D1 | convert test (entry ends and resumes the stretch); PDF test (entry spans, wide table spans — guard, green today; narrow table stays in its column — guard, green today)                                                                                                                                                                                                          |
 | D5       | convert test (h3 page rule, o2t-break right, no `#pagebreak` inside any stretch, six cases); PDF test (h3 rule: new page, balanced above, columns resume; o2t-break right: odd page)                                                                                                                                                                                             |
 | AC-7, D2 | PDF test (sized image capped at 54.0 mm with IMAGE_WIDTH_CAPPED, unsized fits; `images.minScale` 70 shrinks a picture to the column space somewhere in a six-lead sweep against 100, never wider than the column; keep sweep on single and facing pages against a no-keep control — guard, green today; KEEP_TOO_LONG for 10 paragraphs that fit a page but not a column, control without marker warns nothing; keepWithPrevious sweep over every lead from 4 to 14 against a control — widened at #61, the six-lead sweep never split the control); convert test (keep inside a stretch uses a column break) |
-| AC-8     | PDF test (recompile of the written `.typ` gives the same runs and pictures); `plugin/rpgp-us-018-columns-preview.test.ts` (stretch and gap in the preview source; a preset gap edit reaches the next request); Publish Game case above                                                                                                                                           |
+| AC-8     | PDF test (recompile of the written `.typ` gives the same runs and pictures; #63: the one-compile preview at leads 0, 3, 8, 11 × plain/extras — every word, no overlap, left column first in plain text, with a control showing the cases overflow when balanced in one compile); `plugin/rpgp-us-018-columns-preview.test.ts` (stretch and gap in the preview source; a preset gap edit reaches the next request; #63: the preview source differs from the export Typst in the off line only, and not at all without columns); Publish Game case above |
 | AC-9     | convert test (no `o2t-columns` or gap line without the switch); Compile test (no block without the property); the existing byte-identical checks                                                                                                                                                                                                                                 |
 
 Counts at G2 (after the owner's review, 2026-12-15): convert 33 (28

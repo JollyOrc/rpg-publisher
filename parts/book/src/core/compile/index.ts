@@ -46,6 +46,7 @@ export {
   repairedSlack,
   segmentFits,
   withColumnState,
+  withColumnsUnbalanced,
   type ColumnSegment,
   type ColumnState,
   type ColumnStep,

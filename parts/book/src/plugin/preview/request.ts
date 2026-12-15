@@ -3,7 +3,11 @@
 // assets are read into memory under the paths the export would write.
 import {extensionOf, type AssetUse} from '../../core/assets';
 import {pixelWidthOf} from '../../core/checks/print';
-import {exportNames, type CompileRequest} from '../../core/compile';
+import {
+  exportNames,
+  withColumnsUnbalanced,
+  type CompileRequest,
+} from '../../core/compile';
 import type {ImageFact} from '../../core/emit';
 import {compileFonts} from '../compile-fonts';
 import {noteNameOf, prepareNote, type PrepareDeps} from '../prepare-note';
@@ -45,7 +49,8 @@ export interface PreviewRequestInput {
  * US-012 AC-10, AC-12: the compile request of a preview: the Typst text of the
  * export, each asset once under its export path (`use.to`), the template under
  * its fixed name, and the given fonts. Only the bytes of shrinkable images may
- * differ from the export; the text never does.
+ * differ from the export; the text never does, except the one line that
+ * prints column sections unbalanced (RPG Publisher US-018 AC-8, #63).
  */
 export async function buildPreviewRequest(
   input: PreviewRequestInput,
@@ -70,7 +75,9 @@ export async function buildPreviewRequest(
   }
   return {
     file: names.typ,
-    source: input.typ,
+    // RPG Publisher US-018 AC-8 (amended, #63): one compile cannot balance
+    // the column sections; they are printed unbalanced (one line changed).
+    source: withColumnsUnbalanced(input.typ),
     files,
     fonts: [...input.fonts],
   };

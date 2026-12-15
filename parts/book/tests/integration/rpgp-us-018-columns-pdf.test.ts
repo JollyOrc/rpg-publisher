@@ -15,12 +15,14 @@ import {
   FURNITURE_ON,
   compileBook,
   compileSource,
+  convertBook,
   disposeBookCompiler,
   filler,
   type BookOptions,
 } from '../support/book';
 import {A5_PRINT} from '../support/convert';
 import {ENTRIES, entry} from '../support/entries';
+import {withColumnsUnbalanced} from '../../src/core/compile';
 import {readPdfPages, type PdfPage, type PdfRun} from '../support/pdf';
 import {
   LINE_PT,
@@ -224,7 +226,17 @@ describe('RPG Publisher US-018 AC-5 balancing', () => {
     [26, extras],
   ];
 
-  const checkSections = (run: Exported, extras: boolean, label: string) => {
+  /**
+   * The invariants of every section; `preview` (#63, AC-8 amended): the
+   * sections are unbalanced, so a short one may stay in the left column, and
+   * a right column on a page means the left one is filled to the page's end.
+   */
+  const checkSections = (
+    run: Exported,
+    extras: boolean,
+    label: string,
+    preview = false,
+  ) => {
     const text = allText(run.pages);
     const results: boolean[] = [];
     SECTIONS(extras).forEach(([n], i) => {
@@ -241,9 +253,20 @@ describe('RPG Publisher US-018 AC-5 balancing', () => {
         const page = run.pages[p - 1] as PdfPage;
         const from = p === head0.page ? head0.run.top : 0;
         const to = p === next0.page ? next0.run.top : Infinity;
-        if (columnsBetween(page, from, to).right.length > 0) inRight = true;
+        const {left, right} = columnsBetween(page, from, to);
+        if (right.length > 0) inRight = true;
+        // Three lines: a paragraph whose first line alone would fit moves
+        // whole (orphan rule), measured at plain lead 0, p. 3 (#63 G4).
+        // Plain text only: with extras the 102 pt map that does not fit
+        // below the callout starts the right column (extras lead 3, p. 1).
+        if (preview && !extras && right.length > 0)
+          expect(
+            lowest(left),
+            `${label} s${i} p${p} left column filled first`,
+          ).toBeGreaterThan(TEXT_BOTTOM_PT - 3 * LINE_PT);
       }
-      expect(inRight, `${label} s${i} in two columns`).toBe(true);
+      if (!preview || n >= 9)
+        expect(inRight, `${label} s${i} in two columns`).toBe(true);
       const last = at(run.pages, `LAST${i}`);
       const next = at(run.pages, `After${i} text`);
       // Nothing below the text area.
@@ -317,6 +340,43 @@ describe('RPG Publisher US-018 AC-5 balancing', () => {
       SWEEP.timeout,
     );
   }
+
+  // #63, AC-8 amended (owner, 2026-12-15): the preview compiles once with
+  // balancing switched off. Measured: a single compile with balancing on
+  // overflows at least one section in 19 of 24 sweep books (#63 G4); the
+  // control below shows these cases are among them (SCAR-023).
+  it(
+    'AC-8 (amended): the one-compile preview sets every section in two columns, left column first — every word, nothing below its columns or beside the following text',
+    async () => {
+      let overflowing = 0;
+      for (const extras of [false, true]) {
+        for (const lead of [0, 3, 8, 11]) {
+          const src = sweepBook(lead, SECTIONS(extras));
+          const converted = await convertBook(src, {furniture: null});
+          const files: Record<string, Uint8Array> = {};
+          for (const use of converted.assets)
+            files[use.to] = BOOK_IMAGES[use.from] as Uint8Array;
+          const typ = withColumnsUnbalanced(converted.typ);
+          expect(typ).not.toBe(converted.typ);
+          const pages = readPdfPages(await compileSource(typ, files));
+          const label = `preview ${extras ? 'extras' : 'plain'} lead ${lead}`;
+          checkSections(
+            {typ, pages, report: '', compiles: 1, files},
+            extras,
+            label,
+            true,
+          );
+          // Control: the export, allowed no balancing compile, reports the
+          // sections its first compile overflowed.
+          const control = await exportBook(src, {}, {columnCompileLimit: 0});
+          if (/\| COLUMNS_UNBALANCED \| [1-9]/.test(control.report))
+            overflowing++;
+        }
+      }
+      expect(overflowing, 'cases whose single compile overflows').toBeGreaterThan(0);
+    },
+    SWEEP.timeout,
+  );
 
   it(
     'AC-5: with no balancing compile allowed, nothing is lost or overlapped, and every unbalanced section is reported',

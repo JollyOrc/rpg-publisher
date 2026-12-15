@@ -4,7 +4,8 @@ Related issue [#40](https://github.com/JollyOrc/rpg-publisher/issues/40).
 Origin: Obsidian2Typst #100, story C.
 
 Status: Draft. D1–D5 accepted as proposed, D6 decided (owner, 2026-12-15). G2 tests written
-(2026-12-15), red until the code. G3 tickets #58–#63 (2026-12-15).
+(2026-12-15), red until the code. G3 tickets #58–#63 (2026-12-15). AC-8 amended for the preview (owner,
+2026-12-15, #63).
 
 As a game author, I want to set chosen sections of my book in two columns,
 so rules text reads like a printed game book while chapter openings,
@@ -144,9 +145,18 @@ and invented *Lantern Coast* text.
     rule would break the page, it breaks the column instead. Too tall for a
     column: the rule is dropped with `KEEP_TOO_LONG` (decision D2).
 
-- **AC-8. Both forms and every route.** Book export, the Book preview and
-  the book in Publish Game give the same placement. The exported Typst,
-  recompiled with its assets, gives the same pages, columns and image sizes.
+- **AC-8. Both forms and every route.** Book export and the book in
+  Publish Game give the same placement. The exported Typst, recompiled with
+  its assets, gives the same pages, columns and image sizes.
+  - Amended (owner, 2026-12-15, #63): the Book preview compiles once, so
+    it does not balance. It sets every column section in two columns, left
+    column first, as Typst fills them: every word printed, nothing running
+    below its columns into the text after them. It counts no
+    `COLUMNS_UNBALANCED`. Its Typst is the export's with one line changed,
+    the line that switches balancing off (US-012 AC-10 otherwise holds).
+    Measured: in 19 of 24 sweep books (#62's sweep, leads 0–11, plain and
+    with extras) at least one section overflows its block in a single
+    compile; the export repairs all 24.
 
 - **AC-9. Books without the switch are unchanged.** A book with no marker
   and no property converts to the same Typst and the same page placement as
