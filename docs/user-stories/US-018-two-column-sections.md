@@ -3,9 +3,10 @@
 Related issue [#40](https://github.com/JollyOrc/rpg-publisher/issues/40).
 Origin: Obsidian2Typst #100, story C.
 
-Status: Draft. D1–D5 accepted as proposed, D6 decided (owner, 2026-12-15). G2 tests written
-(2026-12-15), red until the code. G3 tickets #58–#63 (2026-12-15). AC-8 amended for the preview (owner,
-2026-12-15, #63).
+Status: Done (2026-12-15, not released). D1–D5 accepted as proposed, D6
+decided (owner, 2026-12-15). G2 tests written (2026-12-15). G3 tickets
+#58–#63 (2026-12-15), all closed. AC-8 amended for the preview (owner,
+2026-12-15, #63). Manual check M12 passed (2026-12-15).
 
 As a game author, I want to set chosen sections of my book in two columns,
 so rules text reads like a printed game book while chapter openings,
@@ -237,11 +238,21 @@ Typst 0.14.2. Probes in `~/Documents/Scratch/rpg-publisher/layout-g0/`.
   Typst with the bundled fonts: 8 lines in the left column alone, 4 + 4
   balanced.
 
-Not measured yet: the difference between the two column ends (the AC-5
-tolerance); image fitting, US-016 caps and US-017 inside a column;
-footnotes and page furniture in a column section; the preview's renderer
-with balanced columns; the cost inside the existing fit loop on a long
-book.
+Measured at the tickets (bundled compiler, A5 test book; details in the
+ticket G4 records):
+- AC-5 tolerance (#62): every balanced section of the plain sweep ends
+  within two lines.
+- Image fitting, US-016 caps and US-017 inside a column (#61): covered by
+  the AC-7 PDF tests.
+- Footnotes and page furniture (#62): with furniture, 48 sweep exports all
+  balanced. With a footnote in each section, 4 of 6 balanced; the other 2
+  were printed unbalanced with the warning, nothing lost.
+- Long book (#62): 12 chapters, 62 pages, 24 column sections: one extra
+  compile, 989 ms against 403 ms without columns.
+- Preview (#63): a single compile overflows a section in 19 of 24 sweep
+  books; hence the AC-8 amendment.
+- Not measured: timing on a real book (needs a checked snapshot of the
+  owner's vault; offered at the story's close).
 
 ## Test plan (outline for G2)
 
