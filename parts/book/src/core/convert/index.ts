@@ -44,6 +44,7 @@ import {
   MIN_DPI_BUILTIN,
   type BookSettings,
   type BreakRule,
+  type ImageKinds,
 } from '../layout/page-setup';
 import {checkGlyphs, emitFonts, resolveFonts} from '../fonts';
 import {
@@ -224,7 +225,7 @@ function imageFit(
   | {
       min: number;
       sides: boolean;
-      kinds?: Record<string, number>;
+      kinds?: ImageKinds;
       noFloat: ReadonlySet<BlockNode>;
       plain: ReadonlySet<BlockNode>;
     }

@@ -23,7 +23,13 @@ import {
   type HeadingRule,
   type HeadingRulesSettings,
 } from '../markers';
-import {BREAK_LEVELS, BREAK_RULES} from '../layout/page-setup';
+import {
+  BREAK_LEVELS,
+  BREAK_RULES,
+  IMAGE_PLACES,
+  type ImageKind,
+  type ImageKinds,
+} from '../layout/page-setup';
 import {isValidNumbering} from './numbering';
 import {
   SCHEMA_VERSION,
@@ -672,6 +678,51 @@ function readToc(
 /** US-048 AC-3 (R3-21): a kind name — letters, digits, hyphens (as `kind <name>`). */
 const KIND_NAME = /^[A-Za-z0-9][A-Za-z0-9-]*$/;
 
+/** US-048 AC-3: a minimum scale in percent: a whole number from 10 to 100. */
+const isKindMin = (value: unknown): value is number =>
+  typeof value === 'number' &&
+  Number.isInteger(value) &&
+  value >= 10 &&
+  value <= 100;
+
+/**
+ * RPG Publisher US-019 | AC-7: Checks one kind written as a group: `place`
+ * (`page` or `bleed`, required) and an optional `min` (as the number form).
+ * Each bad value and each unknown key is a problem at its own path
+ * (`images.kinds.<name>.<key>`). Returns undefined when refused.
+ */
+function readKindGroup(
+  group: Group,
+  path: string,
+  problems: Problem[],
+): ImageKind | undefined {
+  const before = problems.length;
+  for (const key of Object.keys(group)) {
+    if (key !== 'place' && key !== 'min') {
+      problems.push({
+        path: `${path}.${key}`,
+        message: `${path}.${key} is not a setting of a kind; use place and min`,
+      });
+    }
+  }
+  const place = IMAGE_PLACES.find((p) => p === read(group, 'place'));
+  if (place === undefined) {
+    problems.push({
+      path: `${path}.place`,
+      message: `${path}.place must be page or bleed`,
+    });
+  }
+  const min = read(group, 'min');
+  if (min !== undefined && !isKindMin(min)) {
+    problems.push({
+      path: `${path}.min`,
+      message: `${path}.min must be a whole number from 10 to 100`,
+    });
+  }
+  if (place === undefined || problems.length > before) return undefined;
+  return isKindMin(min) ? {place, min} : {place};
+}
+
 /**
  * US-028 | AC-1: Checks the `images` group: `minScale` a whole number from 10
  * to 100 (percent). Another value, text such as `"70"` included, is a problem
@@ -682,6 +733,7 @@ const KIND_NAME = /^[A-Za-z0-9][A-Za-z0-9-]*$/;
  * compared without case; any other name or an out-of-range value is a problem
  * naming `images.kinds.<name>`, as a bad `minScale` names `images.minScale`.
  * An empty or missing `kinds` means no kinds defined.
+ * RPG Publisher US-019 AC-7: a kind may also be a group (`readKindGroup`).
  */
 function readImages(value: unknown, problems: Problem[]): ImagesPresetFields {
   const out: ImagesPresetFields = {};
@@ -729,7 +781,7 @@ function readImages(value: unknown, problems: Problem[]): ImagesPresetFields {
   // kind at its own path.
   const kinds = readSubgroup(value, 'kinds', 'images.kinds', problems);
   if (kinds !== undefined) {
-    const parsed: Record<string, number> = {};
+    const parsed: ImageKinds = {};
     for (const [name, kindValue] of Object.entries(kinds)) {
       const path = `images.kinds.${name}`;
       if (!KIND_NAME.test(name)) {
@@ -737,17 +789,15 @@ function readImages(value: unknown, problems: Problem[]): ImagesPresetFields {
           path,
           message: `${path} must be a kind name of letters, digits and hyphens`,
         });
-      } else if (
-        typeof kindValue === 'number' &&
-        Number.isInteger(kindValue) &&
-        kindValue >= 10 &&
-        kindValue <= 100
-      ) {
+      } else if (isKindMin(kindValue)) {
         parsed[name] = kindValue;
+      } else if (isGroup(kindValue)) {
+        const kind = readKindGroup(kindValue, path, problems);
+        if (kind !== undefined) parsed[name] = kind;
       } else {
         problems.push({
           path,
-          message: `${path} must be a whole number from 10 to 100`,
+          message: `${path} must be a whole number from 10 to 100, or a placement (page or bleed)`,
         });
       }
     }

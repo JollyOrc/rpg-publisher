@@ -9,6 +9,7 @@ import {
   type CompileRequest,
 } from '../../core/compile';
 import type {ImageFact} from '../../core/emit';
+import type {ImageKinds} from '../../core/layout/page-setup';
 import {compileFonts} from '../compile-fonts';
 import {noteNameOf, prepareNote, type PrepareDeps} from '../prepare-note';
 import {STRINGS} from '../strings';
@@ -90,7 +91,7 @@ export interface PreviewChecks {
   fixedImages: ImageFact[];
   pixelWidths: Record<string, number>;
   /** US-048 AC-7 (#214): the preset `images.kinds`, for IMAGE_KIND_UNDEFINED. */
-  imageKinds: Record<string, number>;
+  imageKinds: ImageKinds;
 }
 
 export interface PreviewOptions {

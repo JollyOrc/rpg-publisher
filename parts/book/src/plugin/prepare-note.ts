@@ -6,7 +6,7 @@ import {convert} from '../core/convert';
 import type {LineMapEntry} from '../core/convert/types';
 import {ENTRY_BUILTINS} from '../core/markers';
 import type {ImageFact, Warning} from '../core/emit';
-import {MIN_DPI_BUILTIN} from '../core/layout/page-setup';
+import {MIN_DPI_BUILTIN, type ImageKinds} from '../core/layout/page-setup';
 import {
   columnsGapRefused,
   effectiveSettings,
@@ -91,7 +91,7 @@ export interface PreparedNote {
   /** US-037 AC-4: the effective `page.facingPages`. */
   facingPages: boolean;
   /** US-048 AC-7 (#214): the preset `images.kinds`, for IMAGE_KIND_UNDEFINED. */
-  imageKinds: Record<string, number>;
+  imageKinds: ImageKinds;
 }
 
 /** US-028 AC-16: how `convertNote` converts a second time. */
@@ -282,9 +282,7 @@ export async function convertNote(
     );
   }
   // RPG Publisher US-018 D6: a refused column gap, replaced by a default.
-  warnings.push(
-    ...effective.warnings.map((w) => columnsGapRefused(active, w)),
-  );
+  warnings.push(...effective.warnings.map((w) => columnsGapRefused(active, w)));
   warnings.push(...(fontSet?.warnings ?? []), ...converted.warnings);
   return {
     ok: true,

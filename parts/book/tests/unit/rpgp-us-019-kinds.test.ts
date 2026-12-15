@@ -16,6 +16,11 @@ import {
   type PresetFields,
 } from '../../src/core/presets';
 import {effectiveSettings} from '../../src/core/presets/merge';
+import {
+  effectiveMinOf,
+  fitKindWarnings,
+  parseImagePieces,
+} from '../../src/core/emit/image';
 
 const note = (...lines: string[]): string =>
   ['---', 'schemaVersion: 1', ...lines, '---', ''].join('\n');
@@ -249,5 +254,58 @@ describe('RPG Publisher US-019 D2 the Image kinds row text', () => {
       }),
     ];
     expect(kindsOf(...lines)).toEqual(value);
+  });
+});
+
+// Added while coding #64 (2026-12-15): cases the G2 tests left open.
+describe('RPG Publisher US-019 AC-7 a group without `min`, and a group without `place`', () => {
+  const KINDS = {
+    plate: {place: 'bleed'},
+    map: {place: 'page', min: 80},
+    diagram: 90,
+  } as const;
+  const minOf = (piece: string) =>
+    effectiveMinOf(parseImagePieces([piece]), {min: 0.7, kinds: KINDS});
+
+  it('AC-7: the smallest size of a kind: the group’s `min`, the number, else the preset’s', () => {
+    expect(minOf('kind map')).toMatchObject({min: 0.8, minOf: 'picture'});
+    expect(minOf('kind diagram')).toMatchObject({min: 0.9, minOf: 'picture'});
+    expect(minOf('kind Plate')).toMatchObject({min: 0.7, minOf: 'run'});
+  });
+
+  it('AC-7 (SCAR-017): a defined kind without `min` is not reported as IMAGE_KIND_UNDEFINED, an undefined one is', () => {
+    const record = (kind: string) => ({
+      line: 5,
+      name: 'harbour.png',
+      kind,
+      min: 70,
+      minOf: 'run',
+    });
+    const defined = Object.keys(KINDS);
+    expect(fitKindWarnings([record('Plate')], defined)).toEqual([]);
+    expect(
+      fitKindWarnings([record('plaet')], defined).map((w) => w.code),
+    ).toEqual(['IMAGE_KIND_UNDEFINED']);
+  });
+
+  it('AC-7: a group without `place` is a settings error naming images.kinds.map.place', () => {
+    for (const lines of [
+      ['    map:', '      min: 80'],
+      ['    map: {}'],
+      ['    map:', '      place:', '      min: 80'],
+    ]) {
+      expect(errorOf('images:', '  kinds:', ...lines), lines.join('|')).toMatch(
+        /images\.kinds\.map\.place\b/,
+      );
+    }
+  });
+
+  it('D2: a bad number after the place word is kept, so the error names images.kinds.map.min', () => {
+    expect(kindsTextToValue('map: page 80%')).toEqual({
+      map: {place: 'page', min: '80%'},
+    });
+    expect(kindsTextToValue('map: page 80 wide')).toEqual({
+      map: 'page 80 wide',
+    });
   });
 });

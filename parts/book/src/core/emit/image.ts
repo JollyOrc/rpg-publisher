@@ -13,6 +13,7 @@ import {
 import type {ImageNode, WikilinkNode} from '../parse';
 import type {EmitContext, Warning} from './context';
 import {FIT_DECISION_LABEL, IMAGE_FACT_LABEL} from './fit-label';
+import {kindMin, type ImageKinds} from '../layout/page-setup';
 import {escapeMarkup} from './escape-markup';
 import {typstString} from './typst-string';
 
@@ -59,7 +60,7 @@ export interface ImageFit {
   floats: boolean;
   reserve: string | null;
   /** US-048 #211: the preset `images.kinds` (percent), to resolve `kind <name>`. */
-  kinds?: Record<string, number>;
+  kinds?: ImageKinds;
 }
 
 /**
@@ -268,6 +269,9 @@ export function fitKindWarnings(
 ): Warning[] {
   const out: Warning[] = [];
   const seen = new Set<string>();
+  // RPG Publisher US-019 AC-7: a defined kind without `min` (a placement) is
+  // recorded with the preset's min; it is not undefined.
+  const known = new Set(defined.map((name) => name.toLowerCase()));
   for (const value of values) {
     if (typeof value !== 'object' || value === null) continue;
     const {line, name, kind, min, minOf} = value as Record<string, unknown>;
@@ -277,7 +281,8 @@ export function fitKindWarnings(
       typeof name !== 'string' ||
       typeof kind !== 'string' ||
       !Number.isInteger(min) ||
-      minOf === 'picture'
+      minOf === 'picture' ||
+      known.has(kind.toLowerCase())
     ) {
       continue;
     }
@@ -374,8 +379,12 @@ export function effectiveMinOf(
   if (pieces.kind !== null && fit.kinds !== undefined) {
     const wanted = pieces.kind.toLowerCase();
     for (const [name, value] of Object.entries(fit.kinds)) {
-      if (name.toLowerCase() === wanted)
-        return {min: value / 100, kind: pieces.kind, minOf: 'picture'};
+      if (name.toLowerCase() !== wanted) continue;
+      const min = kindMin(value);
+      // RPG Publisher US-019 AC-7: a placement without `min` has no floor of
+      // its own; the preset's applies.
+      if (min === undefined) break;
+      return {min: min / 100, kind: pieces.kind, minOf: 'picture'};
     }
   }
   return {min: fit.min, kind: pieces.kind, minOf: 'run'};

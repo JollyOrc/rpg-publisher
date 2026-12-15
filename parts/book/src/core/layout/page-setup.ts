@@ -130,8 +130,32 @@ export interface ImagesSettings {
    * US-048 AC-3 (#212 parses it from the preset): named per-picture minimum
    * scales in percent (whole 10 to 100, names case-insensitive). Carried on
    * the settings so #211 can resolve a `kind <name>` piece against it.
+   * RPG Publisher US-019 AC-7: a kind may be a group with a placement.
    */
-  kinds?: Record<string, number>;
+  kinds?: ImageKinds;
+}
+
+/** RPG Publisher US-019 AC-7: the placements a kind can carry. */
+export const IMAGE_PLACES = ['page', 'bleed'] as const;
+export type ImagePlace = (typeof IMAGE_PLACES)[number];
+
+/**
+ * RPG Publisher US-019 AC-7: one kind of `images.kinds`: a minimum scale in
+ * percent (US-048), or a placement with an optional minimum scale. Read the
+ * minimum with `kindMin`, never by assuming a number.
+ */
+export type ImageKind = number | {place: ImagePlace; min?: number};
+
+/** The named kinds of `images.kinds`, as the preset or the Defaults name them. */
+export type ImageKinds = Record<string, ImageKind>;
+
+/**
+ * US-048 AC-4 | RPG Publisher US-019 AC-7: the minimum scale of a kind in
+ * percent, or undefined for a placement without `min` (the preset's
+ * `images.minScale` then applies).
+ */
+export function kindMin(kind: ImageKind): number | undefined {
+  return typeof kind === 'number' ? kind : kind.min;
 }
 
 /** US-034 AC-1: the built-in `images.minDpi`. */

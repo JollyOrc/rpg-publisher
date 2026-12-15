@@ -150,7 +150,8 @@ export const STRINGS = {
     linkPageLevel: '1 to 6',
     linkPageWord: 'p.',
     smallestImageSize: '%, 10 to 100',
-    imageKinds: 'name: %, e.g. diagram: 90, flavour: 40',
+    imageKinds:
+      'name: %, page or bleed, e.g. diagram: 90, plate: bleed, map: page 80',
     minimumPrintResolution: 'dpi, 0 to 2400',
   },
   // The layout of the tab and the panel (layout.ts): sections, features.

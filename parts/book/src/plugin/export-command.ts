@@ -17,6 +17,7 @@ import type {ExportResult, FallbackNote} from './run-export';
 import type {PluginData} from './settings/data';
 import type {ExportSource, WarningSettings} from './warning-flow';
 import {endOf, type ExportProgress} from '../core/export-progress';
+import type {ImageKinds} from '../core/layout/page-setup';
 import {saveExportChoices} from './export-dialog/rules';
 import {STRINGS} from './strings';
 
@@ -50,7 +51,7 @@ export interface ExportRequest {
   /** US-037 AC-4: the effective `page.facingPages` of the preset. */
   facingPages?: boolean;
   /** US-048 AC-7 (#214): the preset `images.kinds`, for IMAGE_KIND_UNDEFINED. */
-  imageKinds?: Record<string, number>;
+  imageKinds?: ImageKinds;
   /** US-042 AC-7: the export's progress, started by the command. */
   progress?: ExportProgress;
 }

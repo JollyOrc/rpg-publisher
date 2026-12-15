@@ -619,6 +619,12 @@ unique names, 158 assigned).
 | #70 | Preview, Publish Game, `.typ` recompile, manual, M13, whole gate (AC-13) | 7: `rpgp-us-019-place-preview.test.ts` (4), describe AC-13 in the PDF file (2), the US-019 case in `tests/integration/publish.test.ts` (1) |
 
 Counts: 28 + 26 + 20 + 35 + 39 + 4 + 7 = 159 (125 red, 34 green guards; the column sweep added after the G3 check, owner 2026-12-15).
+**#64 coded (2026-12-15):** its 28 tests are green, and 4 were added to
+`rpgp-us-019-kinds.test.ts` (now 24): the smallest size of a kind with and
+without `min`, no `IMAGE_KIND_UNDEFINED` for a defined kind without `min`, a
+group without `place`, and a bad number after the place word. US-019 now has
+163 tests, 106 red.
+
 Green guards are assigned to the ticket whose code could break them. The
 AC-13 recompile of the AC-2 example needs only #65 and #66 and may turn
 green early; it stays with #70, which owns the route. A test that needs two

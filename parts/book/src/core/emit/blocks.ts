@@ -79,7 +79,7 @@ import {
   ruleOf,
   type BreakOptions,
 } from './breaks';
-import type {BreakRule} from '../layout/page-setup';
+import type {BreakRule, ImageKinds} from '../layout/page-setup';
 import {ptLength} from './length';
 import {KEEP_PRE_LABEL} from './fit-label';
 import {rawBlock} from './raw';
@@ -311,7 +311,7 @@ interface BlockFit {
   min: number;
   sides: boolean;
   /** US-048 #211: the preset `images.kinds`, to resolve `kind <name>` per picture. */
-  kinds?: Record<string, number>;
+  kinds?: ImageKinds;
   /** Top-level blocks whose images never float (the back notes, decision 7). */
   noFloat: ReadonlySet<BlockNode>;
   /** US-031 AC-13: top-level blocks whose images are written without fit. */
@@ -771,10 +771,10 @@ function keepText(
   const brk = column
     ? keepBreakBeforeLine(line, false, true)
     : withPrevious
-    ? keepBreakBeforeLine(line, false)
-    : facingPages
-      ? `#context [#metadata((line: ${line}, ..o2t-keep-pos())) <${KEEP_PRE_LABEL}>]\n${keepBreakBeforeLine(line)}`
-      : '';
+      ? keepBreakBeforeLine(line, false)
+      : facingPages
+        ? `#context [#metadata((line: ${line}, ..o2t-keep-pos())) <${KEEP_PRE_LABEL}>]\n${keepBreakBeforeLine(line)}`
+        : '';
   return [brk, wrap].filter((part) => part !== '').join('\n');
 }
 

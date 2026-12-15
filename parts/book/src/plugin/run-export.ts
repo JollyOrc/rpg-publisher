@@ -51,7 +51,7 @@ import {
   type Warning,
 } from '../core/emit';
 import {sheetFailedWarning} from '../core/entries/sheet';
-import {MIN_DPI_BUILTIN} from '../core/layout/page-setup';
+import {MIN_DPI_BUILTIN, type ImageKinds} from '../core/layout/page-setup';
 import {
   pageLayoutFailedWarning,
   withTwoPageRight,
@@ -154,7 +154,7 @@ export interface RunExportOptions {
    * US-048 AC-7 (#214): the preset `images.kinds`, to list the defined kinds
    * in the `IMAGE_KIND_UNDEFINED` warnings read from the fit records.
    */
-  imageKinds?: Record<string, number>;
+  imageKinds?: ImageKinds;
   /** US-042 AC-7 to AC-9: the export's progress (steps, warnings, cancel). */
   progress?: ExportProgress;
   /**
@@ -380,7 +380,9 @@ export async function runExport(
         doneSource = next;
       }
       keepWarnings.push(
-        ...columnsUnbalancedWarnings(columnSegments(result.columnBalance ?? [])),
+        ...columnsUnbalancedWarnings(
+          columnSegments(result.columnBalance ?? []),
+        ),
       );
       // US-028 AC-17: the .typ of the result, when it is not the one written.
       if (doneSource !== options.typ) {
