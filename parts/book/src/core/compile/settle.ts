@@ -377,6 +377,9 @@ export interface KeepSpan {
   /** US-053 AC-7b: the start and end records' y (pt from the page top). */
   startY?: number;
   endY?: number;
+  /** RPG Publisher US-018 D2 (#62): the records' x in a column (pt). */
+  startX?: number;
+  endX?: number;
   /** US-053 AC-7b: the pre record (facing pages only). */
   pre?: KeepPre;
 }
@@ -454,14 +457,17 @@ function crossesOf(span: KeepSpan, facingPages: boolean): boolean {
 }
 
 /**
- * RPG Publisher US-018 D2 (#61): true when a column region ends on its
- * start page above its start — it went on in the next column. A region of
- * one column only grows downwards, so a higher end is a split.
+ * RPG Publisher US-018 D2 (#61, #62): true when a column region on one page
+ * went on in the next column: its end record stands right of its start
+ * (both records open a line of their column; 10 pt is less than the
+ * narrowest column, 20 mm), or, without positions across the page, ends
+ * above its start (a region of one column only grows downwards).
  */
 function columnCrossed(span: KeepSpan): boolean {
+  if (span.column !== true || span.start !== span.end) return false;
+  if (typeof span.startX === 'number' && typeof span.endX === 'number')
+    return span.endX > span.startX + 10;
   return (
-    span.column === true &&
-    span.start === span.end &&
     typeof span.startY === 'number' &&
     typeof span.endY === 'number' &&
     span.endY < span.startY

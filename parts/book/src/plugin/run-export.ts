@@ -19,6 +19,13 @@ import {
   keepNotSettledWarning,
   keepRecompileFailedWarning,
   KEEP_PASS_LIMIT,
+  COLUMN_COMPILE_LIMIT,
+  columnSegments,
+  columnStep,
+  columnsRecompileFailedWarning,
+  columnsUnbalancedWarnings,
+  withColumnState,
+  type ColumnState,
   type CompileRequest,
   type CompileResult,
   type FitStep,
@@ -150,6 +157,11 @@ export interface RunExportOptions {
   imageKinds?: Record<string, number>;
   /** US-042 AC-7 to AC-9: the export's progress (steps, warnings, cancel). */
   progress?: ExportProgress;
+  /**
+   * RPG Publisher US-018 D4 (#62): the most extra compiles for balancing
+   * the column stretches (built-in 3; tests only).
+   */
+  columnCompileLimit?: number;
 }
 
 /** US-028 AC-16: the note converted again without image fit. */
@@ -334,6 +346,42 @@ export async function runExport(
         result = recompiled;
         doneSource = next;
       }
+      // RPG Publisher US-018 AC-5, D4 (#62): balancing the column stretches,
+      // decided by `columnStep` (core, SCAR-031). The helper balances every
+      // segment in the compile itself; a segment whose text runs past its
+      // block gets more slack, at most `columnCompileLimit` extra compiles
+      // for the export; the last one of the budget prints what still
+      // overflows unbalanced (COLUMNS_UNBALANCED). A failed re-compile keeps
+      // the previous result. Written from the keep passes' source.
+      const columnBase = doneSource;
+      const columnLimit = options.columnCompileLimit ?? COLUMN_COMPILE_LIMIT;
+      let columns: ColumnState = {slack: {}, off: []};
+      for (let used = 0; result.columnBalance !== undefined; used++) {
+        const step = columnStep(
+          columnSegments(result.columnBalance),
+          columns,
+          used,
+          columnLimit,
+        );
+        if (step.next === null) break;
+        columns = step.next;
+        progress?.step({kind: 'compile', n: 0, limit: 0});
+        const next = withColumnState(columnBase, columns);
+        const recompiled = await compileBook(
+          next,
+          done.fallback === undefined ? options.lineMap : done.fallback.lineMap,
+        );
+        if (cancelled()) return {cancelled: true};
+        if (!recompiled.ok) {
+          keepWarnings.push(columnsRecompileFailedWarning(recompiled.error));
+          break;
+        }
+        result = recompiled;
+        doneSource = next;
+      }
+      keepWarnings.push(
+        ...columnsUnbalancedWarnings(columnSegments(result.columnBalance ?? [])),
+      );
       // US-028 AC-17: the .typ of the result, when it is not the one written.
       if (doneSource !== options.typ) {
         await host.writeExportFile(`${dir}/${names.typ}`, doneSource);

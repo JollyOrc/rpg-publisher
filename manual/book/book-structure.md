@@ -205,6 +205,17 @@ Rules:
   for a kept callout and for a callout kept with the paragraph before it
   (`keepWithPrevious`). A passage taller than a column is not kept
   (`KEEP_TOO_LONG`).
+- The last page of every column stretch is balanced: both columns end at
+  about the same height, and the text after it starts below both. A stretch
+  that runs over several pages fills the earlier pages fully and shares out
+  only what is left on its last page. A picture or a kept passage cannot be
+  split, so the columns beside it may end a little apart.
+- Balancing can take up to three extra compiles per export. A stretch that
+  is still not balanced after them is printed with the left column filled
+  first, and the warnings name its heading (`COLUMNS_UNBALANCED`). Nothing
+  is lost or overprinted either way. Footnotes in a column section take
+  room at the page foot that balancing cannot see in advance; such a
+  section is more often printed this way.
 - Pictures inside a column section fit the column. A picture with a size
   wider than the column is set at the column width (`IMAGE_WIDTH_CAPPED`).
   With `images.minScale` below 100 (see

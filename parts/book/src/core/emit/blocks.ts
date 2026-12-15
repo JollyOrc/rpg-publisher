@@ -734,6 +734,10 @@ function keepText(
   // pass then reads a split into the next column as a crossing.
   const previous =
     (withPrevious ? ', previous: true' : '') + (column ? ', column: true' : '');
+  // #62: in a column the records also say where across the page they are,
+  // so a region that goes on in the next column is seen even when its end
+  // lies lower than its start.
+  const across = column ? ', x: here().position().x / 1pt' : '';
   // The fit-helper pattern (image.ts): `#context [#metadata(…) <label>]`
   // — the outer `[...]` is content, the inner `#metadata(…)` a call, and
   // the label attaches in markup mode. A bare `[...]` would print the call
@@ -741,7 +745,7 @@ function keepText(
   // US-053 AC-7b (#235): the records carry `y` (pt from the page top)
   // for the fit test of an unneeded break.
   const rec = (label: string) =>
-    `#context [#metadata((line: ${line}, spread: ${spread}${previous}, page: here().page(), y: here().position().y / 1pt)) <${label}>]`;
+    `#context [#metadata((line: ${line}, spread: ${spread}${previous}, page: here().page(), y: here().position().y / 1pt${across})) <${label}>]`;
   // US-052 AC-4 (#228): on facing pages the region may flow from the
   // left onto the right page of one spread, so the wrapper is breakable
   // and a forced break before it comes from `o2t-keep-break-before`;
@@ -755,7 +759,7 @@ function keepText(
   // The end record also says whether it lies below the page's bottom
   // margin (`o2t-keep-over`): a region taller than a page runs over the
   // page foot on one page, so its pages alone would not show it.
-  const end = `#context [#metadata((line: ${line}, spread: ${spread}, page: here().page(), y: here().position().y / 1pt, over: o2t-keep-over())) <o2t-keep-end>]`;
+  const end = `#context [#metadata((line: ${line}, spread: ${spread}, page: here().page(), y: here().position().y / 1pt${across}, over: o2t-keep-over())) <o2t-keep-end>]`;
   const body = `${rec('o2t-keep-start')}\n${inner}\n${end}`;
   const wrap =
     facingPages || withPrevious
@@ -1393,10 +1397,13 @@ function placeColumns(
       null;
     const close = (): void => {
       if (open === null) return;
-      const text = stretchText(open.parts, range.line, (parts) =>
-        join(parts, nested),
+      const id = ctx.markColumnsPlaced();
+      const text = stretchText(
+        open.parts,
+        range.line,
+        (parts) => join(parts, nested),
+        id,
       );
-      ctx.markColumnsPlaced();
       const [first, ...rest] = open.at as [number, ...number[]];
       pieces[first] = {
         text: open.prefix === '' ? text : `${open.prefix}\n${text}`,

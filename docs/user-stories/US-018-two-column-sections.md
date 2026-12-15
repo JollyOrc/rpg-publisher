@@ -173,7 +173,10 @@ D1–D4 accepted as proposed on 2026-12-15 (the owner's "go+").
   (AC-4).
 - **D4. Compile budget.** At most three extra compiles for balancing per
   export, shared by every column section. The probe needed up to three
-  (see below).
+  (see below). Amended (owner, 2026-12-15, #62): a stretch still not
+  balanced after them is printed unbalanced in one compile more (two in
+  one measured case, when that pushed another stretch over); that is the
+  only way to print it without overlapping text.
 - **D5. Page breaks inside a column section.** Besides keep rules
   (D2), Book writes page breaks before headings: by level (US-025
   `page.breakBefore`) and from a note's `typst-break` (US-051). A sub-heading

@@ -131,6 +131,7 @@ interface WorkerAnswer {
   sheets?: unknown;
   keepSpans?: unknown;
   statblocks?: unknown;
+  columnBalance?: unknown;
 }
 
 /** #46: append the Markdown location for a marked line in the main file. */
@@ -190,6 +191,10 @@ function layoutFacts(message: WorkerAnswer) {
     // RPG Publisher US-008 AC-3, AC-9: the statblocks' facts, when sent.
     ...(Array.isArray(message.statblocks)
       ? {statblocks: message.statblocks as unknown[]}
+      : {}),
+    // RPG Publisher US-018 AC-5 (#62): the column balance records, when sent.
+    ...(Array.isArray(message.columnBalance)
+      ? {columnBalance: message.columnBalance as unknown[]}
       : {}),
   };
 }

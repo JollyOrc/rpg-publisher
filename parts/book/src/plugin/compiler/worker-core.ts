@@ -17,6 +17,7 @@ import {
   KEEP_PRE_LABEL,
   KEEP_START_LABEL,
 } from '../../core/emit/fit-label';
+import {COLUMNS_BALANCE_LABEL} from '../../core/emit/columns';
 import type {FaceInfo} from '../../core/fonts';
 
 /** Sends a message to the plugin; `transfer` lists buffers that move. */
@@ -129,6 +130,8 @@ export interface LayoutFacts {
   keepSpans?: unknown[];
   /** RPG Publisher US-008 AC-3, AC-9: the statblocks' `<o2t-statblock>` facts. */
   statblocks?: unknown[];
+  /** RPG Publisher US-018 AC-5 (#62): the `<o2t-columns-balance>` records. */
+  columnBalance?: unknown[];
 }
 
 /** US-031 AC-14: a document with an entries chapter writes these facts. */
@@ -173,6 +176,7 @@ export async function readLayoutFacts(
   images = false,
   keeps = false,
   statblocks = false,
+  columns = false,
 ): Promise<LayoutFacts> {
   try {
     return await compiler.runWithWorld({mainFilePath}, async (world) => {
@@ -214,6 +218,16 @@ export async function readLayoutFacts(
           // no facts, no statblock warnings
         }
       }
+      // RPG Publisher US-018 AC-5 (#62): the column segments' balance
+      // records; a failed query leaves the stretches as compiled.
+      if (columns) {
+        try {
+          const values = await queryList(world, COLUMNS_BALANCE_LABEL);
+          if (values !== null) facts.columnBalance = values;
+        } catch {
+          // no records, no balancing compile
+        }
+      }
       // US-034 AC-2: the drawn widths, when a helper that records them is in.
       if (images) {
         try {
@@ -251,7 +265,7 @@ export async function readLayoutFacts(
               typeof v === 'number' && Number.isFinite(v);
             const endByLine = new Map<
               number,
-              {page: number; over: boolean; y?: number}
+              {page: number; over: boolean; y?: number; x?: number}
             >();
             for (const e of ends) {
               const r = e as {
@@ -259,12 +273,14 @@ export async function readLayoutFacts(
                 page?: number;
                 over?: boolean;
                 y?: unknown;
+                x?: unknown;
               };
               if (typeof r.line === 'number' && typeof r.page === 'number')
                 endByLine.set(r.line, {
                   page: r.page,
                   over: r.over === true,
                   ...(num(r.y) ? {y: r.y} : {}),
+                  ...(num(r.x) ? {x: r.x} : {}),
                 });
             }
             const preByLine = new Map<number, unknown>();
@@ -296,6 +312,7 @@ export async function readLayoutFacts(
                 column?: boolean;
                 page?: number;
                 y?: unknown;
+                x?: unknown;
               };
               const end =
                 typeof r.line === 'number' ? endByLine.get(r.line) : undefined;
@@ -318,6 +335,9 @@ export async function readLayoutFacts(
                   // US-053 AC-7b: positions for the fit test.
                   ...(num(r.y) ? {startY: r.y} : {}),
                   ...(end.y !== undefined ? {endY: end.y} : {}),
+                  // RPG Publisher US-018 D2 (#62): across the page, in a column.
+                  ...(num(r.x) ? {startX: r.x} : {}),
+                  ...(end.x !== undefined ? {endX: end.x} : {}),
                   ...(pre !== undefined ? {pre} : {}),
                 });
               }
@@ -431,6 +451,8 @@ export function createWorkerCore(post: Post): {
       message.source.includes(`<${KEEP_START_LABEL}>`),
       // RPG Publisher US-008 AC-3, AC-9: the extended statblock's facts.
       message.source.includes(STATBLOCK_FACTS),
+      // RPG Publisher US-018 AC-5 (#62): a document with column stretches.
+      message.source.includes(`<${COLUMNS_BALANCE_LABEL}>`),
     );
     if (vector) {
       post({type: 'vector-compiled', id: message.id, vector: buffer, ...fit}, [

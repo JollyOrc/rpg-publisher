@@ -97,8 +97,10 @@ export class EmitContext {
   }
 
   /** RPG Publisher US-018 AC-9: records that a column stretch was written. */
-  markColumnsPlaced(): void {
+  markColumnsPlaced(): number {
+    // US-018 AC-5 (#62): the stretch's number, its balance key.
     this.columnStretches += 1;
+    return this.columnStretches - 1;
   }
 
   /** RPG Publisher US-018 AC-9: true when the body has a column stretch (the preamble then has its helper and gap). */

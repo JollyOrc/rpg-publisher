@@ -201,7 +201,9 @@ describe('RPG Publisher US-018 AC-5 balancing', () => {
       const src = `# Book\n\n${filler(4, 'Lead')}\n\n## Section 0 %% columns %%\n\n${filler(2, 'Two')}\n\n## After\n\nAfter text.`;
       const run = await exportBook(src);
       const head = at(run.pages, 'Section 0');
-      const after = at(run.pages, 'After text');
+      // #62: up to the heading "After", not its text — the heading line
+      // stands in the left column and was counted as a fifth line (G4).
+      const after = at(run.pages, 'After');
       expect(after.page).toBe(head.page);
       const page = run.pages[head.page - 1] as PdfPage;
       const {left, right} = columnsBetween(page, head.run.top, after.run.top);
@@ -265,10 +267,13 @@ describe('RPG Publisher US-018 AC-5 balancing', () => {
         expect(next.run.top - last.run.top).toBeGreaterThanOrEqual(LINE_PT - 1);
       }
       // Balance on the stretch's last page (plain text only: a picture may prevent it).
+      // #62: measured up to the heading "After i", not its text — the
+      // heading line stands in the left column (G4).
       const page = run.pages[last.page - 1] as PdfPage;
       const head = at(run.pages, `Section ${i}`);
+      const below = at(run.pages, `After ${i}`);
       const from = head.page === last.page ? head.run.top : 0;
-      const to = next.page === last.page ? next.run.top : Infinity;
+      const to = below.page === last.page ? below.run.top : Infinity;
       results.push(balanced(page, from, to));
     });
     return results;
@@ -278,6 +283,12 @@ describe('RPG Publisher US-018 AC-5 balancing', () => {
     it(
       `AC-5 (SCAR-015, SCAR-021, D4): sweep ${extras ? 'with sub-heading, list, callout, picture' : 'plain text'} — every word, no overlap, ${extras ? '' : 'balanced within two lines, '}at most 3 extra compiles`,
       async () => {
+        // #62 (SCAR-023): balancing must work, not only be reported — with
+        // repairs switched off every overflowing section was printed
+        // unbalanced and reported, and the sweep still passed. G1 measured
+        // 23 of 24 exports balanced within D4's budget: at most one export
+        // of the plain sweep may print a section unbalanced.
+        let exportsUnbalanced = 0;
         for (const lead of LEADS) {
           const src = sweepBook(lead, SECTIONS(extras));
           const run = await exportBook(src);
@@ -298,8 +309,10 @@ describe('RPG Publisher US-018 AC-5 balancing', () => {
             expect(reported, `${label} COLUMNS_UNBALANCED count`).toBe(
               unbalanced,
             );
+            if (reported > 0) exportsUnbalanced++;
           }
         }
+        expect(exportsUnbalanced).toBeLessThanOrEqual(1);
       },
       SWEEP.timeout,
     );
@@ -572,10 +585,11 @@ describe('RPG Publisher US-018 AC-7 content inside the columns', () => {
         return a.page === b.page && a.column === b.column;
       };
       let splitWithout = 0;
-      // #61 (SCAR-023): every lead from 4 to 14. The first sweep (4, 6 … 14)
-      // never split the control; at lead 7 the paragraph ends the left
-      // column (measured 2026-12-15).
-      for (let lead = 4; lead <= 14; lead++) {
+      // #61 (SCAR-023): every lead from 2 to 14. The first sweep (4, 6 … 14)
+      // never split the control; unbalanced, lead 7 ends the left column
+      // with the paragraph; balanced (#62), lead 2 does (measured
+      // 2026-12-15).
+      for (let lead = 2; lead <= 14; lead++) {
         const on = await exportBook(source(lead), preset(true));
         expect(together(on.pages), `lead ${lead}`).toBe(true);
         const off = await exportBook(source(lead), preset(false));

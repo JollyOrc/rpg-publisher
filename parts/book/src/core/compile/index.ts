@@ -37,6 +37,19 @@ export {
   type FitStep,
   type RetryScore,
 } from './settle';
+export {
+  COLUMN_COMPILE_LIMIT,
+  columnSegments,
+  columnStep,
+  columnsRecompileFailedWarning,
+  columnsUnbalancedWarnings,
+  repairedSlack,
+  segmentFits,
+  withColumnState,
+  type ColumnSegment,
+  type ColumnState,
+  type ColumnStep,
+} from './columns';
 
 /** What the compiler is given (US-007 AC-11). */
 export interface CompileRequest {
@@ -92,6 +105,12 @@ export type CompileResult =
        * facts; absent without the extended helper or when the query failed.
        */
       statblocks?: unknown[];
+      /**
+       * RPG Publisher US-018 AC-5 (#62): the column segments'
+       * `<o2t-columns-balance>` records; absent without column stretches or
+       * when the query failed.
+       */
+      columnBalance?: unknown[];
     }
   | {ok: false; kind: 'typst' | 'worker'; error: string};
 

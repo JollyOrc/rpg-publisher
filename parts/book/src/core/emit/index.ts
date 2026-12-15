@@ -111,4 +111,11 @@ export {
   type DetailsLookValues,
   type DetailsWriter,
 } from './details';
-export {COLUMNS_END_LABEL, COLUMNS_HELPER_DEF, columnsGapLine} from './columns';
+export {
+  COLUMNS_BALANCE_LABEL,
+  COLUMNS_END_LABEL,
+  COLUMNS_HELPER_DEF,
+  COLUMNS_OFF_LINE,
+  COLUMNS_SLACK_LINE,
+  columnsGapLine,
+} from './columns';

@@ -14,6 +14,20 @@ import type {BlockNode} from '../parse';
 /** AC-1: the label of the record every stretch ends with. */
 export const COLUMNS_END_LABEL = 'o2t-columns-end';
 
+/**
+ * AC-5 (#62): the label of the balance record of one column block (a
+ * segment: a stretch, or the part of a stretch between two wide tables).
+ */
+export const COLUMNS_BALANCE_LABEL = 'o2t-columns-balance';
+
+/**
+ * AC-5, D4 (#62): the two preamble lines the export replaces between its
+ * balancing compiles: the extra height per segment key (pt), and the keys
+ * printed unbalanced (out of budget).
+ */
+export const COLUMNS_SLACK_LINE = '#let o2t-columns-slack = (:)';
+export const COLUMNS_OFF_LINE = '#let o2t-columns-off = ()';
+
 /** AC-4: the gap of the preamble, in millimetres, as Typst reads it. */
 export const columnsGapLine = (gap: number): string =>
   `#let o2t-columns-gap = ${Number(gap.toFixed(4))}mm`;
@@ -26,25 +40,52 @@ export const columnsGapLine = (gap: number): string =>
  * width of the place it stands in), else stays in its column. Stretches are
  * unbalanced here: Typst fills the left column first (#62 balances).
  */
-export const COLUMNS_HELPER_DEF = `#let o2t-columns(line: 0, parts) = {
-  let two(body) = columns(2, gutter: o2t-columns-gap, body)
-  if type(parts) != array { return two(parts) }
+export const COLUMNS_HELPER_DEF = `${COLUMNS_SLACK_LINE}
+${COLUMNS_OFF_LINE}
+#let o2t-columns(line: 0, id: 0, parts) = {
+  let two(key, body) = layout(size => context {
+    let gap = o2t-columns-gap
+    let w = (size.width - gap) / 2
+    let ln = measure(block(width: w)[X \\ X]).height - measure(block(width: w)[X]).height
+    let mg = page.margin
+    let top = mg.top.length
+    let bottom = page.height - mg.bottom.length
+    let pos = here().position()
+    let off = o2t-columns-off.contains(key)
+    let h1 = measure(block(width: w, body)).height
+    let r1 = bottom - pos.y
+    let full = bottom - top
+    let breaks = if h1 <= 2 * r1 { 0 } else { calc.floor((h1 - 2 * r1) / (2 * full)) + 1 }
+    let h = if breaks == 0 { h1 / 2 } else {
+      let rest = h1 - 2 * r1
+      let k = breaks - 1
+      r1 + k * full + (rest - k * 2 * full) / 2
+    }
+    let slack = o2t-columns-slack.at(key, default: (0.5 + breaks) * ln / 1pt) * 1pt
+    let ends = context [#metadata((key: key, part: "end", page: here().page(), x: here().position().x / 1pt, y: here().position().y / 1pt)) <${COLUMNS_BALANCE_LABEL}>]
+    let cols = columns(2, gutter: gap, body + parbreak() + ends)
+    [#metadata((key: key, part: "start", line: line, page: pos.page, x: pos.x / 1pt, y: pos.y / 1pt, w: w / 1pt, ln: ln / 1pt, top: top / 1pt, bottom: bottom / 1pt, slack: slack / 1pt, off: off)) <${COLUMNS_BALANCE_LABEL}>]
+    if off { cols } else { block(height: h + slack, breakable: true, cols) }
+    context [#metadata((key: key, part: "after", page: here().page(), y: here().position().y / 1pt)) <${COLUMNS_BALANCE_LABEL}>]
+  })
+  if type(parts) != array { return two(str(id) + "-0", parts) }
   layout(size => {
     let column = (size.width - o2t-columns-gap) / 2
-    let flush(open) = if open.len() > 0 { two(open.join(parbreak())) }
+    let k = 0
     let open = ()
     for part in parts {
       if type(part) != dictionary {
         open.push(part)
       } else if measure(part.wide).width > column {
-        flush(open)
+        if open.len() > 0 { two(str(id) + "-" + str(k), open.join(parbreak())) }
+        k += 1
         open = ()
         part.wide
       } else {
         open.push(part.wide)
       }
     }
-    flush(open)
+    if open.len() > 0 { two(str(id) + "-" + str(k), open.join(parbreak())) }
   })
 }`;
 
@@ -110,6 +151,7 @@ export function stretchText(
   parts: readonly StretchPart[],
   line: number,
   join: (parts: readonly StretchPart[]) => string,
+  id = 0,
 ): string {
   const record = endRecord(line);
   const last = parts.length - 1;
@@ -117,7 +159,7 @@ export function stretchText(
     i === last ? {...part, text: `${part.text}\n\n${record}`} : part;
   if (!parts.some((part) => part.table)) {
     const body = join(parts.map(ended));
-    return `#o2t-columns(line: ${line})[\n${body}\n]`;
+    return `#o2t-columns(line: ${line}, id: ${id})[\n${body}\n]`;
   }
   // Runs of plain parts are one content block; each table its own.
   const items: string[] = [];
@@ -135,5 +177,5 @@ export function stretchText(
     items.push(`(wide: [\n${ended(part, i).text}\n])`);
   });
   close();
-  return `#o2t-columns(line: ${line}, (\n${items.join(',\n')},\n))`;
+  return `#o2t-columns(line: ${line}, id: ${id}, (\n${items.join(',\n')},\n))`;
 }
