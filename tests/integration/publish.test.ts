@@ -774,3 +774,100 @@ it(
   },
   HEAVY,
 );
+
+// RPG Publisher US-019 (#48) AC-13: Publish Game builds the book with a bleed
+// picture alone on its own page (no text, no folio, edge to edge) and the
+// warning list of the book is the export's (the export-warnings.md of the
+// run; the export itself is in rpgp-us-019-place-pdf.test.ts, which this root
+// test cannot import: Book's support reads its fonts relative to parts/book).
+// Red until the code (G2, 2026-12-15): today `bleed` is caption text.
+// SCAR-030: HEAVY as the other publish cases (this one ran in about 5 s on
+// 2026-12-15).
+it(
+  'RPG Publisher US-019 AC-13: Publish Game builds a bleed picture alone on its own page, with the warnings of the export',
+  async () => {
+    const paragraphs = (n: number, word: string) =>
+      Array.from(
+        {length: n},
+        (_, i) =>
+          `${word} ${i} lantern words about the harbour wall and the tide, ` +
+          'the boats on the shingle and the long grey light of the coast.',
+      ).join('\n\n');
+    const note = [
+      '# Lantern Coast',
+      '',
+      paragraphs(6, 'Bw'),
+      '',
+      '![[assets/map.png|bleed]]',
+      '',
+      paragraphs(8, 'Aw'),
+    ].join('\n');
+    const rig = await publishRig({
+      prepareVault: (root) => {
+        writeFileSync(join(root, 'Lantern Coast Book.md'), note);
+        mkdirSync(join(root, 'assets'), {recursive: true});
+        writeFileSync(join(root, 'assets/map.png'), png(300, 200));
+        mkdirSync(join(root, 'Compiled/assets'), {recursive: true});
+        writeFileSync(join(root, 'Compiled/assets/map.png'), png(300, 200));
+        for (const [name, trim] of [
+          ['A5 Lantern Print', 'A5'],
+          ['A4 Lantern Screen', 'A4'],
+        ]) {
+          const preset = [
+            '---',
+            'schemaVersion: 1',
+            'page:',
+            `  trimSize: ${trim}`,
+            '  facingPages: false',
+            '---',
+            '',
+          ].join('\n');
+          writeFileSync(join(root, PRESETS_FOLDER, `${name}.md`), preset);
+        }
+      },
+    });
+    try {
+      expect(await rig.publish()).toMatchObject({
+        kind: 'published',
+        result: {complete: true},
+      });
+      for (const preset of ['A5 Lantern Print', 'A4 Lantern Screen']) {
+        const pages = readPdfPages(
+          readFileSync(
+            join(rig.release, `Lantern Coast 1.2.0 - ${preset}.pdf`),
+          ),
+        );
+        const at = pages.findIndex((p) => p.images.length > 0);
+        expect(at, `${preset}: the picture page`).toBe(1);
+        const picture = pages[at] as (typeof pages)[number];
+        expect(pages, `${preset}: pages`).toHaveLength(2);
+        expect(picture.text.trim(), `${preset}: text on the picture page`).toBe(
+          '',
+        );
+        expect(picture.footer, `${preset}: folio on the picture page`).toBe('');
+        // Edge to edge: cropped to the page, drawn wider than it.
+        expect(picture.clip?.width).toBeCloseTo(picture.width, 0);
+        expect(picture.clip?.height).toBeCloseTo(picture.height, 0);
+        expect(picture.images[0]?.width).toBeGreaterThan(picture.width + 1);
+        const all = (pages[0] as (typeof pages)[number]).text;
+        for (const label of ['Bw 0', 'Bw 5', 'Aw 0', 'Aw 7']) {
+          expect(all, `${preset}: ${label} on page 1`).toContain(label);
+        }
+      }
+      // The book's warning list carries the export's crop warning: each
+      // preset's export-warnings.md names IMAGE_BLEED_CROPPED once (a 300 ×
+      // 200 px picture on a portrait page loses far more than the built-in
+      // 5 %), as the other publish cases read that note.
+      for (const preset of ['A5 Lantern Print', 'A4 Lantern Screen']) {
+        const warnings = readFileSync(
+          join(rig.release, '_build', 'book', preset, 'export-warnings.md'),
+          'utf8',
+        );
+        expect(warnings.split('IMAGE_BLEED_CROPPED'), preset).toHaveLength(2);
+      }
+    } finally {
+      rig.dispose();
+    }
+  },
+  HEAVY,
+);

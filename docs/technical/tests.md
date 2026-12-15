@@ -454,3 +454,183 @@ section fills only the left column.
 **Known weak spot:** the keepWithPrevious control has not yet been seen to
 split (the columns do not exist yet); if it never splits once they do, the
 sweep's leads are changed until it does (SCAR-023).
+
+## US-019 (#48): Full-page and full-bleed pictures — test plan (G1 draft, 2026-12-15)
+
+Plain-language plan, shown to the owner before any test is written
+(working agreement 13). Invented _Lantern Coast_ text and pictures; PDF
+checks run the bundled compiler on the A5 test book (bleed 3 mm, facing
+pages, folios and running header on).
+
+**Reader first (SCAR-028).** The PDF reader reports a cropped picture's
+drawn size (918 pt for the probe's picture), not what shows. Tests of
+`bleed` read the clip rectangle too, checked first on the cover, whose
+clip is known.
+
+**AC-1 Pieces**
+- `page`, `bleed`, `Bleed` in both reference forms and in every order with
+  `kind`, `min`, a size and a caption: placed, never in the caption.
+- Look-alikes stay caption: `pages`, `full page`, `bleed 3`, a file named
+  `page.png`.
+- `page` and `bleed` together: the last wins, `IMAGE_PLACE_CONFLICT` once.
+
+**AC-2 Deferral**
+- The measured example: two pages, all text on page 1, picture alone on
+  page 2.
+- A heading above the picture on a fresh page: the picture waits for the
+  next page.
+- Two in a row: one page each, in order.
+- Sweep: 0 to 34 paragraphs before the picture (as measured): every
+  paragraph once, the picture page without text, on the expected page;
+  repeated with a `page` picture and with a caption.
+- With an image-fit picture just before and just after (floats and settle
+  retries on the same pages): every picture shown once, nothing over text.
+
+**AC-3 `bleed` crop**
+- Picture covers the PDF page; clip equals the page (or the page inside the
+  slug).
+- `IMAGE_BLEED_CROPPED` at `cropWarningPercent` 0, 5 (built-in), 50 and
+  100 for the 52 % crop: warns at 0, 5 and 50, not at 100. A picture the
+  shape of the page: no warning at 5.
+
+**AC-4 `page` fit**
+- 300 × 200 px: 320 × 214 pt, centred. 200 × 300 px with caption: inside
+  the text area, caption under it. A small picture: natural size, not
+  enlarged (D3).
+
+**AC-5 The picture's page**
+- No folio, no header on it; the next page's folio counts it. A guard test
+  without the switch-off shows the folio over the picture.
+- Slug 0 and 5 mm: the slug stays empty.
+- Contents and bookmarks unchanged.
+
+**AC-6 Caption**
+- `page` prints it; `bleed` prints none and warns `IMAGE_BLEED_CAPTION`
+  with the text.
+
+**AC-7 Kinds**
+- Group form with `place` (and with `min`): placed. Number form unchanged
+  (US-048 tests stay green).
+- Bad `place`, unknown key, bad `min` in the group: settings error naming
+  the path.
+- Settings tab row reads and writes `plate: bleed`, `map: page 80`, and
+  keeps the number form (D2); typed then used at once (SCAR-016).
+
+**AC-8 Region**
+- The story's example: `eel.png` bleed by kind, `crab.png` page by its own
+  piece.
+- Line region and heading region; region ends at the next same-or-higher
+  heading.
+- Marker in a callout, quote, list, code fence, middle of a line; nested;
+  unclosed; unknown piece: each its warning, as the keep markers.
+
+**AC-9 Precedence**
+- Each sort (placement, kind, min) at each level: own → region → kind →
+  preset, one case per pair (D6).
+
+**AC-10 No effect**
+- Own piece, region piece and kind placement in a callout, quote, list,
+  table cell, link, heading, footnote, entry, back notes: set as today; the
+  first two warn `IMAGE_PLACE_IGNORED`, the kind does not. Cover never
+  placed.
+
+**AC-11 Columns**
+- The measured example and the 20/30 case: columns above close balanced,
+  picture page, columns resume; every word once. Composed: a placed picture
+  next to an entry and a wide table in the same section.
+
+**AC-12 Fit, keep, dpi**
+- A placed picture gives no `IMAGE_FLOATED`/`MOVED`/`FIT_UNSETTLED`.
+- In a kept passage: placement dropped, `KEEP_BREAK_DROPPED` (D7).
+- `images.minDpi` on a `bleed` picture uses the drawn size.
+
+**AC-13 Both forms, every route**
+- The exported `.typ` recompiles to the same pages; the preview and the
+  book in Publish Game show the same placement and warnings.
+
+**AC-14 Unchanged books**
+- The existing book fixtures export the same `.typ` byte for byte.
+
+Breaks (D4): picture before a `page`, `right` and `left` heading break:
+the picture page comes before the break.
+
+### US-019 AC-to-test map (G2, 2026-12-15)
+
+Paths under `parts/book/tests/` unless given in full; prefix
+`rpgp-us-019-` (Book's own old US-019 is another story). Every test is red
+at the missing feature except the guards named.
+
+| AC | Tests |
+| --- | --- |
+| Reader | `integration/rpgp-us-019-pdf-clip.test.ts` (2, green): the cover's drawn size (918 × 612 pt for 300 × 200 px) and clip read correctly |
+| AC-1 | `unit/rpgp-us-019-place-convert.test.ts`: both forms, 24 orders with kind/min/size/caption, case, `IMAGE_PLACE_CONFLICT` last wins; look-alikes `pages`, `full page`, `bleed 3`, `page.png` (guards, green) |
+| AC-2 | `integration/rpgp-us-019-place-pdf.test.ts`: measured example; heading above on a fresh page; two in a row; sweeps 0–34 for `bleed`, `page`, captioned `page` (picture page = page of the text before + 1, no text on it, every paragraph once); image-fit pictures before and after |
+| AC-3 | convert test: `IMAGE_BLEED_CROPPED` at 0/5/50/100 and a page-shaped picture; PDF test: 918 × 612 pt, clip = page, warning in the report |
+| AC-4, D3 | PDF test: 320 × 214 pt centred; tall with caption inside the text area; 40 × 40 px not enlarged |
+| AC-5 | PDF test: folios `1, '', 3`, no header; slug 5 mm on the resolved 465 × 641 pt page (clip 14 pt, 437 × 612 pt) |
+| AC-6 | convert test: `IMAGE_BLEED_CAPTION`; `page` keeps the caption |
+| AC-7, D2 | `unit/rpgp-us-019-kinds.test.ts` (parse group/number, path-named problems, merge — 4 green guards, row text both ways); `plugin/rpgp-us-019-kinds-row.test.ts` (typed `plate: bleed` saved, preset group shown, draw → change → use; number form and a refused word — guards); convert test (kind group places) |
+| AC-8 | convert test: line and heading regions, extent, eel/crab, five warnings with lines, code fence and other comments (guards) |
+| AC-9, D6 | convert test: one case per pair of levels per sort |
+| AC-10 | convert test: own and region pieces in nine places warn `IMAGE_PLACE_IGNORED` and equal today's output; kind placement there silent (guards); cover never placed (guard) |
+| AC-11, D8 | PDF test: 6/10 example (3 + 3 above, resumed below, picture page 2, Tides page 3), 20/30 with `page` (5 pages, page 3), entry + wide table composed; sweep 0–24 paragraphs before a bleed picture in a column section (added at G3, owner, SCAR-021) |
+| AC-12, D7 | convert test: no `fit-flow` for a placed picture, `KEEP_BREAK_DROPPED` (block and heading keep), drawn width ~324 mm in the image facts; PDF test: no fit warnings, `IMAGE_LOW_DPI` from the drawn size (24 dpi at minDpi 30, none at 20) |
+| AC-13 | PDF test: `.typ` recompiles to the same pages (AC-2 and column example); `plugin/rpgp-us-019-place-preview.test.ts` (AC-2 equal to export, column placement and words, warnings; unplaced book equal — guard); `tests/integration/publish.test.ts` (A5 and A4 presets: picture alone on page 2, `IMAGE_BLEED_CROPPED`) |
+| AC-14 | convert test: three byte-identical guards (green) |
+| D4 | PDF test: `page`, `right`, `left` breaks after the picture |
+
+Counts at G2: convert 100 (78 red), kinds 20 (13 red), kinds row 8 (6
+red), clip reader 2 (green), PDF 23 (23 red), preview 4 (3 red), Publish
+Game 1 (red): 158 tests, 124 red, 34 green guards. Every red read: empty
+placement lists, missing warnings, page counts, folios, sizes, picture
+pages with text.
+
+**Chosen where the story gives no value** (G2, for the owner's review):
+`#o2t-place("bleed" | "page", path, line: …)` as the written call; crop
+message matched by share, pixel and page size only; a nested region closes
+at the first `%% /images %%` (as keep); `KEEP_BREAK_DROPPED` at the
+picture's line; the sweep rule "picture page = page of the text before +
+1"; `page` vertical centre of the text area ±5 pt; D4 `left` asserted as
+"Tides" on an even page after the picture; the Publish Game case compares
+the two presets' warning codes, not the standalone export (Book's support
+helpers cannot load fonts from the root run).
+
+**Correction at G2:** the story's slug numbers (G1: 408 × 584 pt) came from
+a probe that set the slug without resolving the page; re-measured on the
+resolved page (465 × 641 pt): clip 437 × 612 pt at 14 pt, drawn 918 × 612
+pt. Story and test fixed.
+
+**Tickets (G3, 2026-12-15):** seven tickets, label `US-019`, milestone
+"Image and Layout Features", in coding order. The converter half and the
+Typst half of the placed picture are two tickets (#65, #66): the first is
+judged on unit tests that run in seconds, the second on the PDF tests, and
+together they were too much for one session. All 158 tests are assigned
+exactly once (checked by script against the names Vitest reports, 158
+unique names, 158 assigned).
+
+| Ticket | Scope | Tests it owns |
+| --- | --- | --- |
+| #64 | Kinds group form, Image kinds row (AC-7 settings, D2) | 28: `rpgp-us-019-kinds.test.ts` (20), `rpgp-us-019-kinds-row.test.ts` (8) |
+| #65 | Pieces, `#o2t-place` call, crop and caption warnings, fit exclusion, unchanged books (AC-1, AC-3 warning, AC-6, AC-12 fit-flow, AC-14, D1) | 26 in `rpgp-us-019-place-convert.test.ts`: describes AC-1 (11), AC-3 (6), AC-6 (4), AC-14 (4) and the AC-12 fit-flow test (1) |
+| #66 | Slot, picture page, header and folio off, `bleed` and `page` drawn (AC-2, AC-3 drawing, AC-4, AC-5, AC-12 dpi, D3, D4) | 20: `rpgp-us-019-pdf-clip.test.ts` (2) and in `rpgp-us-019-place-pdf.test.ts` the describes AC-2 (7), AC-3/AC-5 (2), AC-4/D3 (3), AC-5/D4 (4), AC-12 (2) |
+| #67 | Region marker, kinds that place, precedence (AC-7 convert, AC-8, AC-9, D5, D6) | 35 in the convert file: describes AC-7 (6), AC-8 (14), AC-9 (15) |
+| #68 | No effect in containers, keep drops it (AC-10, AC-12 keep, D7) | 39 in the convert file: describe AC-10 (37) and the two AC-12 keep tests |
+| #69 | Columns (AC-11, D8) | 4: describe AC-11 in `rpgp-us-019-place-pdf.test.ts` (the column sweep added at G3) |
+| #70 | Preview, Publish Game, `.typ` recompile, manual, M13, whole gate (AC-13) | 7: `rpgp-us-019-place-preview.test.ts` (4), describe AC-13 in the PDF file (2), the US-019 case in `tests/integration/publish.test.ts` (1) |
+
+Counts: 28 + 26 + 20 + 35 + 39 + 4 + 7 = 159 (125 red, 34 green guards; the column sweep added after the G3 check, owner 2026-12-15).
+Green guards are assigned to the ticket whose code could break them. The
+AC-13 recompile of the AC-2 example needs only #65 and #66 and may turn
+green early; it stays with #70, which owns the route. A test that needs two
+tickets' code is with the later one: the AC-7 convert tests (a kind places a
+picture) are with #67, not #64; the region-around-a-container cases of
+AC-10 are with #68, after the regions of #67.
+
+**Whole-tree checks (SCAR-044):** `npm run test:book` (the preview file),
+`npm run test:book:integration` (AC-11, AC-13) and the root
+`npm run test:integration` (the Publish Game case) can be green only after
+#70. Each earlier ticket is judged on its own assigned tests; the failing
+set of `npm run test:book` and `test:book:integration` must equal, by name,
+the US-019 tests of the later tickets, and everything outside US-019 is
+green. `typecheck` and `lint` are green today and stay green at every
+ticket.
