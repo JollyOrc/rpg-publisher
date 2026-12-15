@@ -73,10 +73,10 @@ Fen hares are quick and shy. …
   exclude keys** (`aliases` above). Names are written in lower case, in your
   order.
 - **Obsidian2Typst's own properties are never rows**: any property whose
-  name starts with `typst-` (`typst-break`, `typst-preset`, `typst-keep`) is
-  an instruction for the export, not part of the entry, and is left out
-  whatever **Entry exclude keys** says. (Before 0.29.1, `typst-break` and
-  `typst-preset` were printed as rows.)
+  name starts with `typst-` (`typst-break`, `typst-preset`, `typst-keep`,
+  `typst-columns`) is an instruction for the export, not part of the entry,
+  and is left out whatever **Entry exclude keys** says. (Before 0.29.1,
+  `typst-break` and `typst-preset` were printed as rows.)
 - **Links become plain text** (`[[Quick Step]]` → `Quick Step`): the
   statblock never has links. Bold and italic stay.
 

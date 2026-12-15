@@ -29,6 +29,7 @@ import {
 import {stringify} from 'yaml';
 import {readNoteTarget} from './note-target.ts';
 import {breakBlock, readBreakKey} from './break-block.ts';
+import {columnsBlock, readColumnsKey} from './columns-block.ts';
 import {keepBlock, readKeepKey} from './keep-block.ts';
 import {STRINGS} from './strings.ts';
 import {
@@ -1673,27 +1674,40 @@ export class InMemoryVaultCompiler {
     if (breakKey.warning !== undefined) {
       this.report(breakKey.warning, '', path, note.lines + 1);
     }
-    const keepKey = readKeepKey(note.yaml, this.basename(path));
-    let keep = false;
-    if (keepKey.warning !== undefined) {
-      this.report(keepKey.warning, '', path, note.lines + 1);
-    } else if (keepKey.keep === true && !quoted) {
-      if (autoHeading) keep = true;
-      else if (path === this.root) {
-        if (firstLineIsHeading(content)) keep = true;
-        else {
-          this.report(
-            STRINGS.reasons.keepNoHeading(this.basename(path)),
-            '',
-            path,
-            note.lines + 1,
-          );
-        }
+    // RPG Publisher US-018 AC-2: `typst-columns` follows the same rule and
+    // writes an `o2t-columns` block after the `o2t-keep` block.
+    const placed = (
+      read: {warning?: string},
+      on: boolean,
+      noHeading: (note: string) => string,
+    ): boolean => {
+      if (read.warning !== undefined) {
+        this.report(read.warning, '', path, note.lines + 1);
+        return false;
       }
-    }
+      if (!on || quoted) return false;
+      if (autoHeading) return true;
+      if (path !== this.root) return false;
+      if (firstLineIsHeading(content)) return true;
+      this.report(noHeading(this.basename(path)), '', path, note.lines + 1);
+      return false;
+    };
+    const keepKey = readKeepKey(note.yaml, this.basename(path));
+    const keep = placed(
+      keepKey,
+      keepKey.keep === true,
+      STRINGS.reasons.keepNoHeading,
+    );
+    const columnsKey = readColumnsKey(note.yaml, this.basename(path));
+    const columns = placed(
+      columnsKey,
+      columnsKey.columns === true,
+      STRINGS.reasons.columnsNoHeading,
+    );
     const prefix =
       (breakKey.rule === undefined ? '' : `${breakBlock(breakKey.rule)}\n\n`) +
-      (keep ? `${keepBlock()}\n\n` : '');
+      (keep ? `${keepBlock()}\n\n` : '') +
+      (columns ? `${columnsBlock()}\n\n` : '');
     if (prefix !== '') {
       content = `${prefix}${content.replace(/^(?:[ \t]*\n)+/, '')}`;
     }
@@ -2326,14 +2340,16 @@ export class InMemoryVaultCompiler {
     if (section === null)
       return this.missingSection(path, anchor, currentFile, line);
     // US-9.8 AC-2: a quoted section carries the note's `o2t-break` block too;
-    // US-9.9 AC-3: no `o2t-keep` block in a quote (owner V3, 2026-12-08).
+    // US-9.9 AC-3: no `o2t-keep` block in a quote (owner V3, 2026-12-08);
+    // US-018 AC-2: no `o2t-columns` block either.
     return `\n${this.wrapWithSentinel(this.prefixBlocks(path, false) + section, path)}\n`;
   }
 
   /**
-   * US-9.8 AC-2, US-9.9 AC-2: the note's prefix blocks — `o2t-break`, blank
-   * line, `o2t-keep` (when `keep` and the note says `typst-keep: true`),
-   * blank line — for places where `processMarkdown`'s own blocks were sliced
+   * US-9.8 AC-2, US-9.9 AC-2, US-018 AC-2: the note's prefix blocks —
+   * `o2t-break`, blank line, `o2t-keep` (when `keep` and the note says
+   * `typst-keep: true`), blank line, `o2t-columns` (when `keep` and the note
+   * says `typst-columns: true`), blank line — for places where `processMarkdown`'s own blocks were sliced
    * away with a section (the section starts with its heading); empty when
    * the note has no valid key (its warning was reported by processMarkdown).
    * The one writer of the order at the section sites (SCAR-017).
@@ -2347,7 +2363,11 @@ export class InMemoryVaultCompiler {
       keep && readKeepKey(note.yaml, name).keep === true
         ? `${keepBlock()}\n\n`
         : '';
-    return brk + kept;
+    const cols =
+      keep && readColumnsKey(note.yaml, name).columns === true
+        ? `${columnsBlock()}\n\n`
+        : '';
+    return brk + kept + cols;
   }
 
   /**

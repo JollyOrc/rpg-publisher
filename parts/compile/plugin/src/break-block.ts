@@ -18,10 +18,10 @@ export function breakBlock(rule: string): string {
 const RULES = ['page', 'right', 'left'] as const;
 
 /**
- * US-9.8 AC-1, US-9.9 AC-1: the note's frontmatter as a mapping — the one
- * YAML read of the `typst-break` and `typst-keep` keys (SCAR-017). Null
- * without frontmatter, when the YAML does not parse, or when it is not a
- * mapping (then neither key is read).
+ * US-9.8 AC-1, US-9.9 AC-1, US-018 AC-2: the note's frontmatter as a
+ * mapping — the one YAML read of the `typst-break`, `typst-keep` and
+ * `typst-columns` keys (SCAR-017). Null without frontmatter, when the YAML
+ * does not parse, or when it is not a mapping (then no key is read).
  */
 export function frontmatterMapping(
   yaml: string | null,

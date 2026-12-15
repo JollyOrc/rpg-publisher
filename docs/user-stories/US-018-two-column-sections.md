@@ -4,7 +4,7 @@ Related issue [#40](https://github.com/JollyOrc/rpg-publisher/issues/40).
 Origin: Obsidian2Typst #100, story C.
 
 Status: Draft. D1–D5 accepted as proposed, D6 decided (owner, 2026-12-15). G2 tests written
-(2026-12-15), red until the code.
+(2026-12-15), red until the code. G3 tickets #58–#63 (2026-12-15).
 
 As a game author, I want to set chosen sections of my book in two columns,
 so rules text reads like a printed game book while chapter openings,

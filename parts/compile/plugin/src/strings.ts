@@ -137,6 +137,11 @@ export const STRINGS = {
       `The property typst-keep of "${note}" must be true or false; not carried`,
     keepNoHeading: (note: string): string =>
       `The property typst-keep of "${note}" has no heading to keep; not carried`,
+    // RPG Publisher US-018 AC-2: the `typst-columns` key's warnings.
+    columnsNotBoolean: (note: string): string =>
+      `The property typst-columns of "${note}" must be true or false; not carried`,
+    columnsNoHeading: (note: string): string =>
+      `The property typst-columns of "${note}" has no heading to set in columns; not carried`,
     // US-9.8 AC-1: the `typst-break` key's warnings.
     breakNotRule: (note: string, value: string): string =>
       `The property typst-break of "${note}" is "${value}", not page, right or left; not carried`,

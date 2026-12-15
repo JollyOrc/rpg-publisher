@@ -116,3 +116,20 @@ Obsidian2Typst 0.26.0 or older prints the block as an empty code block.
 - The property never reaches the compiled note's properties or a creature
   entry's property rows.
 
+A note can also set `typst-columns: true`. The compile writes an empty
+`o2t-columns` block before the note's heading (after its `o2t-break` and
+`o2t-keep` blocks, if any), so Book sets that section in two columns: the
+heading spans the page, the text under it runs in two columns (see
+[Book structure](../book/book-structure.md)). It follows the same rules as
+`typst-keep`:
+
+- Whole-note embeds, list expansions and section embeds carry it, every time
+  the note appears; a note quoted inside a quote or callout does not.
+- The starting note carries it only when its text begins with a heading;
+  otherwise the warning *The property typst-columns of "…" has no heading to
+  set in columns; not carried*.
+- `false`, an empty value or no property: nothing. Any other value (`yes`,
+  `"true"` in quotes, `2`) warns and is not carried.
+- The property never reaches the compiled note's properties or a creature
+  entry's property rows.
+

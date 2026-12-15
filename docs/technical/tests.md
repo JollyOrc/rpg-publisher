@@ -427,6 +427,11 @@ and Details pop-up, `images.minScale` inside a column, and the marker in
 the contents, bookmarks and running header. Every plan item now has a
 test.
 
+**Tickets (G3, 2026-12-15):** Compile file → #58; gap unit and rows → #59;
+convert file and the PDF tests for AC-1, AC-4, AC-6, D5 `o2t-break` and the
+contents → #60; PDF AC-7 → #61; PDF AC-5 and D5 h3 rule → #62; preview,
+Publish Game and the AC-8 recompile → #63.
+
 **Known weak spot:** the keepWithPrevious control has not yet been seen to
 split (the columns do not exist yet); if it never splits once they do, the
 sweep's leads are changed until it does (SCAR-023).

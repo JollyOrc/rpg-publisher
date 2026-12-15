@@ -25,21 +25,36 @@ export interface KeepKeyRead {
 }
 
 /**
- * US-9.9 AC-1: the top-level key `typst-keep` of `yaml` (the note's
- * frontmatter, null without one). The YAML boolean `true` keeps; `false`,
- * null, empty or absent is nothing; any other value (a quoted "true", `yes`,
- * a number, a list, a mapping) warns `The property typst-keep of "<note>"
- * must be true or false; not carried`. YAML that does not parse, or is not a
- * mapping, is no key. Read independently of `typst-break`.
+ * US-9.9 AC-1, RPG Publisher US-018 AC-2: what a yes/no compiler key of
+ * `yaml` (the note's frontmatter, null without one) says. The YAML boolean
+ * `true` is `'on'`; `false`, null, empty or absent is `'off'`; any other value
+ * (a quoted "true", `yes`, a number, a list, a mapping) is `'invalid'`. YAML
+ * that does not parse, or is not a mapping, is no key. One reader for
+ * `typst-keep` and `typst-columns` (SCAR-017).
+ */
+export function readFlagKey(
+  yaml: string | null,
+  key: string,
+): 'on' | 'off' | 'invalid' {
+  const data = frontmatterMapping(yaml);
+  if (data === null) return 'off';
+  const value = data[key];
+  if (value === undefined || value === null || value === false) return 'off';
+  return value === true ? 'on' : 'invalid';
+}
+
+/**
+ * US-9.9 AC-1: the top-level key `typst-keep` of `yaml`. `true` keeps;
+ * `false`, null, empty or absent is nothing; any other value warns `The
+ * property typst-keep of "<note>" must be true or false; not carried`. Read
+ * independently of `typst-break`.
  */
 export function readKeepKey(
   yaml: string | null,
   noteName: string,
 ): KeepKeyRead {
-  const data = frontmatterMapping(yaml);
-  if (data === null) return {};
-  const value = data['typst-keep'];
-  if (value === undefined || value === null || value === false) return {};
-  if (value === true) return {keep: true};
+  const flag = readFlagKey(yaml, 'typst-keep');
+  if (flag === 'off') return {};
+  if (flag === 'on') return {keep: true};
   return {warning: STRINGS.reasons.keepNotBoolean(noteName)};
 }
