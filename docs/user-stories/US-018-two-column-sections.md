@@ -163,6 +163,28 @@ and invented *Lantern Coast* text.
   and no property converts to the same Typst and the same page placement as
   1.3.0.
 
+- **AC-10. The opening heading of an embedded note** (added 2026-12-16,
+  [#82](https://github.com/JollyOrc/rpg-publisher/issues/82)). When Compile
+  writes a whole embedded note's title in place of its opening heading, the
+  title line keeps every marker Book reads: `columns`, `keep`, `/keep`,
+  `images …`, `/images`, `spread` and `chapter-marginalia: …`, as `%% … %%`
+  or `<!-- … -->`, in their order. The marker then does what it does in a
+  direct export, and Book reports one that cannot be used there.
+
+  Example: `Ch.md` begins with `# Harbour %% columns %%`. `![[Ch]]` under
+  `# Book` gives `## Ch %% columns %%`.
+  - It holds with "Normalise headings" on and off, for nested notes, and for
+    a note that only embeds another one.
+  - Any other comment on that line is dropped with the heading text, as
+    before. A marker inside inline code is text and is dropped too.
+  - A note whose text does not begin with a heading, and a quoted note, are
+    written as before.
+  - Links to the note find its title in the compiled note in Obsidian and in
+    Book. Book leaves `%% … %%` out of a link's target when the target as
+    written finds no heading, so a link to any marked heading works. Titles
+    that differ only in their markers count as the same title when Compile
+    writes a link, so it names the parents.
+
 ## Decisions D1–D6
 
 D1–D4 accepted as proposed on 2026-12-15 (the owner's "go+").

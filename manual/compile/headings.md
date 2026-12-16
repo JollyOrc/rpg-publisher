@@ -24,6 +24,11 @@ If a note already **begins with a heading**, that first heading is replaced by
 the file-name heading, so the heading always matches the file name. If it
 starts with normal text, the file-name heading is put in front of it.
 
+Book's markers on the replaced heading stay on the new one:
+`# Harbour %% columns %%` in `Ch.md` becomes `# Ch %% columns %%` (see
+[Book structure](../book/book-structure.md)). Other comments on that line
+are left out.
+
 The **starting note gets no extra heading**; its own headings stay exactly as
 written. Notes shown [as a quote](starting-note.md#quoting-a-note) or
 [inside a sentence](starting-note.md#embedding-a-note-inside-a-sentence) get

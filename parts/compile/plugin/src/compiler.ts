@@ -1,6 +1,7 @@
 import {outlineOf} from './document-outline.ts';
 import type {DocOutline} from './document-outline.ts';
 import {LINE_MARKER, PROVENANCE_SENTINEL} from './provenance.ts';
+import {titleMarkers, withoutComments} from './title-markers.ts';
 import {
   codeLines,
   codeRanges,
@@ -1680,11 +1681,14 @@ export class InMemoryVaultCompiler {
       const heading = `${'#'.repeat(headingLevel(base))} ${title}`;
       this.headingMap.set(path, title);
       let body = content;
+      let markers = '';
       if (originalFirstIsHeading) {
+        // RPG Publisher US-018 AC-10: the title keeps the heading's markers.
+        markers = titleMarkers(body.trimStart().split('\n')[0]);
         body = stripLeadingHeading(body);
       }
       // US-1.4 | AC-2: only empty lines are trimmed, so indented code keeps its spaces.
-      content = `${heading}\n\n${body.replace(/^(?:[ \t]*\n)+/, '').trimEnd()}\n`;
+      content = `${heading}${markers}\n\n${body.replace(/^(?:[ \t]*\n)+/, '').trimEnd()}\n`;
     } else if (!this.headingMap.has(path)) {
       this.headingMap.set(path, titleFromBasename(this.basename(path)));
     }
@@ -2155,8 +2159,8 @@ export class InMemoryVaultCompiler {
    * US-6.3 | AC-6, US-6.4 | AC-1 to AC-7: rewrite a file's own headings for `depth`.
    *
    * - Heading-first file: its first heading is replaced by the file's title at
-   *   `depth` (OD-1); every other heading shifts by `depth − level of the
-   *   replaced heading`.
+   *   `depth` (OD-1), which keeps its markers (RPG Publisher US-018 AC-10);
+   *   every other heading shifts by `depth − level of the replaced heading`.
    * - Preamble or headingless file: the title is put before the content at
    *   `depth`; internal headings shift so the first one lands at `depth + 1`.
    * Levels are clamped to h1–h6. `clamped` names what went past h6 first
@@ -2193,7 +2197,9 @@ export class InMemoryVaultCompiler {
       // Heading-first: the title takes the first heading's place.
       const shift = depth - headingAt(firstHeading)!.level;
       const newLines = lines.map((_, i) =>
-        i === firstHeading ? titleHeading : shiftLine(i, shift),
+        i === firstHeading
+          ? titleHeading + titleMarkers(lines[i]) // RPG Publisher US-018 AC-10
+          : shiftLine(i, shift),
       );
       return {content: newLines.join('\n'), clamped, title};
     }
@@ -2631,11 +2637,16 @@ export class InMemoryVaultCompiler {
       return inner;
     }
 
-    const raw = this.processMarkdown(pt.target, false).replace(
-      /<!-- __v[se]__:[^\s>]+ -->/g,
-      '',
+    // RPG Publisher US-018 AC-10: the lookup reads which note a heading is of,
+    // so the provenance comments go after it.
+    const found = this.extractSection(
+      this.processMarkdown(pt.target, false),
+      pt.anchor,
     );
-    const section = this.extractSection(raw, pt.anchor);
+    const section =
+      found === null
+        ? null
+        : found.replace(/<!-- __v[se]__:[^\s>]+ -->/g, '').trim();
     if (section === null)
       return this.missingSection(pt.target, pt.anchor, path, pt.line);
     // US-9.8 AC-2: a section embed carries the note's `o2t-break` block too
@@ -2842,7 +2853,12 @@ export class InMemoryVaultCompiler {
       if (heading && heading.rest.trim() !== '') {
         const level = heading.level;
         const text = heading.rest.trim().toLowerCase();
-        if (startIdx === -1 && text === normalizedAnchor) {
+        // RPG Publisher US-018 AC-10: the title of an embedded note is also
+        // found without the markers it kept.
+        const found =
+          text === normalizedAnchor ||
+          (nesting > 1 && withoutComments(text) === normalizedAnchor);
+        if (startIdx === -1 && found) {
           startIdx = i;
           targetLevel = level;
         } else if (startIdx !== -1 && level <= targetLevel) {
@@ -3463,7 +3479,12 @@ export class InMemoryVaultCompiler {
       ? at.sourceTexts
       : at.doc.headings.map((h) => h.text);
     const outline = new Outline(
-      at.doc.headings.map((h, i) => ({level: h.level, text: texts[i]})),
+      at.doc.headings.map((h, i) => ({
+        level: h.level,
+        text: texts[i],
+        // RPG Publisher US-018 AC-10: Book reads `Ch %% columns %%` as `Ch`.
+        compared: withoutComments(texts[i]),
+      })),
     );
     const {anchor, duplicates} = outline.anchorFor(index);
     if (duplicates > 0) {

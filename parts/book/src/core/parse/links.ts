@@ -86,12 +86,20 @@ function matchTarget(
  *
  * US-050 AC-1, AC-2, AC-6: only when the whole target finds nothing and holds
  * a `#` is it read as a heading path (`Two#Intro`): see {@link resolvePath}.
+ *
+ * RPG Publisher US-018 AC-10 (#82): a target that finds nothing is tried again
+ * without its `%% … %%` comments, which a heading's text never holds here.
  */
 export function resolveHeading(
   target: string,
   index: HeadingIndex,
 ): Resolution | null {
-  return resolveWhole(target, index.list) ?? resolvePath(target, index);
+  const found = resolveWhole(target, index.list) ?? resolvePath(target, index);
+  if (found !== null) return found;
+  const plain = target.replace(/%%.+?%%/g, ' ');
+  return plain === target || plain.trim() === ''
+    ? null
+    : (resolveWhole(plain, index.list) ?? resolvePath(plain, index));
 }
 
 /** Rules 1 to 3 of US-004 AC-8b for one target, against `list`. */

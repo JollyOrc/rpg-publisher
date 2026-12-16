@@ -173,6 +173,11 @@ writes an empty `o2t-columns` block before the note's heading, which marks
 that heading (see [Compile](../compile/output-location.md)). The block and a
 `%% columns %%` marker on the same heading make one section.
 
+In a compiled book a note's opening heading is replaced by the note's name.
+Its markers stay: `# Harbour %% columns %%` in `Ch.md` becomes
+`## Ch %% columns %%`. The same goes for `%% keep %%` and
+`%% images … %%`.
+
 The contents, the bookmarks and the running header show the plain heading
 text. The gap between the columns is **Column gap (mm)** in the page settings
 (see [Page layout](page-layout.md#column-gap)); the built-in gap is 5 mm.

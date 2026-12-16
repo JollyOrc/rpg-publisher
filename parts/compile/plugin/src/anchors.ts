@@ -14,6 +14,8 @@ import {decodeLink} from './utils.ts';
 export interface Heading {
   level: number;
   text: string;
+  /** The text to compare by, when it is not `text` (RPG Publisher US-018 AC-10). */
+  compared?: string;
 }
 
 /**
@@ -72,7 +74,7 @@ export class Outline {
 
   constructor(headings: Heading[]) {
     this.headings = headings;
-    this.keys = headings.map((h) => headingKey(h.text));
+    this.keys = headings.map((h) => headingKey(h.compared ?? h.text));
     this.parent = [];
     const stack: number[] = [];
     headings.forEach((h, i) => {
