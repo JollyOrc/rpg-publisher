@@ -834,3 +834,31 @@ all three assigned Publish Game cases pass, along with the three #73
 regressions. All 15 gate commands pass with 8,379 tests, five skips and
 five TODOs. [M14](manual-checks/M14.md) records the verified fixture,
 reading-size inspection of the automated PDF and desktop steps.
+
+## US-021 (#49) Book decoration
+
+| Criteria | Automated checks                                                                                                                                                                                                                                                                                                                                                  |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-1     | `parts/book/tests/integration/rpgp-us-021-decoration-pdf.test.ts` checks the heading glyph, line and bookmark against ordinary output.                                                                                                                                                                                                                            |
+| AC-2–3   | The same PDF suite checks frontmatter, comment precedence, shared and unmarked chapters, facing and single-page footers, image proportions, and cover, blank and custom footer cases.                                                                                                                                                                             |
+| AC-4     | The PDF suite checks footer-only image resolution, Typst recompilation and missing-asset warnings. `parts/book/tests/plugin/rpgp-us-021-decoration-preview.test.ts` exercises the preview controller. `tests/integration/us-021-decoration-publish.test.ts` checks the Compile handoff and asset packaging for both presets. The rig stages compiled image bytes. |
+| AC-5–6   | The PDF suite checks drop-cap text order and line origins in one and two columns, ordinary callout openings, and outside and inline callout icons.                                                                                                                                                                                                                |
+| AC-7     | The PDF controls preserve ordinary output. The preview suite checks that an invalid decoration value leaves its preset usable and reports the field.                                                                                                                                                                                                              |
+
+G4 still needs desktop and print inspection, viewer text selection, and a
+real Compile asset write. Add cases for narrow columns, styled initials
+and special pages as their implementation paths become available.
+
+**G3 assignment (2026-12-16):** each of the 23 cases belongs to one ticket.
+
+| Ticket | Scope                                | Cases | Expected failures |
+| ------ | ------------------------------------ | ----- | ----------------- |
+| #75    | Settings, heading ornaments, rules   | 3     | 2                 |
+| #76    | Marginalia declarations, placement   | 5     | 4                 |
+| #77    | Fitting to the folio row, images     | 6     | 6                 |
+| #78    | Compile and Publish Game handoff     | 4     | 3                 |
+| #79    | Drop caps                            | 3     | 2                 |
+| #80    | Callout margin icons                 | 2     | 2                 |
+| #81    | Combined verification and whole gate | 0     | 0                 |
+
+Each ticket also lists the cases to add before its code.
