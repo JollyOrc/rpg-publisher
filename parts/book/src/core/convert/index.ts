@@ -1106,6 +1106,19 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     for (const w of checkGlyphs(root, resolved.fonts, fontInfo)) {
       ctx.warn(w.code, w.message, w.line);
     }
+    // RPG Publisher US-021 AC-1: the ornaments are set in the heading font.
+    const family = resolved.fonts.heading.family;
+    const marks = Object.values(input.settings.decoration?.headings ?? {})
+      .map(({ornament}) => ornament)
+      .filter((mark) => mark !== undefined)
+      .filter((mark) => !fontInfo.hasGlyph(family, mark.codePointAt(0) ?? 0));
+    for (const mark of new Set(marks)) {
+      ctx.warn(
+        'FONT_GLYPH_MISSING',
+        `Font "${family}" lacks the heading ornament ${mark}`,
+        0,
+      );
+    }
   }
   // US-016 AC-12, AC-13: fonts and icons of the used styles only, after the
   // body, so that icons share the body images' destination names (SCAR-011).

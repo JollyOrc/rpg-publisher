@@ -86,7 +86,7 @@ Which settings can be where:
 | Settings | Preset note | Defaults |
 | --- | --- | --- |
 | Page, fonts, highlight colour, heading numbering, link footnotes, template, link page numbers, page breaks, book, table of contents (depth, title, switches), image fit | yes | yes |
-| Cover, callout styles, heading rules, group, table of contents place (`toc.heading`, `toc.position`) | yes | no |
+| Cover, callout styles, heading rules, heading decoration, group, table of contents place (`toc.heading`, `toc.position`) | yes | no |
 | Presets folder, strict mode, warnings note folder | no | plugin settings |
 
 ## Choosing the active preset
@@ -312,6 +312,11 @@ headingRules:
   Glossary: glossary             # glossary, colophon, back-notes, none
   Imprint: colophon
   Notes: back-notes
+
+# Heading ornaments and rules (preset notes only)
+decoration:
+  headings:
+    1: {ornament: "◆", rule: true}   # by level, 1 to 6
 
 # Book structure
 book:

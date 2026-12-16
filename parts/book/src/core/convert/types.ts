@@ -4,6 +4,7 @@ import type {AssetUse} from '../assets';
 import type {CoverSettings} from '../cover';
 import type {FontInfo, ImageFact, Warning} from '../emit';
 import type {FontsSettings} from '../fonts/types';
+import type {DecorationSettings} from '../layout/decoration';
 import type {
   BookSettings,
   BreakRule,
@@ -61,6 +62,8 @@ export interface ConvertSettings {
   templateHook?: boolean;
   /** US-011: the cover settings; missing means no cover (mode `none`). */
   cover?: CoverSettings;
+  /** RPG Publisher US-021: heading decoration and drop caps; missing means none. */
+  decoration?: DecorationSettings;
   /** US-010: the font settings; missing means no font rule (older callers). */
   fonts?: FontsSettings;
   /** US-016 AC-7, AC-8: callout styles of the preset; missing means `{}`. */

@@ -25,6 +25,7 @@ import {
   type PageSettingsInput,
   type TocSettings,
 } from '../layout/page-setup';
+import type {DecorationSettings} from '../layout/decoration';
 import {isLength} from '../values';
 import type {Warning} from '../emit/context';
 import type {PresetError} from './parse';
@@ -123,7 +124,7 @@ export function resolveFields(
   >(
     key: K,
   ): NonNullable<PresetFields[K]> | (typeof BUILTIN_DEFAULTS)[K] =>
-    (preset[key] ?? defaults[key] ?? BUILTIN_DEFAULTS[key]);
+    preset[key] ?? defaults[key] ?? BUILTIN_DEFAULTS[key];
   const {folios, runningHeader, runningHeaderLevel, columnGap, ...geometry} =
     BUILTIN_DEFAULTS.page;
   void columnGap;
@@ -256,6 +257,8 @@ export interface EffectiveSettings {
   /** US-038 AC-5: from the preset note only; absent when unset. */
   details?: DetailsSettings;
   colorMode?: ColorMode;
+  /** RPG Publisher US-021: from the preset note only; absent when unset. */
+  decoration?: DecorationSettings;
 }
 
 /**
@@ -265,6 +268,8 @@ export interface EffectiveSettings {
 export interface SettingsWarning {
   message: string;
   line: number | null;
+  /** The warning's code; `COLUMNS_GAP_REFUSED` when absent. */
+  code?: 'DECORATION_REFUSED';
 }
 
 export type EffectiveResult =
@@ -284,7 +289,12 @@ export type EffectiveResult =
  * makes the preset invalid, with the line of the field when the note sets it.
  */
 export function effectiveSettings(
-  preset: {fields: PresetFields; lines: Readonly<Record<string, number>>},
+  preset: {
+    fields: PresetFields;
+    lines: Readonly<Record<string, number>>;
+    /** RPG Publisher US-021 AC-7: decoration values the parser left out. */
+    refused?: readonly SettingsWarning[];
+  },
   defaults: PresetFields,
   templateExists: (path: string) => boolean,
 ): EffectiveResult {
@@ -316,7 +326,13 @@ export function effectiveSettings(
   const exists = path !== null && templateExists(path);
   return {
     ok: true,
-    warnings: gap.warnings,
+    warnings: [
+      ...gap.warnings,
+      ...(preset.refused ?? []).map((w) => ({
+        ...w,
+        code: 'DECORATION_REFUSED' as const,
+      })),
+    ],
     settings: {
       page: {...page.value, columnGap: gap.value},
       pageFurniture: resolved.pageFurniture,
@@ -347,6 +363,9 @@ export function effectiveSettings(
       ...(preset.fields.colorMode === undefined
         ? {}
         : {colorMode: preset.fields.colorMode}),
+      ...(preset.fields.decoration === undefined
+        ? {}
+        : {decoration: preset.fields.decoration}),
     },
     template: path === null ? null : {path, exists},
   };
@@ -368,7 +387,8 @@ function chooseColumnGap(
   presetLine: number | null,
 ): {value: number; warnings: SettingsWarning[]} {
   const refusal = (value: unknown): string | null => {
-    if (!isLength(value)) return 'page.columnGap must be a number of at least 0';
+    if (!isLength(value))
+      return 'page.columnGap must be a number of at least 0';
     const checked = resolvePageSetup({...page, columnGap: value});
     return checked.ok ? null : (checked.errors[0]?.message ?? null);
   };
@@ -396,16 +416,16 @@ function chooseColumnGap(
 }
 
 /**
- * RPG Publisher US-018 D6: a settings warning as an export warning,
- * `COLUMNS_GAP_REFUSED`, naming the preset and its line, or the Defaults
+ * RPG Publisher US-018 D6, US-021 AC-7: a settings warning as an export
+ * warning, `COLUMNS_GAP_REFUSED` or `DECORATION_REFUSED`, naming the preset and its line, or the Defaults
  * (no line). Line 0: it belongs to no line of the exported note.
  */
-export function columnsGapRefused(
+export function settingsWarning(
   preset: string,
   warning: SettingsWarning,
 ): Warning {
   return {
-    code: 'COLUMNS_GAP_REFUSED',
+    code: warning.code ?? 'COLUMNS_GAP_REFUSED',
     message:
       warning.line === null
         ? `Defaults: ${warning.message}`

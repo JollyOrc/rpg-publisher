@@ -8,7 +8,7 @@ import {ENTRY_BUILTINS} from '../core/markers';
 import type {ImageFact, Warning} from '../core/emit';
 import {MIN_DPI_BUILTIN, type ImageKinds} from '../core/layout/page-setup';
 import {
-  columnsGapRefused,
+  settingsWarning,
   effectiveSettings,
   formatPresetError,
   isPresetNote,
@@ -282,7 +282,7 @@ export async function convertNote(
     );
   }
   // RPG Publisher US-018 D6: a refused column gap, replaced by a default.
-  warnings.push(...effective.warnings.map((w) => columnsGapRefused(active, w)));
+  warnings.push(...effective.warnings.map((w) => settingsWarning(active, w)));
   warnings.push(...(fontSet?.warnings ?? []), ...converted.warnings);
   return {
     ok: true,

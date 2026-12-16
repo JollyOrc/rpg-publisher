@@ -15,6 +15,7 @@ import {
   placeHelper,
   SIZED_IMAGE_HELPER,
   FOOTNOTE_RESTART_RULE,
+  headingDecorationRule,
   headingNumberingRule,
 } from '../emit';
 import {emitPageSetup} from '../layout/page-setup';
@@ -135,6 +136,13 @@ export const PREAMBLE_RULES: readonly PreambleRule[] = [
       headingNumberingRule(
         settings.headingNumbering ?? DEFAULT_HEADING_NUMBERING,
       ),
+  },
+  {
+    // RPG Publisher US-021 AC-1: after the numbering it prints; before the
+    // footnote restart, which hands the heading on to this rule.
+    id: 'heading-decoration',
+    order: 65,
+    render: ({settings}) => headingDecorationRule(settings.decoration),
   },
   {
     id: 'footnote-restart',

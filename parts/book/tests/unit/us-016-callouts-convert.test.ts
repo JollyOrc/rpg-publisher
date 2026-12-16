@@ -505,6 +505,8 @@ describe('US-016 AC-11 names the plugin defines (template)', () => {
       'o2t-fit-hints',
       'o2t-fit-pinned',
       'o2t-fitted',
+      // RPG Publisher US-021 (#75): heading ornaments and rules.
+      'o2t-heading-decor',
       'o2t-icon',
       // US-052 AC-5 (#227): the keep region records.
       'o2t-keep-end',

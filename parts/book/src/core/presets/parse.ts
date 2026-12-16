@@ -30,6 +30,7 @@ import {
   type ImageKind,
   type ImageKinds,
 } from '../layout/page-setup';
+import type {DecorationSettings, HeadingDecoration} from '../layout/decoration';
 import {isValidNumbering} from './numbering';
 import {
   SCHEMA_VERSION,
@@ -69,6 +70,12 @@ export type ParseResult =
       lines: Record<string, number>;
       /** Messages for values that were replaced (AC-13), not errors. */
       notices: string[];
+      /**
+       * RPG Publisher US-021 AC-7: the decoration values that were left out,
+       * for the export's warnings; absent when there are none. They are in
+       * `notices` too, for the preset's own message.
+       */
+      refused?: {message: string; line: number | null}[];
     }
   | {ok: false; error: PresetError};
 
@@ -102,6 +109,82 @@ function isHeadingLevel(value: unknown): value is number {
     value >= 1 &&
     value <= 6
   );
+}
+
+/** US-021 AC-1: one visible character, with its combining marks. */
+const ORNAMENT = /^[^\s\p{M}\p{Cc}\p{Cf}\p{Cs}]\p{M}*$/u;
+
+/**
+ * RPG Publisher US-021 | AC-1, AC-5, AC-7: reads the `decoration` group of a
+ * preset note. A value that cannot be used goes to `refused` with its path
+ * and is left out; everything else is kept, so a preset is never invalid for
+ * its decoration. `dropCaps` is `true` (level 1), `false`, or a group whose
+ * `levels` default to level 1; levels come out sorted, each once. Unknown
+ * fields are ignored; `null` is unset.
+ */
+function readDecoration(
+  value: unknown,
+  refused: Problem[],
+): DecorationSettings {
+  const refuse = (path: string, must: string): void => {
+    refused.push({path, message: `${path} must be ${must}; it is not used`});
+  };
+  const out: DecorationSettings = {};
+  if (!isGroup(value)) {
+    refuse('decoration', 'a group of settings');
+    return out;
+  }
+  const levels = read(value, 'headings');
+  if (levels !== undefined && !isGroup(levels)) {
+    refuse('decoration.headings', 'a group of heading levels');
+  } else if (levels !== undefined) {
+    const headings: Record<number, HeadingDecoration> = {};
+    for (const key of Object.keys(levels)) {
+      const path = `decoration.headings.${key}`;
+      const item = read(levels, key);
+      if (item === undefined) continue;
+      if (!/^[1-6]$/.test(key)) {
+        refuse(path, 'a heading level from 1 to 6');
+        continue;
+      }
+      if (!isGroup(item)) {
+        refuse(path, 'a group with ornament and rule');
+        continue;
+      }
+      const heading: HeadingDecoration = {};
+      const ornament = read(item, 'ornament');
+      if (typeof ornament === 'string' && ORNAMENT.test(ornament)) {
+        heading.ornament = ornament;
+      } else if (ornament !== undefined) {
+        refuse(`${path}.ornament`, 'one character, such as ◆');
+      }
+      const rule = read(item, 'rule');
+      if (typeof rule === 'boolean') heading.rule = rule;
+      else if (rule !== undefined) refuse(`${path}.rule`, 'true or false');
+      if (Object.keys(heading).length > 0) headings[Number(key)] = heading;
+    }
+    if (Object.keys(headings).length > 0) out.headings = headings;
+  }
+  const caps = read(value, 'dropCaps');
+  if (caps === undefined || caps === false) return out;
+  if (caps !== true && !isGroup(caps)) {
+    refuse('decoration.dropCaps', 'true, false or a group with levels');
+    return out;
+  }
+  const asked: unknown = caps === true ? undefined : read(caps, 'levels');
+  const list: unknown[] = Array.isArray(asked) ? asked : [];
+  const usable = list.filter(isHeadingLevel);
+  if (
+    asked !== undefined &&
+    (list.length === 0 || usable.length < list.length)
+  ) {
+    refuse('decoration.dropCaps.levels', 'a list of levels from 1 to 6');
+  }
+  const chosen = asked === undefined ? [1] : usable;
+  if (chosen.length > 0) {
+    out.dropCaps = {levels: [...new Set(chosen)].sort((a, b) => a - b)};
+  }
+  return out;
 }
 
 /** Checks one group of numbers or flags; wrong values become problems. */
@@ -1159,6 +1242,7 @@ function readFields(
   problems: Problem[],
   notices: Problem[],
   fromNote: boolean,
+  refused: Problem[] = [],
 ): PresetFields {
   const out: PresetFields = {};
   const colour = read(input, 'highlightColor');
@@ -1271,6 +1355,12 @@ function readFields(
   const detailsValue = read(input, 'details');
   if (fromNote && detailsValue !== undefined) {
     out.details = readDetails(detailsValue, problems);
+  }
+  // RPG Publisher US-021 AC-7: preset notes only, as the callouts.
+  const decorationValue = read(input, 'decoration');
+  if (fromNote && decorationValue !== undefined) {
+    const decoration = readDecoration(decorationValue, refused);
+    if (Object.keys(decoration).length > 0) out.decoration = decoration;
   }
   const colorMode = read(input, 'colorMode');
   if (fromNote && colorMode !== undefined) {
@@ -1527,7 +1617,8 @@ function parse(text: string): ParseResult {
       });
     }
   }
-  const fields = readFields(value, problems, notices, true);
+  const refused: Problem[] = [];
+  const fields = readFields(value, problems, notices, true, refused);
   if (problems.length > 0) {
     const line = (p: Problem): number =>
       lineOfPath(lines, p.path) ?? Number.MAX_SAFE_INTEGER;
@@ -1537,5 +1628,15 @@ function parse(text: string): ParseResult {
       error: {message: first.message, line: lineOfPath(lines, first.path)},
     };
   }
-  return {ok: true, fields, lines, notices: notices.map((n) => n.message)};
+  const left = refused.map(({path, message}) => ({
+    message,
+    line: lineOfPath(lines, path),
+  }));
+  return {
+    ok: true,
+    fields,
+    lines,
+    notices: [...notices.map((n) => n.message), ...left.map(formatPresetError)],
+    ...(left.length === 0 ? {} : {refused: left}),
+  };
 }

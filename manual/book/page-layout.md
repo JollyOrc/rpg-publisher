@@ -14,6 +14,7 @@ table of contents are in [Book structure](book-structure.md).
 - [Page numbers and running header](#page-numbers-and-running-header)
 - [Page numbers after links](#page-numbers-after-links)
 - [Heading numbering](#heading-numbering)
+- [Heading ornaments and rules](#heading-ornaments-and-rules)
 
 ## Page size and margins
 
@@ -204,3 +205,38 @@ others Typst accepts). A pattern without one, such as `"x"`, gives the notice
 
 Glossary terms and headings inside a glossary term are not numbered (see
 [Glossary and heading rules](glossary-and-heading-rules.md)).
+
+## Heading ornaments and rules
+
+A preset note can put a mark after the headings of a level, a line below
+them, or both:
+
+```yaml
+decoration:
+  headings:
+    1:
+      ornament: "◆"
+      rule: true
+    3:
+      rule: true
+```
+
+- The number is the heading level, 1 to 6. Other levels stay as they are.
+- `ornament` is one character, set in the heading font. Book warns
+  `FONT_GLYPH_MISSING` when that font does not have it.
+- `rule` draws a thin line in the colour of the heading, as wide as the text
+  area or, in a two-column section, as wide as the column.
+
+The mark and the line stay with the heading and the text after it. The
+contents, the running header, the PDF bookmarks and links show the heading
+without them.
+
+If your template draws the headings of a level itself, a `rule` is added
+below that drawing. An `ornament` replaces it with the ordinary heading.
+
+A value that cannot be used is left out and the rest of the preset still
+applies. Obsidian shows a notice when it reads the preset, and the export
+reports `DECORATION_REFUSED` with the preset's name and line.
+
+These settings are read from preset notes only. The settings tab has no rows
+for them; the preset's window lists what the note sets.

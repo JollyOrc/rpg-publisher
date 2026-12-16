@@ -136,6 +136,7 @@ path refers to the compiled note used to build the book.
 | `FONT_FILE_INVALID` | A font file could not be read. |
 | `FONT_VARIABLE_UNSUPPORTED` | Typst warns that a variable font may render incorrectly and may suggest installing a static version. The PDF is still written. |
 | `FONT_GLYPH_MISSING` | A font lacks characters the note uses. |
+| `DECORATION_REFUSED` | A value under `decoration` in the preset cannot be used and is left out. The message names the field and its line in the preset note. |
 | `TEMPLATE_MISSING` | The template file does not exist. |
 | `TEMPLATE_SHADOWS_BUILTIN` | The template redefines a Typst built-in. |
 | `TEMPLATE_NAME_TAKEN` | The template defines a name the plugin defines. |

@@ -9,7 +9,7 @@ export {
 } from './edit';
 export {UNGROUPED_HEADING, groupPresets, type PresetGroup} from './groups';
 export {
-  columnsGapRefused,
+  settingsWarning,
   effectiveSettings,
   resolveFields,
   type EffectiveResult,

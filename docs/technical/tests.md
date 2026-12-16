@@ -862,3 +862,13 @@ and special pages as their implementation paths become available.
 | #81    | Combined verification and whole gate | 0     | 0                 |
 
 Each ticket also lists the cases to add before its code.
+
+**#75 coded (2026-12-16):** its three assigned cases pass. Added:
+`unit/rpgp-us-021-decoration-settings.test.ts` (reading, refused values with
+their line, the preset's window, the Typst, the missing glyph),
+`integration/rpgp-us-021-headings-pdf.test.ts` (two levels, wrapped headings
+with three numberings, contents and bookmarks, rule width in a column, a
+16-step sweep each for page and column ends, a template's own heading) and
+`plugin/rpgp-us-021-decoration-export.test.ts` (preset note to export). The
+registry list of US-015 and the name list of US-016 gained one entry each.
+The whole gate has 8,425 passes; its 17 failures are the cases of #76–#80.

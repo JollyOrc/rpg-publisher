@@ -1,0 +1,49 @@
+// RPG Publisher US-021 (#49, #75) AC-1, AC-7 — the decoration group from the
+// preset note to the prepared export: drawn when valid, reported with the
+// preset's name and line when not.
+// Source of truth: docs/user-stories/US-021-book-decoration.md (repo root).
+import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {prepareNote} from '../../src/plugin/prepare-note';
+import {RIG_NOTE, presetNote, previewRig} from '../support/book-rig';
+import {resetFake} from '../support/fake-obsidian';
+
+vi.mock('obsidian', async () => await import('../support/fake-obsidian'));
+beforeEach(() => resetFake());
+
+const SOURCE = '# Harbour\n\nThe lantern burns.\n';
+
+async function prepared(...lines: string[]) {
+  const {deps} = await previewRig(presetNote(...lines), SOURCE);
+  const result = await prepareNote(deps, RIG_NOTE);
+  if (!result.ok) throw new Error(result.message);
+  return result;
+}
+
+describe('RPG Publisher US-021 the preset note at export', () => {
+  it('AC-1: a valid ornament and rule reach the Typst without a warning', async () => {
+    const {typ, warnings} = await prepared(
+      'decoration:',
+      '  headings: {1: {ornament: ◆, rule: true}}',
+    );
+    expect(typ).toContain(
+      '#show heading.where(level: 1): it => o2t-heading-decor(it, ornament: "◆", rule: true)',
+    );
+    expect(warnings.map((w) => w.code)).not.toContain('DECORATION_REFUSED');
+  });
+
+  it('AC-7: a value that cannot be used gives one warning with preset and line; the book is ordinary', async () => {
+    const plain = await prepared();
+    const {typ, warnings} = await prepared(
+      'decoration:',
+      '  headings: {1: {ornament: long}}',
+    );
+    expect(typ).toBe(plain.typ);
+    expect(
+      warnings
+        .filter((w) => w.code === 'DECORATION_REFUSED')
+        .map((w) => w.message),
+    ).toEqual([
+      'Preset "Book", line 4: decoration.headings.1.ornament must be one character, such as ◆; it is not used',
+    ]);
+  });
+});

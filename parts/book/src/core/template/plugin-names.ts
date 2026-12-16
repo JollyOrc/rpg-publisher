@@ -12,7 +12,8 @@
  * `o2t-box-rows`, `o2t-icon`, `o2t-cell` shared by US-030 and US-036;
  * `o2t-sheet`, `o2t-sheet-row` of US-036; `o2t-encounter`, `o2t-encounter-row`
  * of US-043; `o2t-details`, `o2t-detail-icon`
- * of US-038; `o2t-place`, `o2t-placed-on` of RPG Publisher US-019). The
+ * of US-038; `o2t-place`, `o2t-placed-on` of RPG Publisher US-019; `o2t-heading-decor` of RPG
+ * Publisher US-021). The
  * preamble comes
  * after the template import, so these replace a template's definition of the
  * same name; `templateWarnings` reports it. A text check in the US-016 tests
@@ -51,6 +52,7 @@ export const PLUGIN_NAMES: readonly string[] = Object.freeze([
   'o2t-fit-hints',
   'o2t-fit-pinned',
   'o2t-fitted',
+  'o2t-heading-decor',
   'o2t-icon',
   'o2t-part',
   'o2t-place',

@@ -9,6 +9,7 @@ import type {
   TocSettings,
 } from '../layout/page-setup';
 import type {FontsPresetFields} from '../fonts/types';
+import type {DecorationSettings} from '../layout/decoration';
 import type {
   CalloutsSettings,
   ColorMode,
@@ -111,6 +112,8 @@ export interface PresetFields {
   /** US-038 AC-5: the detail row; preset notes only. */
   details?: DetailsSettings;
   colorMode?: ColorMode;
+  /** RPG Publisher US-021 AC-1, AC-5: preset notes only. */
+  decoration?: DecorationSettings;
 }
 
 /** The names of the preset fields. Strict mode and the warnings folder are global. */

@@ -223,6 +223,9 @@ const ENTRY_ROW_PATHS: readonly (readonly string[])[] = [
   ['details', 'color'],
   ['details', 'size'],
   ['colorMode'],
+  // RPG Publisher US-021 AC-1, AC-5: level by level.
+  ...[1, 2, 3, 4, 5, 6].map((n) => ['decoration', 'headings', String(n)]),
+  ['decoration', 'dropCaps', 'levels'],
 ];
 
 /** US-030 AC-9: a set value as one line (`might: Might, wits: Wits`). */
