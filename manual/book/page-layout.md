@@ -153,14 +153,14 @@ sets its own header or footer keeps it for each part you switch off.
 
 ## Chapter text beside the page number
 
-Each chapter (a level-1 heading) can print a short text or ornament beside
-the page number. Write a comment on its own line directly below or above the
+Each chapter (a level-1 heading) can print a short text, an ornament or a
+small picture beside the page number. Write a comment on its own line directly below or above the
 heading:
 
 ```text
 # Harbour Watch
 
-%% chapter-marginalia: Watch ◆ the east pier %%
+%% chapter-marginalia: Watch ◆ the east pier ![[lantern.svg]] %%
 ```
 
 For the first chapter of the note you can use a property instead. Put the
@@ -177,6 +177,14 @@ chapter-marginalia: "Watch ◆ the east pier"
 - With facing pages the text stands on the inner side of the page number,
   otherwise to its right. The page number does not move.
 - The text is printed as you write it, without formatting.
+- A picture, `![[lantern.svg]]` or `![](assets/lantern.svg)`, is as high as
+  the line and never enlarged. A size or caption in the link is not used. A
+  picture that is missing or cannot be read is reported at the line of the
+  comment or property; the rest is still printed.
+- Everything stays on one line. If it is too long, all of it is made smaller
+  until it fits beside the page number. Keep it short when facing pages are
+  off: the number is centred, so there is less than half a line of room.
+  Below 6 pt the export reports `MARGINALIA_SMALL`; the text is still printed.
 - It is left out on pages without a number, blank pages, pages that hold only
   a placed picture, and the table of contents. With page numbers off
   (`page.folios`), nothing is printed.

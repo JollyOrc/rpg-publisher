@@ -882,3 +882,14 @@ and creature pages, hidden back notes, literal text, a 16-step sweep of a
 chapter start with and without heading decoration, body unchanged at a page
 edge). The PDF reader gained `footerRuns`. The whole gate has 8,472 passes;
 its 13 failures are the cases of #77–#80.
+
+**#77 coded (2026-12-16):** its six assigned cases pass. Added:
+`integration/rpgp-us-021-marginalia-fit-pdf.test.ts` (both edges of the fitted
+row, its gap, one scale per chapter, 16 lengths, roman folios with other
+margins, small pictures, SVG and names with blanks, one copy for footer and
+body, missing and unreadable files) and image cases in
+`unit/rpgp-us-021-marginalia.test.ts`. The PDF reader gained `footerImages`,
+and `footerRuns` gives sizes as drawn. The exported Typst, compiled again,
+gives the same footer. `MARGINALIA_SMALL` (a row shrunk below
+6 pt) is tested in export, strict mode and preview count. Two publish cases of
+#78 pass with it. The whole gate has 8,518 passes; its 5 failures are the cases of #78 (1), #79 (2), #80 (2).

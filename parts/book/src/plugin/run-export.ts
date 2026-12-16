@@ -48,6 +48,7 @@ import {
   FIT_HINT_LINES,
   fitDecisionWarnings,
   fitKindWarnings,
+  marginaliaSmallWarnings,
   type ImageFact,
   type Warning,
 } from '../core/emit';
@@ -440,6 +441,8 @@ export async function runExport(
         ...sheetWarnings((result.sheets ?? []) as SheetFact[]),
         // RPG Publisher US-020 AC-6: the table reverted to ordinary layout.
         ...spreadOverflowWarnings(result.spreadOverflow ?? []),
+        // RPG Publisher US-021 AC-3: marginalia too small to read.
+        ...marginaliaSmallWarnings(result.marginaliaSmall ?? []),
         // RPG Publisher US-008 AC-3, AC-9: too-wide values, too-tall blocks.
         ...statblockWarnings((result.statblocks ?? []) as StatblockFact[]),
         // US-033 AC-13: the openers' and unpaired pages' warnings.

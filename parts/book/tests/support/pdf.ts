@@ -82,8 +82,17 @@ export interface PdfPage {
    * not included.
    */
   runs: PdfRun[];
-  /** RPG Publisher US-021 AC-3: the footer's runs, read as `runs`, with their font size as set (`Tf`). */
+  /**
+   * RPG Publisher US-021 AC-3: the footer's runs, read as `runs`, with their
+   * font size as drawn: `Tf` times the scale of all open matrices (#77).
+   */
   footerRuns: (PdfRun & {size: number})[];
+  /**
+   * RPG Publisher US-021 AC-3 (#77): the images of the footer as drawn:
+   * `left`, `right`, `top` and `bottom` in points from the left and the top
+   * page edge, through every open `cm`, unlike `images`.
+   */
+  footerImages: PdfPaint[];
 }
 
 /** US-018: one drawn text run and its start (see `PdfPage.runs`). */
@@ -166,8 +175,13 @@ function runsOf(
           }
         }
         if (text !== '') {
-          const [, , , , x, y] = times(tm, ctm);
-          out.push({text, x, top: pageHeight - y, size});
+          const [, , c, d, x, y] = times(tm, ctm);
+          out.push({
+            text,
+            x,
+            top: pageHeight - y,
+            size: size * Math.hypot(c, d),
+          });
         }
         strings = [];
       }
@@ -339,8 +353,39 @@ function imagesOf(
   });
 }
 
+/** RPG Publisher US-021 (#77): the bounds of every `Do` of `stream` on the page. */
+function drawnImages(stream: string, pageHeight: number): PdfPaint[] {
+  const out: PdfPaint[] = [];
+  const stack: Matrix[] = [];
+  let matrix: Matrix = [1, 0, 0, 1, 0, 0];
+  let nums: number[] = [];
+  for (const token of contentTokens(stream)) {
+    if (token.t !== 'op') continue;
+    if (/^-?[\d.]+$/.test(token.v)) {
+      nums.push(Number(token.v));
+      continue;
+    }
+    if (token.v === 'q') stack.push(matrix);
+    else if (token.v === 'Q') matrix = stack.pop() ?? [1, 0, 0, 1, 0, 0];
+    else if (token.v === 'cm' && nums.length >= 6)
+      matrix = times(nums.slice(-6) as Matrix, matrix);
+    else if (token.v === 'Do') {
+      const [a, , , d, x, y] = matrix;
+      const ys = [pageHeight - y, pageHeight - (y + d)];
+      out.push({
+        left: Math.min(x, x + a),
+        right: Math.max(x, x + a),
+        top: Math.min(...ys),
+        bottom: Math.max(...ys),
+      });
+    }
+    nums = [];
+  }
+  return out;
+}
+
 /** Bounds of a painted straight-sided path in page coordinates. */
-interface PdfPaint {
+export interface PdfPaint {
   left: number;
   right: number;
   top: number;
@@ -510,6 +555,12 @@ export function readPdfPages(bytes: Uint8Array): PdfPage[] {
           ? []
           : runsOf(stream, fonts, Number(box[2])).slice(
               runsOf(upper, fonts, Number(box[2])).length,
+            ),
+      footerImages:
+        at < 0
+          ? []
+          : drawnImages(stream, Number(box[2])).slice(
+              drawnImages(upper, Number(box[2])).length,
             ),
     };
   });

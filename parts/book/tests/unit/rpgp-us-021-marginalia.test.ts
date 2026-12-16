@@ -1,6 +1,8 @@
 // RPG Publisher US-021 (#49, #76) AC-2, AC-3, AC-7 — reading the chapter
-// declarations, the warnings of misplaced ones, and the Typst written.
+// declarations, the warnings of misplaced ones, and the Typst written; #77
+// AC-4: the images in a declaration.
 import {describe, expect, it} from 'vitest';
+import {marginaliaSmallWarnings} from '../../src/core/emit';
 import {PLUGIN_NAMES} from '../../src/core/template/plugin-names';
 import {run, SETTINGS} from '../support/convert';
 
@@ -17,7 +19,9 @@ const read = async (source: string) => {
     typ,
     /** The value of each H1, in order; null for none. */
     values: [
-      ...typ.matchAll(/^#metadata\((?:none|\[(.*)\])\) <o2t-marginalia>$/gm),
+      ...typ.matchAll(
+        /^#metadata\((?:none|\(line: \d+, body: \[(.*)\]\))\) <o2t-marginalia>$/gm,
+      ),
     ].map((m) => m[1] ?? null),
     ignored: warnings.filter((w) => w.code === 'MARGINALIA_IGNORED'),
     others: warnings.filter((w) => w.code !== 'MARGINALIA_IGNORED'),
@@ -83,7 +87,9 @@ describe('RPG Publisher US-021 AC-2 chapter declarations', () => {
         settings: {...FOLIOS.settings, headingRules: {Imprint: 'colophon'}},
       },
     );
-    expect(typ).toMatch(/= A <[^>]*>\n#metadata\(\[X\]\) <o2t-marginalia>/);
+    expect(typ).toMatch(
+      /= A <[^>]*>\n#metadata\(\(line: 2, body: \[X\]\)\) <o2t-marginalia>/,
+    );
   });
 
   it.each([
@@ -165,9 +171,112 @@ describe('RPG Publisher US-021 AC-3, AC-7 the Typst of the folio row', () => {
 
   it('names its helpers for the template check (SCAR-011)', async () => {
     const {typ} = await run(`# A\n\n${mark('X')}\n\nText.`, FOLIOS);
-    for (const name of ['o2t-marginalia', 'o2t-folio-row']) {
+    for (const name of [
+      'o2t-marginalia',
+      'o2t-marginalia-image',
+      'o2t-folio-row',
+    ]) {
       expect(typ.split(`#let ${name}(`)).toHaveLength(2);
       expect(PLUGIN_NAMES).toContain(name);
     }
+    expect(typ).toContain('<o2t-marginalia-small>');
+    expect(PLUGIN_NAMES).toContain('o2t-marginalia-small');
+  });
+});
+
+describe('RPG Publisher US-021 AC-4 images in a declaration (#77)', () => {
+  const MAP = '#o2t-marginalia-image("assets/map.png");';
+
+  it.each([
+    ['![[map.png]]', MAP],
+    ['![[map.png|40]] pier', `${MAP} pier`],
+    ['Watch ![](assets/map.png) pier', `Watch ${MAP} pier`],
+    ['![A map](assets/map.png "Title")(x)', `${MAP}(x)`],
+    ['![[map.png]]![[map.png]]', `${MAP}${MAP}`],
+    ['A ![[map.png]].width', `A ${MAP}.width`],
+  ])('writes %s as its picture, in order', async (value, typst) => {
+    const {values, ignored, others} = await read(
+      `# A\n\n${mark(value)}\n\nText.`,
+    );
+    expect(values).toEqual([typst]);
+    expect([...ignored, ...others]).toEqual([]);
+  });
+
+  it.each([['[[map.png]]'], ['![[Harbour]]'], ['! [x](assets/map.png)']])(
+    'keeps %s as text: it is no picture',
+    async (value) => {
+      const {values, others} = await read(`# A\n\n${mark(value)}\n\nText.`);
+      expect(values[0]).not.toContain('o2t-marginalia-image');
+      expect(values[0]).not.toBeNull();
+      expect(others).toEqual([]);
+    },
+  );
+
+  it.each([
+    ['![[gone.png]]', 'ASSET_MISSING'],
+    ['![](https://example.org/a.png)', 'ASSET_REMOTE'],
+    ['![[map.tiff]]', 'ASSET_TYPE_UNSUPPORTED'],
+  ])('%s warns %s at the declaration, once', async (value, code) => {
+    const {values, others} = await read(
+      `---\ntitle: T\nchapter-marginalia: "Watch ${value} ${value}"\n---\n# A\n\nText.`,
+    );
+    expect(values).toEqual(['Watch']);
+    expect(others.map((w) => [w.code, w.line])).toEqual([[code, 3]]);
+  });
+
+  it('the same missing picture in two chapters warns at each declaration', async () => {
+    const {values, others} = await read(
+      `# A\n\n${mark('![[gone.png]]')}\n\n# B\n\n${mark('B ![[gone.png]]')}`,
+    );
+    expect(values).toEqual([null, 'B']);
+    expect(others.map((w) => w.line)).toEqual([3, 7]);
+  });
+
+  it('a declaration that is not printed copies nothing and reports nothing', async () => {
+    const overridden = await run(
+      `---\nchapter-marginalia: "![[map.png]] ![[gone.png]]"\n---\n# A\n\n${mark('X')}\n\nText.`,
+      FOLIOS,
+    );
+    expect(overridden.assets).toEqual([]);
+    expect(overridden.warnings).toEqual([]);
+    const off = await run(
+      `# A\n\n${mark('![[map.png]] ![[gone.png]]')}\n\nText.`,
+    );
+    expect(off.assets).toEqual([]);
+    expect(off.warnings).toEqual([]);
+  });
+
+  it('checks the glyphs of the printed text, not of a caption', async () => {
+    const {warnings} = await run(
+      `# A\n\n${mark('![◆](assets/map.png) X')}\n\nText.`,
+      {
+        settings: {
+          ...FOLIOS.settings,
+          fonts: (await import('../../src/core/fonts')).DEFAULT_FONTS,
+        },
+        fonts: {hasGlyph: (_family: string, code: number) => code !== 0x25c6},
+      },
+    );
+    expect(warnings).toEqual([]);
+  });
+});
+
+describe('RPG Publisher US-021 AC-3 the warning of a row too small (#77)', () => {
+  it('warns once per declaration with its smallest size, rounded down', () => {
+    const found = marginaliaSmallWarnings([
+      {line: 3, pt: 5.98},
+      {line: 9, pt: 4.2},
+      {line: 3, pt: 6.1},
+    ]);
+    expect(found.map((w) => [w.code, w.line])).toEqual([
+      ['MARGINALIA_SMALL', 3],
+      ['MARGINALIA_SMALL', 9],
+    ]);
+    expect(found[0]?.message).toContain('at 5.9 pt');
+    expect(found[1]?.message).toContain('at 4.2 pt');
+  });
+
+  it('ignores facts of another shape', () => {
+    expect(marginaliaSmallWarnings([null, 4, {line: 3}, {pt: 2}])).toEqual([]);
   });
 });

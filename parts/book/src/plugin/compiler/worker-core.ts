@@ -14,6 +14,7 @@ import {layoutSettled} from '../../core/compile';
 import {
   FIT_DECISION_LABEL,
   IMAGE_FACT_LABEL,
+  MARGINALIA_SMALL_LABEL,
   KEEP_END_LABEL,
   KEEP_PRE_LABEL,
   KEEP_START_LABEL,
@@ -134,6 +135,8 @@ export interface LayoutFacts {
   /** RPG Publisher US-018 AC-5 (#62): the `<o2t-columns-balance>` records. */
   columnBalance?: unknown[];
   spreadOverflow?: unknown[];
+  /** RPG Publisher US-021 AC-3: the folio rows shrunk below 6 pt. */
+  marginaliaSmall?: unknown[];
 }
 
 /** US-031 AC-14: a document with an entries chapter writes these facts. */
@@ -180,6 +183,7 @@ export async function readLayoutFacts(
   statblocks = false,
   columns = false,
   spreads = false,
+  marginalia = false,
 ): Promise<LayoutFacts> {
   try {
     return await compiler.runWithWorld({mainFilePath}, async (world) => {
@@ -237,6 +241,15 @@ export async function readLayoutFacts(
           if (values !== null) facts.spreadOverflow = values;
         } catch {
           // No measured spread warnings.
+        }
+      }
+      // RPG Publisher US-021 AC-3: the rows too small to read.
+      if (marginalia) {
+        try {
+          const values = await queryList(world, MARGINALIA_SMALL_LABEL);
+          if (values !== null) facts.marginaliaSmall = values;
+        } catch {
+          // no facts, no MARGINALIA_SMALL
         }
       }
       // US-034 AC-2: the drawn widths, when a helper that records them is in.
@@ -465,6 +478,7 @@ export function createWorkerCore(post: Post): {
       // RPG Publisher US-018 AC-5 (#62): a document with column stretches.
       message.source.includes(`<${COLUMNS_BALANCE_LABEL}>`),
       message.source.includes(`<${SPREAD_OVERFLOW_LABEL}>`),
+      message.source.includes(`<${MARGINALIA_SMALL_LABEL}>`),
     );
     if (vector) {
       post({type: 'vector-compiled', id: message.id, vector: buffer, ...fit}, [

@@ -847,6 +847,10 @@ export default class Obsidian2TypstPlugin extends Plugin {
         ...(vector.images === undefined ? {} : {images: vector.images}),
         // US-036 AC-3: the sheet page's small-boxes warning is counted.
         ...(vector.sheets === undefined ? {} : {sheets: vector.sheets}),
+        // RPG Publisher US-021 AC-3: the rows too small to read are counted.
+        ...(vector.marginaliaSmall === undefined
+          ? {}
+          : {marginaliaSmall: vector.marginaliaSmall}),
         // RPG Publisher US-020 AC-6: the measured spread fallback is counted.
         ...(vector.spreadOverflow === undefined
           ? {}

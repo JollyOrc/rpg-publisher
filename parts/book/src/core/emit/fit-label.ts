@@ -24,6 +24,12 @@ export const KEEP_END_LABEL = 'o2t-keep-end';
 export const KEEP_PRE_LABEL = 'o2t-keep-pre';
 
 /**
+ * RPG Publisher US-021 | AC-3 (#77): the label of the fact `(line, pt)` that
+ * the folio row writes on each page where it shrank below the readable size.
+ */
+export const MARGINALIA_SMALL_LABEL = 'o2t-marginalia-small';
+
+/**
  * RPG Publisher US-019 | AC-5: the label of the metadata on the page of a
  * placed picture; read only by the preamble's own header and footer.
  */

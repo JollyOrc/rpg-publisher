@@ -38,7 +38,9 @@ export {headingDecorationRule} from './decoration';
 export {
   marginaliaHelpers,
   marginaliaMark,
+  marginaliaSmallWarnings,
   type MarginaliaPages,
+  type MarginaliaPiece,
 } from './marginalia';
 export {headingNumberingRule} from './heading';
 export {FOOTNOTE_RESTART_RULE, type NoteEnv} from './footnote';

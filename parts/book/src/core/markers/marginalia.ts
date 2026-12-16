@@ -7,7 +7,14 @@
 // declarations; `parse/markdown.ts` only knows their line shape, so that one
 // directly under a text line is a comment of its own (SCAR-039).
 import {isScalar, LineCounter, parseDocument} from 'yaml';
-import type {BlockNode, CommentNode, HeadingNode} from '../parse';
+import {
+  isNoteEmbed,
+  parse,
+  type BlockNode,
+  type CommentNode,
+  type HeadingNode,
+  type InlineNode,
+} from '../parse';
 import {
   commentText,
   headingMarkerOf,
@@ -209,6 +216,46 @@ export function planMarginalia(
   }
   if ([...byLine.values()].every((own) => own === null)) byLine.clear();
   return {byLine, warnings};
+}
+
+/**
+ * What can be an image reference: `![[file|…]]`, or `![alt](path "title")`
+ * with the path in `<…>` or with at most one level of brackets in it.
+ */
+const IMAGE_REFERENCE =
+  /!\[\[[^[\]]+\]\]|!\[[^[\]]*\]\(\s*(?:<[^<>]*>|(?:[^\s()<>]|\([^\s()]*\))+)(?:\s+"[^"]*")?\s*\)/g;
+
+/**
+ * US-021 | AC-2, AC-4: the pieces of a declaration in the order written: its
+ * images as the body's parser reads them, and everything else as text. Text
+ * stays literal, so formatting and links are no pieces of their own; an
+ * embedded note is text too. Every piece has the line of the declaration, so
+ * that a warning about an image points at it.
+ */
+export function marginaliaPieces({text, line}: Marginalia): InlineNode[] {
+  const pieces: InlineNode[] = [];
+  let from = 0;
+  const addText = (to: number): void => {
+    if (to > from)
+      pieces.push({kind: 'text', value: text.slice(from, to), line});
+  };
+  for (const match of text.matchAll(IMAGE_REFERENCE)) {
+    const [block] = parse(match[0]).root;
+    const node = block?.kind === 'paragraph' ? block.children[0] : undefined;
+    if (
+      node === undefined ||
+      !(
+        node.kind === 'image' ||
+        (node.kind === 'embed' && !isNoteEmbed(node.file))
+      )
+    )
+      continue;
+    addText(match.index);
+    pieces.push({...node, line});
+    from = match.index + match[0].length;
+  }
+  addText(text.length);
+  return pieces;
 }
 
 /** {@link isChapter}, for the caller that lists the chapters. */

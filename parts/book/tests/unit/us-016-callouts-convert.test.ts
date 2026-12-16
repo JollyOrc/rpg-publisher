@@ -521,6 +521,8 @@ describe('US-016 AC-11 names the plugin defines (template)', () => {
       'o2t-keep-side',
       'o2t-keep-start',
       'o2t-marginalia',
+      'o2t-marginalia-image',
+      'o2t-marginalia-small',
       'o2t-part',
       // RPG Publisher US-019 (#66): a picture on a page of its own.
       'o2t-place',

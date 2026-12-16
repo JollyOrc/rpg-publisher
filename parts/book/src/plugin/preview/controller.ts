@@ -5,7 +5,11 @@
 import {spreadOverflowWarnings} from '../../core/emit/table';
 import {imageFacts, lowDpiWarnings} from '../../core/checks/print';
 import type {CompileRequest} from '../../core/compile';
-import {fitDecisionWarnings, fitKindWarnings} from '../../core/emit';
+import {
+  fitDecisionWarnings,
+  fitKindWarnings,
+  marginaliaSmallWarnings,
+} from '../../core/emit';
 import {
   entryLayoutWarnings,
   sectionWarnings,
@@ -59,6 +63,8 @@ export type PreviewCompile =
       /** RPG Publisher US-008 AC-3, AC-9: the statblocks' facts of this compile. */
       statblocks?: unknown[];
       spreadOverflow?: unknown[];
+      /** RPG Publisher US-021 AC-3: the folio rows shrunk below 6 pt. */
+      marginaliaSmall?: unknown[];
     }
   | {ok: false; error: string};
 
@@ -285,7 +291,8 @@ export function createPreviewController(deps: PreviewDeps): PreviewController {
         sheetWarnings((result.sheets ?? []) as SheetFact[]).length +
         // RPG Publisher US-008 AC-3, AC-9: the statblock warnings, as in the export.
         statblockWarnings((result.statblocks ?? []) as StatblockFact[]).length +
-        spreadOverflowWarnings(result.spreadOverflow ?? []).length,
+        spreadOverflowWarnings(result.spreadOverflow ?? []).length +
+        marginaliaSmallWarnings(result.marginaliaSmall ?? []).length,
       ...applyRange(),
     });
   };

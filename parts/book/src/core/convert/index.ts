@@ -48,6 +48,7 @@ import {
   type CalloutStyleEntry,
   type EntryLayoutEnv,
   type EntryLayoutInfo,
+  type MarginaliaPiece,
 } from '../emit';
 import {
   DEFAULT_BOOK,
@@ -80,6 +81,7 @@ import {
   scanColumns,
   scanImageRegions,
   isChapter,
+  marginaliaPieces,
   planMarginalia,
   readNoteMarginalia,
   scanMarginalia,
@@ -92,7 +94,7 @@ import {
   scanEntryBlocks,
 } from '../markers';
 import {detailsModel, type DetailsModel} from '../details/model';
-import {indexHeadings, parse, type BlockNode} from '../parse';
+import {indexHeadings, parse, type BlockNode, type InlineNode} from '../parse';
 import {isImageNode} from '../emit/inline';
 import {
   boxColumnLabel,
@@ -590,6 +592,21 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       ),
     },
   ]);
+  // RPG Publisher US-021 AC-4: the images of every declaration; without
+  // folios none is printed.
+  const folios = input.settings.pageFurniture?.folios === true;
+  const footerImages = folios
+    ? referencedImageNames(
+        [
+          ...marginaliaScan.comments.values(),
+          ...(noteMarginalia.found === null ? [] : [noteMarginalia.found]),
+        ].map((own) => ({
+          kind: 'paragraph',
+          line: own.line,
+          children: marginaliaPieces(own),
+        })),
+      )
+    : [];
   const heads = await readHeads(
     input.assets,
     new Set([
@@ -608,6 +625,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
         : detailIconNames(input.settings.details)),
       ...coverFile,
       ...calloutIconNames(root, callouts),
+      ...footerImages,
     ]),
     new Set([
       ...coverFile,
@@ -656,7 +674,6 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
   );
   for (const w of columnsPlan.warnings) ctx.warn(w.code, w.message, w.line);
   const book: BookSettings = {...DEFAULT_BOOK, ...input.settings.book};
-  const folios = input.settings.pageFurniture?.folios === true;
   // RPG Publisher US-021 AC-2, AC-3: each chapter's marginalia; without
   // folios there is no row to print them in.
   const marginaliaPlan = planMarginalia(
@@ -665,7 +682,14 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     arranged.blocks.filter(isChapter),
     arranged.body.find(isChapter) ?? null,
   );
-  const marginalia = folios ? marginaliaPlan.byLine : new Map<number, null>();
+  const marginalia = new Map(
+    [...(folios ? marginaliaPlan.byLine : [])].map(
+      ([line, own]): [number, InlineNode[]] => [
+        line,
+        own === null ? [] : marginaliaPieces(own),
+      ],
+    ),
+  );
   // US-027 AC-4, AC-5: the contents and their place; depth 0 (the built-in)
   // writes none and the output stays as it was.
   const toc = {...DEFAULT_TOC, ...input.settings.toc};
@@ -1073,6 +1097,26 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       ),
     );
   });
+  // RPG Publisher US-021 AC-4: each image of the marginalia, asked for once
+  // per declaration, so that a missing one warns once at its line although
+  // the row is drawn on every page (SCAR-038). The rest of the row stays.
+  const chapterMarks = new Map(
+    [...marginalia].map(([line, nodes]) => {
+      const found = new Map<string, string | null>();
+      const pieces = nodes.flatMap((node): MarginaliaPiece[] => {
+        if (node.kind === 'text') return [{text: node.value}];
+        if (!isImageNode(node)) return [];
+        const key = node.kind === 'image' ? `](${node.src}` : node.file;
+        let path = found.get(key);
+        if (path === undefined) {
+          path = findImage(node, ctx, resolver);
+          found.set(key, path);
+        }
+        return path === null ? [] : [{image: path}];
+      });
+      return [line, marginaliaMark(pieces, nodes[0]?.line ?? line)];
+    }),
+  );
   const body = emitBlocks(arranged.blocks, ctx, {
     spreadTables: spreadPlan.tables,
     spreadWidth:
@@ -1121,24 +1165,17 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     encounters: encounters.size === 0 ? undefined : encounters,
     entryLayout,
     columns: columnsPlan.starts,
-    chapterMarks: new Map(
-      [...marginalia].map(([line, own]) => [
-        line,
-        marginaliaMark(own?.text ?? null),
-      ]),
-    ),
+    chapterMarks,
   });
   // US-010 AC-5: characters of the source that their family lacks.
   if (resolved !== null && fontInfo !== undefined) {
     // RPG Publisher US-021 AC-3: the marginalia are set in the body font.
     const footerText = [...marginalia.values()]
-      .filter((own) => own !== null)
-      .map(({text, line}): BlockNode => {
-        return {
-          kind: 'paragraph',
-          line,
-          children: [{kind: 'text', value: text, line}],
-        };
+      // An image's caption is not printed here.
+      .map((nodes) => nodes.filter((node) => node.kind === 'text'))
+      .filter((nodes) => nodes.length > 0)
+      .map((nodes): BlockNode => {
+        return {kind: 'paragraph', line: nodes[0]?.line ?? 0, children: nodes};
       });
     for (const w of checkGlyphs(
       [...root, ...footerText],

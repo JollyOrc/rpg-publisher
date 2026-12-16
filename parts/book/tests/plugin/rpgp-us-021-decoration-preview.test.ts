@@ -151,6 +151,16 @@ describe('RPG Publisher US-021 AC-4 Preview', HEAVY, () => {
     expect(shown.pages[0]?.footer).toContain('WatchMark');
     expect(shown.warnings).toBe(1);
   });
+
+  it.each([
+    [2, 0],
+    [30, 1],
+  ])('AC-3 counts a row too small to read: %s words, %s', async (n, count) => {
+    const shown = await preview(
+      `# Harbour Watch\n\n%% chapter-marginalia: ${'harbour '.repeat(n)} %%\n\nText.`,
+    );
+    expect(shown.warnings).toBe(count);
+  });
 });
 
 it('AC-7: a malformed decoration field leaves the preset usable and reports the field', () => {

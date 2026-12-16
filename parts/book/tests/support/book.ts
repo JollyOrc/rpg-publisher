@@ -85,6 +85,8 @@ export interface BookOptions {
   extra?: Record<string, unknown>;
   /** More settings of existing stories (heading rules, numbering, …). */
   over?: Partial<ConvertSettings>;
+  /** More vault images by path, beside `BOOK_IMAGES` (RPG Publisher #77). */
+  images?: Record<string, Uint8Array>;
   /** Files beside the `.typ` (a `template.typ`, US-023). */
   files?: Record<string, Uint8Array>;
 }
@@ -114,8 +116,9 @@ export async function convertBook(
   source: string,
   options: BookOptions = {},
 ): Promise<ConvertResult> {
-  const index = new FakeIndex([NOTE_PATH, ...Object.keys(BOOK_IMAGES)]);
-  for (const [path, bytes] of Object.entries(BOOK_IMAGES)) {
+  const images = {...BOOK_IMAGES, ...options.images};
+  const index = new FakeIndex([NOTE_PATH, ...Object.keys(images)]);
+  for (const [path, bytes] of Object.entries(images)) {
     index.images.set(path, bytes);
   }
   const cover = options.cover ?? 'none';
@@ -162,7 +165,7 @@ export async function compileBook(
   const result = await convertBook(source, options);
   const files: Record<string, Uint8Array> = {...options.files};
   for (const use of result.assets) {
-    files[use.to] = BOOK_IMAGES[use.from] as Uint8Array;
+    files[use.to] = {...BOOK_IMAGES, ...options.images}[use.from] as Uint8Array;
   }
   const pdf = await compileSource(result.typ, files);
   return {

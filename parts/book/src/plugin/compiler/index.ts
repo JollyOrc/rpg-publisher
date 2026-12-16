@@ -37,6 +37,7 @@ export type VectorResult =
       /** RPG Publisher US-008 AC-3, AC-9: the statblocks' facts. */
       statblocks?: unknown[];
       spreadOverflow?: unknown[];
+      marginaliaSmall?: unknown[];
     }
   | Extract<CompileResult, {ok: false}>;
 
@@ -133,6 +134,7 @@ interface WorkerAnswer {
   keepSpans?: unknown;
   statblocks?: unknown;
   spreadOverflow?: unknown;
+  marginaliaSmall?: unknown;
   columnBalance?: unknown;
 }
 
@@ -193,6 +195,9 @@ function layoutFacts(message: WorkerAnswer) {
     // RPG Publisher US-008 AC-3, AC-9: the statblocks' facts, when sent.
     ...(Array.isArray(message.statblocks)
       ? {statblocks: message.statblocks as unknown[]}
+      : {}),
+    ...(Array.isArray(message.marginaliaSmall)
+      ? {marginaliaSmall: message.marginaliaSmall as unknown[]}
       : {}),
     ...(Array.isArray(message.spreadOverflow)
       ? {spreadOverflow: message.spreadOverflow as unknown[]}

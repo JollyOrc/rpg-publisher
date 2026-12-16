@@ -120,6 +120,7 @@ export {scanImageRegions, type ImagesScan, type ImagesWarning} from './images';
 export {
   isChapter,
   MARGINALIA_KEY,
+  marginaliaPieces,
   planMarginalia,
   readNoteMarginalia,
   scanMarginalia,

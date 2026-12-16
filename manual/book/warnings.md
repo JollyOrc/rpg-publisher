@@ -69,7 +69,8 @@ when the PDF exists, so they are reported but never stop an export. They are
 entries' layout warnings (`ENTRY_AUTO`, `ENTRY_LAYOUT_CONFLICT`,
 `ENTRY_OVERFLOW`, `ENTRY_SPREAD_EMPTY`, `ENTRY_BLANK_PAGE`,
 `ENTRY_UNPAIRED`, `SECTION_INTRO_OVERFLOW`), the image warnings
-(`IMAGE_KIND_UNDEFINED`), the statblock's size warnings
+(`IMAGE_KIND_UNDEFINED`), the chapter text that became too small
+(`MARGINALIA_SMALL`), the statblock's size warnings
 (`STATBLOCK_VALUE_TOO_WIDE`, `STATBLOCK_TOO_TALL`), the print checks
 (`IMAGE_LOW_DPI`, `TEXT_WIDE_GAP`, `TEXT_GAP_SCAN_FAILED`), the page-layout
 warning of the PDF (`PDF_PAGE_LAYOUT_FAILED`) and the encounter
@@ -138,6 +139,7 @@ path refers to the compiled note used to build the book.
 | `FONT_GLYPH_MISSING` | A font lacks characters the note uses. |
 | `DECORATION_REFUSED` | A value under `decoration` in the preset cannot be used and is left out. The message names the field and its line in the preset note. |
 | `MARGINALIA_IGNORED` | A `chapter-marginalia` comment or property is not used: it is not next to a level-1 heading, the heading already has one, or the property is not a text. |
+| `MARGINALIA_SMALL` | A chapter's `chapter-marginalia` had to be printed smaller than 6 pt to fit beside the page number. The message gives the size. Shorten it. |
 | `TEMPLATE_MISSING` | The template file does not exist. |
 | `TEMPLATE_SHADOWS_BUILTIN` | The template redefines a Typst built-in. |
 | `TEMPLATE_NAME_TAKEN` | The template defines a name the plugin defines. |

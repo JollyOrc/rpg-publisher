@@ -113,6 +113,8 @@ export type CompileResult =
        */
       columnBalance?: unknown[];
       spreadOverflow?: unknown[];
+      /** RPG Publisher US-021 AC-3: the folio rows shrunk below 6 pt. */
+      marginaliaSmall?: unknown[];
     }
   | {ok: false; kind: 'typst' | 'worker'; error: string};
 
