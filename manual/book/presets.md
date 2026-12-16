@@ -313,10 +313,11 @@ headingRules:
   Imprint: colophon
   Notes: back-notes
 
-# Heading ornaments and rules (preset notes only)
+# Heading ornaments and rules, drop caps (preset notes only)
 decoration:
   headings:
     1: {ornament: "◆", rule: true}   # by level, 1 to 6
+  dropCaps: {levels: [1]}   # or true (level 1); a two-line first letter
 
 # Book structure
 book:

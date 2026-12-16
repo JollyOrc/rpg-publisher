@@ -170,6 +170,8 @@ describe('US-015 AC-2 skeleton and fixed order', () => {
       ['heading-numbering', 60],
       // RPG Publisher US-021 (#75): heading ornaments and rules.
       ['heading-decoration', 65],
+      // RPG Publisher US-021 (#79): the drop caps.
+      ['drop-cap', 66],
       ['footnote-restart', 70],
       ['fit-image', 80],
       ['sized-image', 80.5],

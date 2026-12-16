@@ -1118,12 +1118,22 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       return [line, marginaliaMark(pieces, nodes[0]?.line ?? line)];
     }),
   );
+  // The top-level blocks of the creature entries; the keep scan may have
+  // replaced a marked heading by its own copy.
+  const inEntries = entryBlocks(
+    root,
+    new Set<BlockNode>(
+      [...entryPlan.entries.keys()].map(
+        (heading) => keepRead.replaced.get(heading) ?? heading,
+      ),
+    ),
+  );
+  const {page} = input.settings;
+  const textWidth = page.pageWidth - page.margins.inside - page.margins.outside;
+  const dropCapLevels = input.settings.decoration?.dropCaps?.levels ?? [];
   const body = emitBlocks(arranged.blocks, ctx, {
     spreadTables: spreadPlan.tables,
-    spreadWidth:
-      input.settings.page.pageWidth -
-      input.settings.page.margins.inside -
-      input.settings.page.margins.outside,
+    spreadWidth: textWidth,
     hidden: arranged.hidden,
     gone,
     headings,
@@ -1146,18 +1156,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       cropWarningPercent: input.settings.cover?.cropWarningPercent ?? null,
       kinds,
       sizeOf: sizeOfImage,
-      never: new Set([
-        ...backNoteBlocks(arranged),
-        // The keep scan may have replaced a marked heading by its own copy.
-        ...entryBlocks(
-          root,
-          new Set<BlockNode>(
-            [...entryPlan.entries.keys()].map(
-              (heading) => keepRead.replaced.get(heading) ?? heading,
-            ),
-          ),
-        ),
-      ]),
+      never: new Set([...backNoteBlocks(arranged), ...inEntries]),
     },
     keeps,
     facingPages: input.settings.page.facingPages === true,
@@ -1167,6 +1166,18 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     entryLayout,
     columns: columnsPlan.starts,
     chapterMarks,
+    // RPG Publisher US-021 AC-5: never in a creature entry, whose layout
+    // wraps its text itself.
+    dropCaps:
+      dropCapLevels.length === 0
+        ? undefined
+        : {
+            levels: dropCapLevels,
+            width: textWidth,
+            columnWidth:
+              (textWidth - (page.columnGap ?? DEFAULT_COLUMN_GAP_MM)) / 2,
+            never: inEntries,
+          },
   });
   // US-010 AC-5: characters of the source that their family lacks.
   if (resolved !== null && fontInfo !== undefined) {
@@ -1259,6 +1270,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       usesSizedImage: ctx.sizedImagePlaced,
       usesFitFlow: ctx.fitFlowPlaced,
       usesPlace: ctx.picturePlaced,
+      usesDropCap: ctx.dropCapPlaced,
       cover: coverPages,
       fonts: resolved === null ? null : emitFonts(resolved.fonts),
       callouts: calloutStylesRule(styleEntries),

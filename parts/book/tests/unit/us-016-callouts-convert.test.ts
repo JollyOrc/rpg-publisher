@@ -488,11 +488,14 @@ describe('US-016 AC-11 names the plugin defines (template)', () => {
       // US-036 (#135): the marks shared with the statblock, the sheet.
       'o2t-box-rows',
       'o2t-box-size',
+      'o2t-cap-atoms',
       'o2t-cell',
       'o2t-chapter-header',
       'o2t-continued',
       'o2t-detail-icon',
       'o2t-details',
+      // RPG Publisher US-021 (#79): the drop caps.
+      'o2t-drop-cap',
       // US-043 (#185): the encounter rows.
       'o2t-encounter',
       'o2t-encounter-row',

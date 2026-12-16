@@ -15,6 +15,7 @@ import {
   placeHelper,
   SIZED_IMAGE_HELPER,
   FOOTNOTE_RESTART_RULE,
+  DROP_CAP_HELPER,
   headingDecorationRule,
   headingNumberingRule,
 } from '../emit';
@@ -67,6 +68,8 @@ export interface PreambleContext {
   keeps?: boolean;
   /** RPG Publisher US-018 AC-1, AC-4: the gap and the stretch helper; null without a column stretch. */
   columns?: string | null;
+  /** RPG Publisher US-021 AC-5: true when an opening has a drop cap. */
+  usesDropCap?: boolean;
 }
 
 /** One rule of the preamble; `render` returns null when it writes nothing. */
@@ -143,6 +146,12 @@ export const PREAMBLE_RULES: readonly PreambleRule[] = [
     id: 'heading-decoration',
     order: 65,
     render: ({settings}) => headingDecorationRule(settings.decoration),
+  },
+  {
+    // RPG Publisher US-021 AC-5: only when an opening has a drop cap.
+    id: 'drop-cap',
+    order: 66,
+    render: ({usesDropCap}) => (usesDropCap === true ? DROP_CAP_HELPER : null),
   },
   {
     id: 'footnote-restart',

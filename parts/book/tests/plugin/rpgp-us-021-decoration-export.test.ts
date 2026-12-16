@@ -47,3 +47,18 @@ describe('RPG Publisher US-021 the preset note at export', () => {
     ]);
   });
 });
+
+describe('RPG Publisher US-021 AC-5 drop caps from the preset note', () => {
+  it.each([
+    ['dropCaps: true', 1],
+    ['dropCaps: {}', 1],
+    ['dropCaps: {levels: [2]}', 0],
+    ['dropCaps: false', 0],
+  ])('AC-5: `%s` gives %i opening under a level-1 heading', async (line, n) => {
+    const {typ, warnings} = await prepared('decoration:', `  ${line}`);
+    expect(
+      typ.match(/^#o2t-drop-cap\(.*"T"\)\[he lantern/gm) ?? [],
+    ).toHaveLength(n);
+    expect(warnings.map((w) => w.code)).not.toContain('DECORATION_REFUSED');
+  });
+});

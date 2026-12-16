@@ -904,3 +904,15 @@ plugin's own asset write on a disk-backed vault), the carried block in Book's
 against a direct export, page by page. The publish rig now copies the assets
 Compile registers instead of staged bytes. The whole gate has 8,563 passes;
 its 4 failures are the cases of #79 (2) and #80 (2).
+
+**#79 coded (2026-12-16):** its three assigned cases pass. Added:
+`unit/rpgp-us-021-drop-caps.test.ts` (which openings get a cap, 24 kinds that
+do not, the Typst and its width, the line map),
+`integration/rpgp-us-021-drop-caps-pdf.test.ts` (levels, line starts and
+baselines, formatted, quoted and accented openings, every length from one
+word, a 32-step sweep each for page and column ends, narrow columns, long
+words, tails, templates with justified, indented, tight and two-column text,
+kept passages, recompiled Typst) and the preset forms in
+`plugin/rpgp-us-021-decoration-export.test.ts`. The registry list of US-015
+and the name list of US-016 gained their entries. The whole gate has 8,628
+passes; its 2 failures are the cases of #80.

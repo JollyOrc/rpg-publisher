@@ -34,6 +34,7 @@ export class EmitContext {
   private placedPicture = false;
   private fitFlows = 0;
   private columnStretches = 0;
+  private dropCap = false;
   private readonly fixed: ImageFact[] = [];
 
   /** Reports one warning. */
@@ -117,6 +118,16 @@ export class EmitContext {
   /** RPG Publisher US-018 AC-9: true when the body has a column stretch (the preamble then has its helper and gap). */
   get columnsPlaced(): boolean {
     return this.columnStretches > 0;
+  }
+
+  /** RPG Publisher US-021 AC-5: records that a drop-cap opening was written. */
+  markDropCapPlaced(): void {
+    this.dropCap = true;
+  }
+
+  /** RPG Publisher US-021 AC-5: whether the preamble needs `o2t-drop-cap`. */
+  get dropCapPlaced(): boolean {
+    return this.dropCap;
   }
 
   /** The warnings of the export, ordered by line, with the comment summary. */

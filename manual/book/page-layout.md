@@ -285,3 +285,38 @@ reports `DECORATION_REFUSED` with the preset's name and line.
 
 These settings are read from preset notes only. The settings tab has no rows
 for them; the preset's window lists what the note sets.
+
+## Drop caps
+
+A preset note can start the first paragraph after a heading with a large
+letter that is two lines high:
+
+```yaml
+decoration:
+  dropCaps: true
+```
+
+`true` means level-one headings. For other levels, list them:
+
+```yaml
+decoration:
+  dropCaps:
+    levels: [1, 2]
+```
+
+The first two lines stand beside the letter; the rest of the paragraph uses
+the full width of the text area or, in a two-column section, of the column.
+Bold, italics, links and footnotes later in the paragraph are fine.
+
+A paragraph gets the letter only when it comes directly after the heading and
+begins with a capital letter in plain text. These openings stay as they are:
+
+- a picture, list, quote, callout, table or code block;
+- a paragraph that begins with a quotation mark, a number, a small letter, a
+  link, or bold or italic text;
+- a paragraph with a picture or a forced line break in it;
+- a paragraph that is too short to reach a second line, or a column too
+  narrow for the letter;
+- the text of a creature entry, of a glossary term, or after a detail row.
+
+There is no warning for an opening that stays as it is.

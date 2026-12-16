@@ -67,6 +67,12 @@ import {
   type Where,
 } from './inline';
 import {
+  dropCapCall,
+  dropCapOpenings,
+  splitInitial,
+  type DropCaps,
+} from './drop-cap';
+import {
   columnRanges,
   stretchText,
   type ColumnRange,
@@ -146,6 +152,10 @@ interface BlockEnv {
   columns: ReadonlyMap<BlockNode, number>;
   /** RPG Publisher US-021 AC-2: the mark after an H1, by the heading's line. */
   chapterMarks: ReadonlyMap<number, string>;
+  /** RPG Publisher US-021 AC-5: the drop caps and the paragraphs that may take one. */
+  dropCaps: (DropCaps & {openings: ReadonlySet<BlockNode>}) | undefined;
+  /** RPG Publisher US-021 AC-5: the blocks are a kept passage inside a column. */
+  inColumn: boolean;
 }
 
 /** US-031 AC-12: lists of up to this many items are never broken (D26). */
@@ -891,7 +901,9 @@ function renderPieces(
       const [previous, callout] = keep.blocks;
       // US-018 AC-7 (#61): a region kept within a column fits its images
       // to the column, as every block of the section does.
-      const held = inColumn.has(position) ? within(outer, NO_RESERVE) : outer;
+      const held = inColumn.has(position)
+        ? {...within(outer, NO_RESERVE), inColumn: true}
+        : outer;
       // When both options are enabled, defer the ordinary box keep until
       // the pair has been dropped. The box body is emitted exactly once.
       if (keep.keepCallout && previous !== undefined && callout !== undefined) {
@@ -979,6 +991,24 @@ ${together}
         const calls: string[] = [];
         if (place !== undefined && place.kept !== true && inSection(position)) {
           place = {...place, calls};
+        }
+        // RPG Publisher US-021 AC-5: an opening holds no picture, so none of
+        // the options below would have an effect on it.
+        const opening = env.dropCaps?.openings.has(block)
+          ? splitInitial(block.children)
+          : null;
+        if (env.dropCaps !== undefined && opening !== null) {
+          ctx.markDropCapPlaced();
+          const {width, columnWidth} = env.dropCaps;
+          const call = dropCapCall(
+            env.inColumn || inSection(position) ? columnWidth : width,
+            opening.cap,
+            emitInline(opening.rest, ctx, {
+              ...inlineOf(env),
+              atBlockStart: true,
+            }),
+          );
+          return {text: marked(env, block.line, call), kind: 'paragraph'};
         }
         const text = emitInline(block.children, ctx, {
           ...inlineOf(env),
@@ -1833,6 +1863,8 @@ export interface BlockOptions {
    * written after it (`marginaliaMark`). Default: none.
    */
   chapterMarks?: ReadonlyMap<number, string>;
+  /** RPG Publisher US-021 AC-5 (#79): the drop caps. Default: none. */
+  dropCaps?: DropCaps;
 }
 
 const NO_COLUMNS: ReadonlyMap<BlockNode, number> = new Map();
@@ -1888,6 +1920,22 @@ export function emitBlocks(
     facingPages: options.facingPages ?? false,
     columns: options.columns ?? NO_COLUMNS,
     chapterMarks: options.chapterMarks ?? new Map<number, string>(),
+    dropCaps:
+      options.dropCaps === undefined
+        ? undefined
+        : {
+            ...options.dropCaps,
+            openings: dropCapOpenings(
+              blocks,
+              options.dropCaps,
+              (heading) =>
+                headings.byNode.has(heading) &&
+                !glossary.roles.has(heading) &&
+                options.hidden?.has(heading) !== true &&
+                options.details?.rows.has(heading) !== true,
+            ),
+          },
+    inColumn: false,
   };
   const fit: BlockFit | undefined =
     options.fit === undefined ? undefined : {...options.fit, reserve: null};
