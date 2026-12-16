@@ -8,6 +8,7 @@
  * it, `A`, parents skippable.
  */
 
+import {marksAsSpaces} from './title-markers.ts';
 import {decodeLink} from './utils.ts';
 
 /** A heading of a document: its level and its text as written. */
@@ -41,9 +42,12 @@ export function encodeAnchor(text: string): string {
     .replace(/\)/g, '%29');
 }
 
-/** US-2.3 | AC-6: text as Obsidian compares it (case, `**`, `[[ ]]`, spaces). */
+/**
+ * US-2.3 | AC-6: text as Obsidian compares it (case, `**`, `[[ ]]`, spaces);
+ * RPG Publisher US-018 AC-11: `%%` as a space, in a heading and in a link.
+ */
 function compareKey(text: string): string {
-  return text
+  return marksAsSpaces(text)
     .replace(/\*\*/g, '')
     .replace(/\[\[|\]\]/g, '')
     .replace(/\s+/g, ' ')

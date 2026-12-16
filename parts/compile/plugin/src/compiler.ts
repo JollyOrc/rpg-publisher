@@ -1,7 +1,7 @@
 import {outlineOf} from './document-outline.ts';
 import type {DocOutline} from './document-outline.ts';
 import {LINE_MARKER, PROVENANCE_SENTINEL} from './provenance.ts';
-import {titleMarkers, withoutComments} from './title-markers.ts';
+import {marksAsSpaces, titleMarkers, withoutComments} from './title-markers.ts';
 import {
   codeLines,
   codeRanges,
@@ -2832,6 +2832,8 @@ export class InMemoryVaultCompiler {
     const lines = content.split('\n');
     const inCode = codeBlockMask(lines);
     const normalizedAnchor = anchor.toLowerCase().trim();
+    const asWords = (text: string): string =>
+      marksAsSpaces(text).replace(/\s+/g, ' ').trim();
 
     let startIdx = -1;
     let targetLevel = 0;
@@ -2857,7 +2859,10 @@ export class InMemoryVaultCompiler {
         // found without the markers it kept.
         const found =
           text === normalizedAnchor ||
-          (nesting > 1 && withoutComments(text) === normalizedAnchor);
+          (nesting > 1 && withoutComments(text) === normalizedAnchor) ||
+          // RPG Publisher US-018 AC-11: `%%` is a space for Obsidian.
+          ((text.includes('%%') || normalizedAnchor.includes('%%')) &&
+            asWords(text) === asWords(normalizedAnchor));
         if (startIdx === -1 && found) {
           startIdx = i;
           targetLevel = level;
@@ -3422,6 +3427,9 @@ export class InMemoryVaultCompiler {
       return `[${label ?? written}](#${this.noteStartAnchor(path, null, null, raw, at)})`;
     }
     const text = source[index].text;
+    // RPG Publisher US-018 AC-11: the heading as Obsidian shows it, without
+    // its comments, so no marker is written into the text of a link.
+    const shown = withoutComments(text) || text;
     const regions =
       same !== null && same.region !== -1
         ? [same.region]
@@ -3429,7 +3437,7 @@ export class InMemoryVaultCompiler {
     for (const region of regions) {
       const placed = this.placeInRegion(at, region, path, index);
       if (placed !== -1)
-        return `[${label ?? text}](#${this.anchorOf(placed, raw, at)})`;
+        return `[${label ?? shown}](#${this.anchorOf(placed, raw, at)})`;
     }
     const where = loc();
     const name = this.basename(path).replace(/\.md$/i, '');
@@ -3442,7 +3450,7 @@ export class InMemoryVaultCompiler {
       line: where.line,
     });
     const fallback = same !== null && same.region !== -1 ? same.region : null;
-    return `[${label ?? text}](#${this.noteStartAnchor(path, fallback, null, raw, at)})`;
+    return `[${label ?? shown}](#${this.noteStartAnchor(path, fallback, null, raw, at)})`;
   }
 
   /**

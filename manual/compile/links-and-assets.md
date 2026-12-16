@@ -59,6 +59,13 @@ Links to websites and e-mail addresses stay as they are.
   document.
 - If the heading is not in the note, or is not part of the document, the link
   jumps to the start of the note instead, with a warning.
+- A heading with a marker, `## Pier %% columns %%`, is found the way Obsidian
+  finds it: `[[Ch#Pier columns]]` jumps to it, also as an embed
+  (`![[Ch#Pier columns]]`), because Obsidian reads `%%` as a space. `[[Ch#Pier]]`
+  does not find it in Obsidian either, so it gives the *Missing heading anchor*
+  warning. A link without text of its own is labelled with the heading without
+  its comments (*Pier*). The marker `<!-- columns -->` is not read this way:
+  write the link as Obsidian does, `[[Ch#Pier <!-- columns -->]]`.
 - If two headings have the same text, the link names the headings above it
   until only one heading fits (`#Chapter One#Intro`, `#Chapter Two#Intro`),
   as Obsidian does — also for the first of them, so that Obsidian2Typst

@@ -185,6 +185,42 @@ and invented *Lantern Coast* text.
     that differ only in their markers count as the same title when Compile
     writes a link, so it names the parents.
 
+- **AC-11. Links and section embeds to a heading with a marker** (added
+  2026-12-16,
+  [#83](https://github.com/JollyOrc/rpg-publisher/issues/83)). Obsidian
+  writes a link to `## Pier %% columns %%` as `[[Ch#Pier columns]]` (`%%`
+  becomes a space), and it finds a heading by comparing words: `#Pier columns`
+  finds it, `#Pier` does not (read from the code of Obsidian 1.15.1, not tried
+  in the app). Compile finds the same headings, for a link and for a section
+  embed.
+
+  Example: `Ch.md` is `# Harbour` / `## Pier %% columns %%` / `More.`, and
+  `Book.md` is `# B` / `![[Ch]]` and the links below, each written once.
+  - Found, no warning, the link goes to the heading: `[[Ch#Pier columns]]`,
+    `[x](Ch.md#Pier%20columns)`, `[[Ch#Pier %% columns %%]]`,
+    `[[Ch#Harbour#Pier columns]]`, and in `Ch.md` itself `[[#Pier columns]]`
+    and `[x](#Pier%20columns)`. The link's text is the heading without its
+    comments (`Pier`) when the link has no text of its own.
+  - `![[Ch#Pier columns]]` and `![x](Ch.md#Pier%20columns)` embed the
+    section of that heading, also as a quote, in a sentence and through a
+    note that only holds the embed.
+  - Not found, as before, with `Missing heading anchor`: `[[Ch#Pier]]`,
+    `![[Ch#Pier]]`, `[[Ch#columns]]`.
+  - It holds for any `%% … %%` on the heading (`columns`, `keep`, `todo`, a
+    word of the author's), at the end or in the middle, with "Normalise
+    headings" on and off. Several headings that differ only in the marker
+    (`Pier %% columns %%`, `Pier %% keep %%`, `Pier`) are told apart by the
+    link, each finds its own; the anchor is written as in AC-10.
+  - `<!-- columns -->` is not read as a space by Obsidian (it keeps the
+    `--`). The link Obsidian writes, `[[Ch#Pier <!-- columns -->]]`, is
+    found as before; `[[Ch#Pier columns]]` is not found, as in Obsidian.
+  - Other punctuation in a heading (`,`, `.`, `?`, `&` …) stays as US-2.3
+    says: a link must give it. Obsidian's code compares more characters as
+    spaces than Compile does; that is not changed here (#83, measured).
+  - Book reads a heading without its comments, so a direct export of a note
+    with `[[#Pier columns]]` gives `LINK_UNRESOLVED`; it finds `[[#Pier %%
+    columns %%]]` and `[[#Pier]]`. Not changed here.
+
 ## Decisions D1–D6
 
 D1–D4 accepted as proposed on 2026-12-15 (the owner's "go+").

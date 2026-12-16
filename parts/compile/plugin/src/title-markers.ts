@@ -37,3 +37,12 @@ export function titleMarkers(line: string): string {
 export function withoutComments(text: string): string {
   return text.replace(COMMENT, ' ').replace(/\s+/g, ' ').trim();
 }
+
+/**
+ * RPG Publisher US-018 AC-11 (#83): `%%` as Obsidian compares it, a space
+ * (`## Pier %% columns %%` is found by `#Pier columns`). Both sides of a
+ * comparison of heading text go through this; nothing else is changed.
+ */
+export function marksAsSpaces(text: string): string {
+  return text.replace(/%%/g, ' ');
+}
