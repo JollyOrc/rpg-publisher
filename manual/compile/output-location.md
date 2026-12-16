@@ -133,3 +133,34 @@ heading spans the page, the text under it runs in two columns (see
 - The property never reaches the compiled note's properties or a creature
   entry's property rows.
 
+A chapter note can also set `chapter-marginalia: "Watch ◆ ![[lantern.svg]]"`,
+the text beside the page number (see
+[Page layout](../book/page-layout.md#chapter-text-beside-the-page-number)).
+The compile writes it into an `o2t-marginalia` block before the note's
+heading:
+
+````markdown
+```o2t-marginalia
+Watch ◆ ![](assets/lantern.svg)
+```
+
+# Harbour Watch
+````
+
+- Its pictures are copied to `assets/` and linked there, like those of a
+  `%% chapter-marginalia: … %%` comment. A missing picture is left out, with
+  the warning *Missing asset* at the property or comment. All other text stays
+  as you wrote it, links included.
+- Every whole-note embed and list expansion carries it. A section embed
+  carries it only where the section becomes a level-1 heading. A note quoted
+  inside a quote or callout does not.
+- A note that only embeds another one gives its text to that note's heading,
+  unless that note has its own.
+- The starting note gives it to its first own level-1 heading. Without one:
+  the warning *The property chapter-marginalia of "…" has no level-1 heading
+  to belong to; not carried*.
+- An empty value or no property: nothing. A number is taken as written. A
+  list warns and is not carried.
+- The property never reaches the compiled note's properties or a creature
+  entry's property rows.
+

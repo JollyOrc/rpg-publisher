@@ -170,6 +170,9 @@ text in quotes:
 chapter-marginalia: "Watch ◆ the east pier"
 ```
 
+- When you compile a book from several notes, or use Publish Game, every
+  chapter note can have the property. It goes with the note's heading (see
+  [Output location](../compile/output-location.md)).
 - A comment at the heading wins over the property. An empty comment,
   `%% chapter-marginalia: %%`, switches the property off.
 - The text belongs to one chapter. A chapter without its own prints none. On

@@ -31,6 +31,16 @@ import {readNoteTarget} from './note-target.ts';
 import {breakBlock, readBreakKey} from './break-block.ts';
 import {columnsBlock, readColumnsKey} from './columns-block.ts';
 import {keepBlock, readKeepKey} from './keep-block.ts';
+import {
+  declarationLine,
+  firstHeadingLevel,
+  firstOwnChapter,
+  marginaliaBlock,
+  oneLine,
+  readMarginaliaKey,
+  replaceImages,
+  withDeclarations,
+} from './marginalia-block.ts';
 import {STRINGS} from './strings.ts';
 import {
   buildPlaceholder,
@@ -1451,7 +1461,8 @@ export class InMemoryVaultCompiler {
     const scanned = content
       .split('\n')
       .map((line) =>
-        this.quotedNoteEmbed(line, path) === null
+        this.quotedNoteEmbed(line, path) === null &&
+        declarationLine(line) === null
           ? line
           : ' '.repeat(line.length),
       )
@@ -1535,7 +1546,12 @@ export class InMemoryVaultCompiler {
             passThrough.line,
           );
         }
-        const expanded = this.expandPassThrough(passThrough, path, depth);
+        // RPG Publisher US-021 AC-4: the wrapper's own property; that of the
+        // wrapped note stands nearer the heading, where Book prefers it.
+        const expanded = this.carryMarginalia(
+          this.expandPassThrough(passThrough, path, depth),
+          path,
+        );
         this.processedStack.pop();
         return this.wrapWithSentinel(expanded, path);
       }
@@ -1594,6 +1610,15 @@ export class InMemoryVaultCompiler {
           const at = lineStart;
           lineStart += line.length + 1;
           if (blockCode[index - blockCodeShift] === true) return line;
+          // RPG Publisher US-021 AC-4: of a chapter declaration only the
+          // images are compiled; the rest is printed as written.
+          const declared = declarationLine(line);
+          if (declared !== null) {
+            const {open, text, close} = declared;
+            const portable = this.portableImages(text, path, lineMap[index]);
+            if (portable === text) return line;
+            return `${open} ${oneLine(portable)} ${close}`;
+          }
           // KD-3: a line inside a code block is never a heading.
           const heading = inCode[index] ? null : matchHeading(line);
           if (heading) {
@@ -1734,6 +1759,13 @@ export class InMemoryVaultCompiler {
       (columns ? `${columnsBlock()}\n\n` : '');
     if (prefix !== '') {
       content = `${prefix}${content.replace(/^(?:[ \t]*\n)+/, '')}`;
+    }
+    // RPG Publisher US-021 AC-4: `chapter-marginalia`, after every step that
+    // reads the note's headings. A section embed adds it at its own place.
+    if (!quoted) {
+      if (autoHeading) content = this.carryMarginalia(content, path);
+      else if (path === this.root && this.processedStack.length === 1)
+        content = this.carryOwnMarginalia(content, path);
     }
 
     this.processedStack.pop();
@@ -2395,6 +2427,95 @@ export class InMemoryVaultCompiler {
   }
 
   /**
+   * RPG Publisher US-021 AC-4: `content` — an embedded note, or with
+   * `section` the section of one — with the note's `chapter-marginalia` as a
+   * block on top. A section that is no chapter (its heading is not level 1)
+   * gets none, silently: the property is meant for the whole note. Where a
+   * whole note is no chapter, Book says so. Warns once per note, whatever the
+   * number of embeds.
+   */
+  private carryMarginalia(
+    content: string,
+    path: string,
+    section = false,
+  ): string {
+    const level = firstHeadingLevel(content);
+    if (section && level !== 1) return content;
+    const block = this.marginaliaOf(path, level !== null);
+    return block === null
+      ? content
+      : `${block}\n\n${content.replace(/^(?:[ \t]*\n)+/, '')}`;
+  }
+
+  /**
+   * RPG Publisher US-021 AC-4: the starting note with its property as a block
+   * before its first own level-1 heading, the one a direct Book export gives
+   * it to.
+   */
+  private carryOwnMarginalia(content: string, path: string): string {
+    const at = firstOwnChapter(content);
+    const block = this.marginaliaOf(path, at !== -1);
+    if (block === null) return content;
+    const lines = content.split('\n');
+    lines.splice(at, 0, '', block, '');
+    return lines.join('\n');
+  }
+
+  /**
+   * RPG Publisher US-021 AC-4: the `o2t-marginalia` block of note `path`, or
+   * null: no text, a value that is not text, or no `heading` to belong to
+   * (both warn at the property, once). Registers the images of the text.
+   */
+  private marginaliaOf(path: string, heading: boolean): string | null {
+    const note = this.basename(path);
+    const key = readMarginaliaKey(this.readNote(path).yaml, note);
+    if (key.warning !== undefined) {
+      this.reportOnce(key.warning, '', path, key.line);
+      return null;
+    }
+    if (key.text === undefined) return null;
+    if (!heading) {
+      this.reportOnce(
+        STRINGS.reasons.marginaliaNoHeading(note),
+        '',
+        path,
+        key.line,
+      );
+      return null;
+    }
+    const text = oneLine(this.portableImages(key.text, path, key.line));
+    return text === '' ? null : marginaliaBlock(text);
+  }
+
+  /**
+   * RPG Publisher US-021 AC-4: the text of a chapter declaration with its
+   * images registered as assets and written as portable links.
+   * A missing image is left out and reported once at `line`, so that the rest
+   * is still printed; a web address, a note or another file stays as written
+   * (Book decides).
+   */
+  private portableImages(text: string, path: string, line: number): string {
+    return replaceImages(text, ({wiki, target, alt}) => {
+      const link = wiki ? target : parseEmbedDestination(target).path;
+      if (isWebAddress(link)) return null;
+      const resolved = this.resolve(link, path);
+      if (resolved.missing) {
+        if (!IMAGE_FILE.test(link)) return null;
+        this.stats.missingReferences += 1;
+        this.reportOnce('Missing asset', link, path, line);
+        return '';
+      }
+      if (!IMAGE_FILE.test(resolved.path)) return null;
+      if (resolved.ambiguity !== null)
+        this.reportOnce(resolved.ambiguity, link, path, line);
+      return this.assetTag(
+        resolved.path,
+        wiki ? wikiImageAlt(alt) : (alt ?? ''),
+      );
+    });
+  }
+
+  /**
    * US-6.5 | Definitions, AC-11: the single embed of a wrapper, read as every
    * embed is read, or null when `content` is not one note embed.
    *
@@ -2530,13 +2651,14 @@ export class InMemoryVaultCompiler {
       shown ? shown.rest.trim() : titleFromBasename(base),
     );
     // US-2.3 | AC-3 to AC-5: link conversion finds where the note is.
+    const shifted = this.shiftSectionTo(withBreak, depth, base, {
+      file: path,
+      line: pt.line,
+    });
     return (
       '\n' +
       this.wrapWithSentinel(
-        this.shiftSectionTo(withBreak, depth, base, {
-          file: path,
-          line: pt.line,
-        }),
+        this.carryMarginalia(shifted, pt.target, true),
         pt.target,
       ) +
       '\n'
@@ -2661,7 +2783,7 @@ export class InMemoryVaultCompiler {
               );
             }
             // US-2.3 | AC-3 to AC-5: link conversion finds where the note is.
-            return `\n${this.wrapWithSentinel(section, resolved.path)}\n`;
+            return `\n${this.wrapWithSentinel(this.carryMarginalia(section, resolved.path, true), resolved.path)}\n`;
           }
           // US-9.3 | AC-2: an entry note compiled before becomes a comment.
           return (
@@ -2826,7 +2948,7 @@ export class InMemoryVaultCompiler {
             );
           }
           // US-2.3 | AC-3 to AC-5: link conversion finds where the note is.
-          return `\n${this.wrapWithSentinel(section, resolved.path)}\n`;
+          return `\n${this.wrapWithSentinel(this.carryMarginalia(section, resolved.path, true), resolved.path)}\n`;
         }
         // US-9.3 | AC-2: an entry note compiled before becomes a comment.
         return (
@@ -2857,7 +2979,10 @@ export class InMemoryVaultCompiler {
       /^https?:\/\//i.test(target) ||
       target.startsWith('mailto:');
     // US-1.4 | AC-2: links inside code stay as written.
-    let code = codeRanges(content, isProvenanceLine);
+    let code = withDeclarations(
+      content,
+      codeRanges(content, isProvenanceLine),
+    );
     let result = content.replace(
       /<a\s+href="([^"]+)"/g,
       (_m, target: string, offset: number, source: string) => {
@@ -2876,7 +3001,7 @@ export class InMemoryVaultCompiler {
         return '<!-- Warning: Invalid output link -->';
       },
     );
-    code = codeRanges(result, isProvenanceLine);
+    code = withDeclarations(result, codeRanges(result, isProvenanceLine));
     result = result.replace(
       /(?<!!)\[([^\]]*)\]\(([^)]+)\)/g,
       (_m, text: string, target: string, offset: number, source: string) => {
@@ -3017,8 +3142,10 @@ export class InMemoryVaultCompiler {
     sourceTexts: string[],
   ): string {
     // US-1.4 | AC-2: links and block IDs inside code stay as written.
-    const code = codeRanges(content, isProvenanceLine);
-    const doc = outlineOf(content, code);
+    const inCode = codeRanges(content, isProvenanceLine);
+    const doc = outlineOf(content, inCode);
+    // RPG Publisher US-021 AC-4: nor is a link in a chapter declaration read.
+    const code = withDeclarations(content, inCode);
     return content.replace(
       LINK,
       (

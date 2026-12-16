@@ -261,6 +261,75 @@ describe('RPG Publisher US-021 AC-4 images in a declaration (#77)', () => {
   });
 });
 
+describe('RPG Publisher US-021 AC-4 the property carried by Compile (#78)', () => {
+  const carried = (value: string): string =>
+    `\`\`\`o2t-marginalia\n${value}\n\`\`\``;
+
+  it('belongs to the level-1 heading after it, past other o2t blocks', async () => {
+    const {values, ignored, others, typ} = await read(
+      `${carried('X')}\n\n\`\`\`o2t-columns\n\`\`\`\n\n# A\n\nText.\n\n${carried('Y')}\n\n# B\n\nText.\n\n# C`,
+    );
+    expect(values).toEqual(['X', 'Y', null]);
+    expect([...ignored, ...others]).toEqual([]);
+    expect(typ).not.toContain('raw');
+  });
+
+  it.each([
+    ['below the heading', 'C', 'C'],
+    ['that is empty', '', null],
+  ])('a comment %s wins', async (_, comment, value) => {
+    const {values, ignored} = await read(
+      `${carried('X')}\n\n# A\n\n${mark(comment)}\n\nText.\n\n${carried('Y')}\n\n# B`,
+    );
+    expect(values).toEqual([value, 'Y']);
+    expect(ignored).toEqual([]);
+  });
+
+  it('a comment above the block wins too', async () => {
+    const {values} = await read(`${mark('C')}\n\n${carried('X')}\n\n# A`);
+    expect(values).toEqual(['C']);
+  });
+
+  it('of two blocks the one nearer the heading is used', async () => {
+    const {values, ignored} = await read(
+      `${carried('Outer')}\n\n${carried('Inner')}\n\n# A`,
+    );
+    expect(values).toEqual(['Inner']);
+    expect(ignored).toEqual([]);
+  });
+
+  it('wins over the property of the exported note', async () => {
+    const {values} = await read(
+      `---\nchapter-marginalia: P\n---\n${carried('X')}\n\n# A`,
+    );
+    expect(values).toEqual(['X']);
+  });
+
+  it.each([
+    ['before a level-2 heading', `# A\n\n${carried('X')}\n\n## B\n\nText.`, 3],
+    ['with no heading after it', `# A\n\nText.\n\n${carried('X')}`, 5],
+    ['in a quote', `# A\n\n> \`\`\`o2t-marginalia\n> X\n> \`\`\``, 3],
+  ])('warns once %s and prints nothing of it', async (_, source, line) => {
+    const {values, ignored, others, typ} = await read(source);
+    expect(values).toEqual([]);
+    expect(ignored.map((w) => w.line)).toEqual([line]);
+    expect(others).toEqual([]);
+    expect(typ).not.toContain('marginalia');
+  });
+
+  it('its pictures are copied, and a missing one warns at the block', async () => {
+    const {typ, assets, warnings} = await run(
+      `# 0\n\n${carried('W ![](assets/map.png) ![[gone.png]]')}\n\n# A`,
+      FOLIOS,
+    );
+    expect(typ).toContain('W #o2t-marginalia-image("assets/map.png");');
+    expect(assets).toHaveLength(1);
+    expect(warnings.map((w) => [w.code, w.line])).toEqual([
+      ['ASSET_MISSING', 3],
+    ]);
+  });
+});
+
 describe('RPG Publisher US-021 AC-3 the warning of a row too small (#77)', () => {
   it('warns once per declaration with its smallest size, rounded down', () => {
     const found = marginaliaSmallWarnings([

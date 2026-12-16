@@ -75,7 +75,8 @@ Fen hares are quick and shy. …
 - **Obsidian2Typst's own properties are never rows**: any property whose
   name starts with `typst-` (`typst-break`, `typst-preset`, `typst-keep`,
   `typst-columns`) is an instruction for the export, not part of the entry,
-  and is left out whatever **Entry exclude keys** says. (Before 0.29.1,
+  and is left out whatever **Entry exclude keys** says. The same goes for
+  `chapter-marginalia`. (Before 0.29.1,
   `typst-break` and `typst-preset` were printed as rows.)
 - **Links become plain text** (`[[Quick Step]]` → `Quick Step`): the
   statblock never has links. Bold and italic stay.

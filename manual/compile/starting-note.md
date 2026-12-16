@@ -140,7 +140,8 @@ As the sage said:
   ```
 
 - A section embed (`#Fog`) shows just that section, without the bold name.
-- A quoted note's `typst-keep` and `typst-columns` are not carried (its
+- A quoted note's `typst-keep`, `typst-columns` and `chapter-marginalia` are
+  not carried (its
   `typst-break` is); see
   [Output location](output-location.md).
 - Lists of links inside a quoted note stay lists; they are not expanded.

@@ -137,7 +137,8 @@ export interface EntryResult {
  *   (compared without case); comments, nested keys and text in strings
  *   never trigger.
  * - AC-4: every top-level property except `excludeKeys` and any key that
- *   starts with `typst-` (amended 2026-12-08), `tags` included, in the
+ *   starts with `typst-` (amended 2026-12-08) and `chapter-marginalia`
+ *   (RPG Publisher US-021), `tags` included, in the
  *   note's order, keys in lower case.
  * - AC-5: of two keys that differ only in case the first is written; the
  *   second gives `Entry keys differ only in case: <first> / <second>`.
@@ -222,7 +223,13 @@ export function entryData(
     firstOf.set(pair.lower, pair.key);
     // US-9.1 AC-4 (amended 2026-12-08, #159): a `typst-` key is an
     // instruction to Obsidian2Typst, never a row, whatever `excludeKeys` says.
-    if (excluded.has(pair.lower) || pair.lower.startsWith('typst-')) continue;
+    // RPG Publisher US-021 AC-4: nor is the text beside the page number.
+    if (
+      excluded.has(pair.lower) ||
+      pair.lower.startsWith('typst-') ||
+      pair.lower === 'chapter-marginalia'
+    )
+      continue;
     const value =
       pair.value === null || pair.value === undefined
         ? null

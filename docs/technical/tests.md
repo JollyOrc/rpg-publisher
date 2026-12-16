@@ -841,7 +841,7 @@ reading-size inspection of the automated PDF and desktop steps.
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | AC-1     | `parts/book/tests/integration/rpgp-us-021-decoration-pdf.test.ts` checks the heading glyph, line and bookmark against ordinary output.                                                                                                                                                                                                                            |
 | AC-2–3   | The same PDF suite checks frontmatter, comment precedence, shared and unmarked chapters, facing and single-page footers, image proportions, and cover, blank and custom footer cases.                                                                                                                                                                             |
-| AC-4     | The PDF suite checks footer-only image resolution, Typst recompilation and missing-asset warnings. `parts/book/tests/plugin/rpgp-us-021-decoration-preview.test.ts` exercises the preview controller. `tests/integration/us-021-decoration-publish.test.ts` checks the Compile handoff and asset packaging for both presets. The rig stages compiled image bytes. |
+| AC-4     | The PDF suite checks footer-only image resolution, Typst recompilation and missing-asset warnings. `parts/book/tests/plugin/rpgp-us-021-decoration-preview.test.ts` exercises the preview controller. `tests/integration/us-021-decoration-publish.test.ts` checks the Compile handoff and asset packaging for both presets. |
 | AC-5–6   | The PDF suite checks drop-cap text order and line origins in one and two columns, ordinary callout openings, and outside and inline callout icons.                                                                                                                                                                                                                |
 | AC-7     | The PDF controls preserve ordinary output. The preview suite checks that an invalid decoration value leaves its preset usable and reports the field.                                                                                                                                                                                                              |
 
@@ -893,3 +893,14 @@ and `footerRuns` gives sizes as drawn. The exported Typst, compiled again,
 gives the same footer. `MARGINALIA_SMALL` (a row shrunk below
 6 pt) is tested in export, strict mode and preview count. Two publish cases of
 #78 pass with it. The whole gate has 8,518 passes; its 5 failures are the cases of #78 (1), #79 (2), #80 (2).
+
+**#78 coded (2026-12-16):** its four assigned cases pass. Added:
+`parts/compile/tests/integration/rpgp-us-021-marginalia-block.test.ts` (the
+carried block, values, images, section, wrapped, quoted and starting notes,
+the comment form), `rpgp-us-021-marginalia-assets.test.ts` beside it (the
+plugin's own asset write on a disk-backed vault), the carried block in Book's
+`unit/rpgp-us-021-marginalia.test.ts`, and in
+`tests/integration/us-021-decoration-publish.test.ts` a book through Compile
+against a direct export, page by page. The publish rig now copies the assets
+Compile registers instead of staged bytes. The whole gate has 8,563 passes;
+its 4 failures are the cases of #79 (2) and #80 (2).

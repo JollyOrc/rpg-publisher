@@ -95,6 +95,8 @@ function loop(): {
  */
 interface VaultCompiler {
   compile(start: string): {content: string};
+  /** Vault file → its path below the output folder. */
+  readonly sourceToAssetMap: ReadonlyMap<string, string>;
 }
 const VC_COMPILER = '../../parts/compile/plugin/src/compiler';
 async function vaultCompiler(
@@ -154,6 +156,11 @@ export interface RigOptions {
   indexed?: boolean;
   /** Clock for the index wait: real by default. */
   clock?: {now(): number; sleep(ms: number): Promise<void>};
+  /**
+   * Book reads the starting note as written, as in a direct export: the
+   * compile step only copies it (US-021 AC-4).
+   */
+  withoutCompile?: boolean;
   /** Called once before the run's compile (to change a source note). */
   beforeCompile?: (root: string) => void;
 }
@@ -344,16 +351,32 @@ export async function publishRig(options: RigOptions = {}) {
     parts: publishParts({
       compile: async (start) => {
         options.beforeCompile?.(root);
+        if (options.withoutCompile === true) {
+          await vaultWrites.writeText(
+            COMPILED_NOTE,
+            readFileSync(at(start), 'utf8'),
+          );
+          return {ok: true, notePath: COMPILED_NOTE};
+        }
         const sources: Record<string, string> = {};
         for (const f of files())
           sources[f] = /\.md$/i.test(f) ? readFileSync(at(f), 'utf8') : '';
-        const result = (
-          await vaultCompiler(sources, {
-            enableTextMapper: false,
-            assetFolder: 'assets',
-            ignoredFolders: ['Compiled'],
-          })
-        ).compile(start);
+        const compiler = await vaultCompiler(sources, {
+          enableTextMapper: false,
+          assetFolder: 'assets',
+          ignoredFolders: ['Compiled'],
+        });
+        const result = compiler.compile(start);
+        // As Compile's asset write: each registered file, an existing copy
+        // kept (the write itself: rpgp-us-021-marginalia-assets.test.ts).
+        for (const [source, asset] of compiler.sourceToAssetMap) {
+          const copy = `${dirname(COMPILED_NOTE)}/${asset}`;
+          if (!existsSync(at(copy)))
+            await vaultWrites.writeBinary(
+              copy,
+              new Uint8Array(readFileSync(at(source))),
+            );
+        }
         await vaultWrites.writeText(COMPILED_NOTE, result.content);
         return {ok: true, notePath: COMPILED_NOTE};
       },

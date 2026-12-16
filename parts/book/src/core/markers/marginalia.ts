@@ -5,12 +5,15 @@
 // counts as a dropped comment) and says which H1 it belongs to. Pure: no
 // Obsidian, Node, or I/O imports. The only place in `src` that reads the
 // declarations; `parse/markdown.ts` only knows their line shape, so that one
-// directly under a text line is a comment of its own (SCAR-039).
+// directly under a text line is a comment of its own (SCAR-039). In a compiled
+// note the property of each chapter note stands in an `o2t-marginalia` block
+// before its heading (AC-4, #78; the writer is Compile's marginalia-block.ts).
 import {isScalar, LineCounter, parseDocument} from 'yaml';
 import {
   isNoteEmbed,
   parse,
   type BlockNode,
+  type CodeNode,
   type CommentNode,
   type HeadingNode,
   type InlineNode,
@@ -25,6 +28,9 @@ import {
 
 /** AC-2: the name of the property and of the comment. */
 export const MARGINALIA_KEY = 'chapter-marginalia';
+
+/** AC-4: the info string of the block that carries a chapter note's property. */
+export const MARGINALIA_BLOCK_LANG = 'o2t-marginalia';
 
 /** AC-2: one declaration: its text ('' clears the row) and its line. */
 export interface Marginalia {
@@ -48,6 +54,8 @@ export interface MarginaliaScan {
    * heading nodes by cleaned copies.
    */
   comments: Map<number, Marginalia>;
+  /** AC-4: the line of an H1 → the property carried to it by Compile. */
+  carried: Map<number, Marginalia>;
   warnings: MarginaliaWarning[];
 }
 
@@ -71,6 +79,9 @@ const ignored = (line: number, message: string): MarginaliaWarning => ({
 const isChapter = (block: BlockNode | undefined): block is HeadingNode =>
   block?.kind === 'heading' && block.depth === 1;
 
+const isCarried = (block: BlockNode): block is CodeNode =>
+  block.kind === 'code' && block.lang === MARGINALIA_BLOCK_LANG;
+
 /** Other comments and the blocks Compile writes do not separate a declaration from its H1. */
 const isTransparent = (block: BlockNode | undefined): boolean =>
   block?.kind === 'comment' ||
@@ -85,10 +96,16 @@ const isTransparent = (block: BlockNode | undefined): boolean =>
  *   one that is not next to an H1, is not used.
  * Each one not used warns once at its line. Code blocks and code spans are
  * never read (SCAR-026, SCAR-041).
+ * AC-4: an `o2t-marginalia` block belongs to the next top-level heading; of
+ * several the last one counts (a wrapper note's stands before that of the
+ * note it wraps). It warns when that heading is not an H1.
  */
 export function scanMarginalia(root: readonly BlockNode[]): MarginaliaScan {
   const warnings: MarginaliaWarning[] = [];
   const comments = new Map<number, Marginalia>();
+  const carried = new Map<number, Marginalia>();
+  // The carried property that waits for the next heading.
+  let pending: Marginalia | null = null;
   const misplaced = (line: number): void => {
     warnings.push(
       ignored(
@@ -99,6 +116,7 @@ export function scanMarginalia(root: readonly BlockNode[]): MarginaliaScan {
   };
   const reader: MarkerReader = {
     isMarker: (node) => declared(node) !== null,
+    isBlock: isCarried,
     inContainer: misplaced,
     inLine: misplaced,
     cleanHeading: headingWithout,
@@ -111,8 +129,26 @@ export function scanMarginalia(root: readonly BlockNode[]): MarginaliaScan {
     return isChapter(block) ? block : null;
   };
 
+  const noChapter = ({line}: Marginalia): void => {
+    warnings.push(
+      ignored(
+        line,
+        `The property ${MARGINALIA_KEY} of a note whose heading is not level 1 in this book; not used`,
+      ),
+    );
+  };
+
   const out: BlockNode[] = [];
-  root.forEach((block, index) => {
+  for (const [index, block] of root.entries()) {
+    if (isCarried(block)) {
+      pending = {text: oneLine(block.value), line: block.line};
+      continue;
+    }
+    if (block.kind === 'heading' && pending !== null) {
+      if (isChapter(block)) carried.set(block.line, pending);
+      else noChapter(pending);
+      pending = null;
+    }
     const text = block.kind === 'comment' ? declared(block) : null;
     if (text !== null) {
       const near = [chapterFrom(index, -1), chapterFrom(index, 1)].filter(
@@ -129,7 +165,7 @@ export function scanMarginalia(root: readonly BlockNode[]): MarginaliaScan {
           ),
         );
       } else misplaced(block.line);
-      return;
+      continue;
     }
     let kept = stripMarkers(block, reader);
     if (kept.kind === 'heading') {
@@ -141,8 +177,9 @@ export function scanMarginalia(root: readonly BlockNode[]): MarginaliaScan {
       }
     }
     out.push(kept);
-  });
-  return {root: out, comments, warnings};
+  }
+  if (pending !== null) noChapter(pending);
+  return {root: out, comments, carried, warnings};
 }
 
 /**
@@ -186,12 +223,13 @@ export function readNoteMarginalia(frontmatter: string | null): {
 /**
  * AC-2: the declaration of each chapter, by the line of its H1: `chapters`
  * are the top-level H1s as printed. The note's property goes to `first`, the
- * first H1 of the body; a comment there wins, also an empty one. A property
+ * first H1 of the body; a property `carried` by Compile wins over it, and a
+ * comment there wins over both, also an empty one. A property
  * without a chapter warns. Empty when no chapter has any text, so the book is
  * then written as without declarations (AC-7).
  */
 export function planMarginalia(
-  comments: ReadonlyMap<number, Marginalia>,
+  {comments, carried}: Pick<MarginaliaScan, 'comments' | 'carried'>,
   property: Marginalia | null,
   chapters: readonly HeadingNode[],
   first: HeadingNode | null,
@@ -211,7 +249,9 @@ export function planMarginalia(
   const byLine = new Map<number, Marginalia | null>();
   for (const chapter of chapters) {
     const own =
-      comments.get(chapter.line) ?? (chapter === first ? property : null);
+      comments.get(chapter.line) ??
+      carried.get(chapter.line) ??
+      (chapter === first ? property : null);
     byLine.set(chapter.line, own === null || own.text === '' ? null : own);
   }
   if ([...byLine.values()].every((own) => own === null)) byLine.clear();

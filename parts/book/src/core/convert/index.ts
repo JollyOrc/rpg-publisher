@@ -599,6 +599,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     ? referencedImageNames(
         [
           ...marginaliaScan.comments.values(),
+          ...marginaliaScan.carried.values(),
           ...(noteMarginalia.found === null ? [] : [noteMarginalia.found]),
         ].map((own) => ({
           kind: 'paragraph',
@@ -677,7 +678,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
   // RPG Publisher US-021 AC-2, AC-3: each chapter's marginalia; without
   // folios there is no row to print them in.
   const marginaliaPlan = planMarginalia(
-    marginaliaScan.comments,
+    marginaliaScan,
     noteMarginalia.found,
     arranged.blocks.filter(isChapter),
     arranged.body.find(isChapter) ?? null,

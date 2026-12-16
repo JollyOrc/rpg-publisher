@@ -142,6 +142,11 @@ export const STRINGS = {
       `The property typst-columns of "${note}" must be true or false; not carried`,
     columnsNoHeading: (note: string): string =>
       `The property typst-columns of "${note}" has no heading to set in columns; not carried`,
+    // RPG Publisher US-021 AC-4: the `chapter-marginalia` key's warnings.
+    marginaliaNotText: (note: string): string =>
+      `The property chapter-marginalia of "${note}" must be a text in quotes; not carried`,
+    marginaliaNoHeading: (note: string): string =>
+      `The property chapter-marginalia of "${note}" has no level-1 heading to belong to; not carried`,
     // US-9.8 AC-1: the `typst-break` key's warnings.
     breakNotRule: (note: string, value: string): string =>
       `The property typst-break of "${note}" is "${value}", not page, right or left; not carried`,

@@ -138,7 +138,7 @@ path refers to the compiled note used to build the book.
 | `FONT_VARIABLE_UNSUPPORTED` | Typst warns that a variable font may render incorrectly and may suggest installing a static version. The PDF is still written. |
 | `FONT_GLYPH_MISSING` | A font lacks characters the note uses. |
 | `DECORATION_REFUSED` | A value under `decoration` in the preset cannot be used and is left out. The message names the field and its line in the preset note. |
-| `MARGINALIA_IGNORED` | A `chapter-marginalia` comment or property is not used: it is not next to a level-1 heading, the heading already has one, or the property is not a text. |
+| `MARGINALIA_IGNORED` | A `chapter-marginalia` comment or property is not used: it is not next to a level-1 heading, the heading already has one, the property is not a text, or the note with the property is not a level-1 chapter in this book. |
 | `MARGINALIA_SMALL` | A chapter's `chapter-marginalia` had to be printed smaller than 6 pt to fit beside the page number. The message gives the size. Shorten it. |
 | `TEMPLATE_MISSING` | The template file does not exist. |
 | `TEMPLATE_SHADOWS_BUILTIN` | The template redefines a Typst built-in. |
