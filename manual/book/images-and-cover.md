@@ -8,6 +8,7 @@
 - [How images are found and copied](#how-images-are-found-and-copied)
 - [Keeping images with their text](#keeping-images-with-their-text)
 - [A smallest size per picture](#a-smallest-size-per-picture)
+- [Pictures on their own pages](#pictures-on-their-own-pages)
 - [The cover](#the-cover)
 
 ## Images in the note
@@ -193,6 +194,54 @@ no warning.
 
 The preview shows the same effective min, the same fit decisions and the same
 warnings as the export.
+
+## Pictures on their own pages
+
+Use `page` to centre a picture and its caption inside the page margins. Book
+shrinks it if needed and keeps its proportions. Use `bleed` to fill the page
+to the bleed edge, inside the slug if there is one. Book centres and crops the
+picture, warns when the crop exceeds the cover's crop warning threshold, and
+reports any caption supplied for a bleed picture.
+
+```markdown
+![[chart.png|page|The harbour chart]]
+![The harbour chart|page](assets/chart.png)
+![[harbour.png|bleed]]
+```
+
+Text after the picture can fill the current page before the picture gets its
+own page. The picture's page counts towards page numbering. It has no
+running header or page number. Image fit and width overrides do not apply.
+
+Use `%% images bleed %%` and `%% /images %%` on their own lines to apply a
+placement to a run of pictures. On a heading, the opening marker applies
+through the section. A picture's own placement wins over the region, which
+wins over the placement of its kind. If you give a picture both `page` and
+`bleed`, the last piece wins and Book warns. To set placement by kind, use a
+preset such as this one and add `kind plate` to the picture's reference.
+
+```yaml
+images:
+  kinds:
+    plate:
+      place: bleed
+    chart:
+      place: page
+      min: 80
+```
+
+In a two-column section, the columns above the picture close and balance, the
+picture gets its own page, and the text after it resumes in two columns.
+Callouts, quotes, lists, tables, links, headings, footnotes, creature
+entries, back notes and the cover use their usual layout. An explicit
+placement on a picture or its region is reported as ignored in those
+contexts. A kept passage also takes priority over placement and reports the
+dropped break.
+
+Publish Game carries picture placement through Compile. Put a section marker
+on a subheading when embedding a note whole. Compile can drop a marker on the
+embedded note's own title, and links to marked headings can report a missing
+anchor.
 
 ## The cover
 

@@ -616,7 +616,7 @@ unique names, 158 assigned).
 | #67 | Region marker, kinds that place, precedence (AC-7 convert, AC-8, AC-9, D5, D6) | 35 in the convert file: describes AC-7 (6), AC-8 (14), AC-9 (15) |
 | #68 | No effect in containers, keep drops it (AC-10, AC-12 keep, D7) | 39 in the convert file: describe AC-10 (37) and the two AC-12 keep tests |
 | #69 | Columns (AC-11, D8) | 4: describe AC-11 in `rpgp-us-019-place-pdf.test.ts` (the column sweep added at G3) |
-| #70 | Preview, Publish Game, `.typ` recompile, manual, M13, whole gate (AC-13) | 7: `rpgp-us-019-place-preview.test.ts` (4), describe AC-13 in the PDF file (2), the US-019 case in `tests/integration/publish.test.ts` (1) |
+| #70 | Preview, Publish Game, `.typ` recompile, manual, [M13](manual-checks/M13.md), whole gate (AC-13) | 13: `rpgp-us-019-place-preview.test.ts` (4), describe AC-13 in the PDF file (2), the US-019 case in `tests/integration/publish.test.ts` (1), and the Compile wiki image conversion cases in `web-images.test.ts` (6) |
 
 Counts: 28 + 26 + 20 + 35 + 39 + 4 + 7 = 159 (125 red, 34 green guards; the column sweep added after the G3 check, owner 2026-12-15).
 **#64 coded (2026-12-15):** its 28 tests are green, and 4 were added to

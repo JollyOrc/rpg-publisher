@@ -780,7 +780,6 @@ it(
 // warning list of the book is the export's (the export-warnings.md of the
 // run; the export itself is in rpgp-us-019-place-pdf.test.ts, which this root
 // test cannot import: Book's support reads its fonts relative to parts/book).
-// Red until the code (G2, 2026-12-15): today `bleed` is caption text.
 // SCAR-030: HEAVY as the other publish cases (this one ran in about 5 s on
 // 2026-12-15).
 it(
@@ -855,7 +854,7 @@ it(
         }
       }
       // The book's warning list carries the export's crop warning: each
-      // preset's export-warnings.md names IMAGE_BLEED_CROPPED once (a 300 ×
+      // preset's export-warnings.md counts one IMAGE_BLEED_CROPPED warning (a 300 ×
       // 200 px picture on a portrait page loses far more than the built-in
       // 5 %), as the other publish cases read that note.
       for (const preset of ['A5 Lantern Print', 'A4 Lantern Screen']) {
@@ -863,7 +862,10 @@ it(
           join(rig.release, '_build', 'book', preset, 'export-warnings.md'),
           'utf8',
         );
-        expect(warnings.split('IMAGE_BLEED_CROPPED'), preset).toHaveLength(2);
+        expect(warnings, preset).toMatch(/^\| IMAGE_BLEED_CROPPED \| 1 \|$/m);
+        expect(warnings, preset).toMatch(
+          /^\| IMAGE_BLEED_CROPPED \| Image "assets\/map\.png" is cropped by .+ \| 14 \|$/m,
+        );
       }
     } finally {
       rig.dispose();

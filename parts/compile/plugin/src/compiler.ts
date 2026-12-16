@@ -276,6 +276,32 @@ export interface CompilerOptions {
 /** US-2.1; US-9.2 | AC-5: the only list of the file types copied as images. */
 const IMAGE_FILE = /\.(png|jpg|jpeg|gif|svg|webp|bmp|ico)$/i;
 
+/**
+ * RPG Publisher US-019 AC-13: carry wiki image placement and kind pieces
+ * into Markdown's pipe suffix, leaving the first caption in the alt slot.
+ * Keep the pieces in source order so Book can resolve and warn on conflicts.
+ */
+function wikiImageAlt(display: string | undefined): string {
+  const alt = display?.trim() ?? '';
+  const parts = alt.split('|');
+  const placementOrKind = /^(?:page|bleed|kind\s+[a-z0-9][a-z0-9-]*)$/i;
+  if (!parts.some((part) => placementOrKind.test(part.trim()))) return alt;
+
+  const captionIndex = parts.findIndex((part) => {
+    const piece = part.trim();
+    const min = /^min\s*(\d{1,3})\s*%?$/i.exec(piece);
+    const percent = Number(min?.[1]);
+    return (
+      piece !== '' &&
+      !placementOrKind.test(piece) &&
+      !/^\d+(?:x\d+)?$/.test(piece) &&
+      !(percent >= 10 && percent <= 100)
+    );
+  });
+  const caption = captionIndex === -1 ? '' : parts.splice(captionIndex, 1)[0].trim();
+  return [caption, ...parts].join('|');
+}
+
 /** Epic 9 | Settings: the default of `entryExcludeKeys`. */
 export const ENTRY_EXCLUDE_DEFAULT = ['aliases', 'cssclasses', 'publish'];
 
@@ -2580,7 +2606,7 @@ export class InMemoryVaultCompiler {
         const link = rawLink.trim();
         if (isWebAddress(link)) {
           // US-2.6 | AC-2: the alias becomes the alt text, as for local images.
-          return `![${display ? display.trim() : ''}](${link})`;
+          return `![${wikiImageAlt(display)}](${link})`;
         }
         const resolved = this.resolve(link, currentFile);
         if (resolved.missing) {
@@ -2653,8 +2679,7 @@ export class InMemoryVaultCompiler {
             )
           );
         }
-        const alt = display ? display.trim() : '';
-        return this.assetTag(resolved.path, alt);
+        return this.assetTag(resolved.path, wikiImageAlt(display));
       },
     );
   }

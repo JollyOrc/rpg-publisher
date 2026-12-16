@@ -175,3 +175,22 @@ describe('US-1.3 AC-2: list items that embed a file that is not a note keep thei
     );
   });
 });
+
+describe('RPG Publisher US-019 AC-13: wiki picture pieces survive Compile', () => {
+  it.each([
+    ['![[pic.png|Bleed]]', '![|Bleed](assets/pic.png)'],
+    ['![[pic.png|page|A map]]', '![A map|page](assets/pic.png)'],
+    [
+      '![[pic.png|300|page|min 75%|A map|BLEED]]',
+      '![A map|300|page|min 75%|BLEED](assets/pic.png)',
+    ],
+    ['![[pic.png|kind plate]]', '![|kind plate](assets/pic.png)'],
+    ['![[pic.png|full page]]', '![full page](assets/pic.png)'],
+    [
+      '![[https://example.com/x.png|bleed|A map]]',
+      '![A map|bleed](https://example.com/x.png)',
+    ],
+  ])('%s becomes %s', (input, output) => {
+    assert.equal(body(compile(input)), output);
+  });
+});
