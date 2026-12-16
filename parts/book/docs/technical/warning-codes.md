@@ -72,7 +72,7 @@ fixed by the story that owns the code.
 | `LINK_URL_NOT_SPELLED` | US-004 AC-6 | an external link inside a heading gets no footnote | active |
 | `EMBED_NOTE_UNEXPANDED` | US-004 AC-7 | `![[Note]]` of a note is not expanded | active |
 | `TABLE_ROW_LONG` | US-005 AC-3 | a row has more cells than the header; extra cells are cut | active |
-| `TABLE_SPREAD_IGNORED` | RPG Publisher US-020 AC-1 and AC-6 | a spread marker has no eligible table, is in an unsupported context, or the table needs facing pages and at least two columns; any table uses ordinary layout | active |
+| `TABLE_SPREAD_IGNORED` | RPG Publisher US-020 AC-1 and AC-6 | a spread marker has no eligible table, is in an unsupported context, or the table requires facing pages, at least two columns, and room for both halves on one spread; any table uses ordinary layout | active |
 | `FOOTNOTE_UNDEFINED` | US-005 AC-4 | a reference without definition | active |
 | `FOOTNOTE_UNUSED` | US-005 AC-4 | a definition that is never referenced, or a later definition of a label that is already defined | active |
 | `FOOTNOTE_UNCLOSED` | US-005 AC-4c | an unclosed `^[` is kept as literal text | active |

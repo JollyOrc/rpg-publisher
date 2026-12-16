@@ -2,6 +2,7 @@
 // which note is shown, when a compile starts, which result is shown, and who has
 // priority; it draws nothing and imports nothing from Obsidian. Timers, the
 // preparation and the compile are injected.
+import {spreadOverflowWarnings} from '../../core/emit/table';
 import {imageFacts, lowDpiWarnings} from '../../core/checks/print';
 import type {CompileRequest} from '../../core/compile';
 import {fitDecisionWarnings, fitKindWarnings} from '../../core/emit';
@@ -57,6 +58,7 @@ export type PreviewCompile =
       sheets?: unknown[];
       /** RPG Publisher US-008 AC-3, AC-9: the statblocks' facts of this compile. */
       statblocks?: unknown[];
+      spreadOverflow?: unknown[];
     }
   | {ok: false; error: string};
 
@@ -282,7 +284,8 @@ export function createPreviewController(deps: PreviewDeps): PreviewController {
         // US-036 AC-3 (decision 2): boxes under 2.0 mm on the sheet page.
         sheetWarnings((result.sheets ?? []) as SheetFact[]).length +
         // RPG Publisher US-008 AC-3, AC-9: the statblock warnings, as in the export.
-        statblockWarnings((result.statblocks ?? []) as StatblockFact[]).length,
+        statblockWarnings((result.statblocks ?? []) as StatblockFact[]).length +
+        spreadOverflowWarnings(result.spreadOverflow ?? []).length,
       ...applyRange(),
     });
   };

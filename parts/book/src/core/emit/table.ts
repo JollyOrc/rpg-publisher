@@ -25,7 +25,7 @@ export function emitTable(
   ctx: EmitContext,
   cell: (cell: CellNode) => string,
   mark: (line: number) => string = () => '',
-  spreadWidth?: number,
+  spread?: {width: number; line: number; collect?: (data: string) => void},
 ): string {
   const header = table.children.find((row) => row.header);
   const columns = header?.children.length ?? table.align.length;
@@ -34,18 +34,14 @@ export function emitTable(
     {length: columns},
     (_, i) => ALIGN[table.align[i] ?? 'left'],
   );
-  const spread = spreadWidth !== undefined;
-  const lines = [
-    spread
-      ? `${mark(table.line)}#o2t-spread-table(${spreadWidth}mm, (${aligns.join(', ')}), (`
-      : `${mark(table.line)}#table(`,
-    ...(spread
-      ? []
-      : [
-          `  columns: ${columns},`,
-          `  align: (${aligns.join(', ')}${columns === 1 ? ',' : ''}),`,
-        ]),
+  const alignment = `(${aligns.join(', ')}${columns === 1 ? ',' : ''})`;
+  const start = mark(table.line);
+  const ordinary = [
+    `${start}#table(`,
+    `  columns: ${columns},`,
+    `  align: ${alignment},`,
   ];
+  const rows: string[] = [];
   for (const row of table.children) {
     const extra =
       (row.extraCells ?? 0) + Math.max(0, row.children.length - columns);
@@ -53,43 +49,75 @@ export function emitTable(
     const cells = Array.from({length: columns}, (_, i) => {
       const node = row.children[i];
       return `[${node === undefined ? '' : cell(node)}]`;
-    });
+    }).join(', ');
     const at = `  ${mark(row.line)}`;
-    lines.push(
-      spread
-        ? `${at}(header: ${row.header}, cells: (${cells.join(', ')})),`
-        : row.header
-          ? `${at}table.header(${cells.join(', ')}),`
-          : `${at}${cells.join(', ')},`,
+    ordinary.push(
+      row.header ? `${at}table.header(${cells}),` : `${at}${cells},`,
     );
+    rows.push(`${at}(header: ${row.header}, cells: (${cells})),`);
   }
-  lines.push(spread ? '))' : ')');
-  return lines.join('\n');
+  ordinary.push(')');
+  const fallback = ordinary.join('\n');
+  if (spread === undefined) return fallback;
+  const data = `(width: ${spread.width}mm, aligns: ${alignment}, line: ${spread.line}, rows: (\n${rows.join('\n')}\n))`;
+  if (spread.collect !== undefined) {
+    spread.collect(data);
+    return fallback;
+  }
+  return `${start}#o2t-spread-table(${data}, [\n${fallback}\n])`;
 }
 
-/** US-020: reserve a facing pair and give both halves the same row heights. */
-export const SPREAD_TABLE_HELPER = `#let o2t-spread-table(width, aligns, rows) = {
-  let split = calc.ceil(aligns.len() / 2)
-  let left-widths = (width / split,) * split
-  let right-count = aligns.len() - split
-  let right-widths = (width / right-count,) * right-count
-  pagebreak(to: "even", weak: true)
-  context {
-    let heights = rows.map(row => {
-      let left = measure(table(columns: left-widths, ..row.cells.slice(0, split))).height
-      let right = measure(table(columns: right-widths, ..row.cells.slice(split))).height
-      calc.max(left, right)
-    })
-    let half(widths, from, to) = {
-      let cells = rows.map(row => {
-        let slice = row.cells.slice(from, to)
-        if row.header { (table.header(..slice),) } else { slice }
-      }).flatten()
-      table(columns: widths, rows: heights, align: aligns.slice(from, to), ..cells)
-    }
-    half(left-widths, 0, split)
-    pagebreak()
-    half(right-widths, split, aligns.len())
+export const SPREAD_OVERFLOW_LABEL = 'o2t-spread-overflow';
+
+/** US-020: share the measured row heights and keep both halves on one pair. */
+export const SPREAD_TABLE_HELPER = `#let o2t-spread-layout(data) = {
+  let split = calc.ceil(data.aligns.len() / 2)
+  let left-widths = (data.width / split,) * split
+  let right-count = data.aligns.len() - split
+  let right-widths = (data.width / right-count,) * right-count
+  let heights = data.rows.map(row => {
+    let left = measure(table(columns: left-widths, ..row.cells.slice(0, split))).height
+    let right = measure(table(columns: right-widths, ..row.cells.slice(split))).height
+    calc.max(left, right)
+  })
+  let half(widths, from, to) = {
+    let cells = data.rows.map(row => {
+      let slice = row.cells.slice(from, to)
+      if row.header { (table.header(..slice),) } else { slice }
+    }).flatten()
+    table(columns: widths, rows: heights, align: data.aligns.slice(from, to), ..cells)
   }
+  let left = half(left-widths, 0, split)
+  let right = half(right-widths, split, data.aligns.len())
+  let available = page.height - page.margin.top.length - page.margin.bottom.length
+  (fits: heights.sum() <= available + 0.01pt, left: left, right: right)
+}
+#let o2t-spread-pair(pair) = {
+  pagebreak(to: "even", weak: true)
+  pair.left
+  pagebreak()
+  pair.right
   pagebreak(weak: true)
+}
+#let o2t-spread-overflow(line) = [#metadata(line) <${SPREAD_OVERFLOW_LABEL}>]
+#let o2t-spread-table(data, fallback) = context {
+  let pair = o2t-spread-layout(data)
+  if pair.fits { o2t-spread-pair(pair) }
+  else { o2t-spread-overflow(data.line); fallback }
 }`;
+
+/** A measured table that used ordinary layout, at its spread marker. */
+export function spreadOverflowWarnings(lines: readonly unknown[]) {
+  return lines.flatMap((line) =>
+    typeof line === 'number' && Number.isInteger(line) && line > 0
+      ? [
+          {
+            code: 'TABLE_SPREAD_IGNORED',
+            message:
+              'Table is too tall for one spread; using ordinary table layout',
+            line,
+          },
+        ]
+      : [],
+  );
+}

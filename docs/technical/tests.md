@@ -813,3 +813,18 @@ has 15, #74 has 5. All five remaining failures belong to #73. Column cases
 currently attempt page breaks inside the column stretch. The overheight
 cases need the measured-height fallback. Logs: `g4-72-book.json` and
 `g4-72-publish.json` in the project scratch spread-g0 folder.
+
+**#73 coded (2026-12-16):** All five assigned cases pass, and the 33
+original staged cases are green. An additional PDF case mixes a fitting
+and an overheight table inside one column section, checks the warning at
+the latter table and recompiles the written Typst. Separate preview and
+Publish Game tests verify the measured warning reaches both routes.
+The original test names and assignments are unchanged.
+
+The compiled Typst measures each marked table before reserving any
+pages, using the same fixed-width row heights for the fit decision and
+the two halves. Only a section with a spread candidate uses the
+spread-aware column path. A fitting table closes and resumes the stretch.
+An overheight table follows the existing ordinary narrow/wide rule and
+keeps its surrounding flow. The final compiler reports a single overflow
+fact at the marker line, which Book export and Preview use for the warning.

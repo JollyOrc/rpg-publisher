@@ -112,6 +112,7 @@ export type CompileResult =
        * when the query failed.
        */
       columnBalance?: unknown[];
+      spreadOverflow?: unknown[];
     }
   | {ok: false; kind: 'typst' | 'worker'; error: string};
 

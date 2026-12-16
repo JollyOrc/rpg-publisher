@@ -1,7 +1,8 @@
-import {SPREAD_TABLE_HELPER} from '../emit/table';
 // US-015: the conversion pipeline. One note in, the Typst text, the assets to
 // copy, the warnings and the line map out. Pure: no Obsidian, Node, or I/O
 // imports; the vault is only read through the injected `AssetIndex`.
+import {SPREAD_TABLE_HELPER} from '../emit/table';
+import {COLUMNS_WITH_SPREAD} from '../emit/columns';
 import {planSpreadTables, scanSpreadTables} from '../markers/spread';
 import {HEX_COLOUR} from '../values';
 import {
@@ -1191,7 +1192,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       columns: ctx.columnsPlaced
         ? `${columnsGapLine(
             input.settings.page.columnGap ?? DEFAULT_COLUMN_GAP_MM,
-          )}\n${COLUMNS_HELPER_DEF}`
+          )}\n${spreadPlan.tables.size === 0 ? COLUMNS_HELPER_DEF : COLUMNS_WITH_SPREAD}`
         : null,
       // US-031: the entry layout, only when a chapter places an entry.
       entries:

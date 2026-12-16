@@ -1,6 +1,7 @@
 // US-007 AC-3, AC-3b: the logic of the compiler worker as a plain function
 // over `post`, so that the tests run it in Node with the real typst.ts and the
 // worker entry only connects it to `self`. One core serves one export.
+import {SPREAD_OVERFLOW_LABEL} from '../../core/emit/table';
 import {
   CompileFormatEnum,
   TypstFontBuilderDriver,
@@ -132,6 +133,7 @@ export interface LayoutFacts {
   statblocks?: unknown[];
   /** RPG Publisher US-018 AC-5 (#62): the `<o2t-columns-balance>` records. */
   columnBalance?: unknown[];
+  spreadOverflow?: unknown[];
 }
 
 /** US-031 AC-14: a document with an entries chapter writes these facts. */
@@ -177,6 +179,7 @@ export async function readLayoutFacts(
   keeps = false,
   statblocks = false,
   columns = false,
+  spreads = false,
 ): Promise<LayoutFacts> {
   try {
     return await compiler.runWithWorld({mainFilePath}, async (world) => {
@@ -226,6 +229,14 @@ export async function readLayoutFacts(
           if (values !== null) facts.columnBalance = values;
         } catch {
           // no records, no balancing compile
+        }
+      }
+      if (spreads) {
+        try {
+          const values = await queryList(world, SPREAD_OVERFLOW_LABEL);
+          if (values !== null) facts.spreadOverflow = values;
+        } catch {
+          // No measured spread warnings.
         }
       }
       // US-034 AC-2: the drawn widths, when a helper that records them is in.
@@ -453,6 +464,7 @@ export function createWorkerCore(post: Post): {
       message.source.includes(STATBLOCK_FACTS),
       // RPG Publisher US-018 AC-5 (#62): a document with column stretches.
       message.source.includes(`<${COLUMNS_BALANCE_LABEL}>`),
+      message.source.includes(`<${SPREAD_OVERFLOW_LABEL}>`),
     );
     if (vector) {
       post({type: 'vector-compiled', id: message.id, vector: buffer, ...fit}, [

@@ -46,7 +46,7 @@ export const columnsGapLine = (gap: number): string =>
  * width of the place it stands in), else stays in its column. Stretches are
  * unbalanced here: Typst fills the left column first (#62 balances).
  */
-export const COLUMNS_HELPER_DEF = `${COLUMNS_SLACK_LINE}
+const COLUMNS_START = `${COLUMNS_SLACK_LINE}
 ${COLUMNS_OFF_LINE}
 #let o2t-columns(line: 0, id: 0, parts) = {
   let two(key, body) = layout(size => context {
@@ -74,8 +74,9 @@ ${COLUMNS_OFF_LINE}
     if off { cols } else { block(height: h + slack, breakable: true, cols) }
     context [#metadata((key: key, part: "after", page: here().page(), y: here().position().y / 1pt)) <${COLUMNS_BALANCE_LABEL}>]
   })
-  if type(parts) != array { return two(str(id) + "-0", parts) }
-  layout(size => {
+  if type(parts) != array { return two(str(id) + "-0", parts) }`;
+
+const COLUMNS_ORDINARY = `  layout(size => {
     let column = (size.width - o2t-columns-gap) / 2
     let k = 0
     let open = ()
@@ -92,7 +93,41 @@ ${COLUMNS_OFF_LINE}
       }
     }
     if open.len() > 0 { two(str(id) + "-" + str(k), open.join(parbreak())) }
-  })
+  })`;
+
+export const COLUMNS_HELPER_DEF = `${COLUMNS_START}
+${COLUMNS_ORDINARY}
+}`;
+
+/** Only stretches containing a spread need a page-level context. */
+export const COLUMNS_WITH_SPREAD = `${COLUMNS_START}
+  let spreads = parts.filter(part => type(part) == dictionary and "spread" in part)
+  if spreads.len() > 0 {
+    return context {
+      let column = (spreads.first().spread.width - o2t-columns-gap) / 2
+      let k = 0
+      let open = ()
+      for part in parts {
+        if type(part) != dictionary {
+          open.push(part)
+          continue
+        }
+        let pair = if "spread" in part { o2t-spread-layout(part.spread) } else { none }
+        if pair != none and not pair.fits { o2t-spread-overflow(part.spread.line) }
+        if (pair != none and pair.fits) or measure(part.wide).width > column {
+          if open.len() > 0 { two(str(id) + "-" + str(k), open.join(parbreak())) }
+          k += 1
+          open = ()
+          if pair != none and pair.fits { o2t-spread-pair(pair) }
+          else { part.wide }
+        } else {
+          open.push(part.wide)
+        }
+      }
+      if open.len() > 0 { two(str(id) + "-" + str(k), open.join(parbreak())) }
+    }
+  }
+${COLUMNS_ORDINARY}
 }`;
 
 /** AC-1: the section of a marked heading, as block indexes: after the heading up to `to`. */
@@ -140,6 +175,7 @@ export interface StretchPart {
   kind: 'paragraph' | 'list' | 'other';
   /** A table: spans both columns when wider than a column. */
   table: boolean;
+  spread?: string;
 }
 
 /** AC-1: the record that ends a stretch: its line, page and height on the page. */
@@ -180,7 +216,9 @@ export function stretchText(
       return;
     }
     close();
-    items.push(`(wide: [\n${ended(part, i).text}\n])`);
+    items.push(
+      `(wide: [\n${ended(part, i).text}\n]${part.spread === undefined ? '' : `, spread: ${part.spread}`})`,
+    );
   });
   close();
   return `#o2t-columns(line: ${line}, id: ${id}, (\n${items.join(',\n')},\n))`;

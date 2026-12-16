@@ -280,6 +280,38 @@ describe('RPG Publisher US-020 PDF spread', HEAVY, () => {
     warningReason(overflow.report, /height|too tall|fit/i, 5, 7);
   });
 
+  it('AC-5/6: a fitting table and an overheight table independently choose their layout in one column section', async () => {
+    const source = [
+      '## Harbour %% columns %%',
+      filler(6, 'BeforeColumn'),
+      SPREAD,
+      harbourTable(),
+      'A sentence between the two tables.',
+      SPREAD,
+      harbourTable(2, 45, 'Ferry'),
+      'A sentence after the tall table.',
+      '## Tides',
+      'Ordinary full width.',
+    ].join('\n\n');
+    const actual = await exportBook(source);
+    expectPair(actual.pages, 2);
+    const tall = actual.pages.flatMap(({runs}) =>
+      runs.filter((run) => run.text.startsWith('FerryRow')),
+    );
+    expect(tall).toHaveLength(90);
+    expect(find(actual.pages, 'A sentence between the two tables.')?.page).toBe(
+      4,
+    );
+    expect(
+      find(actual.pages, 'A sentence after the tall table.')?.page,
+    ).toBeGreaterThanOrEqual(4);
+    const marker = source.split('\n').lastIndexOf(SPREAD) + 1;
+    warningReason(actual.report, /height|too tall|fit/i, marker, marker + 2);
+    expect(
+      labels(readPdfPages(await compileSource(actual.typ, actual.files))),
+    ).toEqual(labels(actual.pages));
+  });
+
   it('AC-7: recompile the written Typst with the same cells, rules, folios and page order', async () => {
     const output = await exportBook(harbourBook());
     expectPair(output.pages, 2);

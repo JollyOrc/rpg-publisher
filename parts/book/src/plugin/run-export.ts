@@ -1,6 +1,7 @@
 // US-007 AC-1, AC-1b, AC-3, AC-4: one export run: write the .typ, the assets
 // and the template, compile, write the PDF, then the warnings report. The host,
 // the compiler and the file reader are injected; nothing here imports Obsidian.
+import {spreadOverflowWarnings} from '../core/emit/table';
 import {
   FIT_COMPILE_LIMIT,
   IMAGE_FIT_OFF_WARNING,
@@ -437,6 +438,8 @@ export async function runExport(
         ),
         // US-036 AC-3 (decision 2): the sheet page's small boxes.
         ...sheetWarnings((result.sheets ?? []) as SheetFact[]),
+        // RPG Publisher US-020 AC-6: the table reverted to ordinary layout.
+        ...spreadOverflowWarnings(result.spreadOverflow ?? []),
         // RPG Publisher US-008 AC-3, AC-9: too-wide values, too-tall blocks.
         ...statblockWarnings((result.statblocks ?? []) as StatblockFact[]),
         // US-033 AC-13: the openers' and unpaired pages' warnings.

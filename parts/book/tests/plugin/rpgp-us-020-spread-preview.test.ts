@@ -17,7 +17,11 @@ import {
 import {standIn} from '../support/convert';
 import {FakeVault} from '../support/fake-vault';
 import {readPdfPages} from '../support/pdf';
-import {expectPair, harbourBook} from '../support/rpgp-us-020-spread';
+import {
+  expectPair,
+  harbourBook,
+  harbourTable,
+} from '../support/rpgp-us-020-spread';
 
 afterAll(disposeBookCompiler);
 
@@ -146,6 +150,16 @@ describe('RPG Publisher US-020 AC-7 Preview', HEAVY, () => {
     const ordinary = await preview(harbourBook(undefined, ''), false);
     expect(shown.pages.map((p) => p.text)).toEqual(
       ordinary.pages.map((p) => p.text),
+    );
+    expect(shown.warnings).toBe(ordinary.warnings + 1);
+  });
+
+  it('counts an overheight warning measured by the facing-page preview compiler', async () => {
+    const table = harbourTable(5, 45);
+    const shown = await preview(harbourBook(table));
+    const ordinary = await preview(harbourBook(table, ''));
+    expect(shown.pages.map((page) => page.runs)).toEqual(
+      ordinary.pages.map((page) => page.runs),
     );
     expect(shown.warnings).toBe(ordinary.warnings + 1);
   });

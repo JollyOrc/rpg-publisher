@@ -461,6 +461,7 @@ interface Piece {
    * handed to the layout (`o2t-entries`), which wraps the body around it.
    */
   sb?: string;
+  spread?: string;
 }
 
 /** Indents every non-empty line by `n` blanks; empty lines stay empty. */
@@ -1306,21 +1307,29 @@ ${together}
           ),
           kind: 'paragraph',
         };
-      case 'table':
-        return {
-          text: emitTable(
-            block,
-            ctx,
-            (cell) =>
-              emitInline(cell.children, ctx, {
-                ...inlineOf(env),
-                breaks: 'call',
-              }),
-            env.mark,
-            env.spreadTables?.has(block) ? env.spreadWidth : undefined,
-          ),
-          kind: 'other',
-        };
+      case 'table': {
+        const line = env.spreadTables?.get(block);
+        let spread: string | undefined;
+        const text = emitTable(
+          block,
+          ctx,
+          (cell) =>
+            emitInline(cell.children, ctx, {...inlineOf(env), breaks: 'call'}),
+          env.mark,
+          line === undefined || env.spreadWidth === undefined
+            ? undefined
+            : {
+                width: env.spreadWidth,
+                line,
+                collect: inSection(position)
+                  ? (data) => {
+                      spread = data;
+                    }
+                  : undefined,
+              },
+        );
+        return {text, kind: 'other', spread};
+      }
       case 'footnote-def':
         // US-005 AC-4: a definition is written where it is referenced.
         return {text: '', kind: 'other'};
@@ -1564,6 +1573,7 @@ function placeColumns(
         text: body,
         kind: piece.kind,
         table: blocks[k]?.kind === 'table',
+        spread: piece.spread,
       });
       open.at.push(k);
     }

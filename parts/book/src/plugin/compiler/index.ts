@@ -36,6 +36,7 @@ export type VectorResult =
       sheets?: unknown[];
       /** RPG Publisher US-008 AC-3, AC-9: the statblocks' facts. */
       statblocks?: unknown[];
+      spreadOverflow?: unknown[];
     }
   | Extract<CompileResult, {ok: false}>;
 
@@ -131,6 +132,7 @@ interface WorkerAnswer {
   sheets?: unknown;
   keepSpans?: unknown;
   statblocks?: unknown;
+  spreadOverflow?: unknown;
   columnBalance?: unknown;
 }
 
@@ -191,6 +193,9 @@ function layoutFacts(message: WorkerAnswer) {
     // RPG Publisher US-008 AC-3, AC-9: the statblocks' facts, when sent.
     ...(Array.isArray(message.statblocks)
       ? {statblocks: message.statblocks as unknown[]}
+      : {}),
+    ...(Array.isArray(message.spreadOverflow)
+      ? {spreadOverflow: message.spreadOverflow as unknown[]}
       : {}),
     // RPG Publisher US-018 AC-5 (#62): the column balance records, when sent.
     ...(Array.isArray(message.columnBalance)
