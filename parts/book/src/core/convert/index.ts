@@ -21,6 +21,7 @@ import {
   chapterBreakLines,
   COLUMNS_HELPER_DEF,
   columnsGapLine,
+  marginaliaMark,
   pageFurnitureRule,
   createCalloutRecorder,
   contentsLines,
@@ -78,6 +79,10 @@ import {
   scanKeepRegions,
   scanColumns,
   scanImageRegions,
+  isChapter,
+  planMarginalia,
+  readNoteMarginalia,
+  scanMarginalia,
   planColumns,
   readNoteColumns,
   calloutRegions,
@@ -506,7 +511,11 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
   // RPG Publisher US-019 AC-8 (SCAR-034): before that, the images markers: the
   // scan writes a region's pieces on its pictures, and every later step works
   // on that tree.
-  const spreadScan = scanSpreadTables(parsed.root);
+  // RPG Publisher US-021 AC-2 (SCAR-034, SCAR-039): first of all the chapter
+  // declarations, which look at the blocks next to them as written.
+  const marginaliaScan = scanMarginalia(parsed.root);
+  const noteMarginalia = readNoteMarginalia(parsed.frontmatter);
+  const spreadScan = scanSpreadTables(marginaliaScan.root);
   const imagesScan = scanImageRegions(spreadScan.root);
   const columnsScan = scanColumns(imagesScan.root, {
     noteColumns: readNoteColumns(parsed.frontmatter),
@@ -648,6 +657,15 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
   for (const w of columnsPlan.warnings) ctx.warn(w.code, w.message, w.line);
   const book: BookSettings = {...DEFAULT_BOOK, ...input.settings.book};
   const folios = input.settings.pageFurniture?.folios === true;
+  // RPG Publisher US-021 AC-2, AC-3: each chapter's marginalia; without
+  // folios there is no row to print them in.
+  const marginaliaPlan = planMarginalia(
+    marginaliaScan.comments,
+    noteMarginalia.found,
+    arranged.blocks.filter(isChapter),
+    arranged.body.find(isChapter) ?? null,
+  );
+  const marginalia = folios ? marginaliaPlan.byLine : new Map<number, null>();
   // US-027 AC-4, AC-5: the contents and their place; depth 0 (the built-in)
   // writes none and the output stays as it was.
   const toc = {...DEFAULT_TOC, ...input.settings.toc};
@@ -783,6 +801,9 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     ...keepScan.warnings,
     ...columnsScan.warnings,
     ...imagesScan.warnings,
+    ...marginaliaScan.warnings,
+    ...noteMarginalia.warnings,
+    ...marginaliaPlan.warnings,
     ...spreadScan.warnings,
     ...spreadPlan.warnings,
     ...detailPlan.warnings,
@@ -1100,10 +1121,30 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     encounters: encounters.size === 0 ? undefined : encounters,
     entryLayout,
     columns: columnsPlan.starts,
+    chapterMarks: new Map(
+      [...marginalia].map(([line, own]) => [
+        line,
+        marginaliaMark(own?.text ?? null),
+      ]),
+    ),
   });
   // US-010 AC-5: characters of the source that their family lacks.
   if (resolved !== null && fontInfo !== undefined) {
-    for (const w of checkGlyphs(root, resolved.fonts, fontInfo)) {
+    // RPG Publisher US-021 AC-3: the marginalia are set in the body font.
+    const footerText = [...marginalia.values()]
+      .filter((own) => own !== null)
+      .map(({text, line}): BlockNode => {
+        return {
+          kind: 'paragraph',
+          line,
+          children: [{kind: 'text', value: text, line}],
+        };
+      });
+    for (const w of checkGlyphs(
+      [...root, ...footerText],
+      resolved.fonts,
+      fontInfo,
+    )) {
       ctx.warn(w.code, w.message, w.line);
     }
     // RPG Publisher US-021 AC-1: the ornaments are set in the heading font.
@@ -1238,6 +1279,8 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
           // US-032 AC-8: the "(continued)" line of overflowing entries.
           continued: entryLayout !== undefined,
           placed: ctx.picturePlaced,
+          marginalia: marginalia.size > 0,
+          fullImageFolio: entryLayout?.fullImageHeader === true,
         },
       ),
       // US-018 AC-3: the word follows ` (` inside a content block.

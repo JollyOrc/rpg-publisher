@@ -82,6 +82,8 @@ export interface PdfPage {
    * not included.
    */
   runs: PdfRun[];
+  /** RPG Publisher US-021 AC-3: the footer's runs, read as `runs`, with their font size as set (`Tf`). */
+  footerRuns: (PdfRun & {size: number})[];
 }
 
 /** US-018: one drawn text run and its start (see `PdfPage.runs`). */
@@ -116,8 +118,9 @@ function runsOf(
   part: string,
   fonts: Map<string, Map<number, string>>,
   pageHeight: number,
-): PdfRun[] {
-  const out: PdfRun[] = [];
+): (PdfRun & {size: number})[] {
+  const out: (PdfRun & {size: number})[] = [];
+  let size = 0;
   const stack: Matrix[] = [];
   let ctm: Matrix = [1, 0, 0, 1, 0, 0];
   let tm: Matrix = [1, 0, 0, 1, 0, 0];
@@ -150,8 +153,10 @@ function runsOf(
       else if ((op === 'Td' || op === 'TD') && nums.length >= 2) {
         const [tx, ty] = nums.slice(-2) as [number, number];
         tm = times([1, 0, 0, 1, tx, ty], tm);
-      } else if (op === 'Tf') font = fonts.get(name) ?? new Map();
-      else if (op === 'TJ' || op === 'Tj') {
+      } else if (op === 'Tf') {
+        font = fonts.get(name) ?? new Map();
+        size = nums.at(-1) ?? 0;
+      } else if (op === 'TJ' || op === 'Tj') {
         let text = '';
         for (const bytes of strings) {
           for (let i = 0; i + 1 < bytes.length; i += 2) {
@@ -162,7 +167,7 @@ function runsOf(
         }
         if (text !== '') {
           const [, , , , x, y] = times(tm, ctm);
-          out.push({text, x, top: pageHeight - y});
+          out.push({text, x, top: pageHeight - y, size});
         }
         strings = [];
       }
@@ -499,6 +504,13 @@ export function readPdfPages(bytes: Uint8Array): PdfPage[] {
       footerX: footerCm === null ? null : Number(footerCm[1]),
       labelShown: shownOf(index),
       runs: runsOf(body, fonts, Number(box[2])),
+      // The whole stream is read, so the `cm` before the footer counts too.
+      footerRuns:
+        at < 0
+          ? []
+          : runsOf(stream, fonts, Number(box[2])).slice(
+              runsOf(upper, fonts, Number(box[2])).length,
+            ),
     };
   });
 }

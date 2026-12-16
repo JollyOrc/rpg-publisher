@@ -4,6 +4,7 @@
 // I/O imports. Measured 2026-10-19 with the bundled Typst 0.14.2; the same
 // text is the expected value in tests/support/furniture.ts.
 import type {PageFurniture} from '../layout/page-setup';
+import {marginaliaHelpers} from './marginalia';
 
 /**
  * US-019 | AC-6, AC-7: The title text without footnotes. A footnote call in a
@@ -98,6 +99,10 @@ export interface BookFurniture {
    * folio are off there (`o2t-placed-on`, written by `placeHelper`).
    */
   placed?: boolean;
+  /** RPG Publisher US-021 AC-3: some chapter has marginalia. */
+  marginalia?: boolean;
+  /** RPG Publisher US-021 AC-3: a creature's picture page keeps its folio. */
+  fullImageFolio?: boolean;
 }
 
 /** US-026: no book parts; the furniture text is as before. */
@@ -186,7 +191,8 @@ export const O2T_TAIL_HEADER_HELPER = [
  * `book` sets the front matter's numbering and lets the header skip the
  * no-header ranges; `NO_BOOK_FURNITURE` gives the text as before. RPG
  * Publisher US-019 AC-5: with `book.placed` both are empty on the page of a
- * placed picture; the page still counts.
+ * placed picture; the page still counts. RPG Publisher US-021 AC-3: with
+ * `book.marginalia` the folio is drawn with the chapter's text beside it.
  */
 export function pageFurnitureRule(
   furniture: PageFurniture | undefined,
@@ -213,6 +219,7 @@ export function pageFurnitureRule(
   if (folios) parts.push(`numbering: ${numbering}`);
   // US-025 AC-6: a page added by a break prints no header.
   const blank = runningHeader && breaks;
+  const marginalia = folios && book.marginalia === true;
   // US-026 AC-6: nor does a page of the colophon or the back notes.
   const part = runningHeader && book.parts;
   if (runningHeader) {
@@ -241,7 +248,11 @@ export function pageFurnitureRule(
     );
   }
   if (folios) {
-    const folio = `set text(size: 0.9em); align(${side}, counter(page).display())`;
+    const folio = `set text(size: 0.9em); align(${side}, ${
+      marginalia
+        ? `o2t-folio-row(counter(page).display(), ${facingPages})`
+        : 'counter(page).display()'
+    })`;
     // US-026 AC-4: with no numbering the counter would still print (measured,
     // F2: `3` on the colophon), so the footer asks for one.
     parts.push(
@@ -251,9 +262,18 @@ export function pageFurnitureRule(
     );
   }
   const line = `#set page(${parts.join(', ')})`;
-  if (!runningHeader) return line;
-  const helpers = [RUNNING_TEXT_HELPER, RUNNING_TITLE_HELPER];
-  if (blank) helpers.push(O2T_BLANK_HELPER);
+  const helpers = runningHeader
+    ? [RUNNING_TEXT_HELPER, RUNNING_TITLE_HELPER]
+    : [];
+  if (blank || (marginalia && breaks)) helpers.push(O2T_BLANK_HELPER);
+  if (marginalia)
+    helpers.push(
+      marginaliaHelpers({
+        blank: breaks,
+        fullImage: book.fullImageFolio === true,
+      }),
+    );
+  if (!runningHeader) return [...helpers, line].join('\n');
   if (part) helpers.push(O2T_PART_HELPER);
   if (book.continued === true)
     helpers.push(

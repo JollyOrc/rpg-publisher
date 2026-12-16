@@ -118,7 +118,7 @@ function tableExtraCells(md: Md): void {
   const original = entry.fn as TableRule;
   md.block.ruler.at(
     'table',
-    ((state, start, end, silent) => {
+    (state, start, end, silent) => {
       const first = state.tokens.length;
       if (!original(state, start, end, silent)) return false;
       if (silent) return true;
@@ -136,7 +136,7 @@ function tableExtraCells(md: Md): void {
         if (extra > 0) tr.meta = {extraCells: extra};
       }
       return true;
-    }),
+    },
     {alt: entry.alt},
   );
 }
@@ -166,12 +166,12 @@ function unclosedNote(md: Md): void {
  * US-053 AC-1: a region marker line — `%% keep %%` or `%% /keep %%` alone on
  * its line, inner text trimmed and case ignored; RPG Publisher US-019 AC-8:
  * also `%% images <pieces> %%` and `%% /images %%`; US-020 adds
- * `%% spread %%`. Only these lines end the
+ * `%% spread %%`, US-021 `%% chapter-marginalia: <text> %%`. Only these lines end the
  * block above them (owner G-1, 2026-12-08); every other `%%` line keeps its 0.26.0
  * behaviour (AC-2).
  */
 const REGION_MARKER_LINE =
-  /^%%\s*(?:\/?keep|spread|\/images|images(?:\s(?:(?!%%).)*)?)\s*%%$/i;
+  /^%%\s*(?:\/?keep|spread|\/images|images(?:\s(?:(?!%%).)*)?|chapter-marginalia\s*:(?:(?!%%).)*)\s*%%$/i;
 
 /**
  * US-052 (#227 fix, M45): Obsidian's `%% … %%` comment as an inline rule, the
@@ -244,7 +244,7 @@ function htmlBlockStopsAtMarker(md: Md): void {
   const original = entry.fn as BlockRule;
   md.block.ruler.at(
     'html_block',
-    ((state, start, end, silent) => {
+    (state, start, end, silent) => {
       const first = state.tokens.length;
       if (!original(state, start, end, silent)) return false;
       if (silent) return true;
@@ -263,7 +263,7 @@ function htmlBlockStopsAtMarker(md: Md): void {
         break;
       }
       return true;
-    }),
+    },
     {alt: entry.alt},
   );
 }

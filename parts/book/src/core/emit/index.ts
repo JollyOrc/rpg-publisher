@@ -35,6 +35,11 @@ export {
   type PlaceEnv,
 } from './image';
 export {headingDecorationRule} from './decoration';
+export {
+  marginaliaHelpers,
+  marginaliaMark,
+  type MarginaliaPages,
+} from './marginalia';
 export {headingNumberingRule} from './heading';
 export {FOOTNOTE_RESTART_RULE, type NoteEnv} from './footnote';
 export {DEFAULT_BODY_FAMILY, type FontInfo} from './tasks';

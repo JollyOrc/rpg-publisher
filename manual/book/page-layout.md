@@ -12,6 +12,7 @@ table of contents are in [Book structure](book-structure.md).
 - [Facing pages](#facing-pages)
 - [Column gap](#column-gap)
 - [Page numbers and running header](#page-numbers-and-running-header)
+- [Chapter text beside the page number](#chapter-text-beside-the-page-number)
 - [Page numbers after links](#page-numbers-after-links)
 - [Heading numbering](#heading-numbering)
 - [Heading ornaments and rules](#heading-ornaments-and-rules)
@@ -149,6 +150,39 @@ Pages added to reach a left or right page print their page number only. The
 colophon, contents and back notes pages print no header. With both switches
 off, nothing is printed in header or footer. A [template](templates.md) that
 sets its own header or footer keeps it for each part you switch off.
+
+## Chapter text beside the page number
+
+Each chapter (a level-1 heading) can print a short text or ornament beside
+the page number. Write a comment on its own line directly below or above the
+heading:
+
+```text
+# Harbour Watch
+
+%% chapter-marginalia: Watch ◆ the east pier %%
+```
+
+For the first chapter of the note you can use a property instead. Put the
+text in quotes:
+
+```yaml
+chapter-marginalia: "Watch ◆ the east pier"
+```
+
+- A comment at the heading wins over the property. An empty comment,
+  `%% chapter-marginalia: %%`, switches the property off.
+- The text belongs to one chapter. A chapter without its own prints none. On
+  a page where several chapters start, the last one counts.
+- With facing pages the text stands on the inner side of the page number,
+  otherwise to its right. The page number does not move.
+- The text is printed as you write it, without formatting.
+- It is left out on pages without a number, blank pages, pages that hold only
+  a placed picture, and the table of contents. With page numbers off
+  (`page.folios`), nothing is printed.
+
+A comment anywhere else, such as in a list or at a level-2 heading, is not
+used. The export reports `MARGINALIA_IGNORED` with its line.
 
 ## Page numbers after links
 

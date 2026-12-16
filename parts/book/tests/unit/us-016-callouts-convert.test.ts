@@ -506,6 +506,7 @@ describe('US-016 AC-11 names the plugin defines (template)', () => {
       'o2t-fit-pinned',
       'o2t-fitted',
       // RPG Publisher US-021 (#75): heading ornaments and rules.
+      'o2t-folio-row',
       'o2t-heading-decor',
       'o2t-icon',
       // US-052 AC-5 (#227): the keep region records.
@@ -519,6 +520,7 @@ describe('US-016 AC-11 names the plugin defines (template)', () => {
       'o2t-keep-pre',
       'o2t-keep-side',
       'o2t-keep-start',
+      'o2t-marginalia',
       'o2t-part',
       // RPG Publisher US-019 (#66): a picture on a page of its own.
       'o2t-place',

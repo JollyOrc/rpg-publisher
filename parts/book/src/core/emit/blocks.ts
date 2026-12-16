@@ -144,6 +144,8 @@ interface BlockEnv {
   facingPages: boolean;
   /** RPG Publisher US-018 AC-1: the headings that open a column section → their marker's line. */
   columns: ReadonlyMap<BlockNode, number>;
+  /** RPG Publisher US-021 AC-2: the mark after an H1, by the heading's line. */
+  chapterMarks: ReadonlyMap<number, string>;
 }
 
 /** US-031 AC-12: lists of up to this many items are never broken (D26). */
@@ -1049,11 +1051,19 @@ ${together}
             block.line,
           );
         }
+        // RPG Publisher US-021 AC-2: directly under the heading line, so that
+        // nothing comes between them; also under a hidden heading.
+        const chapterMark = env.chapterMarks.get(block.line);
+        const withMark = (text: string): string =>
+          chapterMark === undefined ? text : `${text}\n${chapterMark}`;
         // US-026 AC-2: a hidden part heading keeps its label for links and
         // page references; nothing is printed.
         if (env.hidden.has(block)) {
           return {
-            text: [`#metadata(none) <${info.label}>`, ...figures].join('\n\n'),
+            text: [
+              withMark(`#metadata(none) <${info.label}>`),
+              ...figures,
+            ].join('\n\n'),
             kind: 'other',
           };
         }
@@ -1212,7 +1222,7 @@ ${together}
           ...(sb === undefined ? {} : {sb}),
           // US-017 AC-8: images of a term follow its run-in paragraph.
           text: [
-            marked(env, block.line, line),
+            withMark(marked(env, block.line, line)),
             ...(inlineMark === null ? [] : [inlineMark]),
             ...(call === null ? [] : [call]),
             ...figures,
@@ -1818,6 +1828,11 @@ export interface BlockOptions {
    * → the line of their marker or block (`planColumns`). Default: none.
    */
   columns?: ReadonlyMap<BlockNode, number>;
+  /**
+   * RPG Publisher US-021 AC-2 (#76): the line of a top-level H1 → the mark
+   * written after it (`marginaliaMark`). Default: none.
+   */
+  chapterMarks?: ReadonlyMap<number, string>;
 }
 
 const NO_COLUMNS: ReadonlyMap<BlockNode, number> = new Map();
@@ -1872,6 +1887,7 @@ export function emitBlocks(
     keeps: options.keeps ?? [],
     facingPages: options.facingPages ?? false,
     columns: options.columns ?? NO_COLUMNS,
+    chapterMarks: options.chapterMarks ?? new Map<number, string>(),
   };
   const fit: BlockFit | undefined =
     options.fit === undefined ? undefined : {...options.fit, reserve: null};

@@ -118,6 +118,16 @@ export {
 } from './keep';
 export {scanImageRegions, type ImagesScan, type ImagesWarning} from './images';
 export {
+  isChapter,
+  MARGINALIA_KEY,
+  planMarginalia,
+  readNoteMarginalia,
+  scanMarginalia,
+  type Marginalia,
+  type MarginaliaScan,
+  type MarginaliaWarning,
+} from './marginalia';
+export {
   COLUMNS_BLOCK_LANG,
   NOTE_COLUMNS_KEY,
   planColumns,

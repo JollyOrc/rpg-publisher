@@ -872,3 +872,13 @@ with three numberings, contents and bookmarks, rule width in a column, a
 `plugin/rpgp-us-021-decoration-export.test.ts` (preset note to export). The
 registry list of US-015 and the name list of US-016 gained one entry each.
 The whole gate has 8,425 passes; its 17 failures are the cases of #76–#80.
+
+**#76 coded (2026-12-16):** its five assigned cases pass. Added:
+`unit/rpgp-us-021-marginalia.test.ts` (both declaration forms, precedence,
+misplaced and repeated ones with their line, code, the missing glyph) and
+`integration/rpgp-us-021-marginalia-pdf.test.ts` (folio position and size
+against the undeclared book, picture, blank, padding, contents, front matter
+and creature pages, hidden back notes, literal text, a 16-step sweep of a
+chapter start with and without heading decoration, body unchanged at a page
+edge). The PDF reader gained `footerRuns`. The whole gate has 8,472 passes;
+its 13 failures are the cases of #77–#80.
