@@ -71,7 +71,8 @@ export type ParseResult =
       /** Messages for values that were replaced (AC-13), not errors. */
       notices: string[];
       /**
-       * RPG Publisher US-021 AC-7: the decoration values that were left out,
+       * RPG Publisher US-021 AC-7: the decoration values (and margin icons of
+       * callouts) that were left out,
        * for the export's warnings; absent when there are none. They are in
        * `notices` too, for the preset's own message.
        */
@@ -111,7 +112,7 @@ function isHeadingLevel(value: unknown): value is number {
   );
 }
 
-/** US-021 AC-1: one visible character, with its combining marks. */
+/** US-021 AC-1, AC-6: one visible character, with its combining marks. */
 const ORNAMENT = /^[^\s\p{M}\p{Cc}\p{Cf}\p{Cs}]\p{M}*$/u;
 
 /**
@@ -511,11 +512,17 @@ function readFonts(value: unknown, problems: Problem[]): FontsPresetFields {
   return out;
 }
 
-/** US-016 | AC-7: Checks one callout style; unknown fields are ignored. */
+/**
+ * US-016 | AC-7: Checks one callout style; unknown fields are ignored.
+ *
+ * RPG Publisher US-021 AC-6, AC-7: a `marginIcon` that is not one character
+ * or `none` goes to `refused` and is left out; the preset stays valid.
+ */
 function readCalloutStyle(
   style: Group,
   at: string,
   problems: Problem[],
+  refused: Problem[],
 ): CalloutPresetStyle {
   const out: CalloutPresetStyle = {};
   const fill = readColour(style, 'fill', true, `${at}.fill`, problems);
@@ -603,6 +610,18 @@ function readCalloutStyle(
     problems,
   );
   if (icon !== undefined) out.icon = icon;
+  const marginIcon = read(style, 'marginIcon');
+  if (
+    typeof marginIcon === 'string' &&
+    (marginIcon === 'none' || ORNAMENT.test(marginIcon))
+  ) {
+    out.marginIcon = marginIcon;
+  } else if (marginIcon !== undefined) {
+    refused.push({
+      path: `${at}.marginIcon`,
+      message: `${at}.marginIcon must be one character, such as ◆, or "none"; it is not used`,
+    });
+  }
   // US-053 AC-12 and #44: the two pagination options accept booleans.
   for (const key of ['keep', 'keepWithPrevious'] as const) {
     if (!Object.hasOwn(style, key)) continue;
@@ -622,7 +641,11 @@ function readCalloutStyle(
  * styles keyed by a name matching `^[a-z0-9][a-z0-9_-]*$`. Problems carry the
  * path `callouts.<name>[.<field>]`, so the error shows the line of the field.
  */
-function readCallouts(value: unknown, problems: Problem[]): CalloutsSettings {
+function readCallouts(
+  value: unknown,
+  problems: Problem[],
+  refused: Problem[],
+): CalloutsSettings {
   const out: Record<string, CalloutPresetStyle> = {};
   if (!isGroup(value)) {
     problems.push({
@@ -646,7 +669,7 @@ function readCallouts(value: unknown, problems: Problem[]): CalloutsSettings {
       problems.push({path: at, message: `${at} must be a group of settings`});
       continue;
     }
-    out[name] = readCalloutStyle(style, at, problems);
+    out[name] = readCalloutStyle(style, at, problems, refused);
   }
   return out;
 }
@@ -1339,7 +1362,7 @@ function readFields(
   // US-016 AC-8: callout styles exist in preset notes only, as the cover.
   const calloutsValue = read(input, 'callouts');
   if (fromNote && calloutsValue !== undefined) {
-    out.callouts = readCallouts(calloutsValue, problems);
+    out.callouts = readCallouts(calloutsValue, problems, refused);
   }
   // US-017 AC-1: heading rules exist in preset notes only, as callouts.
   const rulesValue = read(input, 'headingRules');

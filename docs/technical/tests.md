@@ -916,3 +916,15 @@ kept passages, recompiled Typst) and the preset forms in
 `plugin/rpgp-us-021-decoration-export.test.ts`. The registry list of US-015
 and the name list of US-016 gained their entries. The whole gate has 8,628
 passes; its 2 failures are the cases of #80.
+
+**#80 coded (2026-12-16):** its two assigned cases pass, the outer one
+tightened to the space between text area and trimmed edge. Added:
+`unit/rpgp-us-021-callout-icons.test.ts` (reading, refused values, the chain
+of the styles, unchanged Typst without a glyph, the missing glyph),
+`integration/rpgp-us-021-callout-icons-pdf.test.ts` (left, right and single
+pages, bleed and slug, both columns of a spread, a 32-step sweep each for a
+short, a filling and no title near a column end, 20 steps each across a page
+break, nested and kept callouts, a centring template, recompiled Typst) and
+the preset forms in `plugin/rpgp-us-021-decoration-export.test.ts`. The name
+list of US-016 gained one entry and the page geometry of US-008 its bleed.
+The whole gate has 8,665 passes and no failures.

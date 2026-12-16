@@ -170,7 +170,12 @@ describe('RPG Publisher US-021', () => {
     const title = runs.find((run) => run.text.includes('Tide watch'));
     expect(title).toBeDefined();
     expect(glyph).toBeDefined();
-    expect(glyph!.x).toBeGreaterThan(title!.x + 40);
+    // Beyond the text area and inside the trimmed page (bleed 3 mm); the glyph
+    // is narrower than 1em of the 10 pt text.
+    const perMm = 72 / 25.4;
+    const {width} = pages[0]!;
+    expect(glyph!.x).toBeGreaterThan(width - A5_PRINT.margins.outside * perMm);
+    expect(glyph!.x + 10).toBeLessThan(width - 3 * perMm);
     expect(glyph!.top).toBeCloseTo(title!.top, 0);
     expect(pages[0]?.text).toContain('Keep the east lantern lit.');
   });

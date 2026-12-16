@@ -144,6 +144,8 @@ export interface CalloutStyle {
   font: {family: string | null; size: number | null};
   /** Vault path of the icon, or null for none. */
   icon: string | null;
+  /** RPG Publisher US-021 AC-6: the glyph at the opening; absent for none. */
+  marginIcon?: string;
 }
 
 /** One style as a preset note writes it (US-016 AC-7); every field optional. */
@@ -154,6 +156,8 @@ export interface CalloutPresetStyle {
   title?: {text?: string | null; color?: string | null} | null;
   font?: {family?: string | null; size?: number | null} | null;
   icon?: string | null;
+  /** RPG Publisher US-021 AC-6: one glyph for the outer margin, or `none`. */
+  marginIcon?: string | null;
   /** US-053 AC-12: keep every top-level callout of the style together. */
   keep?: boolean | null;
   /** RPG Publisher #44: keep an image-led callout with its preceding paragraph. */
@@ -276,7 +280,7 @@ export interface ResolvedCallout {
  * alias target; else `default` with `known` false. A preset style named like
  * an alias wins over the alias. Fields: preset `<name>`, built-in `<name>`,
  * preset `default`, built-in `default`; a `null` is unset. `"none"` for fill
- * or icon gives null. Styles come from the preset only (decided by the user
+ * or icon gives null, for the margin icon (RPG Publisher US-021 AC-6) no field. Styles come from the preset only (decided by the user
  * 2026-10-18). Does not check values; the preset parser does (AC-7).
  */
 export function resolveCalloutStyle(
@@ -296,6 +300,7 @@ export function resolveCalloutStyle(
     first(...chain.map(get)) as T;
   const fill = pick((s) => s.fill);
   const icon = first(...chain.map((s) => s.icon));
+  const marginIcon = first(...chain.map((s) => s.marginIcon));
   return {
     name,
     known,
@@ -315,6 +320,9 @@ export function resolveCalloutStyle(
         size: first(...chain.map((s) => s.font?.size)) ?? null,
       },
       icon: icon === undefined || icon === 'none' ? null : icon,
+      ...(marginIcon === undefined || marginIcon === 'none'
+        ? {}
+        : {marginIcon}),
     },
   };
 }

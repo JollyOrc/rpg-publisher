@@ -14,7 +14,7 @@
  * of US-043; `o2t-details`, `o2t-detail-icon`
  * of US-038; `o2t-place`, `o2t-placed-on` of RPG Publisher US-019; `o2t-heading-decor`,
  * `o2t-marginalia`, `o2t-marginalia-image`, `o2t-folio-row`,
- * `o2t-drop-cap`, `o2t-cap-atoms` of RPG Publisher US-021). The
+ * `o2t-drop-cap`, `o2t-cap-atoms`, `o2t-callout-icon` of RPG Publisher US-021). The
  * preamble comes
  * after the template import, so these replace a template's definition of the
  * same name; `templateWarnings` reports it. A text check in the US-016 tests
@@ -30,6 +30,7 @@ export const PLUGIN_NAMES: readonly string[] = Object.freeze([
   'o2t-blank',
   'o2t-box-rows',
   'o2t-box-size',
+  'o2t-callout-icon',
   'o2t-cap-atoms',
   'o2t-cell',
   'o2t-chapter-header',

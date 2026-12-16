@@ -576,6 +576,8 @@ describe('US-008 AC-14 effective settings for the pipeline', () => {
     expect(effective.settings.page.pageHeight).toBe(220);
     expect(effective.settings).toEqual({
       page: {
+        // RPG Publisher US-021 AC-6 (#80): the margin icons read it.
+        bleed: 5,
         pageWidth: 158,
         pageHeight: 220,
         facingPages: true,

@@ -190,6 +190,11 @@ export interface PageGeometry {
   facingPages: boolean;
   /** The slug in mm (US-009 AC-9); the cover keeps it empty (AC-11). 0 without. */
   slug: number;
+  /**
+   * RPG Publisher US-021 AC-6: the bleed in mm; with the slug it is what the
+   * margins hold outside the trimmed page. Absent without bleed.
+   */
+  bleed?: number;
   /** For single pages `inside` is the left and `outside` the right margin. */
   margins: Margins;
   /** RPG Publisher US-018 AC-4: the gap between two columns in mm. */
@@ -367,6 +372,7 @@ export function resolvePageSetup(input: PageSettingsInput): PageSetupResult {
       pageHeight: height + 2 * edge,
       facingPages: input.facingPages,
       slug,
+      ...(bleed > 0 ? {bleed} : {}),
       margins: {
         top: m.top + edge,
         bottom: m.bottom + edge,

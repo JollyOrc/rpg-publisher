@@ -62,3 +62,35 @@ describe('RPG Publisher US-021 AC-5 drop caps from the preset note', () => {
     expect(warnings.map((w) => w.code)).not.toContain('DECORATION_REFUSED');
   });
 });
+
+describe('RPG Publisher US-021 AC-6 margin icons from the preset note', () => {
+  const callout = '# Harbour\n\n> [!note] Watch\n> Lit.\n';
+  const withIcon = async (value: string) => {
+    const {deps} = await previewRig(
+      presetNote('callouts:', `  note: {inset: 4, marginIcon: ${value}}`),
+      callout,
+    );
+    const result = await prepareNote(deps, RIG_NOTE);
+    if (!result.ok) throw new Error(result.message);
+    return result;
+  };
+
+  it('AC-6: a glyph reaches the Typst without a warning', async () => {
+    const {typ, warnings} = await withIcon('◆');
+    expect(typ).toContain('margin-icon: "◆"');
+    expect(warnings.map((w) => w.code)).not.toContain('DECORATION_REFUSED');
+  });
+
+  it('AC-7: a value that cannot be used gives one warning; the callout is ordinary', async () => {
+    const {typ, warnings} = await withIcon('long');
+    expect(typ).toBe((await withIcon('null')).typ);
+    expect(typ).toContain('inset: 4pt');
+    expect(
+      warnings
+        .filter((w) => w.code === 'DECORATION_REFUSED')
+        .map((w) => w.message),
+    ).toEqual([
+      'Preset "Book", line 4: callouts.note.marginIcon must be one character, such as ◆, or "none"; it is not used',
+    ]);
+  });
+});

@@ -1235,6 +1235,20 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       }
       family = found;
     }
+    // RPG Publisher US-021 AC-6: the margin icon is set in the title's font.
+    const glyph = style.marginIcon;
+    const glyphFamily = family ?? resolved?.fonts.body.family;
+    if (
+      glyph !== undefined &&
+      glyphFamily !== undefined &&
+      fontInfo?.hasGlyph(glyphFamily, glyph.codePointAt(0) ?? 0) === false
+    ) {
+      ctx.warn(
+        'FONT_GLYPH_MISSING',
+        `Font "${glyphFamily}" lacks the margin icon ${glyph} of callout ${name}`,
+        0,
+      );
+    }
     let icon: string | null = null;
     if (style.icon !== null) {
       const result = resolver.resolve({
@@ -1273,7 +1287,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       usesDropCap: ctx.dropCapPlaced,
       cover: coverPages,
       fonts: resolved === null ? null : emitFonts(resolved.fonts),
-      callouts: calloutStylesRule(styleEntries),
+      callouts: calloutStylesRule(styleEntries, input.settings.page),
       glossary: glossary.hasTerms ? GLOSSARY_HELPER : null,
       // US-030 AC-15: the statblock helper, only when a statblock is drawn.
       // US-030 AC-16a (#139): also with an entries chapter, whose layout

@@ -306,6 +306,7 @@ callouts:
     title: {text: "Example", color: "#8b5a2b"}
     font: {family: "EB Garamond", size: 9.5}
     icon: "Layout/Icons/quill.png"
+    marginIcon: "◆"              # one character, or "none"
 
 # Heading rules (preset notes only)
 headingRules:

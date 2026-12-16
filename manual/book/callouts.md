@@ -74,6 +74,7 @@ callouts:
     title: {text: "Example", color: "#8b5a2b"}   # text: "" = no title line
     font: {family: "EB Garamond", size: 9.5}     # size in pt
     icon: "Layout/Icons/quill.png"               # vault path, or "none"
+    marginIcon: "◆"              # one character in the outer margin, or "none"
     keep: true                   # keep each box on one page (or spread)
   rule-box:                      # your own type: > [!rule-box]
     fill: "#eeeeee"
@@ -108,6 +109,31 @@ A style of your own named like an alias (`summary`) wins over the alias.
   1 em high before the title and copied into the export like other images. A
   missing icon gives `CALLOUT_ICON_MISSING` and the box is drawn without it. A
   box without a title has no icon.
+
+### An icon in the margin
+
+`marginIcon` is one character, such as ◆ or ❖. It stands in the outer margin
+of the page, level with the opening of the box, in the font and colour of the
+title: on the right of a right-hand page and of single pages, on the left of a
+left-hand page. It follows the same chain as the other fields, so
+`callouts.default.marginIcon` gives one to every box, and `"none"` takes it
+away from a style.
+
+It stands before the title, inside the box, when
+
+- the margin is too narrow for the character, a small gap and 2 mm before the
+  trimmed edge (bleed and slug do not count as margin);
+- the box is in the column away from the outer margin;
+- the title just fills its line in a column, so that the character would push
+  it to a second line. The icon is then inside in both columns.
+
+In a box without a title the icon stands level with the first line. When it
+has to go inside the box, and always in two columns, it gets a line of its own
+above the text.
+
+A value that is not one character is left out and gives `DECORATION_REFUSED`
+with the preset's name and line. Book warns (`FONT_GLYPH_MISSING`) when the
+font lacks the character.
 
 ### Keeping a box together
 

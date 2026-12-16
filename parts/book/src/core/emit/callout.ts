@@ -1,5 +1,6 @@
-// US-016: the Typst of callouts. The only file that writes `#callout(` and
-// `callout-styles` (SCAR-017; a text check in the US-016 tests). Pure: no
+// US-016: the Typst of callouts. The only file that writes `#callout(`,
+// `callout-styles` and `o2t-callout-icon` (SCAR-017; a text check in the
+// US-016 tests). Pure: no
 // Obsidian, Node, or I/O imports. Recognising a callout and resolving its style
 // is core/markers; this file only writes text.
 //
@@ -11,6 +12,7 @@ import {
   type CalloutStyle,
   type CalloutsSettings,
 } from '../markers';
+import {formatMm, type PageGeometry} from '../layout/page-setup';
 import {ptLength} from './length';
 import {typstString} from './typst-string';
 
@@ -37,6 +39,97 @@ export const CALLOUT_HELPER = [
   '  })',
   '}',
 ].join('\n');
+
+/** RPG Publisher US-021 AC-6: the part of the page a margin icon looks at. */
+export type IconPage = Pick<
+  PageGeometry,
+  'facingPages' | 'margins' | 'slug' | 'bleed'
+>;
+
+/** RPG Publisher US-021 AC-6: mm kept free between a margin icon and the trim. */
+const ICON_TRIM_MM = 2;
+
+/**
+ * RPG Publisher US-021 | AC-6: the callout helper when a used style has a
+ * margin icon; a style without one is drawn as by {@link CALLOUT_HELPER}.
+ * Measured with Typst 0.14.2 (2026-12-16).
+ *
+ * `o2t-callout-icon(glyph, stroke, title)` gives `(margin, line)`, read where
+ * it stands: `margin` true for the outer margin, and the title line with the
+ * glyph. In the margin the glyph hangs on the title's baseline from a box
+ * without size, so no text moves (a first word wider than the line would
+ * drop below it; only then a word joiner holds the two, as a PDF reader finds
+ * it in the text); else it stands before the title. It goes
+ * to the margin when glyph, gap (half an em past the border) and
+ * ${ICON_TRIM_MM} mm before the trimmed edge fit there, and the box is not in the half of
+ * the text area away from it: the inner column.
+ *
+ * In a column the side depends on where the box falls. A glyph that costs a
+ * line only when it is inline would move the box, and with it the side, back
+ * and forth (SCAR-021), so there it is inline in both columns: beside a title
+ * that just fills its line, and in a box without a title.
+ *
+ * The box's own position is read inside it: at the start of a line Typst
+ * gives the position before the line is aligned (a centring template).
+ *
+ * Without a title the glyph hangs at the first line of the body, or has a
+ * line of its own when inline.
+ */
+function calloutHelperWithIcons(page: IconPage): string {
+  const {facingPages, margins, slug, bleed = 0} = page;
+  const room = margins.outside - slug - bleed - ICON_TRIM_MM;
+  const icon = `#let o2t-callout-icon(glyph, stroke, width, title) = {
+  let outside = ${formatMm(margins.outside)}
+  let area = page.width - outside - ${formatMm(margins.inside)}
+  let mark = text(top-edge: "baseline", bottom-edge: "baseline", glyph)
+  let wide = measure(mark).width
+  let gap = 0.5em.to-absolute() + if stroke == none { 0pt } else { stroke.thickness / 2 }
+  let pos = here().position()
+  let on-left = ${facingPages ? 'calc.even(here().page())' : 'false'}
+  let narrow = width < area / 2
+  let away = narrow and if on-left { pos.x > outside + area / 2 } else { pos.x < page.width - outside - area / 2 }
+  let inline = if title == none { glyph } else { glyph + sym.space.nobreak + title }
+  let high(it) = measure(block(width: width, it)).height
+  let moves = narrow and high(inline) > high(title)
+  if away or moves or gap + wide > ${formatMm(room)} { return (margin: false, line: inline) }
+  let x = if on-left { outside - gap - wide } else { page.width - outside + gap }
+  let hang = box(context place(top + left, dx: x - here().position().x, mark))
+  (margin: true, line: if title != none and high(hang + title) > high(title) { hang + sym.wj + title } else { hang + title })
+}`;
+  const line = (body: string): string =>
+    `block(sticky: true, below: 0.6em, text(fill: s.title-color, weight: "bold", ${body}))`;
+  return [
+    icon,
+    '#let callout(style, title: none, body) = {',
+    '  let s = callout-styles.at(style)',
+    '  let txt = (:)',
+    '  if s.font != none { txt.insert("font", s.font) }',
+    '  if s.size != none { txt.insert("size", s.size) }',
+    '  block(width: 100%, breakable: true, fill: s.fill, stroke: s.stroke, inset: s.inset, {',
+    '    set text(..txt)',
+    '    let head = if title != none {',
+    '      if s.icon != none { box(image(s.icon, height: 1em), baseline: 0.15em); h(0.4em) }',
+    '      title',
+    '    }',
+    '    if s.margin-icon == none {',
+    `      if title != none { ${line('head')} }`,
+    '      body',
+    '    } else if title != none {',
+    `      ${line('layout(size => o2t-callout-icon(s.margin-icon, s.stroke, size.width, head).line)')}`,
+    '      body',
+    '    } else {',
+    '      layout(size => {',
+    '        let glyph = text(fill: s.title-color, weight: "bold", s.margin-icon)',
+    '        let icon = o2t-callout-icon(glyph, s.stroke, size.width, none)',
+    '        if icon.margin { place(top + left, dy: measure[X].height, icon.line) }',
+    '        else { block(sticky: true, below: 0.6em, icon.line) }',
+    '        body',
+    '      })',
+    '    }',
+    '  })',
+    '}',
+  ].join('\n');
+}
 
 /** What the emitter learns about one callout type (US-016 AC-3, AC-8, AC-10). */
 export interface CalloutChoice {
@@ -131,11 +224,17 @@ const colour = (hex: string): string =>
  * Writes `fill: none` for no fill, `stroke: none` for border width 0, numbers
  * through ptLength, colours lower-cased in `rgb("…")`, family and icon path
  * through typstString. Returns null without entries (no callout, no rule).
+ *
+ * RPG Publisher US-021 AC-6, AC-7: only when one of them has a margin icon
+ * every style gets `margin-icon` and the helper is the one that draws it on
+ * `page`; else the text is as it was.
  */
 export function calloutStylesRule(
   entries: readonly CalloutStyleEntry[],
+  page: IconPage,
 ): string | null {
   if (entries.length === 0) return null;
+  const icons = entries.some(({style}) => style.marginIcon !== undefined);
   const lines = entries.map(({name, style, family, icon}) => {
     const fields = [
       `fill: ${style.fill === null ? 'none' : colour(style.fill)}`,
@@ -149,8 +248,18 @@ export function calloutStylesRule(
       `font: ${family === null ? 'none' : typstString(family)}`,
       `size: ${style.font.size === null ? 'none' : ptLength(style.font.size)}`,
       `icon: ${icon === null ? 'none' : typstString(icon)}`,
+      ...(icons
+        ? [
+            `margin-icon: ${style.marginIcon === undefined ? 'none' : typstString(style.marginIcon)}`,
+          ]
+        : []),
     ];
     return `  ${typstString(name)}: (${fields.join(', ')}),`;
   });
-  return ['#let callout-styles = (', ...lines, ')', CALLOUT_HELPER].join('\n');
+  return [
+    '#let callout-styles = (',
+    ...lines,
+    ')',
+    icons ? calloutHelperWithIcons(page) : CALLOUT_HELPER,
+  ].join('\n');
 }

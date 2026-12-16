@@ -488,6 +488,8 @@ describe('US-016 AC-11 names the plugin defines (template)', () => {
       // US-036 (#135): the marks shared with the statblock, the sheet.
       'o2t-box-rows',
       'o2t-box-size',
+      // RPG Publisher US-021 (#80): the margin icon of callouts.
+      'o2t-callout-icon',
       'o2t-cap-atoms',
       'o2t-cell',
       'o2t-chapter-header',
