@@ -1,6 +1,6 @@
 # US-021 — Book decoration
 
-Status: Approved (2026-12-16) · [#49](https://github.com/JollyOrc/rpg-publisher/issues/49)
+Status: Done (2026-12-16, #75–#81 and M15), not released · [#49](https://github.com/JollyOrc/rpg-publisher/issues/49)
 
 As a game author, I want my Book preset to give headings, chapter openings and callouts a consistent decorative style, and I want each chapter to supply its own marginalia beside the page number.
 

@@ -179,7 +179,8 @@ chapter-marginalia: "Watch ◆ the east pier"
   a page where several chapters start, the last one counts.
 - With facing pages the text stands on the inner side of the page number,
   otherwise to its right. The page number does not move.
-- The text is printed as you write it, without formatting.
+- The text is printed without formatting: `*` and `#` stay as typed. As in the
+  body, `--` becomes a dash, `...` an ellipsis and straight quotes curly ones.
 - A picture, `![[lantern.svg]]` or `![](assets/lantern.svg)`, is as high as
   the line and never enlarged. A size or caption in the link is not used. A
   picture that is missing or cannot be read is reported at the line of the
@@ -271,6 +272,8 @@ decoration:
   `FONT_GLYPH_MISSING` when that font does not have it.
 - `rule` draws a thin line in the colour of the heading, as wide as the text
   area or, in a two-column section, as wide as the column.
+- Headings inside a creature entry of an entries chapter keep their small
+  form, without a mark or a line.
 
 The mark and the line stay with the heading and the text after it. The
 contents, the running header, the PDF bookmarks and links show the heading
@@ -278,6 +281,9 @@ without them.
 
 If your template draws the headings of a level itself, a `rule` is added
 below that drawing. An `ornament` replaces it with the ordinary heading.
+The line takes a colour set with `show heading: set text(fill: …)`. When the
+template wraps the heading in a coloured `text(…)` instead, the line keeps the
+colour of the text.
 
 A value that cannot be used is left out and the rest of the preset still
 applies. Obsidian shows a notice when it reads the preset, and the export

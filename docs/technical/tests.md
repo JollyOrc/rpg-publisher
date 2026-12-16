@@ -837,17 +837,22 @@ reading-size inspection of the automated PDF and desktop steps.
 
 ## US-021 (#49) Book decoration
 
-| Criteria | Automated checks                                                                                                                                                                                                                                                                                                                                                  |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AC-1     | `parts/book/tests/integration/rpgp-us-021-decoration-pdf.test.ts` checks the heading glyph, line and bookmark against ordinary output.                                                                                                                                                                                                                            |
-| AC-2–3   | The same PDF suite checks frontmatter, comment precedence, shared and unmarked chapters, facing and single-page footers, image proportions, and cover, blank and custom footer cases.                                                                                                                                                                             |
-| AC-4     | The PDF suite checks footer-only image resolution, Typst recompilation and missing-asset warnings. `parts/book/tests/plugin/rpgp-us-021-decoration-preview.test.ts` exercises the preview controller. `tests/integration/us-021-decoration-publish.test.ts` checks the Compile handoff and asset packaging for both presets. |
-| AC-5–6   | The PDF suite checks drop-cap text order and line origins in one and two columns, ordinary callout openings, and outside and inline callout icons.                                                                                                                                                                                                                |
-| AC-7     | The PDF controls preserve ordinary output. The preview suite checks that an invalid decoration value leaves its preset usable and reports the field.                                                                                                                                                                                                              |
+Book's suites are in `parts/book/tests/`, named `rpgp-us-021-…`; the first
+PDF checks of every criterion are in `integration/…-decoration-pdf.test.ts`.
 
-G4 still needs desktop and print inspection, viewer text selection, and a
-real Compile asset write. Add cases for narrow columns, styled initials
-and special pages as their implementation paths become available.
+| Criteria | Automated checks |
+| --- | --- |
+| AC-1 | `integration/…-headings-pdf`, `unit/…-decoration-settings` |
+| AC-2 | `unit/…-marginalia`, `integration/…-marginalia-pdf` |
+| AC-3 | `integration/…-marginalia-pdf`, `integration/…-marginalia-fit-pdf` |
+| AC-4 | `integration/…-marginalia-fit-pdf`, `plugin/…-decoration-preview`, `tests/integration/us-021-decoration-publish`, and in `parts/compile/tests/integration/` `…-marginalia-block` and `…-marginalia-assets` (the plugin's own asset write) |
+| AC-5 | `unit/…-drop-caps`, `integration/…-drop-caps-pdf` |
+| AC-6 | `unit/…-callout-icons`, `integration/…-callout-icons-pdf` |
+| AC-7 | `tests/integration/us-021-combined` (all routes, with and without decoration), `plugin/…-decoration-export`, `plugin/…-decoration-preview` |
+
+The desktop preview, publish and viewer text selection are in
+[M15](manual-checks/M15.md), passed 2026-12-16. Not tested: the colour of a
+heading's rule, and paper.
 
 **G3 assignment (2026-12-16):** each of the 23 cases belongs to one ticket.
 

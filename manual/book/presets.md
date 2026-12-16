@@ -86,7 +86,7 @@ Which settings can be where:
 | Settings | Preset note | Defaults |
 | --- | --- | --- |
 | Page, fonts, highlight colour, heading numbering, link footnotes, template, link page numbers, page breaks, book, table of contents (depth, title, switches), image fit | yes | yes |
-| Cover, callout styles, heading rules, heading decoration, group, table of contents place (`toc.heading`, `toc.position`) | yes | no |
+| Cover, callout styles, heading rules, decoration (headings, drop caps), group, table of contents place (`toc.heading`, `toc.position`) | yes | no |
 | Presets folder, strict mode, warnings note folder | no | plugin settings |
 
 ## Choosing the active preset
