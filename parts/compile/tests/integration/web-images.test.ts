@@ -185,6 +185,9 @@ describe('RPG Publisher US-019 AC-13: wiki picture pieces survive Compile', () =
       '![A map|300|page|min 75%|BLEED](assets/pic.png)',
     ],
     ['![[pic.png|kind plate]]', '![|kind plate](assets/pic.png)'],
+    ['![[pic.png|min 75%]]', '![|min 75%](assets/pic.png)'],
+    ['![[pic.png|300|min 75%|A map]]', '![A map|300|min 75%](assets/pic.png)'],
+    ['![[pic.png|min 9%]]', '![min 9%](assets/pic.png)'],
     ['![[pic.png|full page]]', '![full page](assets/pic.png)'],
     [
       '![[https://example.com/x.png|bleed|A map]]',

@@ -3,9 +3,9 @@
 Related issue [#48](https://github.com/JollyOrc/rpg-publisher/issues/48).
 Origin: Obsidian2Typst #101 ("Image rules").
 
-Status: Draft (2026-12-15). G2 tests written (2026-12-15). G0 closed with the owner's answers of
-2026-12-15. D1–D7 accepted as proposed (owner, 2026-12-15, "go"). G1
-measurements 2026-12-15 (below); D8 and the test plan accepted (owner, 2026-12-15).
+Status: Done (2026-12-16, #64–#70 and M13), not released.
+The final local gate passed with 8,343 tests. Publish Game verified inherited
+page and bleed placements at A5 and A4. M13 passed on the owner's report.
 
 As a game author, I want to give a picture a page of its own, either inside
 the margins or printed edge to edge into the bleed, and to mark many

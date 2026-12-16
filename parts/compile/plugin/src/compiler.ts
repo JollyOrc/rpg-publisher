@@ -277,26 +277,24 @@ export interface CompilerOptions {
 const IMAGE_FILE = /\.(png|jpg|jpeg|gif|svg|webp|bmp|ico)$/i;
 
 /**
- * RPG Publisher US-019 AC-13: carry wiki image placement and kind pieces
- * into Markdown's pipe suffix, leaving the first caption in the alt slot.
- * Keep the pieces in source order so Book can resolve and warn on conflicts.
+ * RPG Publisher US-019 AC-13: carry wiki image options into Markdown's
+ * pipe suffix. A picture may inherit placement from a region and only
+ * supply its own minimum. Keep options in order for conflict warnings.
  */
 function wikiImageAlt(display: string | undefined): string {
   const alt = display?.trim() ?? '';
   const parts = alt.split('|');
-  const placementOrKind = /^(?:page|bleed|kind\s+[a-z0-9][a-z0-9-]*)$/i;
-  if (!parts.some((part) => placementOrKind.test(part.trim()))) return alt;
+  const isImageOption = (piece: string): boolean => {
+    if (/^(?:page|bleed|kind\s+[a-z0-9][a-z0-9-]*)$/i.test(piece)) return true;
+    const min = /^min\s*(\d{1,3})\s*%?$/i.exec(piece);
+    const percent = Number(min?.[1]);
+    return percent >= 10 && percent <= 100;
+  };
+  if (!parts.some((part) => isImageOption(part.trim()))) return alt;
 
   const captionIndex = parts.findIndex((part) => {
     const piece = part.trim();
-    const min = /^min\s*(\d{1,3})\s*%?$/i.exec(piece);
-    const percent = Number(min?.[1]);
-    return (
-      piece !== '' &&
-      !placementOrKind.test(piece) &&
-      !/^\d+(?:x\d+)?$/.test(piece) &&
-      !(percent >= 10 && percent <= 100)
-    );
+    return piece !== '' && !isImageOption(piece) && !/^\d+(?:x\d+)?$/.test(piece);
   });
   const caption = captionIndex === -1 ? '' : parts.splice(captionIndex, 1)[0].trim();
   return [caption, ...parts].join('|');

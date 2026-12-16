@@ -782,9 +782,27 @@ it(
 // test cannot import: Book's support reads its fonts relative to parts/book).
 // SCAR-030: HEAVY as the other publish cases (this one ran in about 5 s on
 // 2026-12-15).
-it(
-  'RPG Publisher US-019 AC-13: Publish Game builds a bleed picture alone on its own page, with the warnings of the export',
-  async () => {
+it.each([
+  {
+    name: 'explicit bleed',
+    placement: 'bleed',
+    reference: '![[assets/map.png|bleed]]',
+  },
+  {
+    name: 'inherited page with an image min',
+    placement: 'page',
+    reference:
+      '%% images page %%\n\n![[assets/map.png|min 75%]]\n\n%% /images %%',
+  },
+  {
+    name: 'inherited bleed with an image min',
+    placement: 'bleed',
+    reference:
+      '%% images bleed %%\n\n![[assets/map.png|min 75%]]\n\n%% /images %%',
+  },
+])(
+  'RPG Publisher US-019 AC-13: Publish Game renders $name on a page of its own',
+  async ({placement, reference}) => {
     const paragraphs = (n: number, word: string) =>
       Array.from(
         {length: n},
@@ -797,7 +815,7 @@ it(
       '',
       paragraphs(6, 'Bw'),
       '',
-      '![[assets/map.png|bleed]]',
+      reference,
       '',
       paragraphs(8, 'Aw'),
     ].join('\n');
@@ -844,10 +862,13 @@ it(
           '',
         );
         expect(picture.footer, `${preset}: folio on the picture page`).toBe('');
-        // Edge to edge: cropped to the page, drawn wider than it.
-        expect(picture.clip?.width).toBeCloseTo(picture.width, 0);
-        expect(picture.clip?.height).toBeCloseTo(picture.height, 0);
-        expect(picture.images[0]?.width).toBeGreaterThan(picture.width + 1);
+        if (placement === 'bleed') {
+          expect(picture.clip?.width).toBeCloseTo(picture.width, 0);
+          expect(picture.clip?.height).toBeCloseTo(picture.height, 0);
+          expect(picture.images[0]?.width).toBeGreaterThan(picture.width + 1);
+        } else {
+          expect(picture.images[0]?.width).toBeCloseTo(300, 0);
+        }
         const all = (pages[0] as (typeof pages)[number]).text;
         for (const label of ['Bw 0', 'Bw 5', 'Aw 0', 'Aw 7']) {
           expect(all, `${preset}: ${label} on page 1`).toContain(label);
@@ -862,10 +883,15 @@ it(
           join(rig.release, '_build', 'book', preset, 'export-warnings.md'),
           'utf8',
         );
-        expect(warnings, preset).toMatch(/^\| IMAGE_BLEED_CROPPED \| 1 \|$/m);
-        expect(warnings, preset).toMatch(
-          /^\| IMAGE_BLEED_CROPPED \| Image "assets\/map\.png" is cropped by .+ \| 14 \|$/m,
-        );
+        expect(warnings, preset).not.toContain('IMAGE_BLEED_CAPTION');
+        if (placement === 'bleed') {
+          expect(warnings, preset).toMatch(/^\| IMAGE_BLEED_CROPPED \| 1 \|$/m);
+          expect(warnings, preset).toMatch(
+            /^\| IMAGE_BLEED_CROPPED \| Image "assets\/map\.png" is cropped by .+ \| \d+ \|$/m,
+          );
+        } else {
+          expect(warnings, preset).not.toContain('IMAGE_BLEED_CROPPED');
+        }
       }
     } finally {
       rig.dispose();
