@@ -97,6 +97,8 @@ export type {
 
 /** What every block of one export shares (US-002, US-004, US-005). */
 interface BlockEnv {
+  spreadTables?: ReadonlyMap<BlockNode, number>;
+  spreadWidth?: number;
   headings: HeadingIndex;
   links: LinkEnv;
   notes: Notes;
@@ -1315,6 +1317,7 @@ ${together}
                 breaks: 'call',
               }),
             env.mark,
+            env.spreadTables?.has(block) ? env.spreadWidth : undefined,
           ),
           kind: 'other',
         };
@@ -1699,6 +1702,8 @@ function pageBreakAfter(
 
 /** Options of {@link emitBlocks}. */
 export interface BlockOptions {
+  spreadTables?: ReadonlyMap<BlockNode, number>;
+  spreadWidth?: number;
   /**
    * Labels and levels of all headings of the document (US-002). Default: the
    * index of `blocks`. The pipeline passes one index for the whole document,
@@ -1834,6 +1839,8 @@ export function emitBlocks(
   const callouts = options.callouts ?? createCalloutRecorder();
   const glossary = options.glossary ?? EMPTY_GLOSSARY_PLAN;
   const base = {
+    spreadTables: options.spreadTables,
+    spreadWidth: options.spreadWidth,
     headings,
     links,
     tasks,

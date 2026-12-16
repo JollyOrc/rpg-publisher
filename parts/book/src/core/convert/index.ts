@@ -1,3 +1,4 @@
+import {SPREAD_TABLE_HELPER} from '../emit/table';
 // US-015: the conversion pipeline. One note in, the Typst text, the assets to
 // copy, the warnings and the line map out. Pure: no Obsidian, Node, or I/O
 // imports; the vault is only read through the injected `AssetIndex`.
@@ -1051,6 +1052,11 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     );
   });
   const body = emitBlocks(arranged.blocks, ctx, {
+    spreadTables: spreadPlan.tables,
+    spreadWidth:
+      input.settings.page.pageWidth -
+      input.settings.page.margins.inside -
+      input.settings.page.margins.outside,
     hidden: arranged.hidden,
     gone,
     headings,
@@ -1152,6 +1158,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
   const header = `// ${GENERATED_BY} "${name}.md". Regenerated on every export.`;
   const preamble = [
     header,
+    ...(spreadPlan.tables.size === 0 ? [] : [SPREAD_TABLE_HELPER]),
     ...renderPreamble(PREAMBLE_RULES, {
       noteName: input.noteName,
       settings: input.settings,

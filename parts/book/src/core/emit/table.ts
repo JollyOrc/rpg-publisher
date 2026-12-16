@@ -25,6 +25,7 @@ export function emitTable(
   ctx: EmitContext,
   cell: (cell: CellNode) => string,
   mark: (line: number) => string = () => '',
+  spreadWidth?: number,
 ): string {
   const header = table.children.find((row) => row.header);
   const columns = header?.children.length ?? table.align.length;
@@ -33,10 +34,17 @@ export function emitTable(
     {length: columns},
     (_, i) => ALIGN[table.align[i] ?? 'left'],
   );
+  const spread = spreadWidth !== undefined;
   const lines = [
-    `${mark(table.line)}#table(`,
-    `  columns: ${columns},`,
-    `  align: (${aligns.join(', ')}${columns === 1 ? ',' : ''}),`,
+    spread
+      ? `${mark(table.line)}#o2t-spread-table(${spreadWidth}mm, (${aligns.join(', ')}), (`
+      : `${mark(table.line)}#table(`,
+    ...(spread
+      ? []
+      : [
+          `  columns: ${columns},`,
+          `  align: (${aligns.join(', ')}${columns === 1 ? ',' : ''}),`,
+        ]),
   ];
   for (const row of table.children) {
     const extra =
@@ -48,11 +56,40 @@ export function emitTable(
     });
     const at = `  ${mark(row.line)}`;
     lines.push(
-      row.header
-        ? `${at}table.header(${cells.join(', ')}),`
-        : `${at}${cells.join(', ')},`,
+      spread
+        ? `${at}(header: ${row.header}, cells: (${cells.join(', ')})),`
+        : row.header
+          ? `${at}table.header(${cells.join(', ')}),`
+          : `${at}${cells.join(', ')},`,
     );
   }
-  lines.push(')');
+  lines.push(spread ? '))' : ')');
   return lines.join('\n');
 }
+
+/** US-020: reserve a facing pair and give both halves the same row heights. */
+export const SPREAD_TABLE_HELPER = `#let o2t-spread-table(width, aligns, rows) = {
+  let split = calc.ceil(aligns.len() / 2)
+  let left-widths = (width / split,) * split
+  let right-count = aligns.len() - split
+  let right-widths = (width / right-count,) * right-count
+  pagebreak(to: "even", weak: true)
+  context {
+    let heights = rows.map(row => {
+      let left = measure(table(columns: left-widths, ..row.cells.slice(0, split))).height
+      let right = measure(table(columns: right-widths, ..row.cells.slice(split))).height
+      calc.max(left, right)
+    })
+    let half(widths, from, to) = {
+      let cells = rows.map(row => {
+        let slice = row.cells.slice(from, to)
+        if row.header { (table.header(..slice),) } else { slice }
+      }).flatten()
+      table(columns: widths, rows: heights, align: aligns.slice(from, to), ..cells)
+    }
+    half(left-widths, 0, split)
+    pagebreak()
+    half(right-widths, split, aligns.len())
+  }
+  pagebreak(weak: true)
+}`;

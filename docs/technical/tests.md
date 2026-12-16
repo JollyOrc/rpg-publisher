@@ -799,3 +799,17 @@ remaining failures, #73 has five and #74 has two. The single-page
 Publish Game warning passed ahead of #74 because #71 now reports the
 fallback. The four staged files therefore have 13 passes and 20 expected
 failures. `TABLE_SPREAD_IGNORED` is registered in Book's warning registry.
+
+**#72 coded (2026-12-16):** All 15 assigned cases pass without fixture changes.
+The helper splits contiguous columns and gives both halves their shared
+measured row heights. Opening uses a weak break to an even page and
+closing uses a weak page break, so the end of the document and a run of
+consecutive spreads add no unwanted blank page. The written Typst
+recompiles to matching cells, page order, geometry and folios. The helper
+is present only when a marked table is eligible.
+
+Compared all 33 cases against the G3 assignments. #71 has 8 passes, #72
+has 15, #74 has 5. All five remaining failures belong to #73. Column cases
+currently attempt page breaks inside the column stretch. The overheight
+cases need the measured-height fallback. Logs: `g4-72-book.json` and
+`g4-72-publish.json` in the project scratch spread-g0 folder.
