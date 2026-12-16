@@ -1,6 +1,7 @@
 // US-015: the conversion pipeline. One note in, the Typst text, the assets to
 // copy, the warnings and the line map out. Pure: no Obsidian, Node, or I/O
 // imports; the vault is only read through the injected `AssetIndex`.
+import {planSpreadTables, scanSpreadTables} from '../markers/spread';
 import {HEX_COLOUR} from '../values';
 import {
   createAssetResolver,
@@ -503,7 +504,8 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
   // RPG Publisher US-019 AC-8 (SCAR-034): before that, the images markers: the
   // scan writes a region's pieces on its pictures, and every later step works
   // on that tree.
-  const imagesScan = scanImageRegions(parsed.root);
+  const spreadScan = scanSpreadTables(parsed.root);
+  const imagesScan = scanImageRegions(spreadScan.root);
   const columnsScan = scanColumns(imagesScan.root, {
     noteColumns: readNoteColumns(parsed.frontmatter),
   });
@@ -766,6 +768,12 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     hasEntry: (heading) => entryHeadings.has(heading),
     inGlossary: (heading) => glossary.roles.has(heading),
   });
+  const spreadPlan = planSpreadTables(
+    spreadScan.tables,
+    root,
+    input.settings.page.facingPages,
+    keeps,
+  );
   for (const w of [
     ...detailsScan.warnings,
     ...scan.warnings,
@@ -773,6 +781,8 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     ...keepScan.warnings,
     ...columnsScan.warnings,
     ...imagesScan.warnings,
+    ...spreadScan.warnings,
+    ...spreadPlan.warnings,
     ...detailPlan.warnings,
     ...entryPlan.warnings,
     ...placed.warnings,

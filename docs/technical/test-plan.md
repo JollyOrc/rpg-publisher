@@ -202,3 +202,36 @@ Uploads, retiring the old plugins, the community submission (later stories).
   starting settings, checked backup and changes after the run. Confirm the
   named controls exist before handing over. Record the observed result for
   each step. No live run is claimed at G2.
+
+## US-020 · Wide tables across a spread (#41)
+
+Plan for review (2026-12-16). See the
+[story and acceptance criteria](../user-stories/US-020-wide-tables-across-a-spread.md).
+Use an invented Lantern Coast harbour table with a distinct label in every
+cell. Keep an unmarked copy as a control. Use separate temporary folders
+for jobs that write exports or releases.
+
+| Criterion | What we will check |
+| --- | --- |
+| AC-1 · Mark one table | **Quick.** Put a standalone marker before a table with and without a blank line. Verify it reaches the next top-level table and only that table. Add ordinary text between it and the table, a following unmarked table, repeated markers, a marker with no table, a marker in a container before a top-level table, and the same words in a code fence. Check which table receives the marker, the source line for an unmatched marker, and absence of an orphan page break. **Full.** The marker disappears from the marked book and an unmarked copy stays in ordinary flow. |
+| AC-2 · Split columns and align rows | **Full.** Export both four and five columns. On the rendered pages, check exact header and cell labels by half and row, with each label appearing once. The five-column test expects three columns on the left. Include a row that wraps on the right and a later one that wraps on the left. Check the horizontal row boundaries on both halves and that the row below starts below the wrapped text. Check the header, explicit cell alignment, formatted text and one padded empty cell. |
+| AC-3 · Keep the fold clear | **Full.** On A5 and a second preset with a different inside margin and gutter, derive the expected clear zone from the resolved page geometry. Check that the bounds of text and table borders or fills do not reach into it. Use a known-width Typst table and an intentionally intrusive rule to verify that the PDF geometry check can detect both a safe edge and a crossing. Check ordinary headers and folios on the spread. |
+| AC-4 · Reserve a facing pair | **Full.** Put the marker after text on page 1 and page 2. Expect the table on pages 2–3 or 4–5 respectively and the next paragraph on page 4 or 6. Check page 3 for absence of body text in the second case. Also check a table at the start of the book, at the end, and two marked tables in a row. Check the extracted text and physical PDF page indexes for mixed content before and after each spread. |
+| AC-5 · Resume columns | **Full.** Put a spread between labelled paragraphs in a two-column section, with a following full-width heading. Check that the first paragraphs are in columns, the spread occupies its pair, the next paragraphs resume in columns, and the next heading ends the section. Repeat with a table that falls back and compare the result to the corresponding ordinary narrow or wide table. |
+| AC-6 · Fall back with a warning | **Quick.** For a one-column table, a single-page preset, a container and a kept passage, check the reason and source location of the warning. **Full.** Compare those fallbacks and an overheight table with their unmarked controls. Check that all cells survive, the warning appears once, and no spread pages are inserted. In a controlled preset, measure the table's height at the spread widths. Test it at the available height and just above, including the header, padding and a cell that wraps on the opposite half. |
+| AC-7 · Deliver the same spread behaviour | **Full.** Save the PDF and Typst. Recompile the written Typst with the exported assets and compare page order, row positions and fold clearance. Preview a valid spread and a fallback, checking the rendered pages and the warning count. Compare the placement within the facing pair, allowing the existing unbalanced column layout in preview. Publish one game with facing-page and single-page presets. Inspect the compiled Markdown, both PDFs and their warning reports, including the reason and source line for the fallback. Compare unmarked books with their pre-feature Typst, including a book with columns and an ordinary wide table. |
+
+**Look.** Use a fresh Obsidian vault containing the same invented table.
+Open the preview, export the book, and view the left and right pages together
+at reading size. Follow one row across the fold and check the next row after
+a wrapped cell. Publish the game with the two presets and inspect both PDFs
+and the fallback warning. Keep the fixture and before-run checksums for
+comparing the original notes and preset files afterwards.
+
+**Before the implementation.** Run the new tests against the agreed
+baseline. Record which guards already pass and confirm every expected
+failure is at the missing spread behaviour. A broken fixture or inability
+to read a page is a setup issue to fix before using the test. At ticket
+breakdown, assign each test to the ticket that can make it pass and keep
+the unrelated suites green. Run the full project gate after all spread
+tests pass.

@@ -740,3 +740,62 @@ set of `npm run test:book` and `test:book:integration` must equal, by name,
 the US-019 tests of the later tickets, and everything outside US-019 is
 green. `typecheck` and `lint` are green today and stay green at every
 ticket.
+
+## US-020 (#41): Wide tables across a spread — test map (G2, 2026-12-16)
+
+[Approved plain-language plan](test-plan.md#us-020--wide-tables-across-a-spread-41).
+Paths in the table are relative to `parts/book/tests/` except the root
+Publish Game test. Counts by file are disjoint, while the AC rows overlap.
+
+| AC | Executable checks |
+| --- | --- |
+| AC-1 | `unit/rpgp-us-020-spread.test.ts`: next-table marker with and without a blank line, intervening text, repeated marker, ordinary following table, missing target, code fence, container isolation. |
+| AC-2 | `integration/rpgp-us-020-spread-pdf.test.ts`: four and five columns, full cell order, aligned row baselines with wrap on both sides, formatted text, alignment and empty-cell case. A hand-built Typst pair checks the reader against aligned and deliberately offset rows. |
+| AC-3 | Same PDF file: A5 and A4 resolved margins, running headers and folios. A known table edge, an intrusive rule and a fill verify the path reader. Painted bounds are path geometry with a 0.6 pt stroke allowance. The desktop check will inspect text clearance at reading size. |
+| AC-4 | Same PDF file: pages 2–3 after page 1, pages 4–5 after page 2, empty alignment page, first and last table, consecutive pairs. |
+| AC-5 | Same PDF file: real Book export with columns above and below a facing pair, followed by full-width text. Compare fallback for an ordinary narrow and wide table to unmarked controls. |
+| AC-6 | Marker file: facing-page requirement, one column, quote, kept passage. Compare ordinary Typst and rendered content and check the warning reason and allowed source location. PDF file: overheight and exact-height boundary. The boundary uses the painted height of the roomy spread, rounding the margin towards available space to allow for PDF coordinate precision, then reduces available height by 0.5 mm. |
+| AC-7 | PDF file: recompile written Typst with geometry, content and folios. `plugin/rpgp-us-020-spread-preview.test.ts`: actual renderer input and preview controller state, including fallback warning count. Root `tests/integration/us-020-spread-publish.test.ts`: Compile marker guard and independent facing/single-page assertions in one publish. Marker file: unmarked Typst digests, captured from the unchanged converters at `c50f368`. |
+
+Baseline counts: marker 12 (10 red, 2 green), PDF 16 (14 red, 2 green),
+Preview 2 (1 red, 1 green), Publish Game 3 (2 red, 1 green). In total 27
+tests fail for the missing spread layout or its specific warnings, and six
+pass. The green Preview fallback count is an existing dropped-comment
+warning, so the Book and Publish Game checks independently require the
+fallback reason and source location. The current compile preserves the
+marker. Logs are under `~/Documents/Scratch/rpg-publisher/spread-g0/`.
+
+The desktop check requires a build that implements the spread. At G3,
+assign the intended reds by ticket, then narrow the baseline exclusions
+as implementation progresses.
+
+All 15 baseline gate commands passed, including 8,343 existing test
+passes. Only the four new US-020 test files were filtered from this gate.
+The full red run of those files is recorded separately in `g2-book.log`
+and `g2-publish.log`; the filtered gate is `g2-gate.log`.
+
+### US-020 ticket ownership (G3, 2026-12-16)
+
+| Ticket | Assigned cases | Baseline |
+| --- | --- | --- |
+| [#71](https://github.com/JollyOrc/rpg-publisher/issues/71) | Marker file: unmatched, literal code, nested isolation, four static fallbacks and unchanged-book guard. | 6 red, 2 green |
+| [#72](https://github.com/JollyOrc/rpg-publisher/issues/72) | Marker file: four successful next-table cases. PDF file: the two reader guards, three split cases, both fold-clearance cases, three parity cases and the written Typst recompile. | 13 red, 2 green |
+| [#73](https://github.com/JollyOrc/rpg-publisher/issues/73) | PDF file: column continuation, both fallbacks under columns, overheight fallback and the exact-height boundary. | 5 red |
+| [#74](https://github.com/JollyOrc/rpg-publisher/issues/74) | Both preview cases and all three root Publish Game cases. Owns the final all-suite gate and desktop handover. | 3 red, 2 green |
+
+The four sets cover all 33 named G2 cases exactly once. Sequence is #71 →
+#72 → #73 → #74. Tickets before #74 run their own cases and the existing
+suites, with only the exact expected failures from later tickets accepted.
+
+**#71 coded (2026-12-16):** All eight assigned cases pass. The marked
+table retains its marker's source line when the images scan replaces a
+table node. A table in that situation still falls back inside a kept
+passage. The scanner hands eligible final table nodes and source lines
+to the later renderer. The four #72 next-table cases check association
+before continuing to their expected missing-spread assertions.
+
+Compared all 33 results by name with the G3 assignment. #72 has 13
+remaining failures, #73 has five and #74 has two. The single-page
+Publish Game warning passed ahead of #74 because #71 now reports the
+fallback. The four staged files therefore have 13 passes and 20 expected
+failures. `TABLE_SPREAD_IGNORED` is registered in Book's warning registry.

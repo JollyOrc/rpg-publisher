@@ -334,15 +334,88 @@ function imagesOf(
   });
 }
 
+/** Bounds of a painted straight-sided path in page coordinates. */
+interface PdfPaint {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+/** Reads the straight paths Typst uses to paint table rules and fills. */
+function paintOf(stream: string, pageHeight: number): PdfPaint[] {
+  const identity: Matrix = [1, 0, 0, 1, 0, 0];
+  const stack: Matrix[] = [];
+  let matrix = identity;
+  const painted: PdfPaint[] = [];
+  let points: Array<[number, number]> = [];
+  let operands: number[] = [];
+  const point = (x: number, y: number) => {
+    const [a, b, c, d, e, f] = matrix;
+    points.push([a * x + c * y + e, pageHeight - (b * x + d * y + f)]);
+  };
+  for (const token of contentTokens(stream)) {
+    if (token.t !== 'op') continue;
+    const op = token.v;
+    if (/^-?[\d.]+$/.test(op)) {
+      operands.push(Number(op));
+      continue;
+    }
+    if (op === 'q') stack.push(matrix);
+    if (op === 'Q') matrix = stack.pop() ?? identity;
+    if (op === 'cm' && operands.length === 6)
+      matrix = times(operands as Matrix, matrix);
+    if ((op === 'm' || op === 'l') && operands.length === 2)
+      point(operands[0]!, operands[1]!);
+    if (op === 're' && operands.length === 4) {
+      const [x, y, width, height] = operands as [
+        number,
+        number,
+        number,
+        number,
+      ];
+      point(x, y);
+      point(x + width, y);
+      point(x, y + height);
+      point(x + width, y + height);
+    }
+    if (/^(?:S|s|f\*?|F|B\*?|b\*?)$/.test(op) && points.length > 0) {
+      const xs = points.map(([x]) => x);
+      const ys = points.map(([, y]) => y);
+      painted.push({
+        left: Math.min(...xs),
+        right: Math.max(...xs),
+        top: Math.min(...ys),
+        bottom: Math.max(...ys),
+      });
+      points = [];
+    }
+    if (op === 'n') points = [];
+    operands = [];
+  }
+  return painted;
+}
+
+/** Stroke centrelines and fills. Callers account for stroke thickness. */
+export function readPdfPaint(bytes: Uint8Array): PdfPaint[][] {
+  const file = openPdf(bytes);
+  return pageIds(file.text).map((id) => {
+    const dict = file.object(id);
+    const pageHeight = Number(
+      /\/MediaBox \[0 0 [\d.]+ ([\d.]+)\]/.exec(dict)?.[1],
+    );
+    const contents = /\/Contents (\d+) 0 R/.exec(dict);
+    return contents === null
+      ? []
+      : paintOf(file.stream(Number(contents[1])), pageHeight);
+  });
+}
+
 /** The pages of `bytes` in order. Throws when the structure is not found. */
 export function readPdfPages(bytes: Uint8Array): PdfPage[] {
   const file = openPdf(bytes);
   const pdf = file.text;
-  const tree = /\/Type \/Pages[^>]*\/Kids \[([^\]]*)\]/.exec(pdf);
-  if (tree === null) throw new Error('PDF page tree not found');
-  const kids = [...(tree[1] as string).matchAll(/(\d+) 0 R/g)].map((m) =>
-    Number(m[1]),
-  );
+  const kids = pageIds(file.text);
 
   // The page labels (an indirect object of the catalog), not the Nums of the
   // structure tree's parent tree. A label entry starts a run: the number of its

@@ -165,12 +165,13 @@ function unclosedNote(md: Md): void {
 /**
  * US-053 AC-1: a region marker line — `%% keep %%` or `%% /keep %%` alone on
  * its line, inner text trimmed and case ignored; RPG Publisher US-019 AC-8:
- * also `%% images <pieces> %%` and `%% /images %%`. Only these lines end the
+ * also `%% images <pieces> %%` and `%% /images %%`; US-020 adds
+ * `%% spread %%`. Only these lines end the
  * block above them (owner G-1, 2026-12-08); every other `%%` line keeps its 0.26.0
  * behaviour (AC-2).
  */
 const REGION_MARKER_LINE =
-  /^%%\s*(?:\/?keep|\/images|images(?:\s(?:(?!%%).)*)?)\s*%%$/i;
+  /^%%\s*(?:\/?keep|spread|\/images|images(?:\s(?:(?!%%).)*)?)\s*%%$/i;
 
 /**
  * US-052 (#227 fix, M45): Obsidian's `%% … %%` comment as an inline rule, the
