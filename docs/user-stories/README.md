@@ -29,7 +29,7 @@ plugin does exactly what the three did), then US-005 → US-006 (Publish Game).
 | US-017 | Keep a preceding paragraph with its callout (#44) | Done (1.3.0, 2026-12-14) |
 | US-018 | Two-column sections (#40) | Done (not released, 2026-12-15, #58–#63, M12) |
 | US-019 | Full-page and full-bleed pictures (#48) | Done (not released, 2026-12-16, #64–#70, M13) |
-| US-020 | [Wide tables across a spread](US-020-wide-tables-across-a-spread.md) (#41) | Draft (2026-12-16) |
+| US-020 | [Wide tables across a spread](US-020-wide-tables-across-a-spread.md) (#41) | Done (not released, 2026-12-16, #71–#74, M14) |
 
 ## Terms (used in every story)
 

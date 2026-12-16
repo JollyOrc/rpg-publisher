@@ -2,7 +2,7 @@
 
 Related issue [#41](https://github.com/JollyOrc/rpg-publisher/issues/41).
 Origin: Obsidian2Typst #100.
-Status: Draft (2026-12-16). Layout and fallback approved by the owner at G0.
+Status: Done (2026-12-16, #71–#74 and M14), not released.
 
 As a game author, I want to put a wide table across facing pages so I can
 follow a row from left to right with the cells clear of the fold.
