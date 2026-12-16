@@ -828,3 +828,9 @@ spread-aware column path. A fitting table closes and resumes the stretch.
 An overheight table follows the existing ordinary narrow/wide rule and
 keeps its surrounding flow. The final compiler reports a single overflow
 fact at the marker line, which Book export and Preview use for the warning.
+
+**#74 local verification (2026-12-16):** Both assigned Preview cases and
+all three assigned Publish Game cases pass, along with the three #73
+regressions. All 15 gate commands pass with 8,379 tests, five skips and
+five TODOs. [M14](manual-checks/M14.md) records the verified fixture,
+reading-size inspection of the automated PDF and desktop steps.

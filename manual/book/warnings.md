@@ -124,6 +124,7 @@ path refers to the compiled note used to build the book.
 | `LINK_AMBIGUOUS` | Several headings match a link; the first is used. A heading path (`#Two#Intro`) names the one you mean. |
 | `LINK_URL_NOT_SPELLED` | A web link inside a heading gets no address footnote. |
 | `EMBED_NOTE_UNEXPANDED` | An embedded note (`![[Other note]]`) is not included; its name is printed. |
+| `TABLE_SPREAD_IGNORED` | Book could not place the marked table across facing pages. The report gives the reason and source line. An existing table uses its ordinary layout. |
 | `TABLE_ROW_LONG` | A table row has more cells than the header; the extra cells are cut. |
 | `FOOTNOTE_UNDEFINED` | A footnote reference has no definition. |
 | `FOOTNOTE_UNUSED` | A footnote definition is never used, or defined twice. |

@@ -13,6 +13,7 @@ Typst code).
 - [Headings](#headings)
 - [Lists, quotes and code](#lists-quotes-and-code)
 - [Tables](#tables)
+  - [Wide tables across facing pages](#wide-tables-across-facing-pages)
 - [Footnotes](#footnotes)
 - [Links](#links)
 - [Images and callouts](#images-and-callouts)
@@ -61,6 +62,34 @@ A heading under a glossary heading may become a glossary term, see
 Tables keep their column alignment (`:---`, `:---:`, `---:`). Cells can hold
 formatting, links and images. A row with more cells than the header is cut
 (`TABLE_ROW_LONG`); missing cells are left empty.
+
+### Wide tables across facing pages
+
+Put `%% spread %%` on its own line before the table. Book applies it to the
+next top-level table in reading order and hides the marker in the output.
+
+```markdown
+%% spread %%
+
+| Harbour | Distance | Anchorage | Hazard | Notes |
+| --- | ---: | --- | --- | --- |
+| Beacon | 40 miles | East quay | Waves | Keep watch |
+| Shoals | 2 miles | None | Sand | Cross at high tide |
+```
+
+With a [facing-pages preset](page-layout.md#facing-pages), Book sets
+the first three columns of this example on the next even page and the
+last two on the facing odd page. The matching rows stay aligned when a
+cell wraps. The inside margins leave clearance at the fold. The text
+after the table starts on the next page, resuming a two-column section
+if the table interrupted one.
+
+A single-page preset, a one-column table, a table too tall for the spread
+or a table inside a container or kept passage uses the ordinary layout
+and reports `TABLE_SPREAD_IGNORED`. Book also reports an unused marker.
+Preview applies the selected preset and shows the warning count. Publish
+Game applies each book preset independently, so a print PDF can contain
+the spread while a single-page PDF keeps the table together.
 
 ## Footnotes
 
