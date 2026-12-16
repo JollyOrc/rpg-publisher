@@ -27,6 +27,8 @@ Every embedded file is copied into the `assets` folder next to the document:
 - Pictures stay pictures. Audio and video become players. A PDF becomes an
   **Open PDF** link, and other files become a **Download …** link.
 - A picture's title (`![Logo](logo.png "Company logo")`) is kept.
+- A picture in your own folder called `assets` is copied like any other:
+  `![Logo](assets/logo.png)` and `![[assets/logo.png]]` give the same result.
 - Pictures named in an entry's properties are copied the same way; see
   [Entries](entries.md#the-picture).
 

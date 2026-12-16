@@ -146,6 +146,44 @@ Code inside a quote (US-1.4 AC-7, #105; `tests/unit/code-block-mask.test.ts`,
 - Before the code: 5 red on v0.20.1; the others passed only because quoted
   backtick runs paired up as inline code.
 
+Compiled text is not read for embeds again (US-1.4 AC-2, AC-8, US-1.2, US-2.1,
+US-8.5 AC-6, RPG Publisher #85; `tests/integration/rpgp-issue-85-compiled-text.test.ts`,
+653 tests, written 2026-12-16 before the code; `tests/integration/issue-85-code-in-embedded-notes.test.ts`
+in the repository root runs Compile and Book together, 6 tests):
+- The ticket's own example first, with its exact notes and the exact output,
+  "Normalise headings" on and off; the same with the lookup of Obsidian
+  (`resolve` option, SCAR-045).
+- The matrix of AC-2: six written examples (markdown note, section and
+  picture; wiki note and picture; wiki link) in five kinds of code (backtick,
+  tilde and longer fence, inline code, double backticks), in the starting
+  note and one to three levels deep by wiki embeds, markdown embeds and a
+  mix, both settings: as written, no warning, no copied file, `filesProcessed`
+  = the notes of the chain only.
+- Every way the holder is embedded: wiki and markdown section embeds, a
+  section of a section, quoted embeds (whole and section), sentence embeds,
+  pass-through wrappers (whole, section, markdown, quoted), ToC list items.
+- Guards: real markdown embeds and pictures beside the code still arrive at
+  every depth (the note once, the picture copied once and linked, a title
+  kept, a web picture as written), a missing embed deep inside is reported
+  once at its own note.
+- The "To check" question: a chapter declaration or `chapter-marginalia`
+  property with a note embed, a missing note, an ambiguous name or a note of
+  the same name in another folder, embedded by wiki at one to three levels:
+  as written, no warning, as the note on its own; its picture is still
+  compiled.
+- Lines with both syntaxes are read left to right: asset numbering, entry
+  repeat order, the order of warnings, code and real embeds on one line, a
+  form inside the other's alt text or alias.
+- The guard in `markdownEmbed`: a map picture is left as it is (also with
+  another asset folder), the author's own `assets/` path is resolved, copied
+  and rewritten, a missing one is reported.
+- A map picture's name shown in code is not drawn, counted or reported
+  (`compileAsync`, with and without a renderer, 0 to 2 deep; a real map beside
+  it is still drawn once).
+- On the code before #85: 235 of the 653 and all 6 of the Book test red;
+  the others are the guards. Each new rule switched off once: see
+  `docs/state/30_scar_checks.md` (G4 of #85).
+
 Embed a note as a quote (US-1.5, #106; `tests/integration/quoted-embed.test.ts`,
 written 2026-11-01 before the code):
 - AC-1 to AC-11 with the story's examples, both "Normalise headings" values

@@ -32,7 +32,11 @@ none of the steps below touch it:
 
 So a note that explains Obsidian can show `` `![[Chapter 1]]` `` or a whole
 table of contents as an example without the plugin carrying it out, and a
-broken link inside an example gives no warning.
+broken link inside an example gives no warning. This holds for both ways of
+writing an embed (`![[Chapter 1]]` and `![Chapter 1](Chapter%201.md)`) and
+however deep the note with the example is embedded: if `A` shows
+`![x](Note.md)` in a code block and the book embeds `A` with `![[A]]`, the
+book prints `![x](Note.md)` there and not the text of `Note`.
 
 If a note opens a code block and never closes it, the plugin closes it at the
 end of the note (otherwise everything after the note would turn into code)
@@ -76,7 +80,9 @@ deletes the rest of your note.
 
 Every list of note links and every embed is replaced by the content of the
 note (or section) it names, in order. Then the same happens inside *that*
-note, and so on, as deep as your notes go.
+note, and so on, as deep as your notes go. Each embed is read once, where you
+wrote it, and embeds of both kinds on one line are carried out from left to
+right; the text an embed brought in is never searched for embeds again.
 
 - A note listed twice in different places appears twice, except an
   [entry](entries.md#each-entry-once), which appears once.

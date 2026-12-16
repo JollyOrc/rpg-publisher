@@ -246,6 +246,9 @@ into the master file at the correct location
 - Circular references are detected and recorded as HTML comments:
   `<!-- Circular dependency avoided: file.md -->`.
 - A file is embedded again only when required by the source/ToC order.
+- Both syntaxes are read in one pass over the author's line, from left to
+  right, and what an embed becomes is never read for embeds again (US-1.4
+  AC-2, AC-8; RPG Publisher #85).
 
 ### US-1.3 Nested ToC expansion
 
@@ -407,6 +410,24 @@ here` in it.`` shows the brackets as text); a blank line ends the
   warning and no copied file. The map and control rules (US-4, US-5) apply to
   their own fences, not to fences shown inside another code block:
   ` `md `/` ``text-mapper ```` / `0101 grass` / ```` `` `/` ` ` stays as written, without a map picture.
+  Also at every depth, and in both embed syntaxes _(found 2026-12-16, RPG
+  Publisher [#85](https://github.com/JollyOrc/rpg-publisher/issues/85); before
+  that fix Compile
+  replaced a markdown embed in code when the note holding the code was itself
+  embedded with `![[…]]`, without a warning)_: `Book.md` = `# B` / `` /
+  `![[A]]`, `A.md` = `# A` / `` / ` ``` ` / `![x](Note.md)` / ` ``` `,
+  `Note.md` = `# Note` / `` / `SECRET.` → the code block of `A` in the
+  compiled book holds `![x](Note.md)`, as written, with no warning and without
+  the text `SECRET.`. Measured before the fix (`a06fa11`), "Normalise headings" on and off, in
+  a fenced block (backticks or tildes) and in inline code:
+
+  | Written in the code                                    | In the starting note | Embedded with `![[…]]`, one, two or three levels deep | Embedded with `![](….md)` |
+  | ------------------------------------------------------ | -------------------- | ----------------------------------------------------- | ------------------------- |
+  | `![x](Note.md)`, `![x](Note.md#Note)`, `![x](pic.png)` | as written           | **replaced** before the fix, as written now            | as written                |
+  | `![[Note]]`, `![[pic.png]]`, `[[Note]]`                | as written           | as written                                            | as written                |
+
+  The same holds when the note holding the code is a section embed, a quoted
+  embed, a sentence embed or the target of a pass-through wrapper.
 - **AC-3 Outside code nothing changes.** Text before and after code on the
   same line is handled as before: ``Write `[[A]]`, see [[B]].`` →
   ``Write `[[A]]`, see [B](#B).`` The compiled fixture books are
@@ -472,6 +493,37 @@ here` in it.`` shows the brackets as text); a blank line ends the
     ``> > and` [[A]].`` → both links are converted (the backticks do not
     pair across the two paragraphs). A line with fewer markers is not
     specified here (standard markdown may continue the paragraph lazily).
+
+- **AC-8 Text that is already compiled is not read for embeds again**
+  _(RPG Publisher #85)_. The embeds of a line are read once, where the author
+  wrote them, in both syntaxes together, from left to right. What an embed is
+  replaced by — a note's compiled text, a picture, a warning comment, a
+  sentence, a quote — and what the compiler wrote before the line was read (a
+  map picture) is never searched for embeds again. So:
+  - `![[A]]` where `A.md` holds an embed that is left as written is left as
+    written at every depth: a chapter declaration
+    `%% chapter-marginalia: See ![x](Note.md) %%` (US-021 AC-4 of RPG
+    Publisher: only its pictures are compiled) and a `chapter-marginalia`
+    property keep their `![x](Note.md)`; before #85 Compile replaced it by the note's text
+    inside the comment when `A` was embedded with `![[…]]`, resolving the path
+    from the embedding note's folder (`Rel.md` of the root instead of the one
+    next to `A`), and reported a missing or ambiguous target at the embedding
+    note's line, a warning the note on its own never gave.
+  - Embeds of both syntaxes on one line are read in the order they stand:
+    `![x](pic.png) ![[pic.png]]` registers the markdown picture first.
+    (Before #85 Compile read all wiki embeds first: `![x](Entry.md) ![[Entry]]` printed the
+    comment "repeat omitted" before the entry, and two pictures of the same
+    name in different folders were numbered the other way round.)
+  - A path that starts with `assets/` is the author's own like any other
+    path: `![x](assets/pic.png)` is resolved, copied and written as the wiki
+    embed `![[assets/pic.png]]` is (before #85 Compile left the markdown form as written
+    and copied nothing). Only the picture of a map the compiler drew itself
+    (`assets/textmapper/…`) is left as it is.
+  - The name of a map picture shown in code
+    (`![x](assets/textmapper/abc12345_2cb44a0b.png)` in a fence or in inline
+    code) is no map: it is not drawn, counted or reported, with or without a
+    renderer. _(Before #85 the render step read the compiled text, code
+    included, and drew or replaced it by a placeholder with a warning.)_
 
 **Not in scope:** math blocks and HTML comments.
 
@@ -773,6 +825,9 @@ folder next to the compiled output
 - Each copied file is referenced with a relative path such as
   `assets/filename.png`.
 - Media references in the master file are rewritten to point to `assets/`.
+- A path under the author's own `assets/` folder is an ordinary path: it is
+  resolved, copied and rewritten in both embed syntaxes (US-1.4 AC-8;
+  RPG Publisher #85).
 
 ### US-2.2 Deduplicate identical assets
 
@@ -3023,6 +3078,11 @@ never shown (US-3.1 promises "a warning logged").
 - **AC-5 Nothing else changes.** The compiled text of the smoke book and of
   `index2compile.md` is byte-identical before and after; only
   `result.warnings`, `warningDetails` and the count change as above.
+- **AC-6 Only the embed the author wrote is reported** _(RPG Publisher #85)_.
+  An embed that a note leaves as written (a chapter declaration, US-1.4 AC-8)
+  is neither carried out nor reported, however deep the note is embedded; a
+  problem is reported at the note and line that hold the embed, never at the
+  embedding note's line.
 
 **Decisions (2026-10-31)**
 

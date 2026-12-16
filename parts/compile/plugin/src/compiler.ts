@@ -124,6 +124,13 @@ const isProvenanceLine = (line: string) => /^<!-- __vs__:.*? -->$/.test(line);
 /** US-1.5 | AC-10: a begin or end provenance line, which never gets a quote prefix. */
 const isSentinelLine = (line: string) => /^<!-- __v[se]__:.*? -->$/.test(line);
 
+/**
+ * US-1.2; US-1.4 | AC-2, AC-8 (#85): an embed in either syntax, read in one
+ * scan. Groups: wiki link, wiki alias; markdown alt text, markdown
+ * destination.
+ */
+const EMBED = /!\[\[([^\]|]+)(?:\|([^\]]*))?\]\]|!\[([^\]]*)\]\(([^)]+)\)/g;
+
 /** US-1.5 | Definitions: a line body that is exactly one embed (either syntax). */
 const SOLE_EMBED =
   /^[ \t]*(!\[\[[^\]|]+(?:\|[^\]]*)?\]\]|!\[[^\]]*\]\([^)]+\))[ \t]*$/;
@@ -595,10 +602,17 @@ export class InMemoryVaultCompiler {
   ): Promise<string> {
     // Regex matches image embeds that point at a textmapper asset.
     const pattern = /!\[([^\]]*)\]\((assets\/textmapper\/[^)]+\.png)\)/g;
+    // US-1.4 | AC-2 (#85): an example of such a reference shown in code is no
+    // map: it is not drawn, counted or reported.
+    const shown = withDeclarations(
+      content,
+      codeRanges(content, isProvenanceLine),
+    );
     const parts: (string | Promise<string>)[] = [];
     let last = 0;
     let m: RegExpExecArray | null;
     while ((m = pattern.exec(content)) !== null) {
+      if (inRanges(shown, m.index)) continue;
       parts.push(content.slice(last, m.index));
       const alt = m[1];
       const assetRef = m[2];
@@ -1637,8 +1651,7 @@ export class InMemoryVaultCompiler {
           // US-8.4 | AC-5: links carry their note and source line to link conversion.
           const expand = (text: string, embedContext = context) => {
             const marked = this.markLinks(text, path, lineMap[index]);
-            const withWiki = this.processWikiEmbeds(marked, path, embedContext);
-            return this.processMarkdownEmbeds(withWiki, path, embedContext);
+            return this.processEmbeds(marked, path, embedContext);
           };
           // US-1.5 | AC-1: a quoted embed becomes one quote of the whole note.
           const quotedEmbed = this.quotedNoteEmbed(line, path);
@@ -2723,96 +2736,138 @@ export class InMemoryVaultCompiler {
   }
 
   /**
-   * US-1.2 | Recursive embedding; US-6.3 | AC-4, AC-7: expand the wiki embeds
-   * of one source line. `context` carries the embedding file's depth, the last
-   * original heading above this line and the line number for warnings.
+   * US-1.2 | Recursive embedding; US-6.3 | AC-4, AC-7; US-1.4 | AC-2, AC-8
+   * (#85): expands the embeds of one source line, both forms in one scan from
+   * left to right. Each embed is read from the line as the author wrote it,
+   * and what an embed is replaced by (a note's compiled text, a picture, a
+   * warning comment) is never read again, so an example shown in code in an
+   * embedded note stays as written at every depth. `context` carries the
+   * embedding file's depth, the last original heading above this line and the
+   * line number for warnings.
    */
-  private processWikiEmbeds(
+  private processEmbeds(
     content: string,
     currentFile: string,
     context: EmbedContext,
   ): string {
     return content.replace(
-      /!\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g,
-      (_m, rawLink: string, display: string | undefined) => {
-        const link = rawLink.trim();
-        if (isWebAddress(link)) {
-          // US-2.6 | AC-2: the alias becomes the alt text, as for local images.
-          return `![${wikiImageAlt(display)}](${link})`;
-        }
-        const resolved = this.resolve(link, currentFile);
-        if (resolved.missing) {
-          this.stats.missingReferences += 1;
-          this.report('Missing include', link, currentFile, context.line);
-          return `\n<!-- Warning: Missing include -->\n`;
-        }
-        if (resolved.ambiguity !== null) {
-          this.report(resolved.ambiguity, link, currentFile, context.line);
-        }
-        // US-1.6: a note embedded in a sentence.
-        if (this.isMarkdownPath(resolved.path) && context.inSentence) {
-          const text = this.sentenceText(
-            resolved.path,
-            resolved.anchor,
-            currentFile,
-            context.line,
-          );
-          if (text !== null) return text;
-          this.report(NOT_ONE_PARAGRAPH, link, currentFile, context.line);
-        }
-        if (this.isMarkdownPath(resolved.path) && context.quoted) {
-          return this.quotedNote(
-            resolved.path,
-            resolved.anchor,
-            link,
-            currentFile,
-            context.line,
-          );
-        }
-        if (this.isMarkdownPath(resolved.path)) {
-          if (resolved.anchor !== null) {
-            // Heading-anchored embed: process the whole file without auto-heading so
-            // original headings are preserved, then slice out only the matching section.
-            const processed = this.processMarkdown(resolved.path, false);
-            let section = this.extractSection(processed, resolved.anchor);
-            if (section === null) {
-              return this.missingSection(
-                resolved.path,
-                resolved.anchor,
-                currentFile,
-                context.line,
-              );
-            }
-            // US-9.8 AC-2: the section carries the note's `o2t-break` block
-            // (processMarkdown's own block is sliced away above).
-            section = this.prefixBlocks(resolved.path, true) + section;
-            if (this.options.normaliseHeadings === true) {
-              section = this.shiftSectionTo(
-                section,
-                this.sectionDepth(context),
-                this.basename(resolved.path),
-                {file: currentFile, line: context.line},
-              );
-            }
-            // US-2.3 | AC-3 to AC-5: link conversion finds where the note is.
-            return `\n${this.wrapWithSentinel(this.carryMarginalia(section, resolved.path, true), resolved.path)}\n`;
-          }
-          // US-9.3 | AC-2: an entry note compiled before becomes a comment.
-          return (
-            this.repeatOf(resolved.path, currentFile, context.line) ??
-            this.processMarkdown(
-              resolved.path,
-              true,
-              context.depth,
-              context.lastOriginal,
-              null,
-              false,
-              {file: currentFile, line: context.line},
-            )
-          );
-        }
-        return this.assetTag(resolved.path, wikiImageAlt(display));
-      },
+      EMBED,
+      (
+        written: string,
+        wikiLink: string | undefined,
+        display: string | undefined,
+        alt: string | undefined,
+        rawPath: string | undefined,
+      ) =>
+        wikiLink !== undefined
+          ? this.wikiEmbed(wikiLink, display, currentFile, context)
+          : this.markdownEmbed(written, alt ?? '', rawPath ?? '', currentFile, context),
+    );
+  }
+
+  /**
+   * US-1.2 | Recursive embedding; US-6.3 | AC-4, AC-7: what the wiki embed
+   * `![[rawLink|display]]` is replaced by.
+   */
+  private wikiEmbed(
+    rawLink: string,
+    display: string | undefined,
+    currentFile: string,
+    context: EmbedContext,
+  ): string {
+    const link = rawLink.trim();
+    if (isWebAddress(link)) {
+      // US-2.6 | AC-2: the alias becomes the alt text, as for local images.
+      return `![${wikiImageAlt(display)}](${link})`;
+    }
+    const resolved = this.resolve(link, currentFile);
+    if (resolved.missing) {
+      this.stats.missingReferences += 1;
+      this.report('Missing include', link, currentFile, context.line);
+      return `\n<!-- Warning: Missing include -->\n`;
+    }
+    return (
+      this.embedTarget(resolved, link, currentFile, context) ??
+      this.assetTag(resolved.path, wikiImageAlt(display))
+    );
+  }
+
+  /**
+   * US-1.2, US-1.5, US-1.6, US-9.3; US-1.4 | AC-2, AC-8 (#85): what an embed
+   * of the existing `resolved` target is replaced by, the same for both
+   * syntaxes (SCAR-017: the two copies of this block drifted once, v0.6.1).
+   * Reports an ambiguous name; null when the target is no note (the caller
+   * makes a picture or a link of it).
+   */
+  private embedTarget(
+    resolved: ResolvedTarget,
+    link: string,
+    currentFile: string,
+    context: EmbedContext,
+  ): string | null {
+    if (resolved.ambiguity !== null) {
+      this.report(resolved.ambiguity, link, currentFile, context.line);
+    }
+    if (!this.isMarkdownPath(resolved.path)) return null;
+    // US-1.6: a note embedded in a sentence.
+    if (context.inSentence) {
+      const text = this.sentenceText(
+        resolved.path,
+        resolved.anchor,
+        currentFile,
+        context.line,
+      );
+      if (text !== null) return text;
+      this.report(NOT_ONE_PARAGRAPH, link, currentFile, context.line);
+    }
+    if (context.quoted) {
+      return this.quotedNote(
+        resolved.path,
+        resolved.anchor,
+        link,
+        currentFile,
+        context.line,
+      );
+    }
+    if (resolved.anchor !== null) {
+      // Heading-anchored embed: process the whole file without auto-heading so
+      // original headings are preserved, then slice out only the matching section.
+      const processed = this.processMarkdown(resolved.path, false);
+      let section = this.extractSection(processed, resolved.anchor);
+      if (section === null) {
+        return this.missingSection(
+          resolved.path,
+          resolved.anchor,
+          currentFile,
+          context.line,
+        );
+      }
+      // US-9.8 AC-2: the section carries the note's `o2t-break` block
+      // (processMarkdown's own block is sliced away above).
+      section = this.prefixBlocks(resolved.path, true) + section;
+      if (this.options.normaliseHeadings === true) {
+        section = this.shiftSectionTo(
+          section,
+          this.sectionDepth(context),
+          this.basename(resolved.path),
+          {file: currentFile, line: context.line},
+        );
+      }
+      // US-2.3 | AC-3 to AC-5: link conversion finds where the note is.
+      return `\n${this.wrapWithSentinel(this.carryMarginalia(section, resolved.path, true), resolved.path)}\n`;
+    }
+    // US-9.3 | AC-2: an entry note compiled before becomes a comment.
+    return (
+      this.repeatOf(resolved.path, currentFile, context.line) ??
+      this.processMarkdown(
+        resolved.path,
+        true,
+        context.depth,
+        context.lastOriginal,
+        null,
+        false,
+        {file: currentFile, line: context.line},
+      )
     );
   }
 
@@ -2906,119 +2961,50 @@ export class InMemoryVaultCompiler {
   }
 
   /**
-   * US-1.2 | Recursive embedding (markdown syntax); US-6.3 | AC-4, AC-7: the
-   * markdown-syntax twin of `processWikiEmbeds`, with the same `context`.
+   * US-1.2 | Recursive embedding (markdown syntax); US-6.3 | AC-4, AC-7: what
+   * the markdown embed `written` (`![alt](rawPath)`) is replaced by; the
+   * twin of `wikiEmbed`.
    */
-  private processMarkdownEmbeds(
-    content: string,
+  private markdownEmbed(
+    written: string,
+    alt: string,
+    rawPath: string,
     currentFile: string,
     context: EmbedContext,
   ): string {
-    return content.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_m, alt: string, rawPath: string) => {
-      // Already-processed asset references (e.g. assets/shared.png from a prior embed pass) — pass through
-      // without re-resolving, so the same source is not re-registered by the magic basename search.
-      if (/^(?:\.\.\/|\.\/)?assets\//.test(rawPath)) {
-        return _m;
+    const destination = parseEmbedDestination(rawPath);
+    // US-4.8; US-1.4 | AC-2, AC-8 (#85): the picture of a text-mapper block
+    // was written by the compiler before the lines are read; it is compiled
+    // text, not an embed of the author's. Any other `assets/` path is the
+    // author's own and is resolved like every path.
+    if (this.textMapperSources.has(destination.path)) {
+      return written;
+    }
+    // US-2.6 | AC-1: images from the web stay as written.
+    if (isWebAddress(destination.path)) {
+      return written;
+    }
+    const resolved = this.resolve(destination.path, currentFile);
+    if (resolved.missing) {
+      if (this.usedAssetNames.has(this.basename(destination.path))) {
+        return written;
       }
-      const destination = parseEmbedDestination(rawPath);
-      // US-2.6 | AC-1: images from the web stay as written.
-      if (isWebAddress(destination.path)) {
-        return _m;
-      }
-      const resolved = this.resolve(destination.path, currentFile);
-      if (resolved.missing) {
-        if (this.usedAssetNames.has(this.basename(destination.path))) {
-          return _m;
-        }
-        this.stats.missingReferences += 1;
-        this.report(
-          'Missing asset',
-          destination.path,
-          currentFile,
-          context.line,
-        );
-        return `<!-- Warning: Missing asset -->`;
-      }
-      if (resolved.ambiguity !== null) {
-        this.report(
-          resolved.ambiguity,
-          destination.path,
-          currentFile,
-          context.line,
-        );
-      }
-      // US-1.6: a note embedded in a sentence.
-      if (this.isMarkdownPath(resolved.path) && context.inSentence) {
-        const text = this.sentenceText(
-          resolved.path,
-          resolved.anchor,
-          currentFile,
-          context.line,
-        );
-        if (text !== null) return text;
-        this.report(
-          NOT_ONE_PARAGRAPH,
-          destination.path,
-          currentFile,
-          context.line,
-        );
-      }
-      if (this.isMarkdownPath(resolved.path) && context.quoted) {
-        return this.quotedNote(
-          resolved.path,
-          resolved.anchor,
-          destination.path,
-          currentFile,
-          context.line,
-        );
-      }
-      if (this.isMarkdownPath(resolved.path)) {
-        if (resolved.anchor !== null) {
-          // Heading-anchored embed: extract only the matching section.
-          const processed = this.processMarkdown(resolved.path, false);
-          let section = this.extractSection(processed, resolved.anchor);
-          if (section === null) {
-            return this.missingSection(
-              resolved.path,
-              resolved.anchor,
-              currentFile,
-              context.line,
-            );
-          }
-          // US-9.8 AC-2: the section carries the note's `o2t-break` block
-          // (processMarkdown's own block is sliced away above).
-          section = this.prefixBlocks(resolved.path, true) + section;
-          if (this.options.normaliseHeadings === true) {
-            section = this.shiftSectionTo(
-              section,
-              this.sectionDepth(context),
-              this.basename(resolved.path),
-              {file: currentFile, line: context.line},
-            );
-          }
-          // US-2.3 | AC-3 to AC-5: link conversion finds where the note is.
-          return `\n${this.wrapWithSentinel(this.carryMarginalia(section, resolved.path, true), resolved.path)}\n`;
-        }
-        // US-9.3 | AC-2: an entry note compiled before becomes a comment.
-        return (
-          this.repeatOf(resolved.path, currentFile, context.line) ??
-          this.processMarkdown(
-            resolved.path,
-            true,
-            context.depth,
-            context.lastOriginal,
-            null,
-            false,
-            {file: currentFile, line: context.line},
-          )
-        );
-      }
-      const tag = this.assetTag(resolved.path, alt);
-      // US-2.6 | AC-3: an image keeps its title after the new path.
-      return destination.title !== '' && tag.startsWith('![')
-        ? `${tag.slice(0, -1)}${destination.title})`
-        : tag;
-    });
+      this.stats.missingReferences += 1;
+      this.report('Missing asset', destination.path, currentFile, context.line);
+      return `<!-- Warning: Missing asset -->`;
+    }
+    const note = this.embedTarget(
+      resolved,
+      destination.path,
+      currentFile,
+      context,
+    );
+    if (note !== null) return note;
+    const tag = this.assetTag(resolved.path, alt);
+    // US-2.6 | AC-3: an image keeps its title after the new path.
+    return destination.title !== '' && tag.startsWith('![')
+      ? `${tag.slice(0, -1)}${destination.title})`
+      : tag;
   }
 
   private sanitizeOutput(content: string): string {
