@@ -928,3 +928,17 @@ break, nested and kept callouts, a centring template, recompiled Typst) and
 the preset forms in `plugin/rpgp-us-021-decoration-export.test.ts`. The name
 list of US-016 gained one entry and the page geometry of US-008 its bleed.
 The whole gate has 8,665 passes and no failures.
+
+**#81 coded (2026-12-16):** no assigned cases. Added:
+`tests/integration/us-021-combined.test.ts` with the invented book of
+`tests/support/decorated-book.ts`: all decorations in one book, through
+Publish Game, a direct export, the written Typst compiled again and the
+preview, page by page, with facing and with single pages, and the same book
+without settings and declarations. In
+`integration/rpgp-us-021-callout-icons-pdf.test.ts`: callouts in creature
+entries (beside and below a statblock, beside a slim picture) and a glyph from
+a fallback font in two columns. Both found a fault: the icon stood in the
+margin beyond a picture, and a glyph taller than the title was always inline
+in a column. The test of the centring template now reads places, not runs.
+Desktop check: [M15](manual-checks/M15.md).
+The whole gate has 8,685 passes and no failures.

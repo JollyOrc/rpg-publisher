@@ -16,10 +16,20 @@ import {
   type CompiledBook,
 } from '../support/book';
 import {A5_PRINT} from '../support/convert';
+import {entry, FEN_HARE_YAML} from '../support/entries';
+import {
+  compileEntries,
+  disposeEntriesCompiler,
+  type CompiledEntries,
+} from '../support/entries-pdf';
+import {png} from '../support/images';
 import {readPdfPages, type PdfPage, type PdfRun} from '../support/pdf';
 import {exportBook, PT_PER_MM} from '../support/rpgp-us-018';
 
-afterAll(disposeBookCompiler);
+afterAll(() => {
+  disposeEntriesCompiler();
+  disposeBookCompiler();
+});
 
 /** One compile takes about 0.3 s alone; a sweep is up to 64 of them. */
 const HEAVY = {timeout: 240_000};
@@ -270,6 +280,32 @@ describe('RPG Publisher US-021 AC-6 in two columns', () => {
   );
 });
 
+describe('RPG Publisher US-021 AC-6 a glyph from another font (#81)', () => {
+  // The bundled body font has no ❖; the one that replaces it is taller.
+  it('AC-6: it takes the same places as one of the body font and moves no text', async () => {
+    const source = `# H\n\n## Pier %% columns %%\n\n${Array.from({length: 24}, (_, i) => `> [!note] Watch${i}\n> Keep the lantern lit.`).join('\n\n')}`;
+    const at = async (glyph: string) => {
+      const book = await compileBook(
+        source,
+        icons({}, {note: {marginIcon: glyph}}),
+      );
+      const inMargin = find(book, glyph).map(({page, x}) => {
+        const {width} = book.pages[page]!;
+        return x > width - OUTSIDE || x + EM < OUTSIDE;
+      });
+      const bodies = find(book, 'Keep the lantern').map(({page, x, top}) => [
+        page,
+        Math.round(x),
+        Math.round(top * 10),
+      ]);
+      return {inMargin, bodies};
+    };
+    const other = await at('❖');
+    expect(other).toEqual(await at('◆'));
+    expect(new Set(other.inMargin)).toEqual(new Set([true, false]));
+  });
+});
+
 describe('RPG Publisher US-021 AC-6 once, at the opening', () => {
   const bare = {note: {marginIcon: '◆', title: {text: ''}}};
 
@@ -370,24 +406,32 @@ describe('RPG Publisher US-021 AC-6 around other rules', () => {
       `# H\n\n## Pier %% columns %%\n\n${boxes}`,
       centred,
     );
-    // Inline the glyph is in the run of its title; in the margin it is alone.
     let inner = 0;
     let outer = 0;
     book.pages.forEach((page, index) => {
       const right = index % 2 === 0;
-      for (const title of page.runs.filter((run) => /W\d/.test(run.text))) {
+      const glyphs = page.runs.filter((run) => run.text.includes('◆'));
+      const titles = page.runs.filter((run) => /W\d/.test(run.text));
+      expect(glyphs).toHaveLength(titles.length);
+      for (const title of titles) {
         const isOuter = right === title.x > page.width / 2;
-        expect(title.text.includes('◆'), title.text).toBe(!isOuter);
-        if (isOuter) outer++;
-        else inner++;
+        const level = glyphs.filter((g) => Math.abs(g.top - title.top) < 1);
+        if (isOuter) {
+          outer++;
+          const glyph = level.find((g) => g.x > title.x === right)!;
+          expectInMargin(
+            book,
+            {page: index, ...glyph},
+            right ? 'right' : 'left',
+          );
+        } else {
+          inner++;
+          const near = level.filter((g) => Math.abs(g.x - title.x) < 20);
+          expect(near, title.text).toHaveLength(1);
+        }
       }
-      const alone = page.runs.filter((run) => run.text.trim() === '◆');
-      for (const {x, top} of alone) {
-        expectInMargin(book, {page: index, x, top}, right ? 'right' : 'left');
-      }
-      outer -= alone.length;
     });
-    expect(outer).toBe(0);
+    expect(outer).toBeGreaterThan(5);
     expect(inner).toBeGreaterThan(5);
     expect(book.pages.length).toBeGreaterThan(1);
 
@@ -454,6 +498,90 @@ describe('RPG Publisher US-021 AC-6 around other rules', () => {
     expect(glyph.top).toBeCloseTo(one(exported, 'Tide watch').top, 1);
     expectInMargin(exported, glyph, 'right');
   });
+});
+
+describe('RPG Publisher US-021 AC-6 in creature entries (#81)', () => {
+  // ❖, as the statblock's own band holds ◆.
+  const callouts = {note: {marginIcon: '❖'}};
+  const BOXES = [
+    '> [!note] Tide watch',
+    '> Keep the lantern lit.',
+    '',
+    filler(3, 'Reed'),
+    '',
+    '> [!note] Night watch',
+    '> Bar the gate.',
+  ];
+  /** Each icon with the title on its line: in the margin or before it. */
+  const placed = (book: CompiledEntries) =>
+    find(book, '❖').map((glyph) => {
+      const title = ['Tide watch', 'Night watch']
+        .flatMap((text) => find(book, text))
+        .find((t) => t.page === glyph.page && Math.abs(t.top - glyph.top) < 1);
+      expect(title, `icon on page ${glyph.page}`).toBeDefined();
+      const {width} = book.pages[glyph.page]!;
+      const right = glyph.x > width - OUTSIDE;
+      if (right || glyph.x + EM < OUTSIDE) {
+        expectInMargin(book, glyph, right ? 'right' : 'left');
+        return right ? 'right margin' : 'left margin';
+      }
+      expect(Math.abs(glyph.x - title!.x)).toBeLessThan(20);
+      return 'inline';
+    });
+
+  it.each([
+    // [pages, filler before it, beside the statblock, below it]
+    ['a right page', true, 0, 'inline', 'right margin'],
+    ['a left page', true, 16, 'left margin', 'left margin'],
+    ['a single page', false, 16, 'inline', 'right margin'],
+  ] as const)(
+    'AC-6: beside and below a statblock on %s',
+    async (_, facingPages, lead, beside, below) => {
+      const yaml = FEN_HARE_YAML.filter((l) => !/^(illus|layout)/.test(l));
+      const book = await compileEntries(
+        `# Beasts\n\n${filler(lead)}\n\n${entry('### Fen Hare', yaml, BOXES)}`,
+        {book: {facingPages}, over: {callouts}},
+      );
+      expect(book.wraps[0]?.beside).toBeGreaterThan(0);
+      expect(placed(book)).toEqual([beside, below]);
+    },
+  );
+
+  // A slim picture leaves the text more than half of the page's width. The
+  // first box of each entry is beside its statblock, the second beside the
+  // picture.
+  it.each([
+    [
+      'facing pages, picture outside',
+      true,
+      ['left margin', 'inline', 'inline', 'inline'],
+    ],
+    [
+      'single pages, picture left, then right',
+      false,
+      ['inline', 'right margin', 'inline', 'inline'],
+    ],
+  ] as const)(
+    'AC-6: beside a slim picture on %s',
+    async (_, facingPages, sides) => {
+      const yaml = [
+        'might: 4',
+        'layout: page-portrait',
+        'illustration: "![](assets/slim.png)"',
+      ];
+      const book = await compileEntries(
+        `# Beasts\n\n## Fen\n\nIntro.\n\n${entry('### Hare', yaml, BOXES)}\n\n${entry('### Wight', yaml, BOXES)}`,
+        {
+          book: {facingPages},
+          over: {callouts, headingRules: {Beasts: 'entries'}},
+          images: {'Sample/assets/slim.png': png(50, 200)},
+        },
+      );
+      expect(book.places.map(({form}) => form)).toEqual(['columns', 'columns']);
+      for (const {colW} of book.places) expect(colW).toBeLessThan(40);
+      expect(placed(book)).toEqual(sides);
+    },
+  );
 });
 
 describe('RPG Publisher US-021 AC-6 the written Typst', () => {

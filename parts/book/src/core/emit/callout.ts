@@ -50,6 +50,14 @@ export type IconPage = Pick<
 const ICON_TRIM_MM = 2;
 
 /**
+ * RPG Publisher US-021 AC-6 (#81): a box further from the outer margin than
+ * the text area divided by this has something else beside it: the outer
+ * column, a statblock or an entry's picture. Nested boxes and list indents of
+ * three levels stay below it (measured on A5).
+ */
+const ICON_FAR_SHARE = 6;
+
+/**
  * RPG Publisher US-021 | AC-6: the callout helper when a used style has a
  * margin icon; a style without one is drawn as by {@link CALLOUT_HELPER}.
  * Measured with Typst 0.14.2 (2026-12-16).
@@ -61,15 +69,22 @@ const ICON_TRIM_MM = 2;
  * drop below it; only then a word joiner holds the two, as a PDF reader finds
  * it in the text); else it stands before the title. It goes
  * to the margin when glyph, gap (half an em past the border) and
- * ${ICON_TRIM_MM} mm before the trimmed edge fit there, and the box is not in the half of
- * the text area away from it: the inner column.
+ * ${ICON_TRIM_MM} mm before the trimmed edge fit there, and the box is not away from it
+ * (ICON_FAR_SHARE): in the inner column, or beside a statblock or a
+ * picture that stands on the outer side (#81).
+ *
+ * The inline glyph adds nothing to the height of its line: one from a
+ * fallback font is taller than the title and would look like a moved line.
  *
  * In a column the side depends on where the box falls. A glyph that costs a
  * line only when it is inline would move the box, and with it the side, back
  * and forth (SCAR-021), so there it is inline in both columns: beside a title
  * that just fills its line, and in a box without a title.
  *
- * The box's own position is read inside it: at the start of a line Typst
+ * The title line is as wide as its box: a centring template would shift a
+ * shorter one, and the position read here with it.
+ *
+ * The glyph's own position is read inside its box: at the start of a line Typst
  * gives the position before the line is aligned (a centring template).
  *
  * Without a title the glyph hangs at the first line of the body, or has a
@@ -86,9 +101,10 @@ function calloutHelperWithIcons(page: IconPage): string {
   let gap = 0.5em.to-absolute() + if stroke == none { 0pt } else { stroke.thickness / 2 }
   let pos = here().position()
   let on-left = ${facingPages ? 'calc.even(here().page())' : 'false'}
-  let narrow = width < area / 2
-  let away = narrow and if on-left { pos.x > outside + area / 2 } else { pos.x < page.width - outside - area / 2 }
-  let inline = if title == none { glyph } else { glyph + sym.space.nobreak + title }
+  let far = area / ${ICON_FAR_SHARE}
+  let narrow = width < area - far
+  let away = narrow and far < if on-left { pos.x - outside } else { page.width - outside - pos.x - width }
+  let inline = if title == none { glyph } else { mark + sym.space.nobreak + title }
   let high(it) = measure(block(width: width, it)).height
   let moves = narrow and high(inline) > high(title)
   if away or moves or gap + wide > ${formatMm(room)} { return (margin: false, line: inline) }
@@ -115,7 +131,7 @@ function calloutHelperWithIcons(page: IconPage): string {
     `      if title != none { ${line('head')} }`,
     '      body',
     '    } else if title != none {',
-    `      ${line('layout(size => o2t-callout-icon(s.margin-icon, s.stroke, size.width, head).line)')}`,
+    `      ${line('layout(size => block(width: 100%, o2t-callout-icon(s.margin-icon, s.stroke, size.width, head).line))')}`,
     '      body',
     '    } else {',
     '      layout(size => {',

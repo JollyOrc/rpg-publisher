@@ -124,6 +124,8 @@ It stands before the title, inside the box, when
 - the margin is too narrow for the character, a small gap and 2 mm before the
   trimmed edge (bleed and slug do not count as margin);
 - the box is in the column away from the outer margin;
+- the box is in a creature entry, and the statblock or the picture stands
+  between it and the outer margin;
 - the title just fills its line in a column, so that the character would push
   it to a second line. The icon is then inside in both columns.
 
