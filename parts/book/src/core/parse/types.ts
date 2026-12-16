@@ -75,6 +75,12 @@ export interface CommentNode extends Base {
   kind: 'comment';
   /** The comment including `<!--` and `-->`. */
   value: string;
+  /**
+   * RPG Publisher US-018 AC-12 (#84): true when the author wrote it as
+   * `%% … %%`, which Obsidian reads as spaces in a link to a heading;
+   * `<!-- … -->` it does not.
+   */
+  percent?: true;
 }
 export interface HtmlInlineNode extends Base {
   kind: 'html-inline';
@@ -110,6 +116,13 @@ export interface HeadingNode extends Base {
   kind: 'heading';
   depth: number;
   children: InlineNode[];
+  /**
+   * RPG Publisher US-018 AC-12 (#84): the children as written, only when a
+   * `%% … %%` comment is one of them. The marker scans take their marker out
+   * of `children`; a link to the heading still names its words. Read by
+   * `indexHeadings` alone, never printed.
+   */
+  written?: InlineNode[];
 }
 export interface ListNode extends Base {
   kind: 'list';

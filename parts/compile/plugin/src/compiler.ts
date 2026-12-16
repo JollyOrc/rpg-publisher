@@ -56,6 +56,7 @@ import {
   encodeAnchor,
   headingKey,
   linkKey,
+  wordsKey,
 } from './anchors.ts';
 import {
   detailBlockText,
@@ -2823,17 +2824,41 @@ export class InMemoryVaultCompiler {
    * Heading text matching is case-insensitive. Returns null when no heading matches.
    * With `ownOnly`, only the headings of the note itself (not of the notes it
    * embeds, inside nested sentinels) start or end the section (US-1.5 AC-5).
+   *
+   * RPG Publisher US-018 AC-12 (#84): the heading is first looked for as the
+   * anchor is written; only when that finds none is the anchor compared as a
+   * link compares it (`sectionBy` with `asLink`), so a heading found before is
+   * never replaced by a looser one that stands earlier in the note.
    */
   private extractSection(
     content: string,
     anchor: string,
     ownOnly = false,
   ): string | null {
+    const written = this.sectionBy(content, anchor, ownOnly, false);
+    return written ?? this.sectionBy(content, anchor, ownOnly, true);
+  }
+
+  /**
+   * US-1.2, RPG Publisher US-018 AC-10 to AC-12: one pass of `extractSection`.
+   * Without `asLink` the heading text is compared as written (with the rules
+   * of AC-10 and AC-11); with it, as a link compares it (`headingKey` of the
+   * heading against `wordsKey` of the anchor, US-2.3 AC-6). The anchor was
+   * decoded when the embed was read, so it is not decoded again here.
+   */
+  private sectionBy(
+    content: string,
+    anchor: string,
+    ownOnly: boolean,
+    asLink: boolean,
+  ): string | null {
     const lines = content.split('\n');
     const inCode = codeBlockMask(lines);
     const normalizedAnchor = anchor.toLowerCase().trim();
     const asWords = (text: string): string =>
       marksAsSpaces(text).replace(/\s+/g, ' ').trim();
+    const anchorKey = wordsKey(anchor);
+    if (asLink && anchorKey === '') return null;
 
     let startIdx = -1;
     let targetLevel = 0;
@@ -2857,12 +2882,15 @@ export class InMemoryVaultCompiler {
         const text = heading.rest.trim().toLowerCase();
         // RPG Publisher US-018 AC-10: the title of an embedded note is also
         // found without the markers it kept.
-        const found =
-          text === normalizedAnchor ||
-          (nesting > 1 && withoutComments(text) === normalizedAnchor) ||
-          // RPG Publisher US-018 AC-11: `%%` is a space for Obsidian.
-          ((text.includes('%%') || normalizedAnchor.includes('%%')) &&
-            asWords(text) === asWords(normalizedAnchor));
+        const found = asLink
+          ? // US-018 AC-12: Obsidian writes `#`, `:`, `|`, `^` and `%%` of a
+            // heading as spaces in a link.
+            headingKey(text) === anchorKey
+          : text === normalizedAnchor ||
+            (nesting > 1 && withoutComments(text) === normalizedAnchor) ||
+            // RPG Publisher US-018 AC-11: `%%` is a space for Obsidian.
+            ((text.includes('%%') || normalizedAnchor.includes('%%')) &&
+              asWords(text) === asWords(normalizedAnchor));
         if (startIdx === -1 && found) {
           startIdx = i;
           targetLevel = level;

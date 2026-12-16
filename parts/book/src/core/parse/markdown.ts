@@ -218,6 +218,7 @@ function obsidianComment(md: Md): void {
     if (!silent) {
       const token = state.push('html_inline', '', 0);
       token.content = `<!--${src.slice(pos + 2, end)}-->`;
+      token.meta = {percent: true}; // RPG Publisher US-018 AC-12 (#84)
     }
     state.pos = end + 2;
     return true;

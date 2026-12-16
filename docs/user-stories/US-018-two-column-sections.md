@@ -180,8 +180,8 @@ and invented *Lantern Coast* text.
   - A note whose text does not begin with a heading, and a quoted note, are
     written as before.
   - Links to the note find its title in the compiled note in Obsidian and in
-    Book. Book leaves `%% … %%` out of a link's target when the target as
-    written finds no heading, so a link to any marked heading works. Titles
+    Book. Book leaves `%% … %%` and `<!-- … -->` out of a link's target when
+    the target as written finds no heading (`<!-- … -->` since #84), so a link to any marked heading works. Titles
     that differ only in their markers count as the same title when Compile
     writes a link, so it names the parents.
 
@@ -216,10 +216,69 @@ and invented *Lantern Coast* text.
     found as before; `[[Ch#Pier columns]]` is not found, as in Obsidian.
   - Other punctuation in a heading (`,`, `.`, `?`, `&` …) stays as US-2.3
     says: a link must give it. Obsidian's code compares more characters as
-    spaces than Compile does; that is not changed here (#83, measured).
+    spaces than Compile does; that is not changed here (#83, measured). For
+    `#`, `:`, `|` and `^` in a section embed, see AC-12.
   - Book reads a heading without its comments, so a direct export of a note
-    with `[[#Pier columns]]` gives `LINK_UNRESOLVED`; it finds `[[#Pier %%
-    columns %%]]` and `[[#Pier]]`. Not changed here.
+    with `[[#Pier columns]]` gave `LINK_UNRESOLVED`; it finds `[[#Pier %%
+    columns %%]]` and `[[#Pier]]`. Changed by AC-12 (#84): it finds
+    `[[#Pier columns]]` too.
+
+- **AC-12. Section embeds find the headings a link finds; Book finds a marked
+  heading by the link Obsidian writes** (added 2026-12-16,
+  [#84](https://github.com/JollyOrc/rpg-publisher/issues/84)). Obsidian writes
+  `#`, `:`, `|` and `^` of a heading as spaces in a link, and `%%` as well
+  (read from the code of Obsidian 1.15.1, not tried in the app). A link finds
+  such a heading in Compile since US-2.3; a section embed did not, and a
+  direct export of Book did not find a marked heading by its marker's words.
+
+  - **Compile, section embeds.** `Dock.md` is `# Mole` / `## Night: noon` /
+    `Text.` `![[Dock#Night noon]]` embeds the section of `## Night: noon`
+    (before: `Missing heading anchor: Dock.md#Night noon`, the section was
+    missing from the book). It holds for each of `#`, `:`, `|` and `^`
+    (`## Up ^ down` is found by `#Up down`, `## A | B` by `#A B`, `## C# basics`
+    by `#C basics`), for a heading that has a marker as well
+    (`## Night: noon %% columns %%` is found by `#Night noon columns`), in
+    the wiki and the markdown form (`![x](Dock.md#Night%20noon)`), as a
+    quote, in a sentence, through a note that only holds the embed, and with
+    "Normalise headings" on and off. The section ends where it ended before.
+  - **What was found stays found.** The heading is first looked for as before
+    (the text as written, AC-10, AC-11): `![[Dock#Night: noon]]` still finds
+    `## Night: noon`. Only when that finds no heading is the anchor compared
+    as a link compares it (US-2.3 AC-6): the heading's `#`, `:`, `|`, `^` and
+    `%%` read as spaces, `**` and `[[ ]]` left out, runs of blanks one, case
+    ignored. The anchor is the text of the embed, decoded once; it is not
+    changed (`%3A` in an embed is decoded to `:`, so it finds `## Night: noon`
+    as before and is not read as a space, as for a link).
+  - **Several headings fit.** The heading whose text is as written wins,
+    wherever it stands: with `## Night: noon` before `## Night noon`,
+    `![[Dock#Night noon]]` embeds `## Night noon`. Otherwise the first heading
+    in the note. A link to the same words goes to the first of the two and
+    Compile names the duplicate; that is not changed.
+  - **Guards, not found as before** (`Missing heading anchor`): `#Night`,
+    `#noon`, `#Night noon more`, `#Pier` for `## Pier %% columns %%`, and an
+    empty anchor. A heading path (`![[Dock#Mole#Night noon]]`) is not
+    supported, as before.
+  - **Book, a direct export.** A link whose target finds no heading by the
+    rules of US-004 AC-8b (and the retry of AC-10 without the target's
+    `%% … %%`) is tried again against the headings with the words of their
+    `%% … %%` comments as spaces. `[[#Pier columns]]` and
+    `[x](#Pier%20columns)` find `## Pier %% columns %%`, with or without
+    text, in a heading path (`[[Ch#Harbour#Pier columns]]`), and for a
+    markdown link to a note (`[x](Ch.md#Pier%20columns)`). A target that
+    found a heading before finds the same heading: `[[#Pier]]` still goes to
+    `## Pier %% columns %%`; with `## Pier columns` and `## Pier %% columns
+    %%` both present, `[[#Pier columns]]` goes to `## Pier columns`.
+    It holds for the markers Book itself takes out of a heading (`columns`,
+    `keep`, `images …`, `spread`, `chapter-marginalia: …`) and for any other
+    comment.
+    `<!-- columns -->` is a comment, not a space, as in Obsidian: `[[#Pier
+    columns]]` does not find `## Pier <!-- columns -->`. The words of a
+    marker are never printed: the heading's text, its label, the contents
+    and the bookmarks stay as before; a link shows the text it was written
+    with, as every link does. Warnings are as before (`LINK_UNRESOLVED`,
+    `LINK_AMBIGUOUS`). A compiled book resolves as before.
+  - Not changed: other punctuation (`,`, `.`, `?` …), which Obsidian keeps in
+    a link; heading paths in a section embed.
 
 ## Decisions D1–D6
 

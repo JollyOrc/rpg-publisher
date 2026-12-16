@@ -52,7 +52,10 @@ Terms used here:
   second-to-last part among its parents, the part before that further up,
   and so on. Parents may be skipped. Each part is matched with the rules of
   US-004 AC-8b (text, slug, leading number removed; case ignored), and a
-  part's leading and trailing blanks are ignored. Example note
+  part's leading and trailing blanks are ignored. _(Amended 2026-12-16,
+  RPG Publisher US-018 AC-12: when no part fits as the headings are shown, the
+  path is tried once more with the words of the `%% … %%` comments of the
+  headings as spaces.)_ Example note
   (`Lantern.md`, labels in brackets):
   ```
   # Lantern        <h-lantern>

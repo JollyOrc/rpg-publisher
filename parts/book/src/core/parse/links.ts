@@ -88,7 +88,14 @@ function matchTarget(
  * a `#` is it read as a heading path (`Two#Intro`): see {@link resolvePath}.
  *
  * RPG Publisher US-018 AC-10 (#82): a target that finds nothing is tried again
- * without its `%% … %%` comments, which a heading's text never holds here.
+ * without its `%% … %%` and `<!-- … -->` comments, which a heading's text
+ * never holds here.
+ *
+ * RPG Publisher US-018 AC-12 (#84): when that finds nothing either, the target
+ * is tried against the headings with the words of their `%% … %%` comments as
+ * spaces, as Obsidian writes a link to `## Pier %% columns %%`:
+ * `[[#Pier columns]]`. Only then, so no target that found a heading before
+ * finds another one; see {@link withMarkerWords}.
  */
 export function resolveHeading(
   target: string,
@@ -96,10 +103,56 @@ export function resolveHeading(
 ): Resolution | null {
   const found = resolveWhole(target, index.list) ?? resolvePath(target, index);
   if (found !== null) return found;
-  const plain = target.replace(/%%.+?%%/g, ' ');
-  return plain === target || plain.trim() === ''
-    ? null
-    : (resolveWhole(plain, index.list) ?? resolvePath(plain, index));
+  const plain = target.replace(/%%.+?%%|<!--.*?-->/g, ' ');
+  const retried =
+    plain === target || plain.trim() === ''
+      ? null
+      : (resolveWhole(plain, index.list) ?? resolvePath(plain, index));
+  if (retried !== null) return retried;
+  const marked = withMarkerWords(index);
+  if (marked === null) return null;
+  const again =
+    resolveWhole(target, marked.index.list) ?? resolvePath(target, marked.index);
+  if (again === null) return null;
+  return {
+    rule: again.rule,
+    matches: again.matches.map((info) => marked.original.get(info) ?? info),
+  };
+}
+
+/** The headings of an index as {@link withMarkerWords} reads them. */
+const MARKED = new WeakMap<
+  HeadingIndex,
+  {index: HeadingIndex; original: Map<HeadingInfo, HeadingInfo>} | null
+>();
+
+/**
+ * US-018 AC-12: the headings whose text holds the words of their `%% … %%`
+ * comments (`HeadingInfo.withMarkers`), as a second index with the same
+ * order, levels and quotes, and the map back to the real headings (a match is
+ * always reported as the real heading, so its text and label are unchanged).
+ * `null` when no heading has a comment. Computed once per index.
+ */
+function withMarkerWords(index: HeadingIndex): {
+  index: HeadingIndex;
+  original: Map<HeadingInfo, HeadingInfo>;
+} | null {
+  if (MARKED.has(index)) return MARKED.get(index) ?? null;
+  let result: {
+    index: HeadingIndex;
+    original: Map<HeadingInfo, HeadingInfo>;
+  } | null = null;
+  if (index.list.some((info) => info.withMarkers !== null)) {
+    const original = new Map<HeadingInfo, HeadingInfo>();
+    const list = index.list.map((info) => {
+      const copy = {...info, text: info.withMarkers ?? info.text};
+      original.set(copy, info);
+      return copy;
+    });
+    result = {index: {list, byNode: new Map()}, original};
+  }
+  MARKED.set(index, result);
+  return result;
 }
 
 /** Rules 1 to 3 of US-004 AC-8b for one target, against `list`. */

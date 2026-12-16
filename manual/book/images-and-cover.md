@@ -238,10 +238,10 @@ placement on a picture or its region is reported as ignored in those
 contexts. A kept passage also takes priority over placement and reports the
 dropped break.
 
-Publish Game carries picture placement through Compile. Put a section marker
-on a subheading when embedding a note whole. Compile can drop a marker on the
-embedded note's own title, and links to marked headings can report a missing
-anchor.
+Publish Game carries picture placement through Compile, also when the section
+marker stands on the first heading of an embedded note. Compile and Book find
+a marked heading by the link Obsidian writes (`[[Ch#Pier columns]]` for
+`## Pier %% columns %%`).
 
 ## The cover
 

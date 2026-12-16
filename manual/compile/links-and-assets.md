@@ -66,6 +66,14 @@ Links to websites and e-mail addresses stay as they are.
   warning. A link without text of its own is labelled with the heading without
   its comments (*Pier*). The marker `<!-- columns -->` is not read this way:
   write the link as Obsidian does, `[[Ch#Pier <!-- columns -->]]`.
+- A section embed finds the headings a link finds. Obsidian writes `#`, `:`,
+  `|` and `^` of a heading as spaces in a link, so `![[Dock#Night noon]]`
+  embeds the section `## Night: noon`, also in the markdown form
+  (`![x](Dock.md#Night%20noon)`), as a quote and in a sentence. The heading
+  written exactly as the embed says is looked for first, so
+  `![[Dock#Night: noon]]` works as before, and when both `## Night: noon` and
+  `## Night noon` are in the note, `![[Dock#Night noon]]` embeds the second.
+  Other punctuation (`,`, `.`, `?`) is kept by Obsidian in a link: write it.
 - If two headings have the same text, the link names the headings above it
   until only one heading fits (`#Chapter One#Intro`, `#Chapter Two#Intro`),
   as Obsidian does — also for the first of them, so that Obsidian2Typst

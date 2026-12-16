@@ -73,14 +73,16 @@ describe('US-018 AC-10 compiled equals direct', () => {
     );
   });
 
-  it('a link to the note finds its marked title', async () => {
-    const {warnings, typ} = await run(
-      await compile({
-        'Book.md': '# Book\n\nSee [[Harbour]].\n\n![[Harbour]]\n',
-        'Harbour.md': `# Harbour %% columns %%\n\n${REST}\n`,
-      }),
-    );
-    expect(warnings.filter((w) => w.code.startsWith('LINK_'))).toEqual([]);
-    expect(typ).toMatch(/#link\(/);
-  });
+  for (const marker of ['%% columns %%', '<!-- columns -->']) {
+    it(`a link to the note finds its title with ${marker}`, async () => {
+      const {warnings, typ} = await run(
+        await compile({
+          'Book.md': '# Book\n\nSee [[Harbour]].\n\n![[Harbour]]\n',
+          'Harbour.md': `# Harbour ${marker}\n\n${REST}\n`,
+        }),
+      );
+      expect(warnings.filter((w) => w.code.startsWith('LINK_'))).toEqual([]);
+      expect(typ).toMatch(/#link\(/);
+    });
+  }
 });

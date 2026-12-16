@@ -234,6 +234,8 @@ into the master file at the correct location
     percent-encoded anchors (e.g. `#Leaf%20Craft` for a heading named
     `Leaf Craft`); the compiler decodes these before comparing against heading
     text, so encoded and unencoded anchors resolve to the same section.
+    _(A heading that has none as written is found as a link finds it: RPG
+    Publisher US-018 AC-12, #84.)_
   - If the named heading exists, the auto-heading injection (US-6.1) for that
     file is **suppressed**, because the embed already begins with the target
     heading rather than the file's top-level heading.
@@ -1114,6 +1116,9 @@ filenames
   leading `#` characters and collapsing whitespace. A heading anchor that does
   not match any heading in the target file is reported as a missing reference.
   How links to a heading are written in the output: US-2.3 AC-4 and AC-5.
+  _(Amended 2026-12-16, RPG Publisher US-018 AC-11, AC-12: `%%` of a heading
+  counts as a space, and a section embed finds a heading the way a link does,
+  with `#`, `:`, `|` and `^` as spaces, when its text as written finds none.)_
 - A `%` in a link or embed is decoded only where it starts an escape
   (`%20`, `%25`, `%C3%A9`); any other `%` is taken as written _(added
   2026-11-01, [#101](https://github.com/JollyOrc/ObsidianVaultCompiler/issues/101); v0.18.0 aborted the whole compilation with

@@ -127,12 +127,17 @@ export class TreeBuilder {
           break;
         }
         case 'heading_open': {
-          out.push({
-            kind: 'heading',
-            line,
-            depth: Number(t.tag.slice(1)),
-            children: this.inline(this.tokens[i + 1], line),
-          });
+          const children = this.inline(this.tokens[i + 1], line);
+          const depth = Number(t.tag.slice(1));
+          // RPG Publisher US-018 AC-12 (#84): see HeadingNode.written.
+          const marked = children.some(
+            (c) => c.kind === 'comment' && c.percent === true,
+          );
+          out.push(
+            marked
+              ? {kind: 'heading', line, depth, children, written: children}
+              : {kind: 'heading', line, depth, children},
+          );
           i = this.closeOf(i) + 1;
           break;
         }
@@ -395,7 +400,12 @@ export class TreeBuilder {
           break;
         case 'html_inline': {
           if (t.content.startsWith('<!--')) {
-            out.push({kind: 'comment', line, value: t.content});
+            const percent = (t.meta as {percent?: true} | null)?.percent;
+            out.push(
+              percent === true
+                ? {kind: 'comment', line, value: t.content, percent}
+                : {kind: 'comment', line, value: t.content},
+            );
           } else {
             const tag = /^<(\/?)([A-Za-z][A-Za-z0-9-]*)/.exec(t.content);
             out.push({

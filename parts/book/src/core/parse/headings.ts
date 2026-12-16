@@ -15,6 +15,13 @@ export interface HeadingInfo {
   /** The unique label without `<` and `>`, e.g. `h-tessera-2`. */
   label: string;
   /**
+   * RPG Publisher US-018 AC-12 (#84): the text with the words of its
+   * `%% … %%` comments as spaces, which is how Obsidian reads the heading in a
+   * link (`Pier %% columns %%` is `Pier columns`); null when it has none. Only
+   * links read it: nothing printed, no label and no bookmark does.
+   */
+  withMarkers: string | null;
+  /**
    * The level of the previous heading when this one jumps by more than one.
    * Always null for a quoted heading (US-050 AC-8).
    */
@@ -59,7 +66,7 @@ export function slug(text: string): string {
  */
 export function visibleText(
   nodes: readonly InlineNode[],
-  options: {dropImages?: boolean} = {},
+  options: {dropImages?: boolean; markers?: boolean} = {},
 ): string {
   const raw = (list: readonly InlineNode[]): string =>
     list
@@ -71,6 +78,11 @@ export function visibleText(
           case 'softbreak':
           case 'break':
             return ' ';
+          case 'comment':
+            // RPG Publisher US-018 AC-12: only `%% … %%`, only for links.
+            return options.markers === true && node.percent === true
+              ? ` ${node.value.slice(4, -3)} `
+              : '';
           case 'html-inline':
             // `<br>` is a break, like in emitInline; `</br>` is dropped there.
             return node.name === 'br' && !node.closing ? ' ' : '';
@@ -170,12 +182,17 @@ export function indexHeadings(
           const text = visibleText(node.children, {dropImages});
           const jumped =
             !quoted && previous !== null && node.depth > previous + 1;
+          const marked = visibleText(node.written ?? node.children, {
+            dropImages,
+            markers: true,
+          });
           list.push({
             node,
             depth: node.depth,
             line: node.line,
             text,
             label: unique(slug(text)),
+            withMarkers: marked === text ? null : marked,
             skippedFrom: jumped ? previous : null,
             quoted,
           });

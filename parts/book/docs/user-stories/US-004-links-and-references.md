@@ -212,6 +212,11 @@
     are repeated.
   The candidates of the first rule that finds any are in document order; the
   label is the one of AC-3b of US-002 (the first candidate).
+  _(Amended 2026-12-16, RPG Publisher US-018 AC-12, #84: a target that finds
+  nothing by these rules is tried once more against the headings with the
+  words of their `%% … %%` comments as spaces, as Obsidian writes a link to
+  `## Pier %% columns %%`: `[[#Pier columns]]`. Text, label and the first
+  three rules are unchanged.)_
 
 - **AC-9 (links to local files):** A link whose address is not `http(s):`,
   `mailto:`, `#…` or a `.md` note points to a file on disk (the real input has

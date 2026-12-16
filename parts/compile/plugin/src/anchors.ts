@@ -61,6 +61,15 @@ export function headingKey(heading: string): string {
 }
 
 /**
+ * RPG Publisher US-018 AC-12 (#84): an anchor that was decoded already (that of
+ * a section embed, read by `resolve`) as a link's part is compared, without
+ * decoding it a second time (`%2541` is the text `%41`, not `A`).
+ */
+export function wordsKey(anchor: string): string {
+  return compareKey(anchor);
+}
+
+/**
  * US-2.3 | AC-4, AC-5: one part of a link's heading path as Obsidian compares
  * it. `%` escapes are decoded; `#`, `:` … are not turned into spaces here (a
  * link with `%3A` is not found, measured G7).

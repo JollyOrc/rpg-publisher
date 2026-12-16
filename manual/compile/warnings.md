@@ -67,7 +67,7 @@ warnings and the notices show names and messages as they are.
 | --- | --- | --- |
 | link target … not embedded in compiled output | You link to a note that exists but is not part of the document. | Add the note to a table of contents, or remove the link. |
 | Missing wiki link, Missing markdown link | A link (not an embed) names a note that does not exist. | Check the spelling, or create the note. |
-| Missing heading anchor | `![[Note#Heading]]` or a link to a heading names a heading that is not in the note. | Check the heading's spelling in the note. A heading with a marker (`## Pier %% columns %%`) is found by `Pier columns`, not by `Pier`. |
+| Missing heading anchor | `![[Note#Heading]]` or a link to a heading names a heading that is not in the note. | Check the heading's spelling in the note. A heading with a marker (`## Pier %% columns %%`) is found by `Pier columns`, not by `Pier`; a heading with `:`, `#`, `|` or `^` (`## Night: noon`) is found by the link Obsidian writes (`Night noon`) or as written. |
 | heading … not embedded in compiled output | A link points at a heading of a note, but only another part of that note is in the document. | Embed the whole note, or link to the part that is in it. |
 | Heading "…" occurs … times and no heading path tells them apart | Two headings have the same text and nothing above them differs. | Rename one of the headings or notes. |
 | Invalid markdown link, Invalid output link | A link would not work outside your vault (for example an `obsidian://` link or a path on your computer); *output link* is an HTML `<a href>`. | Link to a note in the document, a web page or an e-mail address. |

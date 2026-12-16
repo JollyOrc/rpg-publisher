@@ -130,6 +130,15 @@ fits several headings goes to the first (`LINK_AMBIGUOUS`); one that fits
 none is printed as text (`LINK_UNRESOLVED`). A heading whose own text
 contains `#` is still found by its whole text first.
 
+**Headings with a marker.** A heading such as `## Pier %% columns %%` is
+printed as `Pier`, and `[[#Pier]]` finds it. Obsidian writes a link to it as
+`[[#Pier columns]]` (it reads `%%` as a space), and Book finds it by that too,
+with `[x](#Pier%20columns)` and in a heading path. This is tried last: a link
+that finds a heading as written keeps it, so with both `## Pier columns` and
+`## Pier %% columns %%` in the note, `[[#Pier columns]]` goes to the first.
+The words of the marker are never printed. A marker written `<!-- columns -->`
+is a comment, not a space, as in Obsidian.
+
 Links to other notes are looked up as headings **of this note**. This suits a
 note that was compiled from several notes, where each note became a heading.
 A link that matches no heading is printed as plain text with
