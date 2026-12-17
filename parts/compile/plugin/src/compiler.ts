@@ -30,6 +30,7 @@ import {
 import {stringify} from 'yaml';
 import {readNoteTarget} from './note-target.ts';
 import {breakBlock, readBreakKey} from './break-block.ts';
+import {bookPartBlock, readBookPartKey} from './book-part-block.ts';
 import {columnsBlock, readColumnsKey} from './columns-block.ts';
 import {keepBlock, readKeepKey} from './keep-block.ts';
 import {
@@ -313,9 +314,12 @@ function wikiImageAlt(display: string | undefined): string {
 
   const captionIndex = parts.findIndex((part) => {
     const piece = part.trim();
-    return piece !== '' && !isImageOption(piece) && !/^\d+(?:x\d+)?$/.test(piece);
+    return (
+      piece !== '' && !isImageOption(piece) && !/^\d+(?:x\d+)?$/.test(piece)
+    );
   });
-  const caption = captionIndex === -1 ? '' : parts.splice(captionIndex, 1)[0].trim();
+  const caption =
+    captionIndex === -1 ? '' : parts.splice(captionIndex, 1)[0].trim();
   return [caption, ...parts].join('|');
 }
 
@@ -1599,6 +1603,26 @@ export class InMemoryVaultCompiler {
       }
     }
 
+    // RPG Publisher US-022 AC-3: a note with a valid `book-part` keeps the
+    // levels of its own headings relative to its first heading, whatever the
+    // setting. With Normalise headings on the shift above does it; with it
+    // off the headings are moved here, before embeds are expanded, so only
+    // this note's headings change. Every other note is not touched (SCAR-017).
+    const bookPartKey = readBookPartKey(note.yaml, this.basename(path));
+    if (
+      !normalise &&
+      autoHeading &&
+      !quoted &&
+      bookPartKey.role !== undefined
+    ) {
+      content = this.keepRelativeLevels(
+        content,
+        lineMap,
+        path,
+        originalFirstIsHeading,
+      );
+    }
+
     // Expand embeds line by line, so each embed sees the last ORIGINAL heading
     // above its own line (US-6.3 AC-4, US-6.4 AC-10). Headings arriving from
     // embeds never update the tracker because they are inserted, not scanned;
@@ -1771,7 +1795,27 @@ export class InMemoryVaultCompiler {
       columnsKey.columns === true,
       STRINGS.reasons.columnsNoHeading,
     );
+    // RPG Publisher US-022 AC-1: `book-part` writes an `o2t-book-part` block
+    // before the `o2t-break` block. The starting note has no note-name
+    // heading, so it warns; a quote or a section embed carries no role.
+    let part = false;
+    if (bookPartKey.warning !== undefined) {
+      this.report(bookPartKey.warning, '', path, note.lines + 1);
+    } else if (bookPartKey.role !== undefined && !quoted) {
+      if (autoHeading) part = true;
+      else if (path === this.root) {
+        this.report(
+          STRINGS.reasons.bookPartNoHeading(this.basename(path)),
+          '',
+          path,
+          note.lines + 1,
+        );
+      }
+    }
     const prefix =
+      (part && bookPartKey.role !== undefined
+        ? `${bookPartBlock(bookPartKey.role)}\n\n`
+        : '') +
       (breakKey.rule === undefined ? '' : `${breakBlock(breakKey.rule)}\n\n`) +
       (keep ? `${keepBlock()}\n\n` : '') +
       (columns ? `${columnsBlock()}\n\n` : '');
@@ -1992,9 +2036,7 @@ export class InMemoryVaultCompiler {
    */
   private noteAt(content: string, offset: number): string | null {
     const stack: string[] = [];
-    for (const m of content
-      .slice(0, offset)
-      .matchAll(PROVENANCE_SENTINEL)) {
+    for (const m of content.slice(0, offset).matchAll(PROVENANCE_SENTINEL)) {
       if (m[1] === 's') {
         stack.push(m[2]);
       } else {
@@ -2233,6 +2275,53 @@ export class InMemoryVaultCompiler {
       clamped,
       title,
     };
+  }
+
+  /**
+   * RPG Publisher US-022 AC-3: with Normalise headings off, the own headings
+   * of a note with a `book-part` role are moved so their levels relative to
+   * the note's first heading stay as written under the note's title, which
+   * `processMarkdown` writes at the level of the file name. The first heading
+   * is the title's place when the note starts with it; otherwise the first
+   * heading lands one level below the title (as normalisation does). Lines
+   * in code are never headings. Going past h6 clamps and warns as the
+   * normalisation does.
+   */
+  private keepRelativeLevels(
+    content: string,
+    lineMap: number[],
+    path: string,
+    firstIsHeading: boolean,
+  ): string {
+    const lines = content.split('\n');
+    const inCode = codeBlockMask(lines);
+    const headings = lines.map((l, i) => (inCode[i] ? null : matchHeading(l)));
+    const first = headings.findIndex((h) => h !== null);
+    if (first === -1) return content;
+    const titleLevel = headingLevel(this.basename(path));
+    const target = firstIsHeading ? titleLevel : titleLevel + 1;
+    const shift = target - headings[first]!.level;
+    if (shift === 0) return content;
+    let clamped: number | null = null;
+    const out = lines.map((line, i) => {
+      const h = headings[i];
+      if (!h) return line;
+      const raw = h.level + shift;
+      if (raw > 6 && clamped === null) clamped = i;
+      return '#'.repeat(Math.min(6, Math.max(1, raw))) + h.rest;
+    });
+    if (clamped !== null) {
+      const base = this.basename(path);
+      const message = `Heading depth clamped to h6 in ${base}`;
+      this.warnings.push(`Warning: ${message}`);
+      this.warningDetails.push({
+        message,
+        link: base,
+        file: path,
+        line: lineMap[clamped],
+      });
+    }
+    return out.join('\n');
   }
 
   /**
@@ -2761,7 +2850,13 @@ export class InMemoryVaultCompiler {
       ) =>
         wikiLink !== undefined
           ? this.wikiEmbed(wikiLink, display, currentFile, context)
-          : this.markdownEmbed(written, alt ?? '', rawPath ?? '', currentFile, context),
+          : this.markdownEmbed(
+              written,
+              alt ?? '',
+              rawPath ?? '',
+              currentFile,
+              context,
+            ),
     );
   }
 
@@ -3014,10 +3109,7 @@ export class InMemoryVaultCompiler {
       /^https?:\/\//i.test(target) ||
       target.startsWith('mailto:');
     // US-1.4 | AC-2: links inside code stay as written.
-    let code = withDeclarations(
-      content,
-      codeRanges(content, isProvenanceLine),
-    );
+    let code = withDeclarations(content, codeRanges(content, isProvenanceLine));
     let result = content.replace(
       /<a\s+href="([^"]+)"/g,
       (_m, target: string, offset: number, source: string) => {

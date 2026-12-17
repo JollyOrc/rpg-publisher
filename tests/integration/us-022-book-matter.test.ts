@@ -208,52 +208,62 @@ for (const normalise of MODES) {
     `US-022 AC-3 colophon and back-notes notes keep their sub-headings (${tag})`,
     LIMIT,
     () => {
-      // The findings of the search (docs/technical/tests.md, "SCAR-017 search"):
-      // the colophon and back-notes sections (core/markers/glossary.ts
-      // `findGlossary`) and the entries chapter (core/markers/entries.ts
-      // `placeEntries`) end their section at "a heading of the same or a higher
-      // level", read in the compiled text. With Normalise headings off the
-      // sub-headings of the note stand at the level of the note's own heading,
-      // so they end the section. The glossary note is the case AC-3 fixes; these
-      // are the same pattern. Whether they are fixed within US-022 is for the
-      // owner (the story: "Each finding is listed in G2"); they are written as
-      // the expectation, red with off.
-      it('AC-3: a colophon note with a sub-heading keeps it in the colophon (rule: # Colophon heading)', async () => {
+      // AC-3 holds for notes with the book-part property only (owner,
+      // 2026-12-17). A note that gets its role from its name alone (a
+      // heading rule) keeps today's behaviour: with Normalise headings on its
+      // sub-headings nest; with it off they stand at the level of the note's
+      // heading and end the section. The back-notes note is listed FIRST, so
+      // "after Tides" proves it moved (SCAR-023). The entries chapter is #86.
+      const backFirst = (files: Record<string, string>, name: string) => {
+        files['Book.md'] = files['Book.md']
+          .replace(`![[${name}]]\n`, '')
+          .replace('![[Harbour]]', `![[${name}]]\n\n![[Harbour]]`);
+      };
+
+      it(`AC-3 (property only): a note named Colophon without the property ${normalise ? 'keeps' : 'does not keep'} its sub-heading in the colophon`, async () => {
         const files = vaultFiles();
-        files['Imprint.md'] =
+        delete files['Imprint.md'];
+        files['Book.md'] = files['Book.md'].replace('![[Imprint]]', '![[Colophon]]');
+        files['Colophon.md'] =
           `# Colophon\n\n${COLOPHON_TEXT}\n\n## Credits\n\nAll of us.\n`;
         const {content} = await compileVault(files, normalise);
         const r = await run(content, {settings: {page: A5_PRINT} as never});
-        expect(at(r.typ, 'All of us.')).toBeLessThan(
-          at(r.typ, 'Harbour prose.'),
-        );
+        expect(at(r.typ, COLOPHON_TEXT)).toBeLessThan(at(r.typ, 'Harbour prose.'));
+        if (normalise) {
+          expect(at(r.typ, 'All of us.')).toBeLessThan(at(r.typ, 'Harbour prose.'));
+        } else {
+          expect(at(r.typ, 'All of us.')).toBeGreaterThan(at(r.typ, 'Harbour prose.'));
+        }
       });
 
-      it('AC-3: a back-notes note with a sub-heading keeps it in the back notes (rule: # Back notes heading)', async () => {
+      it(`AC-3 (property only): a note named Back notes without the property ${normalise ? 'keeps' : 'does not keep'} its sub-heading in the back notes`, async () => {
         const files = vaultFiles();
-        files['Afterword.md'] =
+        delete files['Afterword.md'];
+        files['Book.md'] = files['Book.md'].replace('![[Afterword]]', '![[Back notes]]');
+        files['Back notes.md'] =
           `# Back notes\n\n${BACK_TEXT}\n\n## Extra\n\nExtra text.\n`;
+        backFirst(files, 'Back notes');
         const {content} = await compileVault(files, normalise);
         const r = await run(content, {settings: {page: A5_PRINT} as never});
-        expect(at(r.typ, 'Extra text.')).toBeGreaterThan(
-          at(r.typ, 'Tides prose.'),
-        );
+        expect(at(r.typ, BACK_TEXT)).toBeGreaterThan(at(r.typ, 'Tides prose.'));
+        if (normalise) {
+          expect(at(r.typ, 'Extra text.')).toBeGreaterThan(at(r.typ, 'Tides prose.'));
+        } else {
+          expect(at(r.typ, 'Extra text.')).toBeLessThan(at(r.typ, 'Harbour prose.'));
+        }
       });
 
-      it('AC-3: the same two notes with the book-part property', async () => {
+      it('AC-3: colophon and back-notes notes with the book-part property keep their sub-headings (back notes listed first)', async () => {
         const files = vaultFiles();
         files['Imprint.md'] =
           `---\nbook-part: colophon\n---\n# Imprint\n\n${COLOPHON_TEXT}\n\n## Credits\n\nAll of us.\n`;
         files['Afterword.md'] =
           `---\nbook-part: back-notes\n---\n# Afterword\n\n${BACK_TEXT}\n\n## Extra\n\nExtra text.\n`;
+        backFirst(files, 'Afterword');
         const {content} = await compileVault(files, normalise);
         const r = await run(content, {settings: {page: A5_PRINT} as never});
-        expect(at(r.typ, 'All of us.')).toBeLessThan(
-          at(r.typ, 'Harbour prose.'),
-        );
-        expect(at(r.typ, 'Extra text.')).toBeGreaterThan(
-          at(r.typ, 'Tides prose.'),
-        );
+        expect(at(r.typ, 'All of us.')).toBeLessThan(at(r.typ, 'Harbour prose.'));
+        expect(at(r.typ, 'Extra text.')).toBeGreaterThan(at(r.typ, 'Tides prose.'));
       });
     },
   );

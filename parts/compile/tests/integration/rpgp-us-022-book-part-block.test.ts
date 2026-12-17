@@ -234,4 +234,94 @@ for (const normalise of [false, true]) {
       assert.ok(r.content.includes('```o2t-columns'), r.content);
     });
   });
+
+  describe(`RPG Publisher US-022 AC-3 a role note keeps its heading levels (${tag})`, () => {
+    /** The heading lines of the compiled text, code and blocks left out. */
+    const headings = (content: string): string[] =>
+      content.split('\n').filter((l) => /^#{1,6} /.test(l));
+
+    it('AC-3: headings deeper than one level below the first heading keep their distance (### under ##)', () => {
+      const r = compile(
+        {
+          'Book.md': BOOK,
+          'Imprint.md': `${FM('book-part: colophon')}# Imprint\n\n## Credits\n\n### Thanks\n\n#### Deeper\n`,
+        },
+        normalise,
+      );
+      assert.deepEqual(
+        headings(r.content),
+        ['# Book', '## Imprint', '### Credits', '#### Thanks', '##### Deeper'],
+        r.content,
+      );
+      assert.deepEqual(messages(r), []);
+    });
+
+    it('AC-3: a role note embedded under a numbered chapter note (1.2 Imprint.md) keeps its levels', () => {
+      const r = compile(
+        {
+          'Book.md': '# Book\n\n![[1 Rules]]',
+          '1 Rules.md': '# Rules\n\n![[1.2 Imprint]]',
+          '1.2 Imprint.md': `${FM('book-part: glossary')}# Imprint\n\n## Gambit\n\n### Deep\n`,
+        },
+        normalise,
+      );
+      assert.deepEqual(
+        headings(r.content),
+        ['# Book', '# Rules', '## Imprint', '### Gambit', '#### Deep'],
+        r.content,
+      );
+      assert.deepEqual(roles(r.content), ['glossary'], r.content);
+    });
+
+    it('AC-3: a role note whose first line is not a heading: its first heading lands one level below the title, the rest keeps its distance', () => {
+      const r = compile(
+        {
+          'Book.md': BOOK,
+          'Imprint.md': `${FM('book-part: colophon')}Printed text first.\n\n# Credits\n\n### Deep\n`,
+        },
+        normalise,
+      );
+      assert.deepEqual(
+        headings(r.content),
+        ['# Book', '## Imprint', '### Credits', '##### Deep'],
+        r.content,
+      );
+    });
+
+    it('AC-3: the headings of a note embedded inside a role note are not moved by the role note', () => {
+      const files = (fm: string): Files => ({
+        'Book.md': BOOK,
+        'Imprint.md': `${fm}# Imprint\n\n## Credits\n\n![[Thanks]]\n`,
+        'Thanks.md': '# Thanks\n\nWarm words.\n\n## Extra\n',
+      });
+      const role = headings(
+        compile(files(FM('book-part: colophon')), normalise).content,
+      );
+      const plain = headings(compile(files(''), normalise).content);
+      assert.deepEqual(role.slice(0, 3), [
+        '# Book',
+        '## Imprint',
+        '### Credits',
+      ]);
+      assert.deepEqual(role.slice(3), plain.slice(3), role.join('\n'));
+    });
+
+    it("AC-3 control: a note with an invalid book-part value keeps today's levels", () => {
+      const plain = compile(
+        {
+          'Book.md': BOOK,
+          'Imprint.md': '# Imprint\n\n## Credits\n',
+        },
+        normalise,
+      );
+      const invalid = compile(
+        {
+          'Book.md': BOOK,
+          'Imprint.md': `${FM('book-part: chapter')}# Imprint\n\n## Credits\n`,
+        },
+        normalise,
+      );
+      assert.deepEqual(headings(invalid.content), headings(plain.content));
+    });
+  });
 }

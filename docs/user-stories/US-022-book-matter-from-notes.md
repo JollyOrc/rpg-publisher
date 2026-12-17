@@ -94,6 +94,10 @@ AC holds with **Normalise headings** off (the default) and on (SCAR-019).
   Normalise headings on or off. A glossary note's terms are then the
   headings one level below the note's heading. A colophon or back-notes
   note keeps its sub-headings inside its section.
+  - Only a note with the `book-part` property (owner, 2026-12-17). A note
+    that gets its role from its name alone (`Colophon.md`, a heading rule)
+    keeps today's behaviour: with Normalise headings off its sub-headings
+    end the section. The manual says to add the property.
 
   Example: `Glossary.md` holds `# Glossary`, `## Gambit` and
   `## Tidal Basin`. With Normalise headings off, today's book gives

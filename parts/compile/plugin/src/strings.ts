@@ -85,7 +85,8 @@ export const STRINGS = {
     outputFolderDesc: (path: string): string =>
       `Vault-relative folder for the compiled master file, or an absolute folder outside the vault (desktop app only). Resolved output path: ${path}`,
     outputFileDesc: 'Filename of the compiled master file.',
-    saveFailed: (reason: string): string => `Could not save Compile settings: ${reason}`,
+    saveFailed: (reason: string): string =>
+      `Could not save Compile settings: ${reason}`,
     resolvedPath: 'Resolved output path',
     pathNotUsable: (reason: string): string => `not usable: ${reason}`,
     textMapper: 'Enable TextMapper rendering',
@@ -142,6 +143,11 @@ export const STRINGS = {
       `The property typst-columns of "${note}" must be true or false; not carried`,
     columnsNoHeading: (note: string): string =>
       `The property typst-columns of "${note}" has no heading to set in columns; not carried`,
+    // RPG Publisher US-022 AC-1: the `book-part` key's warnings.
+    bookPartInvalid: (note: string): string =>
+      `The property book-part of "${note}" must be colophon, glossary or back-notes; not carried`,
+    bookPartNoHeading: (note: string): string =>
+      `The property book-part of "${note}" has no heading to give the role; not carried`,
     // RPG Publisher US-021 AC-4: the `chapter-marginalia` key's warnings.
     marginaliaNotText: (note: string): string =>
       `The property chapter-marginalia of "${note}" must be a text in quotes; not carried`,
