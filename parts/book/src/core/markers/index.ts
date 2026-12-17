@@ -139,3 +139,15 @@ export {
   type ColumnsScanOptions,
   type ColumnsWarning,
 } from './columns';
+export {
+  BOOK_PART_BLOCK_LANG,
+  bookPartRole,
+  NOTE_BOOK_PART_KEY,
+  readNoteBookPart,
+  scanBookParts,
+  type BookPartMark,
+  type BookPartRole,
+  type BookPartScan,
+  type BookPartScanOptions,
+  type BookPartScanWarning,
+} from './book-part';

@@ -79,6 +79,8 @@ import {
   attachNoteBreak,
   scanKeepRegions,
   scanColumns,
+  scanBookParts,
+  readNoteBookPart,
   scanImageRegions,
   isChapter,
   marginaliaPieces,
@@ -515,7 +517,15 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
   // on that tree.
   // RPG Publisher US-021 AC-2 (SCAR-034, SCAR-039): first of all the chapter
   // declarations, which look at the blocks next to them as written.
-  const marginaliaScan = scanMarginalia(parsed.root);
+  // RPG Publisher US-022 AC-1 (SCAR-034, SCAR-039): even before those, the
+  // book-part blocks leave the tree: a later region (keep, images) must never
+  // hold one, which it would print. Marks are keyed by the heading's line, so
+  // the copies that later scans make of a heading keep them. The exported
+  // note's own `book-part` marks its first top-level heading.
+  const bookPartScan = scanBookParts(parsed.root, {
+    noteRole: readNoteBookPart(parsed.frontmatter),
+  });
+  const marginaliaScan = scanMarginalia(bookPartScan.root);
   const noteMarginalia = readNoteMarginalia(parsed.frontmatter);
   const spreadScan = scanSpreadTables(marginaliaScan.root);
   const imagesScan = scanImageRegions(spreadScan.root);
@@ -655,7 +665,9 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     root,
     headings,
     headingRuleTable(input.settings.headingRules),
+    bookPartScan.marks,
   );
+  for (const w of bookPartScan.warnings) ctx.warn(w.code, w.message, w.line);
   // US-026 AC-1, AC-2, AC-8: the colophon before the body, the back notes
   // after it; one emitter call, so footnotes and labels stay one document.
   // Before the cover: a colophon changes the cover pages (AC-3).

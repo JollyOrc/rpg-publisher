@@ -13,6 +13,10 @@
 import {describe, expect, it} from 'vitest';
 import {type ConvertSettings} from '../../src/core/convert';
 import type {Warning} from '../../src/core/emit';
+import {
+  BUILTIN_PAGE_PRESETS,
+  resolvePageSetup,
+} from '../../src/core/layout/page-setup';
 import {SETTINGS, run} from '../support/convert';
 
 interface Book {
@@ -397,5 +401,95 @@ describe('RPG Publisher US-022 AC-8 anchors of terms (Book side)', () => {
     expect(labels.filter((l) => l?.startsWith('h-gambit')).length).toBe(4);
     expect(new Set(labels).size).toBe(labels.length);
     expect(typ).toContain('#glossary-term[Gambit]');
+  });
+});
+
+// Cases added before the code of #87 (G3 review): the heading-rule level
+// limit, several glossary blocks, a printed colophon on single pages.
+// The rules (findGlossary) accept a heading of level 1 to 6 and a block gives
+// its role at the same levels; a level-6 glossary has no sub-level and always
+// gives HEADING_RULE_NO_TERMS, as a level-6 rule heading does today.
+describe('RPG Publisher US-022 AC-1 levels, several glossaries, single pages (added at #87)', () => {
+  for (const level of [4, 5]) {
+    const hashes = '#'.repeat(level);
+    const term = '#'.repeat(level + 1);
+    it(`AC-1: a block before a level-${level} heading gives the colophon role, hidden, at the front`, async () => {
+      const {typ, warnings} = await convertWith(
+        `${BODY}${blk('colophon')}\n${hashes} Imprint\n\nPrinted in 2026.\n`,
+      );
+      expect(at(typ, 'Printed in 2026.')).toBeLessThan(at(typ, 'Body text.'));
+      expect(printedHeading(typ, 'Imprint')).toBe(false);
+      expect(codes(warnings, 'BOOK_PART')).toEqual([]);
+    });
+
+    it(`AC-1: a glossary block before a level-${level} heading makes the level-${level + 1} headings terms`, async () => {
+      const {typ, warnings} = await convertWith(
+        `${BODY}${blk('glossary')}\n${hashes} Lexicon\n\n${term} Gambit\n\nA move.\n`,
+      );
+      expect(typ).toContain('#glossary-term[Gambit] <h-gambit> A move.');
+      expect(codes(warnings, 'HEADING_RULE')).toEqual([]);
+    });
+  }
+
+  it('AC-1: a block before a level-6 heading gives the role (colophon moves); a glossary has no sub-level there and gives HEADING_RULE_NO_TERMS', async () => {
+    const colophon = await convertWith(
+      `${BODY}${blk('colophon')}\n###### Imprint\n\nPrinted in 2026.\n`,
+    );
+    expect(at(colophon.typ, 'Printed in 2026.')).toBeLessThan(
+      at(colophon.typ, 'Body text.'),
+    );
+    const glossary = await convertWith(
+      `${BODY}${blk('glossary')}\n###### Lexicon\n\nText.\n`,
+    );
+    expect(codes(glossary.warnings, 'HEADING_RULE')).toEqual([
+      'HEADING_RULE_NO_TERMS',
+    ]);
+  });
+
+  it('AC-1: two glossary blocks in one book are both glossary sections, each with its own terms', async () => {
+    const {typ, warnings} = await convertWith(
+      `${BODY}${blk('glossary')}\n## Lexicon\n\n### Gambit\n\nA move.\n\n## Tides\n\nTides text.\n\n${blk('glossary')}\n## Names\n\n### Tidal Basin\n\nThe pool.\n`,
+    );
+    expect(typ).toContain('#glossary-term[Gambit] <h-gambit> A move.');
+    expect(typ).toContain(
+      '#glossary-term[Tidal Basin] <h-tidal-basin> The pool.',
+    );
+    expect(codes(warnings, 'HEADING_RULE')).toEqual([]);
+    expect(typ).not.toContain('o2t-book-part');
+  });
+
+  it('AC-1: a block colophon with colophonHeading printed and facing pages off is printed at the front', async () => {
+    const page = resolvePageSetup(BUILTIN_PAGE_PRESETS['A4 digital']);
+    if (!page.ok) throw new Error('A4 digital must be valid');
+    const {typ, warnings} = await run(`${BODY}${COLOPHON}`, {
+      settings: {
+        ...SETTINGS,
+        page: page.value,
+        book: {colophonHeading: 'printed'},
+      } as unknown as ConvertSettings,
+    });
+    expect(printedHeading(typ, 'Imprint')).toBe(true);
+    expect(at(typ, 'Imprint')).toBeLessThan(at(typ, 'Rules <h-rules>'));
+    expect(at(typ, 'Printed in 2026.')).toBeLessThan(at(typ, 'Body text.'));
+    expect(codes(warnings, 'BOOK_PART')).toEqual([]);
+  });
+
+  it('AC-1 (SCAR-039): a block at the end of a kept section (typst-keep before the next note) is not printed in it', async () => {
+    const {typ, warnings} = await convertWith(
+      `${BODY}\`\`\`o2t-keep\n\`\`\`\n## Kept\n\nKept text.\n\n${COLOPHON}## Tides\n\nTides text.`,
+    );
+    expect(typ).not.toContain('o2t-book-part');
+    expect(printedHeading(typ, 'Imprint')).toBe(false);
+    expect(at(typ, 'Printed in 2026.')).toBeLessThan(at(typ, 'Body text.'));
+    expect(codes(warnings, 'BOOK_PART')).toEqual([]);
+  });
+
+  it('AC-1: a block before a heading that also carries a %% columns %% marker keeps both', async () => {
+    const {typ, warnings} = await convertWith(
+      `${BODY}${blk('colophon')}\n## Imprint %% columns %%\n\nPrinted in 2026.\n`,
+    );
+    expect(at(typ, 'Printed in 2026.')).toBeLessThan(at(typ, 'Body text.'));
+    expect(printedHeading(typ, 'Imprint')).toBe(false);
+    expect(codes(warnings, 'BOOK_PART')).toEqual([]);
   });
 });

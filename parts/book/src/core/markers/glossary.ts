@@ -11,6 +11,7 @@ import type {
   InlineNode,
   ParagraphNode,
 } from '../parse';
+import type {BookPartMark} from './book-part';
 import {
   BUILTIN_HEADING_RULES,
   headingRuleKey,
@@ -33,7 +34,7 @@ export type GlossaryRole =
 
 /** A warning of the plan, with its 1-based source line. */
 export interface GlossaryWarning {
-  code: 'HEADING_RULE_NO_TERMS' | 'HEADING_IN_TERM';
+  code: 'HEADING_RULE_NO_TERMS' | 'HEADING_IN_TERM' | 'BOOK_PART_CONFLICT';
   message: string;
   line: number;
 }
@@ -155,7 +156,9 @@ interface Section {
  * every heading inside a section is in `inSection`. US-026 AC-1: a heading
  * mapped to `colophon` or `back-notes` opens a section by the same rule (the
  * one decider of sections, SCAR-017); its blocks, deeper headings included,
- * are collected in `parts` and are no terms or explanations. Empty headings (no entry in `headings`,
+ * are collected in `parts` and are no terms or explanations. US-022 AC-1,
+ * AC-2: `marks` (the lines of the headings that an `o2t-book-part` block gave a role) take
+ * the place of the rule of their heading text; see {@link BookPartMark}. Empty headings (no entry in `headings`,
  * US-002 AC-7) take no part. Assumes `headings` was built from `root`. Never
  * changes its input; the same input gives the same plan.
  */
@@ -163,6 +166,7 @@ export function findGlossary(
   root: readonly BlockNode[],
   headings: HeadingIndex,
   table: ReadonlyMap<string, HeadingRule>,
+  marks: ReadonlyMap<number, BookPartMark> = new Map(),
 ): GlossaryPlan {
   const roles = new Map<HeadingNode, GlossaryRole>();
   const consumed = new Set<BlockNode>();
@@ -230,7 +234,21 @@ export function findGlossary(
       }
       return;
     }
-    const rule = table.get(headingRuleKey(info.text));
+    let rule = table.get(headingRuleKey(info.text));
+    // US-022 AC-1, AC-2: a book-part block gives the heading its role,
+    // whatever its text; against a different rule the block wins; a rule
+    // mapped to `none` yields silently.
+    const mark = marks.get(block.line);
+    if (mark !== undefined) {
+      if (rule !== undefined && rule !== 'none' && rule !== mark.role) {
+        warnings.push({
+          code: 'BOOK_PART_CONFLICT',
+          message: `The heading "${info.text}" has the rule ${rule} but its note says book-part: ${mark.role}; the note wins`,
+          line: block.line,
+        });
+      }
+      rule = mark.role;
+    }
     if (rule === 'colophon' || rule === 'back-notes') {
       const part = {rule, blocks: [] as BlockNode[]};
       parts.push({
