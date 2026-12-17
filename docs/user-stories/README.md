@@ -27,11 +27,11 @@ plugin does exactly what the three did), then US-005 → US-006 (Publish Game).
 | US-015 | Resolve wiki block links in compiled Markdown (#42) | Done (1.3.0, 2026-12-14) |
 | US-016 | Keep sized images within their containers (#43) | Done (1.3.0, 2026-12-14) |
 | US-017 | Keep a preceding paragraph with its callout (#44) | Done (1.3.0, 2026-12-14) |
-| US-018 | Two-column sections (#40) | Done (2026-12-15, awaiting 1.4.0, #58–#63, M12) |
-| US-019 | Full-page and full-bleed pictures (#48) | Done (2026-12-16, awaiting 1.4.0, #64–#70, M13) |
-| US-020 | [Wide tables across a spread](US-020-wide-tables-across-a-spread.md) (#41) | Done (2026-12-16, awaiting 1.4.0, #71–#74, M14) |
-| US-021 | [Book decoration](US-021-book-decoration.md) (#49) | Done (2026-12-16, awaiting 1.4.0, #75–#81, M15) |
-| US-022 | [Book matter from notes](US-022-book-matter-from-notes.md) (#47) | Done (2026-12-17, awaiting 1.4.0, #87–#94, M16) |
+| US-018 | Two-column sections (#40) | Done (1.4.0, 2026-12-15, #58–#63, M12) |
+| US-019 | Full-page and full-bleed pictures (#48) | Done (1.4.0, 2026-12-16, #64–#70, M13) |
+| US-020 | [Wide tables across a spread](US-020-wide-tables-across-a-spread.md) (#41) | Done (1.4.0, 2026-12-16, #71–#74, M14) |
+| US-021 | [Book decoration](US-021-book-decoration.md) (#49) | Done (1.4.0, 2026-12-16, #75–#81, M15) |
+| US-022 | [Book matter from notes](US-022-book-matter-from-notes.md) (#47) | Done (1.4.0, 2026-12-17, #87–#94, M16) |
 
 ## Terms (used in every story)
 
