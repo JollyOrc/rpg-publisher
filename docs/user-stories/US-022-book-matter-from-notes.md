@@ -3,7 +3,8 @@
 Related issue [#47](https://github.com/JollyOrc/rpg-publisher/issues/47).
 Origin: Obsidian2Typst #102 and #103.
 
-Status: G1 story approved (owner, 2026-12-17), D5–D7 included. Amended
+Status: AC-5 amended 2026-12-17 after G5 (footnotes kept, pictures dropped;
+owner), ticket #93. G1 story approved (owner, 2026-12-17), D5–D7 included. Amended
 2026-12-17 after G2 (owner: colophon and back-notes sub-headings in scope,
 entries chapter split off as #86; wording gaps found by the tests). G2
 tests written (2026-12-17, `f981d8f`). G3 tickets #87–#91 (2026-12-17). AC-4 amended for sub-headings of book
@@ -159,6 +160,23 @@ AC holds with **Normalise headings** off (the default) and on (SCAR-019).
 
   Example: `Gambit.md` with `glossary: A move you may make twice per
   round.` gives **Gambit** — A move you may make twice per round.
+  - **Footnotes in the explanation are kept** (owner, 2026-12-17). A
+    footnote reference (`[^1]`) in the text form or in the first paragraph
+    takes its definition from the marked note; an inline footnote
+    (`^[text]`) is kept as written. The footnote prints on the page of the
+    glossary entry. Its label is made unique against every footnote of the
+    book, so `[^1]` in `Gambit.md` and `[^1]` in a chapter are two
+    footnotes. A reference whose definition the note does not hold warns as
+    a footnote in the body does.
+
+    Example: `Gambit.md` with `glossary: true` and the first paragraph
+    `A move[^1] you may make.` and `[^1]: Twice per round.` gives
+    **Gambit** — A move¹ you may make, with footnote 1 *Twice per round.*
+    on the glossary page.
+  - **Pictures in the explanation are dropped** (owner, 2026-12-17). An
+    embedded or Markdown image in the text is left out of the entry; the
+    text around it stays one paragraph. Compile warns once per note: `The
+    glossary entry of "<note>.md" holds a picture; it is left out`.
   - The `glossary` and `book-part` keys are instructions, never rows of an
     entry's `o2t-entry` block (as `typst-` keys and `chapter-marginalia`
     are not). Amended 2026-12-17 (owner).

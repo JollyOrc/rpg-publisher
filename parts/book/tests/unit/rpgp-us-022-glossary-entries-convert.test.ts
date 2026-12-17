@@ -22,6 +22,7 @@ interface Item {
   term: string;
   file?: string;
   text: string;
+  notes?: unknown;
 }
 const block = (...items: Item[]): string =>
   `\`\`\`o2t-glossary-entries\n${items
@@ -169,5 +170,73 @@ describe('RPG Publisher US-022 AC-7 the entries block (Book side)', () => {
     );
     expect(terms(typ)).toEqual(['Zed', 'Anchor']);
     expect(codes(warnings, 'GLOSSARY_')).toEqual([]);
+  });
+});
+
+describe('RPG Publisher US-022 AC-5 (#93) footnotes of an entry (Book side)', () => {
+  const notes = (...n: Array<[string, string]>) =>
+    n.map(([label, text]) => ({label, text}));
+
+  it('AC-5: an entry\'s call takes the definition from its notes and prints it on the glossary page; the line holds no footnote text twice', async () => {
+    const source = `${GLOSSARY}${block({term: 'Gambit', text: 'A move[^1] you may make.', notes: notes(['1', 'Twice per round.'])})}`;
+    const {typ, warnings} = await convertWith(source);
+    expect(typ).toContain(
+      '#glossary-term[Gambit] <h-gambit> A move#footnote[Twice per round.] you may make.',
+    );
+    expect(codes(warnings, 'FOOTNOTE')).toEqual([]);
+    expect(typ.split('Twice per round.')).toHaveLength(2);
+  });
+
+  it('AC-5 (SCAR-011): the label [^1] of an entry is not the [^1] of a chapter before it or after it, nor of another entry', async () => {
+    const source = `# Book\n\n## Rules\n\nBefore.[^1]\n\n[^1]: Chapter before.\n\n## Glossary\n\n### Anchor\n\nHeld.\n\n## Tides\n\nAfter.[^1] And[^2].\n\n[^1]: Chapter after.\n\n[^2]: Second.\n\n${block({term: 'Gambit', text: 'A move[^1].', notes: notes(['1', 'Gambit note.'])}, {term: 'Éclat', text: 'Flair[^2][^1].', notes: notes(['2', 'Eclat two.'], ['1', 'Eclat one.'])})}`;
+    const {typ, warnings} = await convertWith(source);
+    const line = (name: string) =>
+      typ.split('\n').find((l) => l.startsWith(`#glossary-term[${name}]`))!;
+    expect(line('Gambit')).toContain('#footnote[Gambit note.]');
+    expect(line('Éclat')).toContain(
+      'Flair#footnote[Eclat two.]#footnote[Eclat one.];.',
+    );
+    expect(typ).toContain('Before.#footnote[Chapter before.]');
+    // The second [^1] of the chapters is a second definition, as today.
+    expect(codes(warnings, 'FOOTNOTE')).toEqual(['FOOTNOTE_UNUSED']);
+    expect(warnings.find((w) => w.code === 'FOOTNOTE_UNUSED')?.message).toBe(
+      'Footnote "1" is defined again; the later definition is not used',
+    );
+  });
+
+  it('AC-5: a call whose definition is not in the notes warns as the body does, once, and never borrows a chapter\'s footnote', async () => {
+    const source = `# Book\n\n## Rules\n\nBody.[^1]\n\n[^1]: Chapter.\n\n## Glossary\n\n${block({term: 'Gambit', text: 'A move[^1] and again[^1].'})}`;
+    const {typ, warnings} = await convertWith(source);
+    expect(
+      warnings
+        .filter((w) => w.code === 'FOOTNOTE_UNDEFINED')
+        .map((w) => w.message),
+    ).toEqual(['Footnote "1" has no definition']);
+    expect(typ).toContain('#glossary-term[Gambit] <h-gambit> A move and again.');
+    expect(typ).toContain('Body.#footnote[Chapter.]');
+  });
+
+  it('AC-5: a notes value that is no list of label and text makes the line invalid, as any bad line', async () => {
+    for (const bad of [
+      'x',
+      [{label: '1'}],
+      [{label: 'a b', text: 'Spaced.'}],
+      [{label: '1', text: ' '}],
+    ]) {
+      const source = `${GLOSSARY}${block({term: 'Gambit', text: 'A move.', notes: bad})}`;
+      const {warnings} = await convertWith(source);
+      expect(codes(warnings, 'GLOSSARY_ENTRY_INVALID')).toEqual([
+        'GLOSSARY_ENTRY_INVALID',
+      ]);
+    }
+  });
+
+  it('AC-5 control: a line with no notes key is read as before', async () => {
+    const {typ, warnings} = await convertWith(
+      `${GLOSSARY}${block({term: 'Gambit', text: 'A move.'})}`,
+    );
+    expect(typ).toContain('#glossary-term[Gambit] <h-gambit> A move.');
+    expect(typ).not.toContain('#footnote');
+    expect(warnings).toEqual([]);
   });
 });

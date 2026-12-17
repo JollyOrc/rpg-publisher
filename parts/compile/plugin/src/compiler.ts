@@ -33,9 +33,13 @@ import {breakBlock, readBreakKey} from './break-block.ts';
 import {bookPartBlock, readBookPartKey} from './book-part-block.ts';
 import {
   firstParagraph,
+  dropPictures,
+  footnoteDefinitions,
+  footnoteLabels,
   glossaryEntriesBlock,
   readGlossaryKey,
   type GlossaryEntryData,
+  type GlossaryNoteData,
 } from './glossary-entry.ts';
 import {columnsBlock, readColumnsKey} from './columns-block.ts';
 import {keepBlock, readKeepKey} from './keep-block.ts';
@@ -3222,10 +3226,34 @@ export class InMemoryVaultCompiler {
         this.report(STRINGS.reasons.glossaryNoParagraph(name), '', path, at);
       }
     }
-    const entry =
-      text === null
-        ? null
-        : {term: titleFromBasename(name), file: name, text, line: at};
+    // US-022 AC-5 (#93): pictures are left out, one warning for the note; the
+    // footnotes the text calls bring the definitions of the note with them.
+    let entry: (GlossaryEntryData & {line: number}) | null = null;
+    if (text !== null) {
+      const plain = dropPictures(text);
+      let dropped = plain.dropped;
+      const defs = footnoteDefinitions(note.body);
+      const notes: GlossaryNoteData[] = [];
+      for (const label of footnoteLabels(plain.text)) {
+        const def = defs.get(label);
+        if (def === undefined) continue;
+        const clean = dropPictures(def);
+        dropped = dropped || clean.dropped;
+        if (clean.text !== '') notes.push({label, text: clean.text});
+      }
+      if (dropped) {
+        this.report(STRINGS.reasons.glossaryPicture(name), '', path, at);
+      }
+      if (plain.text !== '') {
+        entry = {
+          term: titleFromBasename(name),
+          file: name,
+          text: plain.text,
+          ...(notes.length > 0 ? {notes} : {}),
+          line: at,
+        };
+      }
+    }
     this.glossaryReads.set(path, entry);
     return entry;
   }
@@ -3317,22 +3345,26 @@ export class InMemoryVaultCompiler {
         source: content,
         location: {file: path, line: entry.line},
       };
-      entry.text = entry.text.replace(
-        LINK,
-        (
-          m,
-          rawLink?: string,
-          display?: string,
-          label?: string,
-          rawPath?: string,
-        ) => {
-          const converted =
-            rawLink !== undefined
-              ? this.convertWikiLink(rawLink, display, at)
-              : this.convertMarkdownLink(m, label ?? '', rawPath ?? '', at);
-          return converted.startsWith('<!--') ? flattenLinks(m) : converted;
-        },
-      );
+      const convert = (text: string): string =>
+        text.replace(
+          LINK,
+          (
+            m,
+            rawLink?: string,
+            display?: string,
+            label?: string,
+            rawPath?: string,
+          ) => {
+            const converted =
+              rawLink !== undefined
+                ? this.convertWikiLink(rawLink, display, at)
+                : this.convertMarkdownLink(m, label ?? '', rawPath ?? '', at);
+            return converted.startsWith('<!--') ? flattenLinks(m) : converted;
+          },
+        );
+      entry.text = convert(entry.text);
+      // AC-5 (#93): the links of a footnote's text, by the same rules.
+      for (const note of entry.notes ?? []) note.text = convert(note.text);
     }
   }
 

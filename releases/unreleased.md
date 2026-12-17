@@ -53,3 +53,11 @@ add the title, the **Release date:** line and the row in RELEASES.md. -->
   properties `glossary` and `book-part` are no longer rows of an entry block
   or of an encounter's creature data.
   [#92](https://github.com/JollyOrc/rpg-publisher/issues/92)
+- **Glossary entries keep footnotes and drop pictures.** A footnote
+  (`[^1]` with its definition in the same note, or `^[inline]`) in a
+  `glossary` text or first paragraph prints on the glossary page and never
+  mixes with a chapter's footnote of the same label. A picture in the
+  explanation is left out and the text stays one paragraph; Compile warns
+  once per note (*The glossary entry of "Gambit.md" holds a picture; it is
+  left out*).
+  [#93](https://github.com/JollyOrc/rpg-publisher/issues/93)

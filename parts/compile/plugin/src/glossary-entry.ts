@@ -3,7 +3,8 @@
  * into a glossary entry, and the `o2t-glossary-entries` block that hands the
  * assembled entries to Book. The block is one fenced block at the very end
  * of the compiled note, one JSON object per line (`term`, `file`, `text`);
- * its only reader is Book (SCAR-039, SCAR-040). Compile cannot see the
+ * its only reader is Book (SCAR-039, SCAR-040). A text that calls footnotes
+ * carries their definitions in the entry's `notes` (#93). Compile cannot see the
  * preset's heading rules, so it does not place the entries: Book does (AC-7).
  * This module reads the key, finds the first paragraph and writes the block.
  * Pure: no Obsidian import.
@@ -152,6 +153,118 @@ export function firstParagraph(body: string): string | null {
   return null;
 }
 
+/** A span of code (backticks): what is written in it is not read as Markdown. */
+const CODE_SPAN = /(`+)[^`]*?\1/g;
+
+/** Applies `change` to the parts of `text` outside code spans. */
+function outsideCode(text: string, change: (part: string) => string): string {
+  let out = '';
+  let from = 0;
+  for (const m of text.matchAll(CODE_SPAN)) {
+    out += change(text.slice(from, m.index)) + m[0];
+    from = m.index + m[0].length;
+  }
+  return out + change(text.slice(from));
+}
+
+const PICTURE = /\s*(?:!\[\[[^\]]*\]\]|!\[[^\]]*\]\([^)]*\))\s*/g;
+
+/**
+ * US-022 AC-5 (#93): `text` without its pictures, an embed (`![[pic.png]]`) or
+ * a Markdown image, outside code. The blanks around a picture become one, or
+ * none at the ends and before a punctuation mark, so the text stays one
+ * paragraph. `dropped` tells whether there was one.
+ */
+export function dropPictures(text: string): {text: string; dropped: boolean} {
+  let dropped = false;
+  const out = outsideCode(text, (part) =>
+    part.replace(PICTURE, (match, at: number, whole: string) => {
+      dropped = true;
+      const rest = whole.slice(at + match.length);
+      return at === 0 || rest === '' || /^[.,;:!?)]/.test(rest) ? '' : ' ';
+    }),
+  );
+  return {text: out.replace(/\s+/g, ' ').trim(), dropped};
+}
+
+/**
+ * US-022 AC-5 (#93): the labels of the footnotes `text` calls (`[^label]`,
+ * outside code), each once, in order of first use.
+ */
+export function footnoteLabels(text: string): string[] {
+  const labels: string[] = [];
+  outsideCode(text, (part) => {
+    for (const m of part.matchAll(/\[\^([^\s\][]+)\]/g)) {
+      if (!labels.includes(m[1])) labels.push(m[1]);
+    }
+    return part;
+  });
+  return labels;
+}
+
+/**
+ * US-022 AC-5 (#93): the footnote definitions of a note's text (frontmatter
+ * already removed), by label, the first of a label winning as in the body: a
+ * line `[^label]: text` and what continues it (the lines right after it, and
+ * indented lines after a blank), joined into one paragraph of inline
+ * Markdown. Definitions inside code are not read.
+ */
+export function footnoteDefinitions(body: string): Map<string, string> {
+  const defs = new Map<string, string>();
+  const lines = body.split('\n');
+  let fence: string | null = null;
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    const open = FENCE.exec(line);
+    if (fence !== null) {
+      if (open !== null && open[1].startsWith(fence[0])) fence = null;
+      continue;
+    }
+    if (open !== null) {
+      fence = open[1]!;
+      continue;
+    }
+    const def = /^\s{0,3}\[\^([^\s\][]+)\]:\s*(.*)$/.exec(line);
+    if (def === null) continue;
+    const parts = [def[2]];
+    let j = i + 1;
+    while (j < lines.length) {
+      const next = lines[j];
+      if (next.trim() === '') {
+        // After a blank, only an indented line continues the definition.
+        let k = j;
+        while (k < lines.length && lines[k].trim() === '') k += 1;
+        if (k < lines.length && /^(?: {4}|\t)/.test(lines[k])) {
+          j = k;
+          continue;
+        }
+        break;
+      }
+      if (
+        /^\s{0,3}\[\^[^\s\][]+\]:/.test(next) ||
+        matchHeading(next) !== null ||
+        FENCE.exec(next) !== null
+      ) {
+        break;
+      }
+      parts.push(next);
+      j += 1;
+    }
+    const text = parts.join(' ').replace(/\s+/g, ' ').trim();
+    if (!defs.has(def[1])) defs.set(def[1], text);
+    i = j - 1;
+  }
+  return defs;
+}
+
+/** US-022 AC-5 (#93): one footnote an entry's text calls. */
+export interface GlossaryNoteData {
+  /** The label the note wrote. */
+  label: string;
+  /** The definition: one paragraph of inline Markdown, links converted. */
+  text: string;
+}
+
 /** US-022 AC-7: one assembled entry, as the block carries it. */
 export interface GlossaryEntryData {
   /** The note's name as Compile writes it: number removed, first letter a capital. */
@@ -160,6 +273,12 @@ export interface GlossaryEntryData {
   file: string;
   /** The explanation: one paragraph of inline Markdown, links converted. */
   text: string;
+  /**
+   * US-022 AC-5 (#93): the definitions of the footnotes the text calls, in
+   * order of use; a call whose note holds no definition has none (Book
+   * warns). Absent when there is none: the line is as it was before.
+   */
+  notes?: GlossaryNoteData[];
 }
 
 /**
@@ -170,8 +289,12 @@ export interface GlossaryEntryData {
 export function glossaryEntriesBlock(
   entries: readonly GlossaryEntryData[],
 ): string {
-  const lines = entries.map(({term, file, text}) =>
-    JSON.stringify({term, file, text}),
+  const lines = entries.map(({term, file, text, notes}) =>
+    JSON.stringify(
+      notes === undefined || notes.length === 0
+        ? {term, file, text}
+        : {term, file, text, notes},
+    ),
   );
   return `\`\`\`${GLOSSARY_ENTRIES_BLOCK_LANG}\n${lines.join('\n')}\n\`\`\``;
 }

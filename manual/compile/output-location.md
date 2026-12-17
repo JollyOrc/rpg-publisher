@@ -144,13 +144,13 @@ glossary note's sub-headings as terms (see
 - The value is matched without capitals and trailing blanks. An empty value or
   any other word warns (*The property book-part of "…" must be colophon,
   glossary or back-notes; not carried*) and writes nothing.
-- Whole-note embeds, list expansions and the starting note carry it, every
-  time the note appears. A note quoted inside a quote or callout does not,
+- Whole-note embeds and list expansions carry it, every time the note
+  appears. A note quoted inside a quote or callout does not,
   and neither does a section embed (`![[Imprint#Credits]]`): part of a note is
   not the colophon.
-- The starting note carries it only when its text begins with a heading;
-  otherwise the warning *The property book-part of "…" has no heading to give
-  the role; not carried*.
+- The starting note never carries it: it has no note-name heading to give
+  the role. Compile warns *The property book-part of "…" has no heading to
+  give the role; not carried*, even when the note begins with a heading.
 - **A role note keeps its structure.** With `book-part` set, the note's own
   headings stay at the levels they have under the note's first heading, with
   Normalise headings on or off, so a glossary note's terms are the headings
@@ -168,7 +168,9 @@ it in the glossary (see
 
 - `glossary: A move you may make twice per round.` gives that text as the
   explanation; `glossary: true` takes the note's first paragraph after its
-  first heading. `false` or an empty text: no entry.
+  first heading. `false` or an empty text: no entry. A footnote in the
+  explanation is kept, with its definition from the same note; a picture in
+  it is dropped, and the compile warns once per note.
 - The term is the note's name as the compile writes it (number removed, first
   letter a capital). An entry is added once, however often it is linked.
 - Any other value warns (*The property glossary of "…" must be text or true;

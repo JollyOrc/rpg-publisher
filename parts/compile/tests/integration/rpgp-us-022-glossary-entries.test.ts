@@ -40,7 +40,12 @@ const messages = (r: CompileResult): string[] =>
 /** The entries of the o2t-glossary-entries block Compile writes (Book reads it). */
 const entriesOf = (
   r: CompileResult,
-): Array<{term: string; file: string; text: string}> => {
+): Array<{
+  term: string;
+  file: string;
+  text: string;
+  notes?: unknown;
+}> => {
   const found = /```o2t-glossary-entries\n([\s\S]*?)\n```\n$/.exec(r.content);
   return found === null
     ? []
@@ -165,6 +170,120 @@ for (const normalise of [false, true]) {
         normalise,
       );
       assert.deepEqual(messages(r), [LINK_WARNING('Plain')]);
+    });
+  });
+  describe(`RPG Publisher US-022 AC-5 (#93) footnotes and pictures in an entry (${tag})`, () => {
+    const entryNote = (props: string, body: string): Files => ({
+      ...base,
+      'Rules.md': '# Rules\n\nSee [[Gambit]].\n',
+      'Gambit.md': `${FM(props)}# Gambit\n\n${body}`,
+    });
+    const picture = (note: string): string =>
+      `The glossary entry of "${note}" holds a picture; it is left out`;
+
+    it('AC-5: a footnote the text calls travels with the entry: label and definition, in order of use', () => {
+      const r = compile(
+        entryNote(
+          'glossary: true',
+          'A move[^1] and a[^b] feint[^1].\n\n[^b]: Second, with [[Éclat]].\n\n[^1]: Twice\n    per round.\n\n[^9]: Never called.\n',
+        ),
+        normalise,
+      );
+      assert.deepEqual(messages(r).filter((m) => m.includes('link')), []);
+      assert.deepEqual(entriesOf(r)[0], {
+        term: 'Gambit',
+        file: 'Gambit.md',
+        text: 'A move[^1] and a[^b] feint[^1].',
+        notes: [
+          {label: '1', text: 'Twice per round.'},
+          {label: 'b', text: 'Second, with [Éclat](#Éclat).'},
+        ],
+      });
+    });
+
+    it('AC-5: the text form takes its definitions from the note body; a call with no definition carries none', () => {
+      const r = compile(
+        entryNote(
+          'glossary: A move[^1] and[^2] more.',
+          'Essay.\n\n[^1]: Twice per round.\n',
+        ),
+        normalise,
+      );
+      assert.deepEqual(entriesOf(r)[0], {
+        term: 'Gambit',
+        file: 'Gambit.md',
+        text: 'A move[^1] and[^2] more.',
+        notes: [{label: '1', text: 'Twice per round.'}],
+      });
+      assert.deepEqual(messages(r), []);
+    });
+
+    it('AC-5: an inline note ^[text], a code span holding [^1] and a definition inside code are read as written', () => {
+      const r = compile(
+        entryNote(
+          'glossary: A move^[Inline.] with `[^1]`.',
+          'Essay.\n\n```\n[^1]: In code.\n```\n',
+        ),
+        normalise,
+      );
+      assert.deepEqual(entriesOf(r)[0], {
+        term: 'Gambit',
+        file: 'Gambit.md',
+        text: 'A move^[Inline.] with `[^1]`.',
+      });
+    });
+
+    for (const [form, text] of [
+      ['an embed', 'A move ![[pic.png]] you may make.'],
+      ['a Markdown image', 'A move ![a lamp](pic.png) you may make.'],
+    ]) {
+      it(`AC-5: ${form} is left out of the text, one paragraph, one warning, no asset`, () => {
+        const r = compile(
+          {...entryNote(`glossary: ${text}`, 'Essay.\n'), 'pic.png': 'png'},
+          normalise,
+        );
+        assert.equal(entriesOf(r)[0]!.text, 'A move you may make.');
+        assert.deepEqual(messages(r), [picture('Gambit.md')]);
+        assert.equal(r.stats.assetsCopied, 0);
+        assert.ok(!r.content.includes('pic.png'), r.content);
+      });
+    }
+
+    it('AC-5: pictures at the ends, in the first paragraph and in a footnote text warn once for the note; the body embed of the same file still copies it', () => {
+      const r = compile(
+        {
+          ...entryNote(
+            'glossary: true',
+            '![[pic.png]] A move[^1] ![[pic.png]] here ![[pic.png]].\n\n[^1]: Twice ![x](pic.png) per round.\n\n![[pic.png]]\n',
+          ),
+          'Rules.md': '# Rules\n\nSee [[Gambit]].\n\n![[pic.png]]\n',
+          'pic.png': 'png',
+        },
+        normalise,
+      );
+      assert.deepEqual(
+        messages(r).filter((m) => m.includes('picture')),
+        [picture('Gambit.md')],
+      );
+      const [entry] = entriesOf(r);
+      assert.equal(entry!.text, 'A move[^1] here.');
+      assert.deepEqual(entry!.notes, [{label: '1', text: 'Twice per round.'}]);
+      assert.equal(r.stats.assetsCopied, 1);
+      assert.ok(r.content.includes('assets/pic.png'), r.content);
+    });
+
+    it('AC-5 control: an entry without footnotes or pictures has no notes key and no picture warning', () => {
+      const r = compile(base, normalise);
+      for (const line of /```o2t-glossary-entries\n([\s\S]*?)\n```\n$/
+        .exec(r.content)![1]!
+        .split('\n')) {
+        assert.deepEqual(Object.keys(JSON.parse(line) as object), [
+          'term',
+          'file',
+          'text',
+        ]);
+      }
+      assert.deepEqual(messages(r), []);
     });
   });
   describe(`RPG Publisher US-022 AC-5, AC-6 the entries handed to Book (${tag})`, () => {

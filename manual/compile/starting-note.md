@@ -154,7 +154,9 @@ As the sage said:
 
 A note with the property `glossary` (text or `true`) is a glossary entry, and
 the compile adds it to the glossary when the document **embeds or links to**
-it. You do not need to embed it. Put `[[Gambit]]` in a sentence of a chapter
+it. The explanation keeps its bold, italic, links and **footnotes** (the
+footnote's text comes from the same note and prints on the glossary page);
+**pictures** in it are dropped, with one warning for the note. You do not need to embed it. Put `[[Gambit]]` in a sentence of a chapter
 and *Gambit* gets its glossary entry; a link to it no longer gives the warning
 *link target … not embedded*. A marked note that is linked from nowhere is
 not added. The glossary must exist: add a note with `book-part: glossary`

@@ -151,6 +151,8 @@ export const STRINGS = {
     // RPG Publisher US-022 AC-5: the `glossary` key's warnings.
     glossaryInvalid: (note: string): string =>
       `The property glossary of "${note}" must be text or true; not added`,
+    glossaryPicture: (note: string): string =>
+      `The glossary entry of "${note}" holds a picture; it is left out`,
     glossaryNoParagraph: (note: string): string =>
       `The note "${note}" is marked as a glossary entry but has no first paragraph; not added`,
     // RPG Publisher US-021 AC-4: the `chapter-marginalia` key's warnings.

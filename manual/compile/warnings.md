@@ -82,6 +82,7 @@ See [Links and assets](links-and-assets.md).
 | The property book-part of "…" has no heading to give the role; not carried | The starting note has `book-part` but no heading to carry it. | Put the property on a note the book lists or embeds, or add a heading. |
 | The property glossary of "…" must be text or true; not added | A note's `glossary` is a number or a list. | Write the explanation as text, or `true`. |
 | The note "…" is marked as a glossary entry but has no first paragraph; not added | A note has `glossary: true` and no paragraph to take. | Add a paragraph, or write the explanation in the property. |
+| The glossary entry of "…" holds a picture; it is left out | The explanation, or a footnote of it, holds an embedded or Markdown image. Given once per note; the text stays, the picture does not. | Nothing to fix; put the picture in the note's body or a chapter. |
 
 Book gives two warnings on the entries Compile hands over: *The glossary
 already has the term "Gambit"; "2 Gambit.md" not added* for a term that is
@@ -89,7 +90,9 @@ already in the glossary, and *2 glossary entries found but the book has no
 glossary section; add a note with book-part: glossary* when the book has
 no glossary section. They appear in Book's warnings (see
 [Book warnings](../book/warnings.md)), not in the warnings file of the
-compile. See [The starting note](starting-note.md#glossary-entries).
+compile. A footnote that the explanation calls and the note does not define
+gives *Footnote "1" has no definition* there, as in the body. See
+[The starting note](starting-note.md#glossary-entries).
 
 ### Pictures and files
 

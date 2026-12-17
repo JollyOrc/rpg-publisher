@@ -1,6 +1,7 @@
 // RPG Publisher US-022 (#90) AC-5 to AC-8: assembled glossary entries. Compile
 // writes one `o2t-glossary-entries` block at the end of the compiled note, one
-// JSON object per line (`term`, `file`, `text`), for each note with the
+// JSON object per line (`term`, `file`, `text`, and `notes` when the text
+// calls footnotes), for each note with the
 // property `glossary` that the book embeds or links to. This file is the only
 // reader of the block (SCAR-039): `scanGlossaryEntries` takes it out of the
 // tree (it is never printed) and `placeGlossaryEntries` puts the entries into
@@ -14,7 +15,9 @@ import {
   parseInline,
   visibleText,
   type BlockNode,
+  type FootnoteDefNode,
   type HeadingNode,
+  type InlineNode,
   type ParagraphNode,
 } from '../parse';
 import {findGlossary} from './glossary';
@@ -24,6 +27,16 @@ import type {HeadingRule} from './heading-rules';
 /** AC-7: the info string of the block (the writer is Compile, #90). */
 export const GLOSSARY_ENTRIES_BLOCK_LANG = 'o2t-glossary-entries';
 
+/**
+ * AC-5 (#93): one footnote an entry's text calls, as Compile hands it over:
+ * the label the note wrote and the definition's text (one paragraph of inline
+ * Markdown).
+ */
+export interface GlossaryNote {
+  label: string;
+  text: string;
+}
+
 /** AC-5: one assembled entry. */
 export interface GlossaryEntry {
   /** The note's name as Compile writes it. */
@@ -32,6 +45,8 @@ export interface GlossaryEntry {
   file: string;
   /** The explanation: one paragraph of inline Markdown. */
   text: string;
+  /** AC-5 (#93): the definitions of the footnotes the text calls, by label. */
+  notes: GlossaryNote[];
   /** The source line of the entry's line in the block. */
   line: number;
 }
@@ -41,7 +56,8 @@ export interface GlossaryEntriesWarning {
   code:
     | 'GLOSSARY_ENTRY_INVALID'
     | 'GLOSSARY_TERM_DUPLICATE'
-    | 'GLOSSARY_NO_SECTION';
+    | 'GLOSSARY_NO_SECTION'
+    | 'FOOTNOTE_UNDEFINED';
   message: string;
   line: number;
 }
@@ -66,7 +82,25 @@ function readLine(text: string, line: number): GlossaryEntry | null {
   if (typeof data !== 'object' || data === null || Array.isArray(data)) {
     return null;
   }
-  const {term, file, text: explanation} = data as Record<string, unknown>;
+  const {
+    term,
+    file,
+    text: explanation,
+    notes: rawNotes,
+  } = data as Record<string, unknown>;
+  const notes: GlossaryNote[] = [];
+  if (rawNotes !== undefined) {
+    if (!Array.isArray(rawNotes)) return null;
+    for (const item of rawNotes as unknown[]) {
+      if (typeof item !== 'object' || item === null) return null;
+      const {label, text} = item as Record<string, unknown>;
+      if (typeof label !== 'string' || typeof text !== 'string') return null;
+      if (label === '' || /[\s\]]/.test(label) || text.trim() === '') {
+        return null;
+      }
+      notes.push({label, text: text.trim()});
+    }
+  }
   if (
     typeof term !== 'string' ||
     typeof file !== 'string' ||
@@ -76,7 +110,7 @@ function readLine(text: string, line: number): GlossaryEntry | null {
   ) {
     return null;
   }
-  return {term: term.trim(), file, text: explanation.trim(), line};
+  return {term: term.trim(), file, text: explanation.trim(), notes, line};
 }
 
 /**
@@ -132,6 +166,35 @@ const termKey = (text: string): string =>
 
 /** Unicode root collation, case and accents at the second level only (D5). */
 const COLLATOR = new Intl.Collator('und', {sensitivity: 'base'});
+
+/**
+ * AC-5 (#93, SCAR-011): the label of an entry's footnote in the book. It
+ * holds a blank, which no label an author can write holds (`[^a b]` is no
+ * reference), so it is unique against every footnote of the book, the ones
+ * that come later included, and against the footnotes of other entries (a
+ * note is one entry, and its file name is in the label). It is also what a
+ * warning names.
+ */
+const entryNoteLabel = (label: string, file: string): string =>
+  `${label} in ${file}`;
+
+/** `nodes` with every `footnote-ref` replaced by `change(ref)` (null drops it). */
+function mapRefs(
+  nodes: readonly InlineNode[],
+  change: (label: string, line: number) => string | null,
+): InlineNode[] {
+  const out: InlineNode[] = [];
+  for (const node of nodes) {
+    if (node.kind === 'footnote-ref') {
+      const label = change(node.label, node.line);
+      if (label !== null) out.push({...node, label});
+    } else if (node.kind !== 'inline-footnote' && 'children' in node) {
+      const children = (node as {children: InlineNode[]}).children;
+      out.push({...node, children: mapRefs(children, change)});
+    } else out.push(node);
+  }
+  return out;
+}
 
 /** One term of the section: its heading and the blocks up to the next term. */
 interface TermGroup {
@@ -231,16 +294,45 @@ export function placeGlossaryEntries(
       children: [{kind: 'text', value: entry.term, line: entry.line}],
       line: entry.line,
     };
+    // AC-5 (#93): a reference takes the book-unique label of the definition
+    // the note held; one without a definition warns as in the body and is
+    // left out, as the body leaves it (it never borrows a chapter's).
+    const defined = new Set(entry.notes.map((n) => n.label));
+    const missing = new Set<string>();
     const paragraph: ParagraphNode = {
       kind: 'paragraph',
-      children: parseInline(entry.text, entry.line),
+      children: mapRefs(parseInline(entry.text, entry.line), (label) => {
+        if (defined.has(label)) return entryNoteLabel(label, entry.file);
+        missing.add(label);
+        return null;
+      }),
       line: entry.line,
     };
+    for (const label of missing) {
+      warnings.push({
+        code: 'FOOTNOTE_UNDEFINED',
+        message: `Footnote "${label}" has no definition`,
+        line: entry.line,
+      });
+    }
+    const notes: FootnoteDefNode[] = entry.notes.map((n) => ({
+      kind: 'footnote-def',
+      label: entryNoteLabel(n.label, entry.file),
+      children: [
+        {
+          kind: 'paragraph',
+          children: parseInline(n.text, entry.line),
+          line: entry.line,
+        },
+      ],
+      line: entry.line,
+    }));
     inserted.add(heading);
     inserted.add(paragraph);
+    for (const note of notes) inserted.add(note);
     added.push({
       text: visibleText(heading.children),
-      blocks: [heading, paragraph],
+      blocks: [heading, paragraph, ...notes],
     });
   }
   if (added.length === 0) return {...none, warnings};

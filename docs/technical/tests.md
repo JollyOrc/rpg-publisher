@@ -971,12 +971,13 @@ guards and route parity that holds today and must stay).
 | Short name | File |
 | --- | --- |
 | C-block | `parts/compile/tests/integration/rpgp-us-022-book-part-block.test.ts` |
-| C-entries | `parts/compile/tests/integration/rpgp-us-022-glossary-entries.test.ts` (warnings of AC-5/6; since #90 also the `o2t-glossary-entries` block Compile hands to Book: entry text with a link to another marked note, embedded and linked once, the number rule for the term, `[[Glossary#Gambit]]`, `true` without a paragraph, the first paragraph rule) |
-| B-entries | `parts/book/tests/unit/rpgp-us-022-glossary-entries-convert.test.ts` (#90: the block as `convert` reads it: placement, sort, duplicates, `GLOSSARY_NO_SECTION`, invalid lines, a quoted block, a keep region, no block = unchanged) |
+| C-entries | `parts/compile/tests/integration/rpgp-us-022-glossary-entries.test.ts` (warnings of AC-5/6; since #90 also the `o2t-glossary-entries` block Compile hands to Book: entry text with a link to another marked note, embedded and linked once, the number rule for the term, `[[Glossary#Gambit]]`, `true` without a paragraph, the first paragraph rule; since #93 the `notes` of footnotes the text calls and the picture warning) |
+| B-entries | `parts/book/tests/unit/rpgp-us-022-glossary-entries-convert.test.ts` (#90: the block as `convert` reads it: placement, sort, duplicates, `GLOSSARY_NO_SECTION`, invalid lines, a quoted block, a keep region, no block = unchanged; since #93 the footnotes of an entry: unique labels, undefined call, invalid `notes`) |
 | B-convert | `parts/book/tests/unit/rpgp-us-022-book-part-convert.test.ts` |
 | B-pdf | `parts/book/tests/integration/rpgp-us-022-book-matter-pdf.test.ts` |
 | I-matter | `tests/integration/us-022-book-matter.test.ts` (Compile and Book) |
 | I-routes | `tests/integration/us-022-book-matter-routes.test.ts` (publish, direct, Typst again, preview) |
+| I-notes | `tests/integration/us-022-glossary-notes.test.ts` (#93, AC-5: footnotes kept and pictures dropped in an entry, Compile and Book, Normalise off and on) and `us-022-glossary-notes-routes.test.ts` (the PDF read back, Typst again, preview) |
 | R-manual | `tests/unit/us-022-manual.test.ts` |
 
 | Criteria | Automated checks (test names start with the AC id) |

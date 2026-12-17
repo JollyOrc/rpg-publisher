@@ -162,7 +162,8 @@ An essay on gambits, not printed in the glossary.
 ```
 
 - `glossary: <text>`: the text is the explanation, one paragraph of inline
-  Markdown (bold, italic and links work).
+  Markdown (bold, italic, links and footnotes work; pictures are left out,
+  see below).
 - `glossary: true`: the note's first paragraph after its first heading (or
   from the top, without a heading) is the explanation.
 - `glossary: false`, an empty text, or no property: the note is not an entry.
@@ -171,6 +172,22 @@ An essay on gambits, not printed in the glossary.
   list) warns that the property must be text or true.
 - The **term** is the note's name as Compile writes it: the number in the
   file name removed, the first letter a capital. `2 gambit.md` is *Gambit*.
+
+**Footnotes are kept, pictures are dropped.** A footnote reference in the
+explanation (`A move[^1] you may make.`) takes its definition from the same
+note (`[^1]: Twice per round.` anywhere in the note's text), and the footnote
+prints on the page of the glossary entry. An inline footnote
+(`A move^[Twice per round.] you may make.`) is kept as written. A footnote
+text is one paragraph; a definition with several paragraphs or a list is
+joined into one. A footnote's label only has to be unique in its own note:
+`[^1]` in *Gambit* and `[^1]` in a chapter are two footnotes, and neither takes
+the other's text. A reference that the note does not define warns as in the
+body (`FOOTNOTE_UNDEFINED`: *Footnote "1" has no definition*) and is left out.
+A picture (`![[pic.png]]` or `![a lamp](pic.png)`) in the explanation or in a
+footnote is left out, and the text around it stays one paragraph. Compile
+warns once for the note: *The glossary entry of "Gambit.md" holds a picture;
+it is left out*. The picture file is not copied for the entry (it still is if
+a chapter embeds it).
 
 **Which notes count.** The compiled book gets an entry for each marked note
 that it **embeds or links to**, once however often it is linked. A marked

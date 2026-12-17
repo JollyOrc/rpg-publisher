@@ -60,7 +60,7 @@ keeps the few properties you name as an `o2t-details` block (see
 heading: `typst-break`, `typst-keep`, `typst-columns`, `chapter-marginalia`
 and `book-part` (see [Output location](output-location.md)). A note with
 `glossary` also becomes an entry in the `o2t-glossary-entries` block at the end
-of the document.
+of the document, with the definitions of the footnotes its text calls.
 
 ## Step 3: remove Obsidian-only blocks
 
