@@ -3,7 +3,7 @@
 Related issue [#47](https://github.com/JollyOrc/rpg-publisher/issues/47).
 Origin: Obsidian2Typst #102 and #103.
 
-Status: AC-5 amended 2026-12-17 after G5 (footnotes kept, pictures dropped;
+Status: Done (2026-12-17, not released; #87–#94, M16). AC-5 amended 2026-12-17 after G5 (footnotes kept, pictures dropped;
 owner), ticket #93. G1 story approved (owner, 2026-12-17), D5–D7 included. Amended
 2026-12-17 after G2 (owner: colophon and back-notes sub-headings in scope,
 entries chapter split off as #86; wording gaps found by the tests). G2
