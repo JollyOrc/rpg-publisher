@@ -25,6 +25,7 @@ import {
   commentText,
   computeContentHash,
   encodeAssetPath,
+  nameKey,
   normalizeAssetFilename,
 } from './utils.ts';
 import {stringify} from 'yaml';
@@ -367,9 +368,20 @@ export function inIgnoredFolder(
   path: string,
   folders: readonly string[],
 ): boolean {
-  return folders.some(
-    (folder) => path === folder || path.startsWith(`${folder}/`),
-  );
+  // RPG Publisher #95: names compare in NFC (`nameKey`); case is as stored.
+  const key = nameKey(path);
+  return folders.some((folder) => {
+    const wanted = nameKey(folder);
+    return key === wanted || key.startsWith(`${wanted}/`);
+  });
+}
+
+/**
+ * US-9.4 | AC-1 (RPG Publisher #95): true when `path` lies below `folder`
+ * (whole segments), the two compared in NFC; case as stored.
+ */
+function inFolder(path: string, folder: string): boolean {
+  return nameKey(path).startsWith(`${nameKey(folder)}/`);
 }
 
 /** US-6.3 | AC-4: what an embed needs to know about the line it sits on. */
@@ -682,6 +694,15 @@ export class InMemoryVaultCompiler {
       .replace(/\/$/, '');
   }
 
+  /**
+   * RPG Publisher #95 (US-3.1): the form in which file names, link targets,
+   * headings and terms are compared when case is ignored — NFC, lower case.
+   * Printing never uses it.
+   */
+  private nameFold(text: string): string {
+    return nameKey(text).toLowerCase();
+  }
+
   private basename(path: string): string {
     const parts = this.norm(path).split('/');
     return parts[parts.length - 1];
@@ -786,8 +807,10 @@ export class InMemoryVaultCompiler {
         return normalized;
       }
       // Case-insensitive exact.
+      // RPG Publisher #95: and in another Unicode form (`nameKey`).
+      const wanted = this.nameFold(normalized);
       const exactInsensitive = [...this.files.keys()].find(
-        (k) => k.toLowerCase() === normalized.toLowerCase(),
+        (k) => this.nameFold(k) === wanted,
       );
       if (exactInsensitive) {
         return exactInsensitive;
@@ -817,9 +840,9 @@ export class InMemoryVaultCompiler {
    * (case-insensitive), sorted, so the first one wins.
    */
   private basenameMatches(link: string): string[] {
-    const targetBase = this.targetBasename(link).toLowerCase();
+    const targetBase = this.nameFold(this.targetBasename(link));
     return [...this.files.keys()]
-      .filter((key) => this.basename(key).toLowerCase() === targetBase)
+      .filter((key) => this.nameFold(this.basename(key)) === targetBase)
       .sort();
   }
 
@@ -921,7 +944,7 @@ export class InMemoryVaultCompiler {
       // `..` and drive letters are never vault folders, so they are not found.
       const exists =
         folder === '' ||
-        [...this.files.keys()].some((key) => key.startsWith(`${folder}/`));
+        [...this.files.keys()].some((key) => inFolder(key, folder));
       if (exists) folders.push(folder);
       else this.report(`Folder not found in the vault: ${value}`, value, '', 0);
     }
@@ -930,7 +953,7 @@ export class InMemoryVaultCompiler {
       .filter((key) => /\.md$/i.test(key) && !/\.excalidraw\.md$/i.test(key))
       .filter((key) => key !== this.root && !this.seenWhole.has(key))
       .filter((key) =>
-        folders.some((folder) => folder === '' || key.startsWith(`${folder}/`)),
+        folders.some((folder) => folder === '' || inFolder(key, folder)),
       )
       .sort();
     for (const note of notes) {
@@ -3034,7 +3057,7 @@ export class InMemoryVaultCompiler {
   ): string | null {
     const lines = content.split('\n');
     const inCode = codeBlockMask(lines);
-    const normalizedAnchor = anchor.toLowerCase().trim();
+    const normalizedAnchor = this.nameFold(anchor).trim();
     const asWords = (text: string): string =>
       marksAsSpaces(text).replace(/\s+/g, ' ').trim();
     const anchorKey = wordsKey(anchor);
@@ -3059,7 +3082,7 @@ export class InMemoryVaultCompiler {
         : matchHeading(lines[i].replace(LINE_MARKER, ''));
       if (heading && heading.rest.trim() !== '') {
         const level = heading.level;
-        const text = heading.rest.trim().toLowerCase();
+        const text = this.nameFold(heading.rest.trim());
         // RPG Publisher US-018 AC-10: the title of an embedded note is also
         // found without the markers it kept.
         const found = asLink
@@ -3283,14 +3306,14 @@ export class InMemoryVaultCompiler {
     const note = this.readNote(path);
     const glossary =
       readBookPartKey(note.yaml, this.basename(path)).role === 'glossary' ||
-      titleFromBasename(this.basename(path)).toLowerCase() === 'glossary' ||
-      this.sourceHeadings(path)[0]?.text.toLowerCase() === 'glossary';
+      this.nameFold(titleFromBasename(this.basename(path))) === 'glossary' ||
+      this.nameFold(this.sourceHeadings(path)[0]?.text ?? '') === 'glossary';
     if (!glossary) return null;
-    const wanted = parts[0].trim().toLowerCase();
+    const wanted = this.nameFold(parts[0].trim());
     for (const other of [...this.files.keys()].sort()) {
       if (
         !this.isMarkdownPath(other) ||
-        titleFromBasename(this.basename(other)).toLowerCase() !== wanted
+        this.nameFold(titleFromBasename(this.basename(other))) !== wanted
       ) {
         continue;
       }

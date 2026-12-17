@@ -344,6 +344,7 @@ written before the code):
 - Non-unique bare filenames use the smallest path and warn.
 - External HTTP(S) links remain unchanged.
 - URL-encoded spaces are decoded before resolution.
+- Unicode forms (RPG Publisher #95; `tests/integration/rpgp-issue-95-unicode-names.test.ts`, 49: a link in NFC finds a file in NFD and the reverse, for wiki and markdown embeds, with `.md`, through a folder, links with and without alias, section embeds, heading links and heading paths, images, a glossary link and `[[Glossary#term]]`, the same entry embedded in both forms (one `Duplicate entry omitted`), ignored and expected folders; the output keeps the file's spelling; two files differing only in form; a text check that no name is compared outside `nameKey`; `tests/unit/rpgp-issue-95-link-resolver.test.ts`, 3: the plugin lookup's fallback search).
 
 ### Epic 4 — TextMapper diagrams
 

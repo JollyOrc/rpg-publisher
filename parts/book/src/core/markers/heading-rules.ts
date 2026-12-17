@@ -39,13 +39,15 @@ export const BUILTIN_HEADING_RULES: HeadingRulesSettings = Object.freeze({
 /**
  * US-017 | AC-1, AC-2: The comparison form of a heading text or a key.
  *
- * Transforms, all of them (SCAR-001): (1) every run of white space becomes
- * one blank, (2) leading and trailing blanks are removed, (3) the text is
- * lower-cased with `toLowerCase` (no locale rules). (1) and (2) are the form
+ * Transforms, all of them (SCAR-001): (0) the text is put in Unicode NFC, so
+ * a combined and a separate accent agree (RPG Publisher #95; every other
+ * name comparison of Book does the same), (1) every run of white space
+ * becomes one blank, (2) leading and trailing blanks are removed, (3) the text
+ * is lower-cased with `toLowerCase` (no locale rules). (1) and (2) are the form
  * that `visibleText` of US-002 already gives a heading (decided by the user
  * 2026-10-19: `Tidal   Basin` matches `Tidal Basin`), so a key written by
  * hand compares equal to the heading it names. Never fails; `""` stays `""`.
  */
 export function headingRuleKey(text: string): string {
-  return text.replace(/\s+/g, ' ').trim().toLowerCase();
+  return text.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
 }

@@ -1033,6 +1033,8 @@ fail with Normalise off. The entries chapter is #86. `typst-columns`,
 | `npm run test:book` / `:integration` | red: B-convert and B-pdf | the Book tickets (block role and conflict; unnumbered matter) |
 | `npm run test:integration` (root) | red: I-matter and I-routes | the last of the Compile and Book tickets (I-matter needs block, entries and Book roles; I-routes needs all and the numbering) |
 | `parts/book/tests/unit/us-015-warning-registry.test.ts` | green now; turns red as soon as `BOOK_PART_CONFLICT` exists in `src/core` without its row in `parts/book/docs/technical/warning-codes.md` | the Book ticket that adds the code adds the row in the same change |
+| C-nfc (#95, AC-6) | `parts/compile/tests/integration/rpgp-issue-95-unicode-names.test.ts` (49) and `parts/compile/tests/unit/rpgp-issue-95-link-resolver.test.ts` (3): links, embeds, glossary links and entries, `[[Glossary#term]]`, duplicates, folders, in NFC and NFD both ways |
+| B-nfc (#95, AC-6/AC-7) | `parts/book/tests/unit/rpgp-issue-95-unicode-names.test.ts` (8): heading rule keys, links to headings and images in both forms |
 | Coverage | no coverage script in `package.json`; none gated | n/a |
 
 Tickets must mark the cases that wait for a later ticket (SCAR-044): the

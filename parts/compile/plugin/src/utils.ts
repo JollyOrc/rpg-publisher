@@ -503,6 +503,20 @@ export function tidyBlankLines(text: string): string {
 }
 
 /**
+ * US-3.1 | AC "Unicode forms" (RPG Publisher #95): the form in which every
+ * name is compared — a file or folder name, a link target, a heading text, a
+ * glossary term: Unicode NFC. `É` typed precomposed (c3 89) and `E` + U+0301
+ * (45 cc 81), as some backup, zip and sync tools store a file name, are the
+ * same name. The one place that normalises names for comparison (a text
+ * check in `rpgp-issue-95-unicode-names.test.ts` keeps it so). Only compares:
+ * the text that is printed is the author's, as written. Case is not touched
+ * here; the callers that ignore case lower-case the result.
+ */
+export function nameKey(text: string): string {
+  return text.normalize('NFC');
+}
+
+/**
  * US-3.1 (#101): decodes the `%` escapes of a link (`%20`, `%25`, `%C3%A9`)
  * and keeps any other `%` as written, so `50% off` stays `50% off` instead of
  * aborting with "URI malformed". The only place that decodes a link.

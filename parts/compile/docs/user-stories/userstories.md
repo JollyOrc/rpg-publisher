@@ -853,6 +853,9 @@ master file
 The compiled document is read in Obsidian (decided 2026-11-01; #83, #85; work
 item [#99](https://github.com/JollyOrc/ObsidianVaultCompiler/issues/99)). Anchors are
 written the way Obsidian finds headings, not as GitHub or Pandoc slugs.
+_(Amended 2026-12-17, RPG Publisher #95: headings and anchors compare in
+Unicode NFC; the anchor written keeps the heading's own spelling. US-3.1
+"Unicode forms".)_
 
 **Measured in Obsidian (2026-11-01, reading view; three check notes):**
 
@@ -1202,6 +1205,31 @@ filenames
   - the prompt sets `Drafts` for one run → `Drafts/` and `Out/` are both
     ignored in that run.
   - `outputFolder` empty → nothing is ignored; output unchanged.
+- **Unicode forms** _(added 2026-12-17, RPG Publisher
+  [#95](https://github.com/JollyOrc/rpg-publisher/issues/95); measured: a note
+  stored as `E` + U+0301 + `clat` (45 cc 81 63 6c 61 74, as some backup, zip and
+  sync tools write it) was not found by `[[Éclat]]` typed precomposed (c3 89 63
+  6c 61 74), and the reverse: every link, embed, section embed, glossary entry
+  and folder rule below reported a missing file or heading)_. Names compare in Unicode NFC, in every place Compile matches
+  a name: file and folder names in a link, embed or path (wiki and markdown
+  forms, with or without `.md`, through folders, images and other files); the
+  fallback search of the plugin's lookup (US-0.4); heading anchors of links
+  and section embeds (US-2.3 AC-6, the section embed of US-1.2); the term of a
+  glossary link and the note a glossary entry belongs to (RPG Publisher US-022
+  AC-6); the folders of the output-folder rule above and of US-9.4. The
+  output keeps the author's spelling: a title taken from a file name is printed
+  as the file is named, a label taken from a link as the link is written,
+  folders and files are written as stored. Case rules do not change: names and
+  headings still compare without case, folders as stored. Notes that are one
+  note by this rule are one note for US-9.3. Two files whose names differ
+  only in form are two files: a link written exactly as one of them finds that
+  one; in two folders, a bare link follows the rule of two files with one
+  name (the smallest path, with a warning). Examples: `[[Éclat]]` finds
+  `Notes/Éclat.md` stored decomposed, and `![[Éclat.md#Épée]]` finds
+  `## Épée` stored in the other form; an entry note embedded as `![[Éclat]]`
+  and written in the other form is `Duplicate entry omitted` once.
+  Not changed: property keys (entry settings, US-9.1) and the names of fonts,
+  which are not note names.
 
 ## Epic 4 — TextMapper diagrams
 
@@ -3473,7 +3501,8 @@ warning.
   Any other note listed twice is compiled twice, as US-1.3 AC-6 says
   (spells of two schools).
 - **AC-2 The repeat becomes a comment.** The second and every later
-  whole-note embed of the same entry note (same resolved vault path) writes
+  whole-note embed of the same entry note (same resolved vault path, whichever
+  Unicode form the embed is written in: US-3.1 "Unicode forms") writes
   one line `<!-- repeat of "Fen Hare" omitted -->` instead of the note,
   where the embed or list item was. The name is the note's file name without
   `.md`; a `--` in it is written `- -`. Root `## Beasts` / `- [[Fen Hare]]` /

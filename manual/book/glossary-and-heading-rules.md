@@ -47,7 +47,8 @@ case and trailing blanks).
 ## Which headings match
 
 A heading matches when its visible text equals the key, ignoring case,
-formatting and extra blanks:
+formatting, extra blanks and the way an accent is stored (`É` as one character
+or as `E` and a combining accent):
 
 | Heading in the note | Matches `Glossary`? |
 | --- | --- |

@@ -54,6 +54,12 @@ Pandoc) may not find all of them.
 
 Links to websites and e-mail addresses stay as they are.
 
+A name is the same name whichever way its accent is stored. `[[Éclat]]` finds
+the note `Éclat.md` whether the `É` is one character or an `E` followed by a
+combining accent (some backup, zip and sync tools store file names the second
+way). The same holds for folders, headings and the term of a glossary link.
+The compiled text keeps the spelling of your note and file names.
+
 ## Links to headings
 
 - A link to a heading, in another note (`[[Combat#Rounds]]`) or in the same

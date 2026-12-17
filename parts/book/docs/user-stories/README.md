@@ -35,7 +35,7 @@ Update the index table below whenever a story is added or its status changes.
 | ID | Title | Status | Version |
 |----|-------|--------|---------|
 | [US-016](US-016-callout-styles.md) | Callouts become styled boxes, with built-in and user-defined styles | Done (2026-10-19) | TICKET-041 to TICKET-045 |
-| [US-017](US-017-heading-rules-glossary.md) | Heading rules: a Glossary heading turns its sub-headings into term entries | Done (2026-10-19) | TICKET-046, 047, 048 |
+| [US-017](US-017-heading-rules-glossary.md) | Heading rules: a Glossary heading turns its sub-headings into term entries | Done (2026-10-19); AC-2 amended 2026-12-17 (NFC) | TICKET-046, 047, 048, RPG Publisher #95 |
 | [US-018](US-018-page-numbers-for-internal-links.md) | Page numbers for internal links | Done (2026-10-21) | TICKET-052, 053, 054 |
 | [US-019](US-019-folios-and-running-headers.md) | Page numbers and a running header with the chapter title | Done (2026-10-20) | TICKET-049, 050, 051 |
 | [US-020](US-020-actions-ribbon-and-note-menus.md) | One function per action, a ribbon menu and note context menus | Done (2026-10-21) | TICKET-055, 056, 057 |

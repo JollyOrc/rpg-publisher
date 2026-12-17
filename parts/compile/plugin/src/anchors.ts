@@ -9,7 +9,7 @@
  */
 
 import {marksAsSpaces} from './title-markers.ts';
-import {decodeLink} from './utils.ts';
+import {decodeLink, nameKey} from './utils.ts';
 
 /** A heading of a document: its level and its text as written. */
 export interface Heading {
@@ -47,7 +47,8 @@ export function encodeAnchor(text: string): string {
  * RPG Publisher US-018 AC-11: `%%` as a space, in a heading and in a link.
  */
 function compareKey(text: string): string {
-  return marksAsSpaces(text)
+  // RPG Publisher #95: NFC first, so a combined and a separate accent agree.
+  return marksAsSpaces(nameKey(text))
     .replace(/\*\*/g, '')
     .replace(/\[\[|\]\]/g, '')
     .replace(/\s+/g, ' ')

@@ -1,5 +1,5 @@
 import {App, TFile} from 'obsidian';
-import {decodeLink} from './utils.ts';
+import {decodeLink, nameKey} from './utils.ts';
 
 export class ObsidianLinkResolver {
   constructor(private app: App) {}
@@ -30,7 +30,9 @@ export class ObsidianLinkResolver {
     const matches = this.app.vault
       .getFiles()
       .filter(
-        (file) => file.name.toLowerCase() === this.basename(link).toLowerCase(),
+        (file) =>
+          nameKey(file.name).toLowerCase() ===
+          nameKey(this.basename(link)).toLowerCase(),
       );
     if (matches.length === 0) return null;
     return [...matches].sort((a, b) => a.path.localeCompare(b.path))[0].path;

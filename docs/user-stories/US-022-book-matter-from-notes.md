@@ -184,7 +184,11 @@ AC holds with **Normalise headings** off (the default) and on (SCAR-019).
 - **AC-6. Which entries are assembled.** Compile adds an entry for each
   marked note that the compiled book embeds or links to (D7). An entry is
   added once, however often it is linked. A marked note that is neither
-  embedded nor linked is not added.
+  embedded nor linked is not added. Notes, links and the glossary term of
+  `[[Glossary#term]]` compare in Unicode NFC (amended 2026-12-17, #95): a
+  link typed `Éclat` finds the note stored as `E` + U+0301 and the reverse;
+  the entry's term is printed as the note's file name is spelled (Compile
+  US-3.1 "Unicode forms"; Book compares terms in NFC, AC-7).
   - A marked note that is embedded keeps its place in the body. It is also
     an entry.
   - A link to a marked note that is not embedded points to its glossary

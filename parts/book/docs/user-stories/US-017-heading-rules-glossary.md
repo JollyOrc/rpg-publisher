@@ -1,6 +1,7 @@
 # US-017 — Heading rules: a Glossary heading turns its sub-headings into term entries
 
 **Status:** Done (2026-10-19)
+**Amended:** 2026-12-17 AC-2 (RPG Publisher #95: keys and headings compare in NFC)
 **Introduced:** v0.3.0 (planned; a new feature bumps the minor version)
 **Implemented:** —
 **Supersedes:** —
@@ -69,7 +70,9 @@ Pool](#tidal-basin)` is `#link(<h-tidal-basin>)[Tidal Basin]`.
   key when its plain text (`visibleText` of US-002 with images dropped: the
   inline content without markup, `**Glossary**` → `Glossary`; a link's text;
   code text; a run of blanks as one blank) with leading and trailing blanks
-  removed equals the key in the same form, compared in lower case. Any heading level 1 to 5 can match; a level-6 heading has no
+  removed equals the key in the same form, compared in lower case and in
+  Unicode NFC (amended 2026-12-17, RPG Publisher #95: `Épée` typed with a
+  combined `É` matches a heading, or a key, with a separate accent). Any heading level 1 to 5 can match; a level-6 heading has no
   sub-level (AC-9).
   ```
   md : # Glossary                matches
