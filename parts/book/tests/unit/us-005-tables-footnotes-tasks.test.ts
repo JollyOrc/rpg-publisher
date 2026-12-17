@@ -5,6 +5,7 @@
 import {describe, expect, it} from 'vitest';
 import {
   EmitContext,
+  FOOTNOTE_PAGE_RULE,
   FOOTNOTE_RESTART_RULE,
   emitBlocks,
   type FontInfo,
@@ -410,22 +411,47 @@ describe('US-005 AC-4 footnotes', () => {
   });
 });
 
-describe('US-005 AC-4b footnote numbers restart per chapter', () => {
-  it('US-005 AC-4b: provides the rule #show heading.where(level: 1): it => { counter(footnote).update(0); it }', () => {
+describe('US-005 AC-4b / US-022 AC-11 footnote numbers restart per page', () => {
+  it('US-022 AC-11 (#94): provides the per-page rule: a numbering function, no show rule on headings', () => {
+    expect(FOOTNOTE_PAGE_RULE).toContain('#set footnote(numbering:');
+    expect(FOOTNOTE_PAGE_RULE).toContain('query(footnote)');
+    expect(FOOTNOTE_PAGE_RULE).not.toContain('show heading');
+    expect(FOOTNOTE_PAGE_RULE).not.toContain('update(0)');
+    expect(FOOTNOTE_PAGE_RULE).not.toContain('\n');
+  });
+
+  it('US-022 AC-11 (#94): the preamble of an export with footnotes holds the per-page rule once and not the heading restart', async () => {
+    const {typ: text} = await run('# A\n\nx[^1]\n\n[^1]: n');
+    const lines = text.split('\n');
+    expect(lines.filter((line) => line === FOOTNOTE_PAGE_RULE)).toHaveLength(1);
+    expect(lines).not.toContain(FOOTNOTE_RESTART_RULE);
+    expect(lines.indexOf(FOOTNOTE_PAGE_RULE)).toBeLessThan(
+      lines.indexOf('= A <h-a>'),
+    );
+  });
+
+  it('US-022 AC-11 (#94): an external link footnote and an inline note also count as footnotes', async () => {
+    for (const note of ['x^[n]', '[A](https://a.org)']) {
+      const {typ: text} = await run(note);
+      expect(text.split('\n')).toContain(FOOTNOTE_PAGE_RULE);
+    }
+  });
+
+  it('US-022 AC-11 (#94, control): an export without footnotes keeps the old line as before, byte for byte', async () => {
+    const {typ: text} = await run('# A\n\nx\n\n## B\n\ny');
+    const lines = text.split('\n');
+    expect(lines.filter((line) => line === FOOTNOTE_RESTART_RULE)).toHaveLength(
+      1,
+    );
+    expect(text).not.toContain('o2t-footnote-number');
     expect(FOOTNOTE_RESTART_RULE).toBe(
       '#show heading.where(level: 1): it => { counter(footnote).update(0); it }',
     );
   });
 
-  it('US-005 AC-4b: the preamble of an export contains the rule (pipeline, US-015)', async () => {
-    const {typ: text} = await run('# A\n\nx[^1]\n\n[^1]: n');
-    const lines = text.split('\n');
-    expect(lines.filter((line) => line === FOOTNOTE_RESTART_RULE)).toHaveLength(
-      1,
-    );
-    expect(lines.indexOf(FOOTNOTE_RESTART_RULE)).toBeLessThan(
-      lines.indexOf('= A <h-a>'),
-    );
+  it('US-022 AC-11 (#94): a code block that spells a footnote call at most adds the per-page rule (harmless; the scan is of the text)', async () => {
+    const {typ: text} = await run('```\n#footnote[x]\n```');
+    expect(text.split('\n')).toContain(FOOTNOTE_PAGE_RULE);
   });
 });
 

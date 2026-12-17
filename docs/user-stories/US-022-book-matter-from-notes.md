@@ -242,6 +242,20 @@ AC holds with **Normalise headings** off (the default) and on (SCAR-019).
   `book-part`, `glossary` and the new warnings. The warning tables list
   every new code and message.
 
+- **AC-11. Footnote numbers restart on every page** (owner, 2026-12-17,
+  after M16). Footnotes are numbered from 1 on each page, in the order of
+  their marks on that page; a `#` heading no longer restarts them. This
+  holds for body footnotes and glossary-entry footnotes alike, in one and
+  two columns, on facing and single pages, in the PDF, the exported Typst,
+  the preview and Publish Game. It replaces the rule "Numbering starts
+  again at 1 with every `#` heading" (manual, markdown-support.md); the
+  release notes say so.
+
+  Example: the A5 test book, where *Harbour* (footnote *Cast in bronze.*)
+  and the glossary (footnote *Said of a lamplighter…*) share a page: the
+  page shows footnotes 1 and 2. A footnote on the next page is 1 again.
+  Ticket #94.
+
 ## Out of scope
 
 - A generated subject index and a title page (owner, 2026-12-17).

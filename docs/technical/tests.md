@@ -979,6 +979,7 @@ guards and route parity that holds today and must stay).
 | I-routes | `tests/integration/us-022-book-matter-routes.test.ts` (publish, direct, Typst again, preview) |
 | I-notes | `tests/integration/us-022-glossary-notes.test.ts` (#93, AC-5: footnotes kept and pictures dropped in an entry, Compile and Book, Normalise off and on) and `us-022-glossary-notes-routes.test.ts` (the PDF read back, Typst again, preview) |
 | R-manual | `tests/unit/us-022-manual.test.ts` |
+| B-footnotes | `parts/book/tests/integration/rpgp-us-022-footnote-pages-pdf.test.ts` (#94; reader: `parts/book/tests/support/footnote-pages.ts`) |
 
 | Criteria | Automated checks (test names start with the AC id) |
 | --- | --- |
@@ -992,6 +993,7 @@ guards and route parity that holds today and must stay).
 | AC-8 | B-entries (#90: label unique against a heading). B-convert: controls and the block case for anchors unique against every heading (SCAR-011). I-matter: an entry whose anchor equals a heading's. B-pdf and I-routes: "Gambit — explanation", no number, not in the contents or bookmarks, never in the running header. |
 | AC-9 | I-routes: Publish Game (Compile) against a direct export of the hand-written equivalent, run by run; the written Typst compiled again; the preview of the compiled note; in both presets, facing and single pages; contents read from the PDF (SCAR-015, SCAR-046). B-pdf: the Typst compiled again. |
 | AC-10 | R-manual: the property, unnumbered matter and `BOOK_PART_CONFLICT` in `book/book-structure.md` and `book/glossary-and-heading-rules.md`; `compile/` names `book-part` and `glossary:`; the warning tables list the new code and every new message; the registry `parts/book/docs/technical/warning-codes.md` lists the code. |
+| AC-11 | B-footnotes (#94): reader guard; the story example on facing and single pages (1 and 2 on the shared page, 1 on a later page); a chapter over three pages; two columns with marks in both and the exported Typst compiled again; a sweep of a note across the page break (every page's marks and foot numbers read 1..k, both one-page and two-page cases seen, SCAR-021); control: a book with one footnote per chapter and a page per chapter. Unit and Typst cases in `parts/book/tests/unit/us-005-tables-footnotes-tasks.test.ts` (the rule, the preamble, no footnotes = the old line) and `parts/book/tests/integration/us-005-footnote-numbers-pdf.test.ts`. Corpus: 68 files, 16 with footnotes differ by that one line. |
 
 ### SCAR-017 search (AC-3): readers of levels relative to a note's own heading
 

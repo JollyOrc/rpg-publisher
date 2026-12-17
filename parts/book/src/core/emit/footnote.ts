@@ -9,9 +9,36 @@
 import type {BlockNode, FootnoteDefNode} from '../parse';
 import {EmitContext} from './context';
 
-/** US-005 AC-4b: footnote numbers restart at every level-1 heading. */
+/**
+ * US-005 AC-4b: footnote numbers restart at every level-1 heading. Since
+ * US-022 AC-11 (#94) it is no longer the rule of a document with footnotes
+ * (`FOOTNOTE_PAGE_RULE`); a document without footnotes keeps this line, so
+ * that it converts as before.
+ */
 export const FOOTNOTE_RESTART_RULE =
   '#show heading.where(level: 1): it => { counter(footnote).update(0); it }';
+
+/**
+ * US-022 | AC-11 (#94): footnotes are numbered from 1 on every page, in the
+ * order of their marks on that page, for the mark in the text and the number
+ * at the foot alike. Measured with Typst 0.14.2 (SCAR-024): the numbering
+ * function is given the document-wide number `n`; the footnote `n` is the
+ * `n`-th of `query(footnote)`, its page is where its mark lies, and its
+ * number is 1 plus the footnotes before it on that page. Counting by the
+ * page of the mark, not of the place where the numbering is called, keeps a
+ * footnote text that the compiler carries to the next page (long notes,
+ * two columns) under the number of its mark. It needs no page header, so a
+ * template's own header does not matter. Until the layout has settled
+ * `n` can exceed the number of footnotes found; the plain number is used
+ * for that pass. One line, so that the line numbers of the rest do not move.
+ */
+export const FOOTNOTE_PAGE_RULE =
+  '#let o2t-footnote-number(n) = context { let all = query(footnote); if n > all.len() { numbering("1", n) } else { let page = all.at(n - 1).location().page(); numbering("1", 1 + all.slice(0, n - 1).filter(f => f.location().page() == page).len()) } }; #set footnote(numbering: (..n) => o2t-footnote-number(n.pos().first()))';
+
+/** True when `typ` (the emitted body) holds a footnote call. */
+export function hasFootnotes(typ: string): boolean {
+  return typ.includes('#footnote[');
+}
 
 /**
  * US-005 AC-4: `#footnote[...]` around a rendered body. A body of one line is

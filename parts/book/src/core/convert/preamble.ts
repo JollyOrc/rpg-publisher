@@ -14,6 +14,7 @@ import {
   FIT_IMAGE_HELPER,
   placeHelper,
   SIZED_IMAGE_HELPER,
+  FOOTNOTE_PAGE_RULE,
   FOOTNOTE_RESTART_RULE,
   DROP_CAP_HELPER,
   headingDecorationRule,
@@ -70,6 +71,8 @@ export interface PreambleContext {
   columns?: string | null;
   /** RPG Publisher US-021 AC-5: true when an opening has a drop cap. */
   usesDropCap?: boolean;
+  /** RPG Publisher US-022 AC-11 (#94): true when the body holds a footnote call. */
+  usesFootnotes?: boolean;
 }
 
 /** One rule of the preamble; `render` returns null when it writes nothing. */
@@ -154,9 +157,12 @@ export const PREAMBLE_RULES: readonly PreambleRule[] = [
     render: ({usesDropCap}) => (usesDropCap === true ? DROP_CAP_HELPER : null),
   },
   {
+    // US-022 AC-11 (#94): footnotes restart on every page; a document
+    // without footnotes keeps the old line and so converts as before.
     id: 'footnote-restart',
     order: 70,
-    render: () => FOOTNOTE_RESTART_RULE,
+    render: ({usesFootnotes}) =>
+      usesFootnotes === true ? FOOTNOTE_PAGE_RULE : FOOTNOTE_RESTART_RULE,
   },
   {
     id: 'fit-image',

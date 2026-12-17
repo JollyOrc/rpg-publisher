@@ -16,6 +16,20 @@ add the title, the **Release date:** line and the row in RELEASES.md. -->
   (for example "see chapter 4" after the glossary) needs a second look.
   [#89](https://github.com/JollyOrc/rpg-publisher/issues/89)
 
+- **Footnotes are numbered from 1 on every page.** Until now every `#`
+  heading restarted the footnote numbers, so two footnotes on a page that
+  holds the end of one chapter and the start of the next could both read 1.
+  Now each page counts its footnotes from 1, in the order of their marks,
+  for notes in the text and in glossary entries, in one and two columns, on
+  single and facing pages, in the PDF, the exported Typst, the preview and
+  Publish Game; a `#` heading no longer restarts them. Existing books with
+  footnotes renumber: a footnote that was 3 in a long chapter is now 1, 2
+  or 3 by its page. A book without footnotes is unchanged. A template that
+  sets its own footnote numbering is overridden for numbers (not for the
+  look of the mark). See
+  [Markdown support](../manual/book/markdown-support.md#footnotes).
+  [#94](https://github.com/JollyOrc/rpg-publisher/issues/94)
+
 ## New
 
 - **Book matter as notes: `book-part`.** A note with `book-part: colophon`,

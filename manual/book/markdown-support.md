@@ -94,8 +94,12 @@ the spread while a single-page PDF keeps the table together.
 ## Footnotes
 
 `[^1]` with its definition `[^1]: text`, and inline footnotes `^[text]`,
-become footnotes at the bottom of the page. Numbering starts again at 1 with
-every `#` heading. Footnote problems are reported (`FOOTNOTE_UNDEFINED`,
+become footnotes at the bottom of the page. Numbering starts again at 1 on
+every page, in the order of the marks on that page, in one column and in two,
+on single and facing pages; a `#` heading does not restart it, so a page
+that holds the end of one chapter and the start of the next numbers its
+footnotes 1, 2, 3 across both. A footnote whose text does not fit under its
+page is carried to the next page and keeps the number of its mark. Footnote problems are reported (`FOOTNOTE_UNDEFINED`,
 `FOOTNOTE_UNUSED`, `FOOTNOTE_UNCLOSED`, `FOOTNOTE_NESTED`).
 
 ## Links

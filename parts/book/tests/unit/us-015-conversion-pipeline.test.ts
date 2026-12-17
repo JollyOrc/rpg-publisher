@@ -10,7 +10,7 @@ import {
   renderPreamble,
   type PreambleRule,
 } from '../../src/core/convert/preamble';
-import {FIT_IMAGE_HELPER} from '../../src/core/emit';
+import {FIT_IMAGE_HELPER, FOOTNOTE_PAGE_RULE} from '../../src/core/emit';
 import {
   A5_PRINT,
   COMPOSED_FILES,
@@ -30,9 +30,19 @@ const RESTART =
   '#show heading.where(level: 1): it => { counter(footnote).update(0); it }';
 const PREAMBLE = [HEADER, PAGE, HIGHLIGHT, NUMBERING, RESTART];
 
+// US-022 AC-11 (#94): the composed example has footnotes, so its footnote rule
+// is the per-page one; the notes of its other uses stay on the old line.
+const COMPOSED_PREAMBLE = [
+  HEADER,
+  PAGE,
+  HIGHLIGHT,
+  NUMBERING,
+  FOOTNOTE_PAGE_RULE,
+];
+
 const COMPOSED_TYP =
   [
-    ...PREAMBLE,
+    ...COMPOSED_PREAMBLE,
     FIT_IMAGE_HELPER,
     '',
     '= Rules <h-rules>',
@@ -131,7 +141,7 @@ describe('US-015 AC-2 skeleton and fixed order', () => {
 
   it('US-015 AC-2: every rule appears exactly once, also in the composed example', async () => {
     const {typ} = await run(COMPOSED_NOTE);
-    for (const rule of [PAGE, HIGHLIGHT, NUMBERING, RESTART]) {
+    for (const rule of [PAGE, HIGHLIGHT, NUMBERING, FOOTNOTE_PAGE_RULE]) {
       expect(typ.split(rule).length - 1, rule).toBe(1);
     }
     expect(typ.split('#let fit-image').length - 1).toBe(1);
