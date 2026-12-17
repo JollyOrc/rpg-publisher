@@ -69,6 +69,12 @@ export interface GlossaryPlan {
    * not looked at.
    */
   inSection: ReadonlySet<HeadingNode>;
+  /**
+   * US-022 AC-4: the headings that open a glossary section (by rule or by an
+   * `o2t-book-part` block) that has at least one term. They print unnumbered.
+   * A section without a term changes nothing (`HEADING_RULE_NO_TERMS`).
+   */
+  sections: ReadonlySet<HeadingNode>;
   /** True when the note has at least one term (AC-6). */
   hasTerms: boolean;
   /** US-026 AC-1: the colophon and back-notes sections, in note order. */
@@ -82,6 +88,7 @@ export const EMPTY_GLOSSARY_PLAN: GlossaryPlan = Object.freeze({
   consumed: new Set<BlockNode>(),
   explanations: new Set<BlockNode>(),
   inSection: new Set<HeadingNode>(),
+  sections: new Set<HeadingNode>(),
   hasTerms: false,
   parts: [],
   warnings: [],
@@ -128,6 +135,8 @@ function startsWithImage(nodes: readonly InlineNode[]): boolean {
 
 /** An open section (glossary or book part) while the top level is walked. */
 interface Section {
+  /** The heading that opened the section. */
+  heading: HeadingNode;
   /** US-026: the part the section's blocks go to; null for a glossary. */
   part: {rule: BookPart['rule']; blocks: BlockNode[]} | null;
   level: number;
@@ -172,12 +181,16 @@ export function findGlossary(
   const consumed = new Set<BlockNode>();
   const explanations = new Set<BlockNode>();
   const inSection = new Set<HeadingNode>();
+  const sections = new Set<HeadingNode>();
   const warnings: GlossaryWarning[] = [];
   const parts: BookPart[] = [];
   let section: Section | null = null;
   let hasTerms = false;
 
   const close = (): void => {
+    if (section !== null && section.part === null && section.terms > 0) {
+      sections.add(section.heading);
+    }
     if (section !== null && section.part === null && section.terms === 0) {
       warnings.push({
         code: 'HEADING_RULE_NO_TERMS',
@@ -259,6 +272,7 @@ export function findGlossary(
         blocks: part.blocks,
       });
       section = {
+        heading: block,
         part,
         level: block.depth,
         line: block.line,
@@ -270,6 +284,7 @@ export function findGlossary(
     }
     if (rule === 'glossary') {
       section = {
+        heading: block,
         part: null,
         level: block.depth,
         line: block.line,
@@ -280,5 +295,14 @@ export function findGlossary(
     }
   });
   close();
-  return {roles, consumed, explanations, inSection, hasTerms, parts, warnings};
+  return {
+    roles,
+    consumed,
+    explanations,
+    inSection,
+    sections,
+    hasTerms,
+    parts,
+    warnings,
+  };
 }

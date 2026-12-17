@@ -244,7 +244,7 @@ furniture (scratch probe `p026/probe.test.ts`; SCAR-024):
    belongs to the front matter; with no H1 the first chapter starts at the
    body's first block. Alternative was: that text belongs to the first
    chapter.
-8. **The number of a printed part heading** (AC-2; asked 2026-10-29 during
+8. **Superseded 2026-12-17 by RPG Publisher US-022 AC-4 (#89): printed part headings are unnumbered and listed in the contents without a number.** **The number of a printed part heading** (AC-2; asked 2026-10-29 during
    TICKET-085, US-027 AC-9). *Decided: numbered, as today.* A printed
    colophon or back-notes heading is written as every heading and counts:
    with numbering `1.1`, `1 Colophon`, then `2 Rules`, in the body, the

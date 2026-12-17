@@ -16,6 +16,7 @@ import {
   compileBook,
   compileSource,
   disposeBookCompiler,
+  filler,
   type BookOptions,
 } from '../support/book';
 import {readPdfPages} from '../support/pdf';
@@ -24,7 +25,9 @@ afterAll(disposeBookCompiler);
 
 const blk = (role: string): string => `\`\`\`o2t-book-part\n${role}\n\`\`\``;
 const squash = (text: string): string => text.replace(/\s+/g, ' ');
-const contents = (pages: {text: string}[]): string => squash(pages[0]!.text);
+// The contents page: a printed colophon stands before it (US-026 AC-3).
+const contents = (pages: {text: string}[]): string =>
+  squash(pages.find((p) => p.text.startsWith('Contents'))?.text ?? '');
 const toc = {toc: {depth: 1}};
 
 const BY_HEADING = [
@@ -132,10 +135,73 @@ describe('RPG Publisher US-022 AC-4 unnumbered book matter', LIMIT, () => {
         expect(titles).toContain('1 Rules');
         expect(titles).toContain('2 Tides');
         expect(contents(pages)).toMatch(new RegExp(`${name}[ .]+\\d+`));
-        expect(contents(pages)).not.toMatch(new RegExp(`\\d ${name}`));
+        // A numbered entry reads "<page> <number> <name>"; the page number of
+        // the line before must not be taken for the heading's number.
+        expect(contents(pages)).not.toMatch(
+          new RegExp(`\\d+ \\d+ ${name}|Contents \\d+ ${name}`),
+        );
       }
     });
   }
+
+  it('AC-4 (G3 case): a glossary between two chapters with facing pages and romanFrontMatter: contents, bookmarks and printed headings agree', async () => {
+    const {pages, bookmarks} = await compileBook(BY_HEADING, {
+      facingPages: true,
+      extra: {...toc, book: {romanFrontMatter: true}},
+    });
+    expect(bookmarks.map((b) => b.title)).toEqual([
+      '1 Rules',
+      'Glossary',
+      '2 Tides',
+    ]);
+    expect(contents(pages)).toMatch(
+      /1 Rules[ .]+\d+ Glossary[ .]+\d+ 2 Tides[ .]+\d+$/,
+    );
+    const body = squash(pages.map((p) => p.text).join(' '));
+    expect(body).toContain('1 Rules Rules text. Glossary Terms of the coast.');
+    expect(body).toContain('2 Tides Tides text.');
+  });
+
+  it('AC-4 (SCAR-021): a page reference to the unnumbered glossary heading prints the page the heading is on', async () => {
+    const source = [
+      '# Rules',
+      'See [[#Glossary]] now.',
+      filler(14),
+      '# Glossary',
+      'Terms.',
+      '## Gambit',
+      'A move.',
+      '# Tides',
+      'Tides text.',
+      filler(3),
+    ].join('\n\n');
+    const {pages} = await compileBook(source, {
+      extra: {...toc, book: {romanFrontMatter: true}},
+      over: {linkPageNumbers: true, linkPageLevel: 1, linkPageWord: 'p.'},
+    });
+    const at = pages.findIndex((p) => p.text.startsWith('Glossary Terms.'));
+    expect(at).toBeGreaterThan(0);
+    const printed = squash(pages.map((p) => p.text).join(' ')).match(
+      /See Glossary \(p\. (\d+)\) now/,
+    );
+    expect(printed).not.toBeNull();
+    // The folio at the foot of the glossary page is the number the link shows.
+    expect(pages[at]!.footer.trim()).toBe(printed![1]);
+  });
+
+  it('AC-4: a glossary heading at level 2 inside a numbered chapter is unnumbered and the next sibling keeps its count', async () => {
+    const {bookmarks} = await compileBook(
+      '# Rules\n\nR.\n\n## Core\n\nC.\n\n## Glossary\n\nTerms.\n\n### Gambit\n\nA move.\n\n## Moves\n\nM.\n\n# Tides\n\nT.\n',
+      {extra: {toc: {depth: 2}}},
+    );
+    expect(bookmarks.map((b) => b.title)).toEqual([
+      '1 Rules',
+      '1.1 Core',
+      'Glossary',
+      '1.2 Moves',
+      '2 Tides',
+    ]);
+  });
 
   it('AC-4 control: hidden colophon and back-notes headings stay out of the contents and bookmarks (as today)', async () => {
     const {pages, bookmarks} = await compileBook(
@@ -223,7 +289,7 @@ describe(
       const all = squash(again.map((p) => p.text).join(' '));
       expect(all).toContain('Printed in 2026.');
       expect(all).toMatch(/Gambit\s+—\s+A move you may make twice per round\./);
-      expect(squash(again[0]!.text)).toMatch(/Imprint[ .]+\d+/);
+      expect(contents(again)).toMatch(/Imprint[ .]+\d+/);
     });
   },
 );

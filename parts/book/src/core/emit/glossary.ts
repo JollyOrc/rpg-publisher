@@ -50,6 +50,21 @@ export function emitUnnumberedHeading(
 }
 
 /**
+ * US-022 | AC-4: The heading of book matter (a glossary section, a printed
+ * colophon or back-notes part): its level and label, no number, kept in the
+ * contents and the bookmarks. A heading with `numbering: none` does not step
+ * the heading counter, so the next heading counts as if it were not there
+ * (measured with Typst 0.14.2). `text` is emitted with `atBlockStart: true`.
+ */
+export function emitMatterHeading(
+  level: number,
+  text: string,
+  label: string,
+): string {
+  return headingCall(level, 'numbering: none', text, label);
+}
+
+/**
  * US-027 | AC-3 (decision 4): A heading inside a callout, quote or list item
  * while the contents are on: its level, number and label, no contents entry,
  * kept in the PDF bookmarks (`bookmarked: true`, measured B1). `text` is

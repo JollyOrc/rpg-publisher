@@ -148,6 +148,8 @@ describe('US-026 AC-10 the preview shows the same pages', () => {
     const after = await preparePreview(deps, RIG_NOTE, NO_DOWNSAMPLE);
     if (!before.ok || !after.ok) throw new Error('prepared');
     expect(before.request.source).not.toContain('= Colophon <h-colophon>');
-    expect(after.request.source).toContain('= Colophon <h-colophon>');
+    expect(after.request.source).toContain(
+      '#heading(level: 1, numbering: none)[Colophon] <h-colophon>',
+    );
   });
 });

@@ -429,9 +429,12 @@ describe('US-019 AC-11 the sample note', () => {
     );
     // Every H1 starts a page without a header (its number is its place).
     expect(h1.length).toBeGreaterThanOrEqual(8);
-    for (const [n, title] of h1.map((t, i) => [i + 1, t] as const)) {
+    // US-022 AC-4: the glossary heading has no number and takes no count.
+    let count = 0;
+    for (const title of h1) {
+      const label = title === 'Glossary' ? title : `${++count} ${title}`;
       const at = pages.findIndex((p) =>
-        p.text.replace(/\s+/g, ' ').includes(`${n} ${title}`),
+        p.text.replace(/\s+/g, ' ').includes(label),
       );
       expect(at, title).toBeGreaterThanOrEqual(0);
       expect(pages[at]?.header, title).toBe('');

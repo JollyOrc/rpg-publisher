@@ -1143,10 +1143,23 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
   const {page} = input.settings;
   const textWidth = page.pageWidth - page.margins.inside - page.margins.outside;
   const dropCapLevels = input.settings.decoration?.dropCaps?.levels ?? [];
+  // US-022 AC-4: book matter prints without a number; with no numbering
+  // there is nothing to leave out and the headings are written as today.
+  const unnumbered = new Set<BlockNode>(
+    input.settings.headingNumbering === 'none'
+      ? []
+      : [
+          ...glossary.sections,
+          ...[...arranged.partHeadings].filter(
+            (heading) => !arranged.hidden.has(heading),
+          ),
+        ],
+  );
   const body = emitBlocks(arranged.blocks, ctx, {
     spreadTables: spreadPlan.tables,
     spreadWidth: textWidth,
     hidden: arranged.hidden,
+    unnumbered,
     gone,
     headings,
     glossary,

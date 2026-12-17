@@ -60,14 +60,15 @@ const contentsPage = (pages: readonly PdfPage[], title = 'Contents'): number =>
   pageOf(pages, title);
 
 describe('US-027 AC-2, AC-3 the entries (measured)', {timeout: 120_000}, () => {
-  it('US-027 AC-3: depth 2, numbering 1.1: Rules, Combat, Lore, Glossary with numbers; not Attacks, Boxed, Tallow', async () => {
+  it('US-027 AC-3: depth 2, numbering 1.1: Rules, Combat, Lore with numbers, Glossary without (US-022 AC-4); not Attacks, Boxed, Tallow', async () => {
     const {pages} = await compileBook(NOTE, toc({depth: 2}));
     const at = contentsPage(pages);
     expect(at, layout(pages)).toBeGreaterThan(0);
     const text = pages[at - 1]?.text ?? '';
-    for (const entry of ['1 Rules', '1.1 Combat', '2 Lore', '3 Glossary']) {
+    for (const entry of ['1 Rules', '1.1 Combat', '2 Lore', 'Glossary']) {
       expect(text, entry).toContain(entry);
     }
+    expect(text).not.toMatch(/\d+ \d+ Glossary/);
     for (const missing of ['Attacks', 'Boxed', 'Tallow']) {
       expect(text, missing).not.toContain(missing);
     }
@@ -103,7 +104,7 @@ describe('US-027 AC-2, AC-3 the entries (measured)', {timeout: 120_000}, () => {
     const without = plain.pages[contentsPage(plain.pages) - 1]?.text ?? '';
     expect(withLeaders).toMatch(/\. \. \./);
     expect(without).not.toMatch(/\. \. \./);
-    expect(without).toMatch(/1 Rules 2 Lore 3 Glossary\s*$/);
+    expect(without).toMatch(/1 Rules 2 Lore Glossary\s*$/);
     const at = contentsPage(plain.pages) - 1;
     expect(
       plain.links.filter((l) => l.page === at && l.target !== null),
@@ -315,14 +316,16 @@ describe('US-027 AC-9 the composed book (SCAR-002)', {timeout: 300_000}, () => {
     const at = contentsPage(pages);
     const text = pages[at - 1]?.text ?? '';
     expect(text, layout(pages)).toContain('Colophon');
-    // US-026 decision 8: the printed colophon heading keeps its number.
-    expect(text).toMatch(/1 Colophon[ .]*iii/);
+    // US-022 AC-4 (replaces US-026 decision 8): the printed colophon heading
+    // has no number; the chapters count from 1.
+    expect(text).toMatch(/Colophon[ .]*iii/);
+    expect(text).not.toMatch(/\d Colophon/);
     for (const entry of [
-      '2 Rules',
-      '2.1 Combat',
-      '2.1.1 Attacks',
-      '3 Lore',
-      '4 Glossary',
+      '1 Rules',
+      '1.1 Combat',
+      '1.1.1 Attacks',
+      '2 Lore',
+      'Glossary',
     ]) {
       expect(text, entry).toContain(entry);
     }

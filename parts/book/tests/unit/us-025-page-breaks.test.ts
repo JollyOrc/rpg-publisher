@@ -211,7 +211,12 @@ describe('US-025 AC-3 which headings break', () => {
       '# Rules\n\nText.\n\n# Glossary\n\n## Action\n\nAn act.\n\n## Bash\n\nA blow.',
       {h1: 'page', h2: 'page'},
     );
-    expect(typ).toContain(breakBefore(PAGE, '= Glossary <h-glossary>'));
+    expect(typ).toContain(
+      breakBefore(
+        PAGE,
+        '#heading(level: 1, numbering: none)[Glossary] <h-glossary>',
+      ),
+    );
     expect(breaks(typ)).toHaveLength(2); // Rules (first block) and Glossary
     expect(typ).not.toMatch(/o2t-break-after>\n#glossary-term/);
   });

@@ -174,13 +174,17 @@ describe('US-026 AC-2 the printed heading (decision 4)', () => {
     expect(typ).toContain('#metadata(none) <h-back-notes>');
   });
 
-  it('US-026 AC-2: printed: the heading is written as today', async () => {
+  it('US-026 AC-2: printed: the heading is written, unnumbered (US-022 AC-4)', async () => {
     const {typ} = await convertWith(BOOK, {
       colophonHeading: 'printed',
       backNotesHeading: 'printed',
     });
-    expect(typ).toContain('= Colophon <h-colophon>');
-    expect(typ).toContain('= Back notes <h-back-notes>');
+    expect(typ).toContain(
+      '#heading(level: 1, numbering: none)[Colophon] <h-colophon>',
+    );
+    expect(typ).toContain(
+      '#heading(level: 1, numbering: none)[Back notes] <h-back-notes>',
+    );
     expect(typ).not.toContain('#metadata(none) <h-colophon>');
   });
 
@@ -213,7 +217,11 @@ describe('US-026 AC-3, AC-5 a US-025 rule on a printed part heading (decision 5)
       // The other side in effect (SCAR-023): a body H1 keeps its rule.
       expect(between(typ, 'Body text.', '= More <h-more>')).toContain(RIGHT);
       expect(
-        between(typ, 'More text.', '= Back notes <h-back-notes>'),
+        between(
+          typ,
+          'More text.',
+          '#heading(level: 1, numbering: none)[Back notes] <h-back-notes>',
+        ),
       ).not.toContain('#pagebreak(to:');
     });
   }
@@ -226,9 +234,12 @@ describe('US-026 AC-3, AC-5 a US-025 rule on a printed part heading (decision 5)
         breakBefore: {h1: 'left'},
       } as ConvertSettings,
     });
-    expect(typ.slice(0, at(typ, '= Colophon <h-colophon>'))).not.toContain(
-      '#pagebreak(',
-    );
+    expect(
+      typ.slice(
+        0,
+        at(typ, '#heading(level: 1, numbering: none)[Colophon] <h-colophon>'),
+      ),
+    ).not.toContain('#pagebreak(');
     expect(between(typ, 'Body text.', '= More <h-more>')).toContain(
       '#pagebreak(to: "even", weak: true)',
     );
@@ -336,7 +347,9 @@ describe('US-026 AC-8 several parts of one kind, an empty part (decision 3)', ()
       },
     );
     expect(warnings.map((w) => w.code)).not.toContain('BOOK_PART_EMPTY');
-    expect(typ).toContain('= Colophon <h-colophon>');
+    expect(typ).toContain(
+      '#heading(level: 1, numbering: none)[Colophon] <h-colophon>',
+    );
   });
 });
 

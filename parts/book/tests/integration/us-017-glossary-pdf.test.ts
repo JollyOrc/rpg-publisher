@@ -316,7 +316,10 @@ describe('US-017 AC-11 the composed export has its content (SCAR-015)', () => {
   ].join('\n');
   /** Puts each top-level heading on a new page, so link targets are distinct. */
   const paged = (typ: string): string =>
-    typ.replace(/^= (Glossary|End notes)/gm, '#pagebreak()\n= $1');
+    typ.replace(
+      /^(= End notes|#heading\(level: 1, numbering: none\)\[Glossary\])/gm,
+      '#pagebreak()\n$1',
+    );
 
   it('US-017 AC-11: the run-in line and each term text exactly once', async () => {
     const text = textOf((await compile(NOTE)).pages);
@@ -338,8 +341,8 @@ describe('US-017 AC-11 the composed export has its content (SCAR-015)', () => {
     const {bookmarks} = await compile(NOTE);
     expect(bookmarks.map((b) => b.title)).toEqual([
       '1 Rules',
-      '2 Glossary',
-      '3 End notes',
+      'Glossary',
+      '2 End notes',
     ]);
   });
 
@@ -371,26 +374,26 @@ describe('US-017 AC-14 a deeper heading in a term in the PDF', () => {
   const NOTE =
     '# Rules\n\nx\n\n# Glossary\n\n## Gambit\n\nA thing.\n\n### Deep\n\ndeep text\n\n# Back\n\ny';
 
-  it('US-017 AC-14: Deep has no number and no bookmark; the headings around it are 1, 2 and 3', async () => {
+  it('US-017 AC-14: Deep has no number and no bookmark; the glossary has no number, the headings around it are 1 and 2', async () => {
     const {pages, bookmarks} = await compile(NOTE);
     const text = textOf(pages);
     expect(text).toContain('Deep');
     expect(text).not.toMatch(/2\.0\.1|2\.1\.1/);
     expect(bookmarks.map((b) => b.title)).toEqual([
       '1 Rules',
-      '2 Glossary',
-      '3 Back',
+      'Glossary',
+      '2 Back',
     ]);
   });
 
-  it('US-017 AC-14 guard: as a plain heading it would be numbered 2.0.1 (measured 2026-10-19)', async () => {
+  it('US-017 AC-14 guard: as a plain heading it would be numbered 1.0.1 (measured 2026-10-19; the glossary heading has no number since US-022 AC-4)', async () => {
     const {pages} = await compile(NOTE, undefined, (typ) =>
       typ.replace(
         '#heading(level: 3, numbering: none, outlined: false)[Deep]',
         '=== Deep',
       ),
     );
-    expect(textOf(pages)).toContain('2.0.1 Deep');
+    expect(textOf(pages)).toContain('1.0.1 Deep');
   });
 });
 

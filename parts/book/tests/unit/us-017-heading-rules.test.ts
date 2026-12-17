@@ -246,7 +246,7 @@ describe('US-017 AC-3 which headings become terms', () => {
       ),
     ).toBe(
       [
-        '= Glossary <h-glossary>',
+        '#heading(level: 1, numbering: none)[Glossary] <h-glossary>',
         '',
         'Below.',
         '',
@@ -275,7 +275,7 @@ describe('US-017 AC-3 which headings become terms', () => {
 
   it('US-017 AC-3: the section runs to the end of the note', async () => {
     expect(await body('# Glossary\n\n## A\n\na\n\n## B\n\nb')).toBe(
-      '= Glossary <h-glossary>\n\n#glossary-term[A] <h-a> a\n\n#glossary-term[B] <h-b> b',
+      '#heading(level: 1, numbering: none)[Glossary] <h-glossary>\n\n#glossary-term[A] <h-a> a\n\n#glossary-term[B] <h-b> b',
     );
   });
 
@@ -294,7 +294,7 @@ describe('US-017 AC-4 the Typst of a run-in term', () => {
       ),
     ).toBe(
       [
-        '= Glossary <h-glossary>',
+        '#heading(level: 1, numbering: none)[Glossary] <h-glossary>',
         '',
         '#glossary-term[Tidal Basin] <h-tidal-basin> The pool. Uses _dice_.',
         '',
@@ -343,7 +343,7 @@ describe('US-017 AC-5 a term without a leading paragraph', () => {
       await body('# Glossary\n\n## Rapid Basin\n\n- list first\n- second'),
     ).toBe(
       [
-        '= Glossary <h-glossary>',
+        '#heading(level: 1, numbering: none)[Glossary] <h-glossary>',
         '',
         '#block(sticky: true)[#glossary-term(run-in: false)[Rapid Basin] <h-rapid-basin>]',
         '',
@@ -356,7 +356,7 @@ describe('US-017 AC-5 a term without a leading paragraph', () => {
   it('US-017 AC-5: an empty term before the next term, and at the end of the note', async () => {
     expect(await body('# Glossary\n\n## Empty term\n\n## Next\n\nx')).toBe(
       [
-        '= Glossary <h-glossary>',
+        '#heading(level: 1, numbering: none)[Glossary] <h-glossary>',
         '',
         '#block(sticky: true)[#glossary-term(run-in: false)[Empty term] <h-empty-term>]',
         '',
@@ -364,7 +364,7 @@ describe('US-017 AC-5 a term without a leading paragraph', () => {
       ].join('\n'),
     );
     expect(await body('# Glossary\n\n## Last')).toBe(
-      '= Glossary <h-glossary>\n\n#block(sticky: true)[#glossary-term(run-in: false)[Last] <h-last>]',
+      '#heading(level: 1, numbering: none)[Glossary] <h-glossary>\n\n#block(sticky: true)[#glossary-term(run-in: false)[Last] <h-last>]',
     );
   });
 
@@ -521,7 +521,7 @@ describe('US-017 AC-7 labels, links, numbering (SCAR-011)', () => {
 
   it('US-017 AC-7: the matched heading stays a heading with its label', async () => {
     expect(await body('# Glossary\n\n## A\n\na')).toMatch(
-      /^= Glossary <h-glossary>\n/,
+      /^#heading\(level: 1, numbering: none\)\[Glossary\] <h-glossary>\n/,
     );
   });
 });
@@ -529,7 +529,7 @@ describe('US-017 AC-7 labels, links, numbering (SCAR-011)', () => {
 describe('US-017 AC-8 composed and nested cases (SCAR-002)', () => {
   it('US-017 AC-8: a level-2 Glossary has level-3 terms; ## Next ends it', async () => {
     expect(await body('## Glossary\n\n### Gambit\n\nA.\n\n## Next')).toBe(
-      '== Glossary <h-glossary>\n\n#glossary-term[Gambit] <h-gambit> A.\n\n== Next <h-next>',
+      '#heading(level: 2, numbering: none)[Glossary] <h-glossary>\n\n#glossary-term[Gambit] <h-gambit> A.\n\n== Next <h-next>',
     );
   });
 
@@ -673,7 +673,12 @@ describe('US-017 AC-13 the sample note', {timeout: 60_000}, () => {
       const after = h1[h1.indexOf(glossary.heading) + 1] as string;
       const end = b.indexOf(`\n= ${after} <`);
       expect(end).toBeGreaterThan(0);
-      return [b.slice(0, b.indexOf('= Glossary <h-glossary>')), b.slice(end)];
+      // US-022 AC-4: with the rule the heading is written unnumbered.
+      const at = b.search(
+        /^(= Glossary|#heading\(level: 1, numbering: none\)\[Glossary\]) <h-glossary>/m,
+      );
+      expect(at).toBeGreaterThan(0);
+      return [b.slice(0, at), b.slice(end)];
     };
     expect(cut(on)).toEqual(cut(off));
     const warnings = (await convertWith(source)).warnings;

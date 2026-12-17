@@ -266,7 +266,9 @@ describe('US-025 AC-8 the composed note (SCAR-002)', {timeout: 120_000}, () => {
   it('US-025 AC-8: the breaks hold: each H1 on a right (odd) page, each H2 at a page start', async () => {
     const {pages} = await compileComposed();
     for (const h1 of ['Rules', 'Combat', 'Glossary']) {
-      const at = pages.findIndex((p) => p.text.includes(` ${h1}`)) + 1;
+      // The glossary heading has no number (US-022 AC-4): no blank before it.
+      const at =
+        pages.findIndex((p) => new RegExp(`(^|\\s)${h1}`).test(p.text)) + 1;
       expect(at % 2, `${h1} on p. ${at}\n${layout(pages).join('\n')}`).toBe(1);
     }
     // Tessera and Parry each start their page (no body text before them)

@@ -102,7 +102,10 @@ describe('RPG Publisher US-022 AC-1 the role from the block (Book side)', () => 
     expect(typ).toContain(
       '#glossary-term[Tidal Basin] <h-tidal-basin> The pool.',
     );
-    expect(typ).toMatch(/^== Lexicon <h-lexicon>$/m);
+    // AC-4: a glossary heading with terms is written without a number.
+    expect(typ).toMatch(
+      /^#heading\(level: 2, numbering: none\)\[Lexicon\] <h-lexicon>$/m,
+    );
     expect(codes(warnings, 'HEADING_RULE')).toEqual([]);
     expect(typ).not.toContain('o2t-book-part');
   });
