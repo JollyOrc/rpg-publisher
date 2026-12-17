@@ -215,7 +215,7 @@ for (const normalise of MODES) {
       // heading and end the section. The back-notes note is listed FIRST, so
       // "after Tides" proves it moved (SCAR-023). The entries chapter is #86.
       const backFirst = (files: Record<string, string>, name: string) => {
-        files['Book.md'] = files['Book.md']
+        files['Book.md'] = (files['Book.md'] ?? '')
           .replace(`![[${name}]]\n`, '')
           .replace('![[Harbour]]', `![[${name}]]\n\n![[Harbour]]`);
       };
@@ -223,23 +223,35 @@ for (const normalise of MODES) {
       it(`AC-3 (property only): a note named Colophon without the property ${normalise ? 'keeps' : 'does not keep'} its sub-heading in the colophon`, async () => {
         const files = vaultFiles();
         delete files['Imprint.md'];
-        files['Book.md'] = files['Book.md'].replace('![[Imprint]]', '![[Colophon]]');
+        files['Book.md'] = (files['Book.md'] ?? '').replace(
+          '![[Imprint]]',
+          '![[Colophon]]',
+        );
         files['Colophon.md'] =
           `# Colophon\n\n${COLOPHON_TEXT}\n\n## Credits\n\nAll of us.\n`;
         const {content} = await compileVault(files, normalise);
         const r = await run(content, {settings: {page: A5_PRINT} as never});
-        expect(at(r.typ, COLOPHON_TEXT)).toBeLessThan(at(r.typ, 'Harbour prose.'));
+        expect(at(r.typ, COLOPHON_TEXT)).toBeLessThan(
+          at(r.typ, 'Harbour prose.'),
+        );
         if (normalise) {
-          expect(at(r.typ, 'All of us.')).toBeLessThan(at(r.typ, 'Harbour prose.'));
+          expect(at(r.typ, 'All of us.')).toBeLessThan(
+            at(r.typ, 'Harbour prose.'),
+          );
         } else {
-          expect(at(r.typ, 'All of us.')).toBeGreaterThan(at(r.typ, 'Harbour prose.'));
+          expect(at(r.typ, 'All of us.')).toBeGreaterThan(
+            at(r.typ, 'Harbour prose.'),
+          );
         }
       });
 
       it(`AC-3 (property only): a note named Back notes without the property ${normalise ? 'keeps' : 'does not keep'} its sub-heading in the back notes`, async () => {
         const files = vaultFiles();
         delete files['Afterword.md'];
-        files['Book.md'] = files['Book.md'].replace('![[Afterword]]', '![[Back notes]]');
+        files['Book.md'] = (files['Book.md'] ?? '').replace(
+          '![[Afterword]]',
+          '![[Back notes]]',
+        );
         files['Back notes.md'] =
           `# Back notes\n\n${BACK_TEXT}\n\n## Extra\n\nExtra text.\n`;
         backFirst(files, 'Back notes');
@@ -247,9 +259,13 @@ for (const normalise of MODES) {
         const r = await run(content, {settings: {page: A5_PRINT} as never});
         expect(at(r.typ, BACK_TEXT)).toBeGreaterThan(at(r.typ, 'Tides prose.'));
         if (normalise) {
-          expect(at(r.typ, 'Extra text.')).toBeGreaterThan(at(r.typ, 'Tides prose.'));
+          expect(at(r.typ, 'Extra text.')).toBeGreaterThan(
+            at(r.typ, 'Tides prose.'),
+          );
         } else {
-          expect(at(r.typ, 'Extra text.')).toBeLessThan(at(r.typ, 'Harbour prose.'));
+          expect(at(r.typ, 'Extra text.')).toBeLessThan(
+            at(r.typ, 'Harbour prose.'),
+          );
         }
       });
 
@@ -262,8 +278,12 @@ for (const normalise of MODES) {
         backFirst(files, 'Afterword');
         const {content} = await compileVault(files, normalise);
         const r = await run(content, {settings: {page: A5_PRINT} as never});
-        expect(at(r.typ, 'All of us.')).toBeLessThan(at(r.typ, 'Harbour prose.'));
-        expect(at(r.typ, 'Extra text.')).toBeGreaterThan(at(r.typ, 'Tides prose.'));
+        expect(at(r.typ, 'All of us.')).toBeLessThan(
+          at(r.typ, 'Harbour prose.'),
+        );
+        expect(at(r.typ, 'Extra text.')).toBeGreaterThan(
+          at(r.typ, 'Tides prose.'),
+        );
       });
     },
   );
