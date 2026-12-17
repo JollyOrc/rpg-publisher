@@ -305,6 +305,46 @@ describe('US-9.1 AC-4 amendment: typst- keys are never entry rows', () => {
   });
 });
 
+// RPG Publisher US-022 (#92) AC-5 (amended 2026-12-17): `glossary` and
+// `book-part` are instructions to the book, never rows of an entry block
+// (SCAR-017: every reader that turns note properties into rows: the entry
+// block and, through the same function, the data of an encounter row).
+describe('US-022 AC-5 amendment: glossary and book-part are never entry rows', () => {
+  const note = (fm: string) => `---\n${fm}\n---\nShy.\n`;
+  const run = (fm: string, options: Record<string, unknown> = {}) =>
+    compile(
+      {'index.md': '# B\n\n![[Fen Hare]]\n', 'Fen Hare.md': note(fm)},
+      options,
+    );
+
+  it('glossary and Book-Part (any case) give no rows; other keys stay', () => {
+    const r = run(
+      'might: 3\nglossary: A shy beast.\nBook-Part: glossary\nreach: 2',
+    );
+    assertBlock(r.content, 'might: 3\nreach: 2\n', {might: 3, reach: 2});
+  });
+
+  it('entryExcludeKeys [] still leaves both keys out (SCAR-019)', () => {
+    const r = run('might: 3\nglossary: true\nbook-part: colophon', {
+      entryExcludeKeys: [],
+    });
+    assertBlock(r.content, 'might: 3\n', {might: 3});
+  });
+
+  it('an encounter row of the note carries neither key in its data', () => {
+    const r = new InMemoryVaultCompiler(
+      {
+        'index.md': '# B\n\n> [!encounter]\n> - 2 x [[Fen Hare]]\n',
+        'Fen Hare.md': note('might: 3\nglossary: true\nbook-part: glossary'),
+      },
+      {encounterCalloutType: 'encounter', entryMarkerKeys: ['might']},
+    ).compile('index.md');
+    const found = r.content.match(/^```o2t-encounter\n([\s\S]*?)^```$/m);
+    assert.ok(found !== null, r.content);
+    assert.deepEqual(parse(found[1]).rows[0].data, {might: 3});
+  });
+});
+
 describe('US-9.1 AC-4: content', () => {
   const note =
     '---\naliases: [Hare]\nmight: 3\ntags: [beast]\ncssclasses: [wide]\npublish: true\n---\nShy.\n';

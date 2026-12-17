@@ -140,8 +140,8 @@ As the sage said:
   ```
 
 - A section embed (`#Fog`) shows just that section, without the bold name.
-- A quoted note's `typst-keep`, `typst-columns` and `chapter-marginalia` are
-  not carried (its
+- A quoted note's `typst-keep`, `typst-columns`, `book-part` and
+  `chapter-marginalia` are not carried (its
   `typst-break` is); see
   [Output location](output-location.md).
 - Lists of links inside a quoted note stay lists; they are not expanded.
@@ -149,6 +149,16 @@ As the sage said:
   to it elsewhere gives the warning *link target … not embedded*.
 - The embed must be the only thing on its quote line; for an embed inside a
   sentence, see the next section.
+
+## Glossary entries
+
+A note with the property `glossary` (text or `true`) is a glossary entry, and
+the compile adds it to the glossary when the document **embeds or links to**
+it. You do not need to embed it. Put `[[Gambit]]` in a sentence of a chapter
+and *Gambit* gets its glossary entry; a link to it no longer gives the warning
+*link target … not embedded*. A marked note that is linked from nowhere is
+not added. The glossary must exist: add a note with `book-part: glossary`
+(see [Output location](output-location.md)).
 
 ## Embedding a note inside a sentence
 

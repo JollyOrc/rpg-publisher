@@ -133,6 +133,47 @@ heading spans the page, the text under it runs in two columns (see
 - The property never reaches the compiled note's properties or a creature
   entry's property rows.
 
+A note can also set `book-part: colophon`, `book-part: glossary` or
+`book-part: back-notes`, to say what the note is in the book. The compile
+writes an `o2t-book-part` block holding the role before the note's heading
+(after the `o2t-break`, `o2t-keep` and `o2t-columns` blocks, if any), so Book
+moves a colophon to the front and a back-notes note to the end, and reads a
+glossary note's sub-headings as terms (see
+[Book structure](../book/book-structure.md#the-notes-property-book-part)).
+
+- The value is matched without capitals and trailing blanks. An empty value or
+  any other word warns (*The property book-part of "…" must be colophon,
+  glossary or back-notes; not carried*) and writes nothing.
+- Whole-note embeds, list expansions and the starting note carry it, every
+  time the note appears. A note quoted inside a quote or callout does not,
+  and neither does a section embed (`![[Imprint#Credits]]`): part of a note is
+  not the colophon.
+- The starting note carries it only when its text begins with a heading;
+  otherwise the warning *The property book-part of "…" has no heading to give
+  the role; not carried*.
+- **A role note keeps its structure.** With `book-part` set, the note's own
+  headings stay at the levels they have under the note's first heading, with
+  Normalise headings on or off, so a glossary note's terms are the headings
+  one level below its heading and a colophon keeps its sub-headings. A note
+  that gets its role by its name alone (`Colophon.md`) is written as before;
+  add the property to get this.
+- The property never reaches the compiled note's properties or a creature
+  entry's property rows.
+
+A note can also set `glossary`, to be a glossary entry. The compile adds an
+entry for each such note that the book embeds or links to, in an
+`o2t-glossary-entries` block at the end of the compiled note, and Book places
+it in the glossary (see
+[Glossary and heading rules](../book/glossary-and-heading-rules.md#glossary-entries-from-notes)).
+
+- `glossary: A move you may make twice per round.` gives that text as the
+  explanation; `glossary: true` takes the note's first paragraph after its
+  first heading. `false` or an empty text: no entry.
+- The term is the note's name as the compile writes it (number removed, first
+  letter a capital). An entry is added once, however often it is linked.
+- Any other value warns (*The property glossary of "…" must be text or true;
+  not added*); `true` with no first paragraph warns too.
+
 A chapter note can also set `chapter-marginalia: "Watch ◆ ![[lantern.svg]]"`,
 the text beside the page number (see
 [Page layout](../book/page-layout.md#chapter-text-beside-the-page-number)).

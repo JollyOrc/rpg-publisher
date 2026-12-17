@@ -30,6 +30,11 @@ export interface ArrangedParts {
   chapter: BlockNode | null;
   /** AC-3, AC-5: the headings of the parts kept (no US-025 break). */
   partHeadings: ReadonlySet<HeadingNode>;
+  /**
+   * US-022 AC-4 (#92): the top-level headings inside the parts kept (below the
+   * part heading), hidden heading or not. They print unnumbered and unlisted.
+   */
+  partSubHeadings: ReadonlySet<HeadingNode>;
   /** US-027 AC-5: the blocks of the body, in order. */
   body: readonly BlockNode[];
   warnings: PartWarning[];
@@ -121,6 +126,7 @@ export function arrangeParts(
   const warnings: PartWarning[] = [];
   const kept = {colophon: [] as BlockNode[], 'back-notes': [] as BlockNode[]};
   const partHeadings = new Set<HeadingNode>();
+  const partSubHeadings = new Set<HeadingNode>();
   const seen = {colophon: false, 'back-notes': false};
   for (const part of parts) {
     inPart.add(part.heading);
@@ -145,6 +151,8 @@ export function arrangeParts(
     seen[part.rule] = true;
     if (hiddenOf[part.rule]) hidden.add(part.heading);
     partHeadings.add(part.heading);
+    for (const block of part.blocks)
+      if (block.kind === 'heading') partSubHeadings.add(block);
     kept[part.rule].push(part.heading, ...part.blocks);
   }
   const body = root.filter((block) => !inPart.has(block));
@@ -160,6 +168,7 @@ export function arrangeParts(
     backNotes: kept['back-notes'][0] ?? null,
     chapter,
     partHeadings,
+    partSubHeadings,
     body,
     warnings,
   };

@@ -156,7 +156,7 @@ See [Images and the cover](images-and-cover.md) and
 
 | In the note | What happens |
 | --- | --- |
-| Frontmatter (properties) | left out; `typst-preset` chooses the preset ([Presets](presets.md#a-preset-for-one-note)), `typst-break` sets a section break ([Book structure](book-structure.md)) |
+| Frontmatter (properties) | left out; `typst-preset` chooses the preset ([Presets](presets.md#a-preset-for-one-note)), `typst-break` sets a section break ([Book structure](book-structure.md)); `book-part` gives a note its role as colophon, glossary or back notes ([Book structure](book-structure.md#the-notes-property-book-part)) |
 | HTML comments `<!-- -->` | left out, with one `COMMENT_DROPPED` warning |
 | Other HTML tags | the tag is dropped, the text kept (`HTML_UNSUPPORTED`) |
 | `![[Other note]]` | not included; the note's name is printed (`EMBED_NOTE_UNEXPANDED`) |

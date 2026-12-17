@@ -235,6 +235,130 @@ describe('RPG Publisher US-022 AC-4 unnumbered book matter', LIMIT, () => {
   });
 });
 
+// RPG Publisher US-022 (#92) AC-4 (amended 2026-12-17): a sub-heading inside
+// a colophon or back-notes section prints without a number, is not listed in
+// the contents, stays in the bookmarks, and the next body heading is numbered
+// as if it were not there. The matter heading stands at level 1 (Normalise
+// headings on: the note's heading is a chapter heading) or at level 2 (off:
+// one level below the book title); the sub-heading is one level lower.
+describe(
+  'RPG Publisher US-022 AC-4 (amended) sub-headings of book matter',
+  LIMIT,
+  () => {
+    const variants: Array<{normalise: string; at: number}> = [
+      {normalise: 'on', at: 1},
+      {normalise: 'off', at: 2},
+    ];
+    for (const part of ['colophon', 'back-notes'] as const) {
+      const name = part === 'colophon' ? 'Imprint' : 'Afterword';
+      const sub = part === 'colophon' ? 'Credits' : 'Next season';
+      for (const printed of [false, true]) {
+        for (const {normalise, at} of variants) {
+          const tag = `${part}, heading ${printed ? 'printed' : 'hidden'}, Normalise ${normalise}`;
+          const hashes = (n: number): string => '#'.repeat(n);
+          const matter = [
+            blk(part),
+            `${hashes(at)} ${name}`,
+            'Matter text.',
+            `${hashes(at + 1)} ${sub}`,
+            'Sub text.',
+          ].join('\n\n');
+          const source = [
+            part === 'colophon' ? matter : '',
+            '# Harbour',
+            'Harbour text.',
+            '## Quay',
+            'Quay text.',
+            '# Tides',
+            'Tides text.',
+            part === 'back-notes' ? matter : '',
+          ]
+            .filter((x) => x !== '')
+            .join('\n\n');
+          const book = {
+            colophonHeading: printed ? 'printed' : 'hidden',
+            backNotesHeading: printed ? 'printed' : 'hidden',
+          };
+
+          it(`AC-4: ${tag}: no number, not in the contents, in the bookmarks; chapters count from 1`, async () => {
+            const {pages, bookmarks} = await compileBook(source, {
+              extra: {toc: {depth: 3}, book},
+            });
+            const titles = bookmarks.map((b) => b.title);
+            expect(titles).toContain(sub);
+            expect(titles.join('|')).not.toMatch(
+              new RegExp(`\\d[\\d.]* ${sub}`),
+            );
+            expect(titles).toEqual(
+              expect.arrayContaining(['1 Harbour', '1.1 Quay', '2 Tides']),
+            );
+            expect(titles.join('|')).not.toMatch(/\b0\.|\b3 /);
+            expect(contents(pages)).not.toContain(sub);
+            // The text prints: the heading's words, no digits before them.
+            const all = squash(pages.map((p) => p.text).join(' '));
+            expect(all).toContain(`${sub} Sub text.`);
+            expect(all).not.toMatch(new RegExp(`\\d ${sub}`));
+            if (printed) expect(titles).toContain(name);
+            else expect(titles).not.toContain(name);
+            expect(all).toContain('2 Tides Tides text.');
+          });
+        }
+      }
+    }
+
+    it('AC-4: a sub-heading two levels below the matter heading is unnumbered and unlisted too', async () => {
+      const source = [
+        blk('colophon'),
+        '# Imprint',
+        'Matter text.',
+        '## Credits',
+        'Credit text.',
+        '### Typesetting',
+        'Typeset text.',
+        '# Harbour',
+        'Harbour text.',
+      ].join('\n\n');
+      const {pages, bookmarks} = await compileBook(source, {
+        extra: {toc: {depth: 3}, book: {colophonHeading: 'printed'}},
+      });
+      expect(bookmarks.map((b) => b.title)).toEqual([
+        'Imprint',
+        'Credits',
+        'Typesetting',
+        '1 Harbour',
+      ]);
+      expect(contents(pages)).not.toMatch(/Credits|Typesetting/);
+      expect(squash(pages.map((p) => p.text).join(' '))).not.toMatch(
+        /\d Typesetting|\d Credits/,
+      );
+    });
+
+    it('AC-4 control: sub-headings of the body keep their numbers and their contents entries', async () => {
+      const source = [
+        blk('colophon'),
+        '# Imprint',
+        'Matter text.',
+        '# Harbour',
+        'Harbour text.',
+        '## Quay',
+        'Quay text.',
+        '### Pier',
+        'Pier text.',
+      ].join('\n\n');
+      const {pages, bookmarks} = await compileBook(source, {
+        extra: {toc: {depth: 3}, book: {colophonHeading: 'printed'}},
+      });
+      expect(bookmarks.map((b) => b.title)).toEqual([
+        'Imprint',
+        '1 Harbour',
+        '1.1 Quay',
+        '1.1.1 Pier',
+      ]);
+      expect(contents(pages)).toMatch(/1 Harbour.*1\.1 Quay.*1\.1\.1 Pier/);
+    });
+  },
+);
+
 describe(
   'RPG Publisher US-022 AC-8 a term as a hand-written one',
   LIMIT,

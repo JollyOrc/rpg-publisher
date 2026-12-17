@@ -56,7 +56,11 @@ A `---` line anywhere else in a note is a horizontal divider and is kept.
 The exceptions are **entry** and **detail** notes: an entry's properties
 become an `o2t-entry` block (see [Entries](entries.md)), and a detail note
 keeps the few properties you name as an `o2t-details` block (see
-[Details](details.md)).
+[Details](details.md)). A few properties become blocks before the note's
+heading: `typst-break`, `typst-keep`, `typst-columns`, `chapter-marginalia`
+and `book-part` (see [Output location](output-location.md)). A note with
+`glossary` also becomes an entry in the `o2t-glossary-entries` block at the end
+of the document.
 
 ## Step 3: remove Obsidian-only blocks
 

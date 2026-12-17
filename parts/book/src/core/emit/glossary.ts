@@ -65,6 +65,26 @@ export function emitMatterHeading(
 }
 
 /**
+ * US-022 | AC-4 (#92): A sub-heading inside a colophon or back-notes section:
+ * its level and label, no number (the counter does not step, as for
+ * `emitMatterHeading`), no contents entry, kept in the PDF bookmarks
+ * (`bookmarked: true`; `auto` would follow `outlined`). `text` is emitted
+ * with `atBlockStart: true`.
+ */
+export function emitMatterSubHeading(
+  level: number,
+  text: string,
+  label: string,
+): string {
+  return headingCall(
+    level,
+    'numbering: none, outlined: false, bookmarked: true',
+    text,
+    label,
+  );
+}
+
+/**
  * US-027 | AC-3 (decision 4): A heading inside a callout, quote or list item
  * while the contents are on: its level, number and label, no contents entry,
  * kept in the PDF bookmarks (`bookmarked: true`, measured B1). `text` is

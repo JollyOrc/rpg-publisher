@@ -22,6 +22,8 @@ chapter in [Entries](entries.md#the-entries-chapter).
 - [Setting heading rules](#setting-heading-rules)
 - [Which headings match](#which-headings-match)
 - [The glossary](#the-glossary)
+- [A note with book-part: glossary](#a-note-with-book-part-glossary)
+- [Glossary entries from notes](#glossary-entries-from-notes)
 - [Using the menu](#using-the-menu)
 
 ## Setting heading rules
@@ -82,7 +84,8 @@ The pool of dice.
 
 In the PDF:
 
-- `Glossary` stays a numbered heading.
+- `Glossary` prints without a number and is listed in the table of contents
+  without one (see [Book structure](book-structure.md#unnumbered-book-matter)).
 - `Terms used in this book.` stays a paragraph (text before the first term is
   an introduction).
 - Each term is printed in bold at the start of its first paragraph, followed
@@ -111,6 +114,101 @@ More details:
 - A note can have several glossary sections.
 - Page breaks before headings (see [Book structure](book-structure.md)) do not
   apply to terms; the glossary heading itself breaks by its level.
+
+## A note with book-part: glossary
+
+A glossary kept as a note of its own needs no heading rule. Put the role in
+the note's properties:
+
+```markdown
+---
+book-part: glossary
+---
+# Glossary
+
+Terms of the coast.
+
+## Tidal Basin
+
+The pool of dice.
+
+## Anchor
+
+Held fast.
+```
+
+List or embed the note in the starting note. Its first heading is the
+glossary heading, whatever its text (`# Glossar` works), and the headings
+one level below are the terms. This holds with Normalise headings off and
+on. If the note has no heading below its first, the glossary has no terms and
+Book warns `HEADING_RULE_NO_TERMS`.
+
+A heading rule and the property on the same heading must agree. If they
+differ, the property wins and Book warns `BOOK_PART_CONFLICT`
+(see [Book structure](book-structure.md#the-notes-property-book-part)).
+
+## Glossary entries from notes
+
+You can also keep each term as a note of its own and mark it with the
+property `glossary`:
+
+```markdown
+---
+glossary: A move you may make twice per round.
+---
+# Gambit
+
+An essay on gambits, not printed in the glossary.
+```
+
+- `glossary: <text>`: the text is the explanation, one paragraph of inline
+  Markdown (bold, italic and links work).
+- `glossary: true`: the note's first paragraph after its first heading (or
+  from the top, without a heading) is the explanation.
+- `glossary: false`, an empty text, or no property: the note is not an entry.
+  With `true` and no first paragraph Compile warns that the note is marked as
+  a glossary entry but has no first paragraph; any other value (a number, a
+  list) warns that the property must be text or true.
+- The **term** is the note's name as Compile writes it: the number in the
+  file name removed, the first letter a capital. `2 gambit.md` is *Gambit*.
+
+**Which notes count.** The compiled book gets an entry for each marked note
+that it **embeds or links to**, once however often it is linked. A marked
+note that is neither embedded nor linked is not added. An embedded marked
+note keeps its place in the body and is also an entry. A link to a marked note
+that is not embedded (`[[Gambit]]`) jumps to its glossary entry, with a page
+number, and Compile no longer warns that the target is not embedded.
+
+**Where they go.** Compile hands the entries to Book, which puts them into
+the book's first glossary section: a `book-part: glossary` note, a
+`# Glossary` heading or a heading rule. Entries and hand-written terms are
+**assembled** into one list and sorted together, alphabetically, with
+capitals ignored and Ä beside A: *Anchor*, *Éclat*, *Gambit*,
+*Tidal Basin*. A glossary without assembled entries keeps its hand-written
+order. Several glossary sections: the entries go into the first.
+
+Entries print like hand-written terms: bold term, dash, explanation, no
+number, not in the contents or the bookmarks, never in the running header.
+`[[Gambit]]` and `[[Glossary#Gambit]]` both reach the entry.
+
+Things to know:
+
+- **A duplicate.** A marked note whose term is already in the glossary
+  (hand-written, or an earlier note's; capitals ignored) is not added, and
+  Book warns `GLOSSARY_TERM_DUPLICATE`: *The glossary already has the term
+  "Gambit"; "2 Gambit.md" not added*.
+- **No glossary section.** Without a glossary section the entries are not
+  added and Book warns once, `GLOSSARY_NO_SECTION`: *2 glossary entries
+  found but the book has no glossary section; add a note with book-part:
+  glossary*.
+- **A glossary note with only an introduction** receives the entries and
+  prints as a glossary with terms.
+- **A link to `[[Glossar#Gambit]]`** where the glossary's heading comes from
+  a preset heading rule is not resolved by Compile, which cannot see the
+  preset. Link to the entry's note instead: `[[Gambit]]`.
+- A line of the entries block that is not an entry is dropped with
+  `GLOSSARY_ENTRY_INVALID`; you only see it if something else writes the
+  block.
 
 ## Using the menu
 

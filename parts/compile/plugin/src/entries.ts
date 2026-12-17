@@ -120,6 +120,18 @@ export interface EntryWarning {
   line: number;
 }
 
+/**
+ * RPG Publisher US-021 AC-4, US-022 AC-5 (#92): note properties that are
+ * instructions to the book, never rows of an entry block or the data of an
+ * encounter row (SCAR-017; both are written by `entryData`, the one reader).
+ * Lower case; `typst-` keys are told apart by their prefix.
+ */
+export const INSTRUCTION_KEYS: ReadonlySet<string> = new Set([
+  'chapter-marginalia',
+  'glossary',
+  'book-part',
+]);
+
 /** US-9.1: what a note's frontmatter gives — the block, or none — and its warnings. */
 export interface EntryResult {
   block: string | null;
@@ -137,8 +149,9 @@ export interface EntryResult {
  *   (compared without case); comments, nested keys and text in strings
  *   never trigger.
  * - AC-4: every top-level property except `excludeKeys` and any key that
- *   starts with `typst-` (amended 2026-12-08) and `chapter-marginalia`
- *   (RPG Publisher US-021), `tags` included, in the
+ *   starts with `typst-` (amended 2026-12-08), `chapter-marginalia`
+ *   (RPG Publisher US-021), `glossary` and `book-part` (US-022, #92),
+ *   `tags` included, in the
  *   note's order, keys in lower case.
  * - AC-5: of two keys that differ only in case the first is written; the
  *   second gives `Entry keys differ only in case: <first> / <second>`.
@@ -224,10 +237,11 @@ export function entryData(
     // US-9.1 AC-4 (amended 2026-12-08, #159): a `typst-` key is an
     // instruction to Obsidian2Typst, never a row, whatever `excludeKeys` says.
     // RPG Publisher US-021 AC-4: nor is the text beside the page number.
+    // RPG Publisher US-022 AC-5 (#92): nor are `glossary` and `book-part`.
     if (
       excluded.has(pair.lower) ||
       pair.lower.startsWith('typst-') ||
-      pair.lower === 'chapter-marginalia'
+      INSTRUCTION_KEYS.has(pair.lower)
     )
       continue;
     const value =

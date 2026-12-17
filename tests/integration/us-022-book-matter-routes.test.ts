@@ -11,8 +11,9 @@
 // (SCAR-047, through the publish rig).
 // Source of truth: docs/user-stories/US-022-book-matter-from-notes.md. Red
 // until US-022 is implemented (G2, 2026-12-17). SCAR-030: the whole file
-// (two publishes, four PDFs, two previews) took 4 s alone, measured at G2
-// 2026-12-17; the limits (300 s for the publishes, 120 s per case) are for a
+// (five publishes, ten PDFs, two previews) took 8 s alone, measured at #91
+// 2026-12-17 (4 s with two publishes at G2); the limits (300 s for the
+// publishes, 120 s per case) are for a
 // loaded machine.
 import {readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import {join, sep} from 'node:path';
@@ -40,6 +41,16 @@ vi.mock(
   'obsidian',
   async () => await import('../../parts/book/tests/support/fake-obsidian'),
 );
+
+// A chapter with a sub-heading: the one thing Normalise headings changes
+// (the plain book has one heading per note, so the setting changes nothing).
+const HARBOUR_WITH_QUAY =
+  '# Harbour\n\nHarbour prose. See [[Gambit]] and [[Éclat]].\n\n## Quay\n\nQuay prose.\n';
+// The same chapter written by hand, the sub-heading one level below it.
+const QUAY_ONE_NOTE: [string, string] = [
+  '[Éclat](#Éclat).\n\n## Glossary',
+  '[Éclat](#Éclat).\n\n### Quay\n\nQuay prose.\n\n## Glossary',
+];
 
 const PRESETS = [
   {preset: 'A5 Lantern Print', facing: true},
@@ -77,15 +88,28 @@ interface Published {
 }
 
 /** Publishes the book; without Compile it is a direct export of one note. */
-async function publish(withoutCompile: boolean): Promise<Published> {
+async function publish(
+  withoutCompile: boolean,
+  normaliseHeadings = false,
+  withQuay = false,
+): Promise<Published> {
   let vault = '';
   const rig = await publishRig({
     withoutCompile,
+    compileOptions: {normaliseHeadings},
     prepareVault: (root) => {
       vault = root;
       const all = withoutCompile
-        ? {'Lantern Coast Book': oneNote()}
-        : {'Lantern Coast Book': START, ...notes()};
+        ? {
+            'Lantern Coast Book': withQuay
+              ? oneNote().replace(...QUAY_ONE_NOTE)
+              : oneNote(),
+          }
+        : {
+            'Lantern Coast Book': START,
+            ...notes(),
+            ...(withQuay ? {Harbour: HARBOUR_WITH_QUAY} : {}),
+          };
       for (const [name, text] of Object.entries(all))
         writeFileSync(join(root, `${name}.md`), text);
       for (const {preset, facing} of PRESETS)
@@ -155,9 +179,15 @@ const squash = (text: string): string => text.replace(/\s+/g, ' ');
 
 let published: Published;
 let direct: Published;
+let normalised: Published;
+let quayDirect: Published;
+let quayNormalised: Published;
 beforeAll(async () => {
   published = await publish(false);
   direct = await publish(true);
+  normalised = await publish(false, true);
+  quayNormalised = await publish(false, true, true);
+  quayDirect = await publish(true, false, true);
 }, 300_000);
 
 describe.each(PRESETS)('US-022 AC-9 one book, every reader: $preset', (row) => {
@@ -201,6 +231,31 @@ describe.each(PRESETS)('US-022 AC-9 one book, every reader: $preset', (row) => {
     expect(seen(readPdfPages(direct.outputs[preset]!.pdf))).toEqual(
       seen(pages()),
     );
+  });
+
+  it('AC-9 (SCAR-019): with Normalise headings on, Publish Game gives the same pages as with it off', () => {
+    const on = readPdfPages(normalised.outputs[preset]!.pdf);
+    expect(seen(on)).toEqual(seen(pages()));
+    const all = squash(on.map((p) => p.text).join(' '));
+    expect(all).toMatch(/Gambit\s+—\s+A move you may make twice per round\./);
+    expect(all).not.toMatch(/Imprint|Afterword/);
+  });
+
+  it('AC-9 (SCAR-019): a chapter with a sub-heading, Normalise headings on, gives the pages of the hand-written book', () => {
+    const typ = quayNormalised.outputs[preset]!.typ;
+    expect(typ).toContain('Quay');
+    expect(quayNormalised.compiled).toContain('### Quay');
+    expect(seen(readPdfPages(quayNormalised.outputs[preset]!.pdf))).toEqual(
+      seen(readPdfPages(quayDirect.outputs[preset]!.pdf)),
+    );
+    // The sub-heading is a heading of the book: it is in the PDF.
+    expect(
+      squash(
+        readPdfPages(quayNormalised.outputs[preset]!.pdf)
+          .map((p) => p.text)
+          .join(' '),
+      ),
+    ).toContain('Quay prose.');
   });
 
   it(`AC-9 (SCAR-046): the written Typst, compiled again, shows the same pages (facing ${facing})`, async () => {

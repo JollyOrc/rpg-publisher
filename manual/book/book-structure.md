@@ -237,7 +237,8 @@ Rules:
 The **colophon** (imprint) is the page at the front with the title, credits
 and copyright. The **back notes** are pages at the very end of the book.
 
-Mark them with a heading. The built-in heading rules are:
+Mark them with a property in the note (see [The note's property](#the-notes-property-book-part))
+or with a heading. The built-in heading rules are:
 
 ```markdown
 # Colophon
@@ -269,8 +270,9 @@ level. It is taken out of the body and placed:
 - the back notes on a new page after the body, ending on the last page.
 
 The headings are **hidden** by default: the text of the section is printed,
-its heading is not. Set them to `printed` to show them (then they are
-numbered and listed in the table of contents):
+its heading is not. Set them to `printed` to show them. A printed heading is
+**unnumbered** (it prints without a number) and is listed in the table of
+contents without one; the next chapter is numbered as if it were not there:
 
 ```yaml
 book:
@@ -287,6 +289,71 @@ Two sections of one kind are joined into one, with the warning
 
 If your note has a heading `Colophon` or `Back notes` that should stay where
 it is, switch the rule off in the preset: `Colophon: none`.
+
+### The note's property: `book-part`
+
+When the colophon, the glossary or the back notes are notes of their own,
+mark the note instead of naming its heading. Put the role in the note's
+properties:
+
+```yaml
+---
+book-part: colophon
+---
+# Imprint
+
+Printed on the Lantern Coast, 2026.
+
+## Credits
+
+Maps by the harbour office.
+```
+
+The value is `colophon`, `glossary` or `back-notes` (capitals and trailing
+blanks do not matter). List or embed `Imprint.md` anywhere in the starting
+note, last if you like: the book moves it to the front and hides its
+heading, as it does for a `# Colophon` section. The heading's own text does
+not matter. With `book-part: back-notes` the note goes to the end;
+`book-part: glossary` is described in
+[Glossary and heading rules](glossary-and-heading-rules.md#a-note-with-book-part-glossary).
+
+- A role note is part of the book only when the book lists or embeds it, as
+  every other note is. The book does not look for role notes in the vault.
+- A note that is only quoted (`> ![[Imprint]]`) or embedded as a section
+  (`![[Imprint#Credits]]`) carries no role.
+- **A role note keeps its sub-headings.** *Credits* stays inside the
+  colophon, one level below *Imprint*, with Normalise headings on or off.
+  A note that gets its role from its name alone (`Colophon.md`, or a heading
+  rule) behaves as before: with Normalise headings off, its sub-headings end
+  the section. Add the property to keep them.
+- Another value, or an empty one, warns in Compile and carries nothing.
+- Exported directly, without Compile, the note's own `book-part` property
+  gives its first heading the role.
+- A role and a heading rule on the same heading must agree. If they differ,
+  the property wins and Book warns `BOOK_PART_CONFLICT`: *The heading
+  "Imprint" has the rule colophon but its note says book-part: back-notes;
+  the note wins*. A rule mapped to `none` gives way without a warning.
+- The compiled note holds an `o2t-book-part` block before the heading. A
+  block inside a quote, list or callout is not read (`BOOK_PART_IN_CONTAINER`),
+  and a block with no heading after it is dropped (`BOOK_PART_NO_HEADING`).
+  A block with any other text in it prints as a code block.
+
+### Unnumbered book matter
+
+A glossary heading and a printed colophon or back-notes heading print
+**without a number** and are listed in the table of contents without one.
+With `headingNumbering: "1.1"` and the chapters *Rules* and *Tides* with a
+glossary between them, the contents read `1 Rules`, `Glossary`, `2 Tides`.
+With `headingNumbering: none` nothing changes. A book that printed
+`3 Glossary` before now prints `Glossary`.
+
+A **sub-heading inside a colophon or back-notes section** (*Credits* in the
+colophon, *Next season* in the back notes, at any depth) prints without a
+number and is **not listed** in the table of contents, whether the section's
+own heading is hidden or printed, with Normalise headings on or off. It
+stays in the PDF bookmarks. The next chapter is numbered as if the
+sub-heading were not there: `Credits` does not print as `0.0.1 Credits`, and
+*Tides* stays `2`. Sub-headings of the chapters keep their numbers.
 
 ## Front matter and the first chapter
 

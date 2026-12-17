@@ -1194,6 +1194,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     spreadWidth: textWidth,
     hidden: arranged.hidden,
     unnumbered,
+    matterSub: arranged.partSubHeadings,
     gone,
     headings,
     glossary,

@@ -33,6 +33,7 @@ import {
 import type {EmitContext} from './context';
 import {
   emitMatterHeading,
+  emitMatterSubHeading,
   emitTermAlone,
   emitTermRunIn,
   emitUnlistedHeading,
@@ -129,6 +130,8 @@ interface BlockEnv {
   hidden: ReadonlySet<BlockNode>;
   /** US-022 AC-4: headings of book matter, written without a number. */
   unnumbered: ReadonlySet<BlockNode>;
+  /** US-022 AC-4 (#92): sub-headings inside book matter: no number, no contents entry. */
+  matterSub: ReadonlySet<BlockNode>;
   /** US-026 AC-3 to AC-6: the book's page lines; undefined without parts. */
   book: BookLines | undefined;
   /** US-027 AC-3: nested headings are kept out of the contents. */
@@ -1056,6 +1059,9 @@ ${together}
         // (never a term or a heading inside one, never nested).
         const matter =
           !nested && role === undefined && env.unnumbered.has(block);
+        // US-022 AC-4 (#92): a sub-heading of a colophon or back-notes section.
+        const matterSub =
+          !nested && role === undefined && env.matterSub.has(block);
         // US-027 AC-3 (decision 4): with the contents on, a heading in a
         // callout, quote or list item is a `#heading(…)` call, too.
         const unlisted = nested && env.unlistNested && role === undefined;
@@ -1063,7 +1069,7 @@ ${together}
         // so that a comment in it is still counted.
         let text = emitInline(children, ctx, {
           ...inlineOf(env),
-          atBlockStart: role !== undefined || unlisted || matter,
+          atBlockStart: role !== undefined || unlisted || matter || matterSub,
           breaks: 'space',
           where: 'heading',
         });
@@ -1124,6 +1130,8 @@ ${together}
           line = emitUnnumberedHeading(block.depth, text, info.label);
         } else if (matter) {
           line = emitMatterHeading(block.depth, text, info.label);
+        } else if (matterSub) {
+          line = emitMatterSubHeading(block.depth, text, info.label);
         } else if (
           unlisted ||
           // US-033 AC-6: with an entries chapter the outline has no depth;
@@ -1812,6 +1820,11 @@ export interface BlockOptions {
    * numbering is on. Default: none.
    */
   unnumbered?: ReadonlySet<BlockNode>;
+  /**
+   * US-022 AC-4 (#92): top-level headings inside a colophon or back-notes
+   * section, written without a number and outside the contents. Default: none.
+   */
+  matterSub?: ReadonlySet<BlockNode>;
   /** US-026 AC-3 to AC-6: the book's page lines. Default: none. */
   book?: BookLines;
   /**
@@ -1924,6 +1937,7 @@ export function emitBlocks(
     breaks: options.breaks,
     hidden: options.hidden ?? new Set<BlockNode>(),
     unnumbered: options.unnumbered ?? new Set<BlockNode>(),
+    matterSub: options.matterSub ?? new Set<BlockNode>(),
     book: options.book,
     unlistNested: options.unlistNested ?? false,
     place: undefined,

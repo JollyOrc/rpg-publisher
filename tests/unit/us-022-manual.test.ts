@@ -56,7 +56,7 @@ describe('US-022 AC-10 the manual', () => {
       'must be colophon, glossary or back-notes; not carried',
       'is marked as a glossary entry but has no first paragraph; not added',
       'The glossary already has the term',
-      'Glossary entries found but the book has no glossary section; add a note with book-part: glossary',
+      'glossary entries found but the book has no glossary section; add a note with book-part: glossary',
     ])
       expect(text, fragment).toContain(fragment);
   });

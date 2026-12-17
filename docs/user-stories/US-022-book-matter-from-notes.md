@@ -6,7 +6,8 @@ Origin: Obsidian2Typst #102 and #103.
 Status: G1 story approved (owner, 2026-12-17), D5–D7 included. Amended
 2026-12-17 after G2 (owner: colophon and back-notes sub-headings in scope,
 entries chapter split off as #86; wording gaps found by the tests). G2
-tests written (2026-12-17, `f981d8f`). G3 tickets #87–#91 (2026-12-17).
+tests written (2026-12-17, `f981d8f`). G3 tickets #87–#91 (2026-12-17). AC-4 amended for sub-headings of book
+matter and entry keys (owner, 2026-12-17), fix ticket #92.
 
 As a game author, I want to keep my colophon, glossary and back notes as
 separate notes, and to mark single notes as glossary entries, so that the
@@ -131,6 +132,16 @@ AC holds with **Normalise headings** off (the default) and on (SCAR-019).
     (SCAR-027).
   - Hidden colophon and back-notes headings stay out of the contents, as
     today.
+  - Sub-headings inside a colophon or back-notes section (AC-3) print
+    without a number and are not listed in the contents, whether the
+    section's heading is hidden or printed, with Normalise headings off
+    and on. They stay in the PDF bookmarks. The next body heading is
+    numbered as if they were not there. Amended 2026-12-17 (owner), after
+    M16 preparation showed `0.0.1 Credits` and `2.1.1 Next season`.
+
+  Example: `Imprint.md` with `book-part: colophon` holds `## Credits`. The
+  colophon page shows *Credits* without a number; the contents read
+  `1 Harbour`, `Glossary`, `2 Tides`.
 
 - **AC-5. A marked glossary entry.** A note with a `glossary` property is
   a glossary entry. Its term is the note's name as Compile writes it
@@ -148,6 +159,9 @@ AC holds with **Normalise headings** off (the default) and on (SCAR-019).
 
   Example: `Gambit.md` with `glossary: A move you may make twice per
   round.` gives **Gambit** — A move you may make twice per round.
+  - The `glossary` and `book-part` keys are instructions, never rows of an
+    entry's `o2t-entry` block (as `typst-` keys and `chapter-marginalia`
+    are not). Amended 2026-12-17 (owner).
 
 - **AC-6. Which entries are assembled.** Compile adds an entry for each
   marked note that the compiled book embeds or links to (D7). An entry is

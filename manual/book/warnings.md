@@ -152,6 +152,12 @@ path refers to the compiled note used to build the book.
 | `CALLOUT_ICON_MISSING` | A callout style's icon was not found or is not an image. |
 | `BOOK_PART_JOINED` | A second colophon or back-notes section was joined to the first. |
 | `BOOK_PART_EMPTY` | A colophon or back-notes section is empty and was left out. |
+| `BOOK_PART_CONFLICT` | A heading has a heading rule and its note says `book-part:` with another role. The note wins. The message reads `The heading "Imprint" has the rule colophon but its note says book-part: back-notes; the note wins`. |
+| `BOOK_PART_IN_CONTAINER` | An `o2t-book-part` block inside a list, quote or callout; not read and not printed. |
+| `BOOK_PART_NO_HEADING` | An `o2t-book-part` block with no heading after it; the block is dropped. |
+| `GLOSSARY_TERM_DUPLICATE` | A glossary entry from a note has the term of a term already in the glossary; it is not added. The message reads `The glossary already has the term "Gambit"; "2 Gambit.md" not added`. |
+| `GLOSSARY_NO_SECTION` | Glossary entries were found but the book has no glossary section; none is added. The message reads `2 glossary entries found but the book has no glossary section; add a note with book-part: glossary`. |
+| `GLOSSARY_ENTRY_INVALID` | A line of an `o2t-glossary-entries` block is not an entry; the line is dropped. |
 | `TOC_HEADING_MISSING` | The heading chosen for the table of contents is not in the note. |
 | `ENTRY_YAML_INVALID` | An `o2t-entry` block is not valid YAML or not a list of keys; the entry has no statblock. |
 | `ENTRY_ORPHAN_BLOCK` | An `o2t-entry` block does not stand directly under a heading. |

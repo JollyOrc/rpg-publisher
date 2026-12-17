@@ -107,4 +107,11 @@ hidden note and listed in the warnings file:
 | a note that does not exist | `<!-- Warning: Missing wiki link -->` or `<!-- Warning: Missing markdown link -->` |
 | anything else that is not a heading in the document, an asset, a web page or an e-mail address (for example an `obsidian://` link or a path on your computer) | `<!-- Warning: Invalid markdown link -->`, or `Invalid output link` for an HTML `<a href>` |
 
+A note with the property `glossary` is the exception: a link to it points to
+its glossary entry, and gives no warning (see
+[The starting note](starting-note.md#glossary-entries)). A link to
+`[[Glossar#Gambit]]`, where the glossary's heading comes from a preset
+heading rule, is not resolved by the compile; link to the entry's note
+(`[[Gambit]]`) instead.
+
 See [Warnings and messages](warnings.md).

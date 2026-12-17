@@ -97,6 +97,16 @@ Some extra rules when the setting is on:
   note, it is placed below its parent (at level 4) instead of jumping back up,
   and this is noted in the warnings file.
 
+## Notes with `book-part`
+
+A note with the property `book-part` (`colophon`, `glossary` or `back-notes`)
+keeps its own headings at the levels they have below its first heading,
+whatever the setting: a glossary note's terms are the headings one level below
+its heading, and a colophon keeps its sub-headings. Without the property,
+and with *Normalise headings* off, the sub-headings of an embedded note stand
+at the level of the note's own heading. See
+[Output location](output-location.md).
+
 ## Which should I use?
 
 If your notes are numbered (`1`, `1.1`, `1.1.1` …), turn **Normalise

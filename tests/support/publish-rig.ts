@@ -161,6 +161,8 @@ export interface RigOptions {
    * compile step only copies it (US-021 AC-4).
    */
   withoutCompile?: boolean;
+  /** Compile's options added to the rig's own (e.g. `normaliseHeadings`). */
+  compileOptions?: Record<string, unknown>;
   /** Called once before the run's compile (to change a source note). */
   beforeCompile?: (root: string) => void;
 }
@@ -365,6 +367,7 @@ export async function publishRig(options: RigOptions = {}) {
           enableTextMapper: false,
           assetFolder: 'assets',
           ignoredFolders: ['Compiled'],
+          ...options.compileOptions,
         });
         const result = compiler.compile(start);
         // As Compile's asset write: each registered file, an existing copy

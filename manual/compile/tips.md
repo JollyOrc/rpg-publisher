@@ -30,6 +30,16 @@ Dataview queries cannot run outside Obsidian, so they are left out. To get
 their results into the document, use the **Dataview Serializer** plugin,
 which writes the results into the note as normal text; that text is kept.
 
+**My colophon's or glossary's sub-headings end the section, or a glossary
+term is printed as a numbered heading.**
+Add the property `book-part: colophon` (or `glossary`, `back-notes`) to the
+note. Only a note with the property keeps its sub-headings; a note found by its
+name alone does not.
+
+**A note marked `glossary` does not appear in the glossary.**
+The book must embed or link to the note, and must have a glossary section: a
+note with `book-part: glossary`. See [The starting note](starting-note.md#glossary-entries).
+
 **The headings are at the wrong levels.**
 Switch **Normalise headings** on, and number your file names (`1`, `1.1`,
 `1.1.1` …) to match the structure you want. See [Headings](headings.md).
