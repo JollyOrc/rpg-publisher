@@ -1,5 +1,6 @@
 # Releases
 
+- [v1.4.1](v1.4.1.md) — 2026-12-17 — names with accents match in either Unicode form; entries with Normalise headings off documented
 - [v1.4.0](v1.4.0.md) — 2026-12-17 — two-column sections, pictures on their own pages, spread tables, book decoration, book matter from notes
 - [v1.3.0](v1.3.0.md) — 2026-12-14 — Book diagnostics and pagination, plus Compile block links
 - [v1.2.0](v1.2.0.md) — 2026-12-12 — searchable settings, requires Obsidian Desktop 1.13.0 or later
@@ -9,6 +10,7 @@
 
 | Version | Release Notes | Download |
 |---------|---------------|----------|
+| v1.4.1 | [release notes](v1.4.1.md) | [⬇ GitHub release 1.4.1](https://github.com/JollyOrc/rpg-publisher/releases/tag/1.4.1) |
 | v1.4.0 | [release notes](v1.4.0.md) | [⬇ GitHub release 1.4.0](https://github.com/JollyOrc/rpg-publisher/releases/tag/1.4.0) |
 | v1.3.0 | [release notes](v1.3.0.md) | [⬇ GitHub release 1.3.0](https://github.com/JollyOrc/rpg-publisher/releases/tag/1.3.0) |
 | v1.2.0 | [release notes](v1.2.0.md) | [⬇ GitHub release 1.2.0](https://github.com/JollyOrc/rpg-publisher/releases/tag/1.2.0) |
