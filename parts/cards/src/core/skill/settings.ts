@@ -5,6 +5,7 @@ import {
   checkTitleSettings,
   type TitleSettings,
 } from '../card/titles';
+import {nameFold} from '../../../../../src/core/merge/name-key';
 
 /**
  * US-003 AC-6 (D2): the size settings that every kind of text card shares.
@@ -98,7 +99,7 @@ export function checkSkillSettings(settings: SkillSettings): string[] {
   ];
   const seen = new Map<string, string>();
   for (const [role, name] of properties) {
-    const key = name.trim().toLowerCase();
+    const key = nameFold(name.trim());
     if (key === '') {
       issues.push(`The ${role} property name is empty`);
       continue;

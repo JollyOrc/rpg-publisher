@@ -1,6 +1,11 @@
 // US-008 AC-5, AC-8: rules for preset names. A name is the file name of the
 // preset note. Pure core: no Obsidian, Node, or I/O imports.
 
+import {
+  nameFold,
+  nameKey as nfcKey,
+} from '../../../../../src/core/merge/name-key';
+
 const FORBIDDEN = /[/\\:*?"<>|]/;
 const DEVICE_NAME = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
 const MAX_LENGTH = 100;
@@ -13,7 +18,7 @@ export type NameResult = {ok: true; name: string} | {ok: false; error: string};
  * character and as `A` plus a combining diaeresis are the same name.
  */
 export function nameKey(name: string): string {
-  return name.normalize('NFC').toLowerCase();
+  return nameFold(name);
 }
 
 /** Orders names case-insensitively, then by code point (NFC first). */
@@ -48,7 +53,7 @@ export function validatePresetName(
   existing: readonly string[],
   own?: string,
 ): NameResult {
-  const name = raw.trim().normalize('NFC');
+  const name = nfcKey(raw.trim());
   if (name === '') return {ok: false, error: 'A preset needs a name'};
   if (FORBIDDEN.test(name)) {
     return {
@@ -82,7 +87,7 @@ export function validatePresetName(
 
 /** The name of a duplicate: `<name> copy`, `<name> copy 2`, and so on. */
 export function copyName(name: string, existing: readonly string[]): string {
-  const base = name.normalize('NFC');
+  const base = nfcKey(name);
   const taken = new Set(existing.map(nameKey));
   let candidate = `${base} copy`;
   for (let n = 2; taken.has(nameKey(candidate)); n++) {

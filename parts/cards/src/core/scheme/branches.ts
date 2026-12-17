@@ -2,6 +2,7 @@
 // tag is compared with a row's tag (SCAR-017): the reader uses `tagKey` for the
 // duplicate check, so the two cannot disagree.
 import type {SchemeRow} from './read';
+import {nameFold} from '../../../../../src/core/merge/name-key';
 
 /**
  * US-009 AC-1, AC-2: the comparison key of a tag: without backticks, surrounding
@@ -9,7 +10,7 @@ import type {SchemeRow} from './read';
  * is not `a`).
  */
 export function tagKey(tag: string): string {
-  return tag.replace(/`/g, '').trim().replace(/^#/, '').trim().toLowerCase();
+  return nameFold(tag.replace(/`/g, '').trim().replace(/^#/, '').trim());
 }
 
 /**

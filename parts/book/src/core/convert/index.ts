@@ -137,6 +137,7 @@ import {
 } from './preamble';
 import {calloutIconNames, readHeads, referencedImageNames} from './references';
 import type {ConvertInput, ConvertResult, ConvertSettings} from './types';
+import {nameFold, nameKey} from '../../../../../src/core/merge/name-key';
 
 export {lineContext, type LineContext} from './line-context';
 export type {
@@ -276,9 +277,16 @@ function imageFit(
 }
 
 /**
+ * US-030 | AC-5 (RPG Publisher #98): the comparison form of a box key (NFC, lower
+ * case), or undefined without one. The one place the box key is folded here.
+ */
+const foldOrUndefined = (key: string | undefined): string | undefined =>
+  key === undefined ? undefined : nameFold(key);
+
+/**
  * US-033 | AC-10: the Track column: '' for the default cells, `+ <cell>` for
  * the default plus one cell, `− <cell>` for the default less one, `none` for
- * no cells, else the cells (labels compared without case). Read from the
+ * no cells, else the cells (labels compared without case and in Unicode NFC). Read from the
  * story's table: its "any other set" example (Fine, Gone) is the default
  * less two cells and is listed.
  */
@@ -287,12 +295,11 @@ function trackShort(
   defaults: readonly string[],
 ): string {
   if (cells.length === 0) return 'none';
-  const low = (xs: readonly string[]): string[] =>
-    xs.map((x) => x.toLowerCase());
+  const low = (xs: readonly string[]): string[] => xs.map(nameFold);
   const has = new Set(low(cells));
   const def = new Set(low(defaults));
-  const added = cells.filter((c) => !def.has(c.toLowerCase()));
-  const removed = defaults.filter((d) => !has.has(d.toLowerCase()));
+  const added = cells.filter((c) => !def.has(nameFold(c)));
+  const removed = defaults.filter((d) => !has.has(nameFold(d)));
   if (added.length === 0 && removed.length === 0) return '';
   if (removed.length === 0 && added.length === 1) return `+ ${added[0]}`;
   if (added.length === 0 && removed.length === 1) return `− ${removed[0]}`;
@@ -429,8 +436,8 @@ function planEntryLayout(
             statLabels: (settings.entries.statblock?.stats ?? [])
               .filter(
                 (f) =>
-                  f.key.toLowerCase() !==
-                  settings.entries?.statblock?.boxes?.toLowerCase(),
+                  nameFold(f.key) !==
+                  foldOrUndefined(settings.entries?.statblock?.boxes),
               )
               .map((f) => f.label),
             track: (settings.entries.statblock?.track ?? []).length > 0,
@@ -489,9 +496,7 @@ function detailIconNames(settings: DetailsSettings | undefined): string[] {
     ...(item.icon === undefined ? [] : [item.icon]),
     ...Object.values(item.icons ?? {}),
   ]);
-  return paths.map((path) =>
-    path.slice(path.lastIndexOf('/') + 1).normalize('NFC'),
-  );
+  return paths.map((path) => nameKey(path.slice(path.lastIndexOf('/') + 1)));
 }
 
 /**
@@ -658,7 +663,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       ...(reads.length === 0 && encounterScan.found.length === 0
         ? []
         : (input.settings.entries?.statblock?.track ?? []).map((cell) =>
-            cell.icon.slice(cell.icon.lastIndexOf('/') + 1).normalize('NFC'),
+            nameKey(cell.icon.slice(cell.icon.lastIndexOf('/') + 1)),
           )),
       // US-030 AC-7: the entries' illustrations.
       ...illustrations,
@@ -939,7 +944,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
   // US-033 AC-9, AC-10: each chapter entry's row of the quick reference.
   if (entryLayout?.quick != null) {
     const sb = input.settings.entries?.statblock ?? {};
-    const boxesKey = sb.boxes?.toLowerCase();
+    const boxesKey = foldOrUndefined(sb.boxes);
     const defaults = sb.trackDefault ?? (sb.track ?? []).map((c) => c.label);
     for (const entry of entryPlan.entries.values()) {
       const info = entryLayout.entries.get(entry.heading);
@@ -950,8 +955,8 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
         box:
           boxesKey === undefined ? null : (entry.single.get(boxesKey) ?? null),
         stats: (sb.stats ?? [])
-          .filter((f) => f.key.toLowerCase() !== boxesKey)
-          .map((f) => entry.single.get(f.key.toLowerCase()) ?? null),
+          .filter((f) => nameFold(f.key) !== boxesKey)
+          .map((f) => entry.single.get(nameFold(f.key)) ?? null),
         track: trackShort(model?.cells.map((c) => c.label) ?? [], defaults),
       };
     }
@@ -1128,7 +1133,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       blankBoxes: encounterEntries?.encounterSheetBoxes ?? SHEET_BUILTINS.boxes,
     });
     for (const w of model.warnings) ctx.warn(w.code, w.message, w.line);
-    const boxKey = encounterEntries?.statblock?.boxes?.toLowerCase();
+    const boxKey = foldOrUndefined(encounterEntries?.statblock?.boxes);
     encounters.set(
       found.marker,
       encounterCall(
@@ -1136,7 +1141,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
         model,
         statblockLook(encounterEntries, input.settings.colorMode),
         (encounterEntries?.statblock?.stats ?? [])
-          .filter((f) => f.key.toLowerCase() !== boxKey)
+          .filter((f) => nameFold(f.key) !== boxKey)
           .map((f) => f.label),
         (label) => {
           const cell = encounterTrack.find((c) => c.label === label);
@@ -1284,7 +1289,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     ) {
       const found = fontInfo.resolve(family);
       if (found === null) {
-        const key = family.toLowerCase();
+        const key = nameFold(family);
         if (!missingFamilies.has(key)) {
           missingFamilies.add(key);
           ctx.warn(

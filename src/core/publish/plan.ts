@@ -4,6 +4,7 @@
 // never numbered (SCAR-011), compared as the disk compares them: ignoring case.
 import {cleanName, fillTemplate, type Templates} from './names';
 import type {Game} from './game-note';
+import {nameFold} from '../merge/name-key';
 
 export type {Game} from './game-note';
 
@@ -89,7 +90,7 @@ function hint(
   if (a.part === 'book' && b.part === 'book') {
     if (!template('book').includes('<preset>'))
       return '; add <preset> to the name template';
-    return a.preset.toLowerCase() === b.preset.toLowerCase()
+    return nameFold(a.preset) === nameFold(b.preset)
       ? '; the same preset twice'
       : '';
   }
@@ -101,9 +102,13 @@ function hint(
   return '';
 }
 
-/** The first earlier name equal to `name`, ignoring case. */
+/**
+ * The first earlier name equal to `name`, ignoring case and the Unicode form
+ * (NFC/NFD): a Mac disk does not tell `É` and `E` + U+0301 apart either, so
+ * two such names would overwrite each other (RPG Publisher #98, measured).
+ */
 const clash = (seen: Named[], name: string): Named | undefined =>
-  seen.find((s) => s.name.toLowerCase() === name.toLowerCase());
+  seen.find((s) => nameFold(s.name) === nameFold(name));
 
 /** US-006 | AC-1, AC-2, AC-7: the plan for `game`, or every name clash. */
 export function planRelease(game: Game, templates: Templates): PlanResult {
@@ -153,8 +158,7 @@ export function planRelease(game: Game, templates: Templates): PlanResult {
       releaseName: name,
       vaultPath: extra.vault ? join(vaultFolder, name) : null,
       alreadyInVaultFolder:
-        extra.vault &&
-        folderOf(extra.file).toLowerCase() === vaultFolder.toLowerCase(),
+        extra.vault && nameFold(folderOf(extra.file)) === nameFold(vaultFolder),
     });
   });
 

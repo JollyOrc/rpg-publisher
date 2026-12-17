@@ -51,7 +51,7 @@ layout: auto
 Fen hares are quick and shy. They live in reed beds and flee at the first sound.
 ````
 
-- Keys are compared without case (`Might` is `might`). A key the preset does
+- Keys are compared without case (`Might` is `might`); how an accent is stored does not matter (`é` as one character or as `e` and a combining accent, as some backup and sync tools write file names). A key the preset does
   not use is ignored.
 - A value is text or a number; `**bold**` and `*italic*` are printed as such,
   a link as its text.

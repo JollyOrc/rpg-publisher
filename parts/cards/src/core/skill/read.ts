@@ -7,6 +7,7 @@ import {parseDocument} from 'yaml';
 import {cardCode, type CardKind} from '../card/warning';
 import type {SchemeRow} from '../scheme/read';
 import type {SkillSettings} from './settings';
+import {nameFold} from '../../../../../src/core/merge/name-key';
 
 /** US-002 AC-4: a stretch of text with its formatting; flags only when set. */
 export interface Run {
@@ -468,9 +469,7 @@ export function readText(
 
   const entries = headerEntries(header, reading);
   const find = (property: string): [string, unknown] | undefined =>
-    entries.find(
-      ([key]) => key.trim().toLowerCase() === property.trim().toLowerCase(),
-    );
+    entries.find(([key]) => nameFold(key.trim()) === nameFold(property.trim()));
 
   const tagsValue = find(config.tagsProperty)?.[1];
   const rawTags = Array.isArray(tagsValue)

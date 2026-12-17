@@ -5,6 +5,7 @@
 // matching and the unmapped and not-text checks.
 import {lowerKeys} from '../markers';
 import type {DetailItem, DetailsSettings} from '../markers';
+import {nameFold} from '../../../../../src/core/merge/name-key';
 
 /** One badge of the row. */
 export interface DetailBadge {
@@ -31,7 +32,7 @@ export interface DetailsModel {
 }
 
 /** A value compared without case and surrounding spaces. */
-const norm = (value: string): string => value.trim().toLowerCase();
+const norm = (value: string): string => nameFold(value.trim());
 
 /**
  * A map of value → text keyed by `norm`; an empty or missing map is
@@ -83,7 +84,7 @@ export function detailsModel(
   const badges: DetailBadge[] = [];
   const checks: DetailCheck[] = [];
   for (const item of items) {
-    const key = item.key.toLowerCase();
+    const key = nameFold(item.key);
     const raw = fields.get(key);
     if (isUnset(raw)) continue;
     const labels = table(item.labels);

@@ -23,6 +23,7 @@ import {
 import {findGlossary} from './glossary';
 import type {BookPartMark} from './book-part';
 import type {HeadingRule} from './heading-rules';
+import {nameFold} from '../../../../../src/core/merge/name-key';
 
 /** AC-7: the info string of the block (the writer is Compile, #90). */
 export const GLOSSARY_ENTRIES_BLOCK_LANG = 'o2t-glossary-entries';
@@ -162,7 +163,7 @@ export interface GlossaryPlacement {
 
 /** The comparison form of a term: NFC, case ignored, blanks collapsed. */
 const termKey = (text: string): string =>
-  text.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+  nameFold(text).replace(/\s+/g, ' ').trim();
 
 /** Unicode root collation, case and accents at the second level only (D5). */
 const COLLATOR = new Intl.Collator('und', {sensitivity: 'base'});

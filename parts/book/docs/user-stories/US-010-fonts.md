@@ -1,6 +1,7 @@
 # US-010 — Fonts: one default, overridable per role, loaded from the vault
 
 **Status:** Done (2026-10-17, M5 passed on build `0.1.0-m5.2`)
+**Amended:** 2026-12-17 (RPG Publisher #98: keys, values and names that two texts of the author share compare in Unicode NFC; Compile US-3.1 "Unicode forms")
 **Introduced:** v0.1.0
 **Implemented:** —
 **Supersedes:** —
@@ -66,6 +67,9 @@ without configuring every role.
   and code lines; changing only `body.family` changes only the `#set text` line.
   The four lines come after the page rules and before the highlight rule; no
   other rule moves. Family names match the files case-insensitively
+  and in Unicode NFC (amended 2026-12-17, RPG Publisher #98: `Écrit` typed with a
+  combined `É` finds a file that reports `E` and a separate accent, and the
+  reverse; the picker does not add "(not found)" for it)
   (`cinzel` finds `Cinzel`) and the name written is the one the file reports.
 
 - **AC-3 (fonts from a vault folder, per preset):** When `fonts.folder` is set,

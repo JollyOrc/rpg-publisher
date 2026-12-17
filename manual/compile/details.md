@@ -79,4 +79,5 @@ installed, and as a code block otherwise.
 | --- | --- | --- |
 | Detail value is not text: … | A detail property holds a list or a map, which a detail row cannot show. It is left out of the block. | Make it one text, or take it out of *Detail marker keys*. |
 | Detail keys differ only in case: … / … | The note has two properties such as `Pace` and `pace`. | Keep one of them; the first one is used. |
+| Detail keys differ only in case or Unicode form: … / … | The note has two properties whose names differ only in case or in how an accent is stored. | Keep one of them; the first one is used. |
 | Entry keys and detail keys in one note: only the entry block is written | The note has a property of *Entry marker keys* and one of *Detail marker keys*. | Usually fine; the note is an entry. |

@@ -44,7 +44,7 @@ You weave reeds into mats, baskets and rope.
   is not read (see [Warnings](#warnings)). A heading that also has an
   `o2t-entry` block is an entry: its details block is dropped.
 - Keys are lower case in the block; the plugin compares them without regard
-  to case. Keys that the preset does not name are ignored.
+  to case; how an accent is stored does not matter (`é` as one character or as `e` and a combining accent, as some backup and sync tools write file names). Keys that the preset does not name are ignored.
 
 ## Setting up the row
 

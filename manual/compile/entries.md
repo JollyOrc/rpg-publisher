@@ -72,6 +72,10 @@ Fen hares are quick and shy. …
 - **Every property is kept**, `tags` included, except those in **Entry
   exclude keys** (`aliases` above). Names are written in lower case, in your
   order.
+- **Keys match however they are typed.** A key of the settings (marker,
+  exclude, image and detail keys) finds the property of a note without regard
+  to case or to how an accent is stored (`é` as one character or as `e` and a
+  combining accent). The block holds the key as the note spells it.
 - **Obsidian2Typst's own properties are never rows**: any property whose
   name starts with `typst-` (`typst-break`, `typst-preset`, `typst-keep`,
   `typst-columns`) is an instruction for the export, not part of the entry,
@@ -152,4 +156,5 @@ Folder names are case-sensitive; a folder that does not exist gives
 | Folder not found in the vault: … | A folder in *Expect compiled folders* does not exist. | Check the spelling, and use `/` between folders. |
 | Entry image is not a local image (…) | The picture property holds a list, a web address, a note or a file that is not a picture. | Write one picture link, e.g. `[[picture.png\|Credit]]`. |
 | Entry keys differ only in case: … / … | The note has two properties such as `Might` and `might`. | Keep one of them; the first one is used. |
+| Entry keys differ only in case or Unicode form: … / … | The note has two properties whose names differ only in case or in how an accent is stored. | Keep one of them; the first one is used. |
 | Frontmatter is not valid YAML | The properties block cannot be read, so the note cannot be an entry. | Open the note's properties in source mode and fix the line named. |

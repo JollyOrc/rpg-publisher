@@ -69,6 +69,10 @@ const NOT_SCREEN_TEXT: Record<string, string> = {
     'a warning of the warnings file',
   'entries.ts: Detail keys differ only in case: ${} / ${}':
     'a warning of the warnings file',
+  'entries.ts: Entry keys differ only in case or Unicode form: ${} / ${}':
+    'a warning of the warnings file',
+  'entries.ts: Detail keys differ only in case or Unicode form: ${} / ${}':
+    'a warning of the warnings file',
   'entries.ts: Detail value is not text: ${}': 'a warning of the warnings file',
   'entries.ts: Duplicate entry omitted':
     'a warning of the warnings file (also the key the completion notice counts)',

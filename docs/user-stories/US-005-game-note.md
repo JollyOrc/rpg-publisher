@@ -58,6 +58,14 @@ produces (US-006 AC-7); default `false`. A note with no `books`, `cards` or
   `compile-folder`, not from the metadata cache, SCAR-022), once, when
   Publish Game starts, and all checks of AC-2 run before anything is asked
   or written (SCAR-033).
+  *Amended 2026-12-17 (#98): names compare in Unicode NFC (Compile US-3.1
+  "Unicode forms"). A link (`compile.start`, a deck, an extra file) that
+  Obsidian's own lookup does not find is looked up again among the vault's
+  files with `é` precomposed and `e` + U+0301 as one name, case ignored, the
+  exact spelling first, then the smallest path; the path used is the one the
+  vault stores. A preset name (`books[].preset`) compares in NFC too. Not
+  changed: a `folder` (a vault folder named in the other form is still
+  "no folder"; not measured in Obsidian).*
 - **AC-2 (refusals, each with the field in the message).** Examples:
 
   | Input | Result |

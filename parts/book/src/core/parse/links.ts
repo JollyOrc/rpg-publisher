@@ -3,6 +3,7 @@
 // decides what an address is and which heading an internal link finds.
 import type {HeadingIndex, HeadingInfo} from './headings';
 import type {WikilinkNode} from './types';
+import {nameFold} from '../../../../../src/core/merge/name-key';
 
 /** What an address of a Markdown link is (US-004 AC-1f, AC-3, AC-8, AC-9). */
 export type Href =
@@ -45,7 +46,7 @@ export function classifyHref(href: string): Href {
 }
 
 const norm = (text: string): string =>
-  text.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+  nameFold(text).replace(/\s+/g, ' ').trim();
 
 /** GitHub-style slug: letters, digits and `-` stay, blanks become `-`. */
 const githubSlug = (text: string): string =>
@@ -112,7 +113,8 @@ export function resolveHeading(
   const marked = withMarkerWords(index);
   if (marked === null) return null;
   const again =
-    resolveWhole(target, marked.index.list) ?? resolvePath(target, marked.index);
+    resolveWhole(target, marked.index.list) ??
+    resolvePath(target, marked.index);
   if (again === null) return null;
   return {
     rule: again.rule,

@@ -1034,6 +1034,10 @@ fail with Normalise off. The entries chapter is #86. `typst-columns`,
 | `npm run test:integration` (root) | red: I-matter and I-routes | the last of the Compile and Book tickets (I-matter needs block, entries and Book roles; I-routes needs all and the numbering) |
 | `parts/book/tests/unit/us-015-warning-registry.test.ts` | green now; turns red as soon as `BOOK_PART_CONFLICT` exists in `src/core` without its row in `parts/book/docs/technical/warning-codes.md` | the Book ticket that adds the code adds the row in the same change |
 | C-nfc (#95, AC-6) | `parts/compile/tests/integration/rpgp-issue-95-unicode-names.test.ts` (49) and `parts/compile/tests/unit/rpgp-issue-95-link-resolver.test.ts` (3): links, embeds, glossary links and entries, `[[Glossary#term]]`, duplicates, folders, in NFC and NFD both ways |
+| C-keys (#98) | `parts/compile/tests/integration/rpgp-issue-98-unicode-keys.test.ts` (24): entry marker, exclude and image keys, detail keys and the encounter callout type in NFC and NFD both ways, one block key per pair, the text check that `.normalize(` is nowhere in Compile |
+| B-keys (#98) | `parts/book/tests/unit/rpgp-issue-98-unicode-keys.test.ts` (41): statblock, details and encounter keys, track labels, tags, parts of a preset, font families in both forms; callout and kind names are ASCII-only (guard); text check |
+| K-names (#98) | `parts/cards/tests/unit/rpgp-issue-98-unicode-names.test.ts` (20): skill property names, creature headings, scheme tags, `notesNamed`, folder suggestions, text check |
+| S-names (#98) | `tests/unit/rpgp-issue-98-shell-names.test.ts` (24): `findByName` for a game note link, the disk's clash of two forms (plan, publish folder), one `.normalize(` in the repository |
 | B-nfc (#95, AC-6/AC-7) | `parts/book/tests/unit/rpgp-issue-95-unicode-names.test.ts` (8): heading rule keys, links to headings and images in both forms |
 | Coverage | no coverage script in `package.json`; none gated | n/a |
 

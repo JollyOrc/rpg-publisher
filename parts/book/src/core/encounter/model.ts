@@ -16,6 +16,7 @@ import {
   type EncounterWarning,
   type EntriesSettings,
 } from '../markers';
+import {nameFold} from '../../../../../src/core/merge/name-key';
 
 /** AC-2: the most rows one line gives. */
 export const ROWS_MAX = 99;
@@ -112,7 +113,7 @@ export function encounterModel(
   const warnings: EncounterWarning[] = [...read.warnings];
   const sb = entries?.statblock ?? {};
   const statFields = sb.stats ?? [];
-  const lower = (key: string): string => key.toLowerCase();
+  const lower = nameFold;
   const boxesKey = sb.boxes === undefined ? null : lower(sb.boxes);
   const allCells = (sb.track ?? []).map((c) => c.label);
 

@@ -8,7 +8,7 @@
 
 import {Document, Scalar} from 'yaml';
 import {fencedBlock, flattenLinks} from './entries.ts';
-import {splitQuote} from './utils.ts';
+import {nameFold, splitQuote} from './utils.ts';
 
 /** US-9.6 | AC-1: one encounter callout of a note, by line index (0-based). */
 export interface EncounterCallout {
@@ -47,7 +47,8 @@ export interface EncounterRow {
  * '' (off) when absent or blank.
  */
 export function encounterType(setting: string | undefined): string {
-  return (setting ?? '').trim().toLowerCase();
+  // RPG Publisher #98: compared in Unicode NFC (US-3.1 "Unicode forms").
+  return nameFold((setting ?? '').trim());
 }
 
 /** The body of a callout header after its one quote marker (read by `splitQuote`, SCAR-041). */
@@ -73,7 +74,7 @@ export function findEncounterCallouts(
     // A second marker (`> > [!encounter]`) leaves `> [!…` as the body, which HEADER never matches.
     if (quote.depth !== 1) continue;
     const m = quote.body.match(HEADER);
-    if (!m || m[1].toLowerCase() !== type) continue;
+    if (!m || nameFold(m[1]) !== type) continue;
     let end = i + 1;
     while (end < lines.length && splitQuote(lines[end], 1).depth === 1) end++;
     found.push({start: i, end, title: (m[3] ?? '').trim()});

@@ -521,7 +521,9 @@ export async function addFontRows(
         })) {
           d.addOption(option.value, option.label);
         }
-        d.setValue(shown ?? '');
+        // RPG Publisher #98: the option of a family in another Unicode form
+        // has the font file's spelling; select that one.
+        d.setValue(shown === null ? '' : (catalog.resolve(shown) ?? shown));
         if (owner !== null) d.setDisabled(true);
         // A new family changes the notices of other rows: draw again.
         d.onChange(async (value) => {

@@ -8,6 +8,7 @@ drop-then-shrink rule). The contract (AC-3) is checked against the released
 Obsidian2Typst 0.15.1 (US-039, US-040): its answer was printed and compiled on
 2026-11-12 with 0.15.0 and copied again from 0.15.1 on 2026-11-13 (only the icon numbers differ), and the author ran the icons and the preset's fonts in a real
 compile in Obsidian (its M29, part A).
+**Amended:** 2026-12-17 (RPG Publisher #98: names that two texts of the author share compare in Unicode NFC; Compile US-3.1 "Unicode forms")
 
 **As** a game master **I want** one creature per card — its statblock, its
 instincts and its attacks, a picture only if there is room — **so that** I can
@@ -84,7 +85,7 @@ Flattened reeds in a ring.
   the lead paragraph. The text rules are those of US-002 AC-1 and AC-4 (header
   read once, links as text, images left out with a warning, and so on) with
   the codes of the creature kind (`CREATURE_IMAGE_OMITTED`, ...).
-- **AC-2 (sections).** A section is found by its heading text, without case,
+- **AC-2 (sections).** A section is found by its heading text, without case and in Unicode NFC (amended 2026-12-17, RPG Publisher #98),
   at any heading level (`##`, `###`); it ends at the next heading of the same
   or a higher level. `### behaviour` finds `Behaviour`. A missing Instincts or
   Actions section gives no block and one warning `CREATURE_SECTION_MISSING`

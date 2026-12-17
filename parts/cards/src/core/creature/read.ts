@@ -14,6 +14,7 @@ import {
 } from '../skill/read';
 import type {StatblockOk} from './answer';
 import type {CreatureSettings} from './settings';
+import {nameFold} from '../../../../../src/core/merge/name-key';
 
 /** US-004 "What the card shows of a note": the model of one creature card. */
 export interface CreatureCard {
@@ -38,7 +39,7 @@ interface Found {
 
 /** The plain text of a heading's inline token, compared without case. */
 const headingKey = (inline: Token | undefined): string =>
-  (inline?.content ?? '').trim().toLowerCase();
+  nameFold((inline?.content ?? '').trim());
 
 /**
  * US-004 AC-2: finds the sections of `tokens` by their headings.
@@ -56,9 +57,9 @@ function findSections(
   settings: CreatureSettings,
 ): Found[] {
   const wanted: [Found['which'], string][] = [
-    ['instincts', settings.instinctsHeading.trim().toLowerCase()],
-    ['actions', settings.actionsHeading.trim().toLowerCase()],
-    ['signs', settings.signsHeading.trim().toLowerCase()],
+    ['instincts', nameFold(settings.instinctsHeading.trim())],
+    ['actions', nameFold(settings.actionsHeading.trim())],
+    ['signs', nameFold(settings.signsHeading.trim())],
   ];
   const found: Found[] = [];
   const done = new Set<Found['which']>();

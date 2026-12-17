@@ -1228,8 +1228,22 @@ filenames
   `Notes/Éclat.md` stored decomposed, and `![[Éclat.md#Épée]]` finds
   `## Épée` stored in the other form; an entry note embedded as `![[Éclat]]`
   and written in the other form is `Duplicate entry omitted` once.
-  Not changed: property keys (entry settings, US-9.1) and the names of fonts,
-  which are not note names.
+  _(Amended 2026-12-17, RPG Publisher #98: the keys below are names too.)_
+  The same rule holds for the **keys of the entry settings** and the detail
+  setting: `entryMarkerKeys`, `entryExcludeKeys`, `entryAssetKeys` (US-9.1,
+  US-9.2) and `detailMarkerKeys` (US-9.5), each compared with the top-level
+  keys of a note's frontmatter, and for the **callout type** of
+  `encounterCalloutType` (US-9.6), compared with the type of a callout. Case
+  is still ignored as before. A key is written to the block as the note
+  spells it (lower case as before; no form is changed); a detail key as the
+  setting spells it. Two keys of one note that differ only in form are one
+  key, as two that differ only in case are: the first is used and one
+  warning names both (`Entry keys differ only in case or Unicode form: a / b`,
+  likewise `Detail keys …`; the message for a pair that differs only in case
+  is unchanged). Example: `entryMarkerKeys` = `énergie` typed precomposed
+  finds a note whose key is `e` + U+0301 + `nergie`, and the reverse; the
+  block holds the note's own spelling. Names of fonts: Compile compares none
+  (the map font `mapFont` only names the font the map is drawn with).
 
 ## Epic 4 — TextMapper diagrams
 
@@ -3242,13 +3256,14 @@ otherwise.
   and an embed inside a quote or callout (US-1.5).
 - **Entry note:** a note brought in by a whole-note embed whose frontmatter
   has at least one **top-level** key named in `entryMarkerKeys` (compared
-  without case).
+  without case, and in Unicode NFC: US-3.1 "Unicode forms", #98).
 - **The note's title heading:** the heading the compiler writes for the note:
   the injected or replacing title (US-6.1, US-6.3 to US-6.5).
 
 **Settings** (all text fields, comma-separated; read when a compile starts;
 written through `settingsSaver`, US-7.1 AC-S1). Items are trimmed and empty
-items dropped; key lists are compared without case.
+items dropped; key lists are compared without case and in Unicode NFC
+(US-3.1 "Unicode forms", amended 2026-12-17, #98).
 
 | Setting                 | Default                        | Story  |
 | ----------------------- | ------------------------------ | ------ |
@@ -3588,7 +3603,7 @@ cell reaches the book as an in-book link, `[Quick Step](#Quick%20Step)`.
 
 **Setting** (text field, comma-separated; read when a compile starts; written
 through `settingsSaver`, US-7.1 AC-S1; items trimmed, empty items dropped, keys
-compared without case): `detailMarkerKeys`, default _(empty: off)_. It does two
+compared without case and in Unicode NFC, US-3.1): `detailMarkerKeys`, default _(empty: off)_. It does two
 things: **a note with at least one of these top-level keys is a detail note**,
 and **only these keys are written, in this order**.
 
@@ -3783,7 +3798,7 @@ became `## Mire Hollow`.
 
 **Setting** (text field; read when a compile starts; written through
 `settingsSaver`, US-7.1 AC-S1): `encounterCalloutType`, default `encounter`;
-trimmed, compared without case; empty → off. Examples (SCAR-019): `""` → no
+trimmed, compared without case and in Unicode NFC (US-3.1 "Unicode forms", #98); empty → off. Examples (SCAR-019): `""` → no
 block is ever written; `encounter` → `> [!encounter]` and `> [!Encounter]`;
 `foes` → only `> [!foes]`, an `[!encounter]` callout stays a callout.
 

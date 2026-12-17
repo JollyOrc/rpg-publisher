@@ -7,7 +7,7 @@
 
 import {LineCounter, parseDocument, stringify, isMap, isScalar} from 'yaml';
 import type {CompileResult} from './compiler.ts';
-import {decodeLink} from './utils.ts';
+import {decodeLink, nameFold} from './utils.ts';
 import {STRINGS} from './strings.ts';
 
 /**
@@ -209,46 +209,55 @@ export function entryData(
   }
   if (!isMap(doc.contents)) return {data: null, warnings: []};
 
+  // RPG Publisher #98 (US-3.1 "Unicode forms"): a key is compared in NFC and
+  // without case (`fold`); `lower` is the key as the note spells it, in lower
+  // case, and is what the block is written with.
   const pairs = doc.contents.items.map((pair) => {
     const key = isScalar(pair.key) ? String(pair.key.value) : String(pair.key);
     const offset = isScalar(pair.key) && pair.key.range ? pair.key.range[0] : 0;
-    return {key, lower: key.toLowerCase(), offset, value: pair.value};
+    const fold = nameFold(key);
+    return {key, fold, lower: key.toLowerCase(), offset, value: pair.value};
   });
-  const markers = new Set(options.markerKeys);
-  if (!pairs.some((pair) => markers.has(pair.lower)))
+  const markers = new Set(options.markerKeys.map(nameFold));
+  if (!pairs.some((pair) => markers.has(pair.fold)))
     return {data: null, warnings: []};
 
-  const excluded = new Set(options.excludeKeys);
-  const assetKeys = new Set(options.assetKeys ?? []);
-  const firstOf = new Map<string, string>();
+  const excluded = new Set(options.excludeKeys.map(nameFold));
+  const assetKeys = new Set((options.assetKeys ?? []).map(nameFold));
+  const firstOf = new Map<string, {key: string; lower: string}>();
   const data: Record<string, unknown> = {};
   const warnings: EntryWarning[] = [];
   for (const pair of pairs) {
-    const first = firstOf.get(pair.lower);
+    const first = firstOf.get(pair.fold);
     if (first !== undefined) {
+      // US-9.1: a pair that differs only in case keeps its message; one that
+      // also differs in Unicode form says so (#98).
+      const form = first.lower !== pair.lower;
       warnings.push({
-        message: `Entry keys differ only in case: ${first} / ${pair.key}`,
+        message: form
+          ? `Entry keys differ only in case or Unicode form: ${first.key} / ${pair.key}`
+          : `Entry keys differ only in case: ${first.key} / ${pair.key}`,
         link: pair.key,
         line: lineOf(pair.offset),
       });
       continue;
     }
-    firstOf.set(pair.lower, pair.key);
+    firstOf.set(pair.fold, {key: pair.key, lower: pair.lower});
     // US-9.1 AC-4 (amended 2026-12-08, #159): a `typst-` key is an
     // instruction to Obsidian2Typst, never a row, whatever `excludeKeys` says.
     // RPG Publisher US-021 AC-4: nor is the text beside the page number.
     // RPG Publisher US-022 AC-5 (#92): nor are `glossary` and `book-part`.
     if (
-      excluded.has(pair.lower) ||
-      pair.lower.startsWith('typst-') ||
-      INSTRUCTION_KEYS.has(pair.lower)
+      excluded.has(pair.fold) ||
+      pair.fold.startsWith('typst-') ||
+      INSTRUCTION_KEYS.has(pair.fold)
     )
       continue;
     const value =
       pair.value === null || pair.value === undefined
         ? null
         : (pair.value as {toJSON: () => unknown}).toJSON();
-    if (assetKeys.has(pair.lower)) {
+    if (assetKeys.has(pair.fold)) {
       // US-9.2: an image key is resolved and copied by the caller.
       const written = options.asset
         ? options.asset(value, lineOf(pair.offset))
@@ -338,21 +347,30 @@ export function detailPlan(
   }
   if (!isMap(doc.contents)) return none;
 
-  const wanted = new Set(options.keys);
-  const found = new Map<string, {key: string; line: number; value: unknown}>();
+  // RPG Publisher #98: compared in NFC and without case (`fold`).
+  const wanted = new Set(options.keys.map(nameFold));
+  const found = new Map<
+    string,
+    {key: string; lower: string; line: number; value: unknown}
+  >();
   const warnings: EntryWarning[] = [];
   let first: {key: string; line: number} | null = null;
   for (const pair of doc.contents.items) {
     const key = isScalar(pair.key) ? String(pair.key.value) : String(pair.key);
-    const lower = key.toLowerCase();
-    if (!wanted.has(lower)) continue;
+    const fold = nameFold(key);
+    const lower = key.toLowerCase(); // as the note spells it: only to tell case from form
+    if (!wanted.has(fold)) continue;
     const line = lineOf(
       isScalar(pair.key) && pair.key.range ? pair.key.range[0] : 0,
     );
-    const earlier = found.get(lower);
+    const earlier = found.get(fold);
     if (earlier !== undefined) {
+      // A pair that differs only in case keeps its message (#98).
+      const form = earlier.lower !== lower;
       warnings.push({
-        message: `Detail keys differ only in case: ${earlier.key} / ${key}`,
+        message: form
+          ? `Detail keys differ only in case or Unicode form: ${earlier.key} / ${key}`
+          : `Detail keys differ only in case: ${earlier.key} / ${key}`,
         link: key,
         line,
       });
@@ -363,13 +381,17 @@ export function detailPlan(
       pair.value === null || pair.value === undefined
         ? null
         : (pair.value as {toJSON: () => unknown}).toJSON();
-    found.set(lower, {key, line, value});
+    found.set(fold, {key, lower, line, value});
   }
   if (found.size === 0) return none;
 
   const items: DetailItem[] = [];
-  for (const lower of new Set(options.keys)) {
-    const entry = found.get(lower);
+  const done = new Set<string>();
+  for (const lower of options.keys) {
+    const fold = nameFold(lower);
+    if (done.has(fold)) continue;
+    done.add(fold);
+    const entry = found.get(fold);
     if (entry === undefined) continue;
     if (entry.value !== null && typeof entry.value === 'object') {
       warnings.push({

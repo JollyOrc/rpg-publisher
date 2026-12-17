@@ -503,18 +503,13 @@ export function tidyBlankLines(text: string): string {
 }
 
 /**
- * US-3.1 | AC "Unicode forms" (RPG Publisher #95): the form in which every
- * name is compared — a file or folder name, a link target, a heading text, a
- * glossary term: Unicode NFC. `É` typed precomposed (c3 89) and `E` + U+0301
- * (45 cc 81), as some backup, zip and sync tools store a file name, are the
- * same name. The one place that normalises names for comparison (a text
- * check in `rpgp-issue-95-unicode-names.test.ts` keeps it so). Only compares:
- * the text that is printed is the author's, as written. Case is not touched
- * here; the callers that ignore case lower-case the result.
+ * US-3.1 | "Unicode forms" (RPG Publisher #95, #98): `nameKey` (names compare
+ * in Unicode NFC) and `nameFold` (NFC, lower case) are the repository's one
+ * helper, `src/core/merge/name-key.ts`, shared by all three parts and the
+ * shell; Compile reaches it through here. Nothing in Compile calls
+ * `.normalize(` (a text check keeps it so).
  */
-export function nameKey(text: string): string {
-  return text.normalize('NFC');
-}
+export {nameFold, nameKey} from '../../../../src/core/merge/name-key.ts';
 
 /**
  * US-3.1 (#101): decodes the `%` escapes of a link (`%20`, `%25`, `%C3%A9`)

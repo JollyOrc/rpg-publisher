@@ -20,6 +20,7 @@ import {
 import type {EmitContext} from '../emit';
 import type {PageGeometry} from '../layout/page-setup';
 import type {BlockNode} from '../parse';
+import {nameKey} from '../../../../../src/core/merge/name-key';
 
 /** The image that is asked for as the cover. */
 export interface CoverTarget {
@@ -38,7 +39,7 @@ export interface CoverPlan {
   target: CoverTarget | null;
 }
 
-const nfc = (text: string): string => text.normalize('NFC');
+const nfc = nameKey;
 const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 
 /** URL-decodes like the image emitter; an invalid sequence stays as written. */

@@ -2,6 +2,7 @@
 
 **Status:** Ready (G0 and G1 done 2026-11-12; D1 to D6 decided by the author
 2026-11-12)
+**Amended:** 2026-12-17 (RPG Publisher #98: names that two texts of the author share compare in Unicode NFC; Compile US-3.1 "Unicode forms")
 
 **As** a game master **I want** to choose notes in my vault and get the cards
 of them as one PDF in a folder, with a list of what went wrong, **so that** I
@@ -52,7 +53,7 @@ All examples use invented names and folders; the real ones are settings.
   (the plugin calls `getFirstLinkpathDest`). A target that no note answers
   gives no card and `DECK_LINK_MISSING` (detail: the target); an answer that is
   not a note (a folder, an image) gives `DECK_LINK_NOT_A_NOTE` (detail: the
-  target); a bare name (no `/`) that more than one note has gives the card of
+  target); a bare name (no `/`) that more than one note has (names compared in Unicode NFC, amended 2026-12-17, RPG Publisher #98; two notes whose names differ only in form are two notes) gives the card of
   the answered note and `DECK_LINK_AMBIGUOUS` (detail: `dup; using a/dup.md`),
   as the Vault Compiler reports it. Warnings come in link order. *Not
   measured:* which note Obsidian answers for an ambiguous name; the tests use

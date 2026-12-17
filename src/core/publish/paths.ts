@@ -3,6 +3,8 @@
 // vault-folder a folder inside it. Paths are handled as segments, never joined
 // as text; normalised first, then "inside" is decided by whole segments.
 
+import {nameFold} from '../merge/name-key';
+
 export type PathKind = 'dir' | 'file' | 'none';
 export type Platform = 'darwin' | 'win32' | 'linux';
 
@@ -67,9 +69,14 @@ function absolute(value: string, platform: Platform): AbsPath | null {
 
 const text = (p: AbsPath): string => `${p.root}/${p.segments.join('/')}`;
 
-/** macOS and Windows disks ignore case, so "inside" does too (refuse more, never less). */
+/**
+ * macOS and Windows disks ignore case, so "inside" does too (refuse more,
+ * never less); a Mac disk also ignores the Unicode form (NFC/NFD, measured on
+ * APFS, #98), which is folded away on both (Windows keeps the two apart, but
+ * refusing more is safe).
+ */
 const same = (a: string, b: string, platform: Platform): boolean =>
-  platform === 'linux' ? a === b : a.toLowerCase() === b.toLowerCase();
+  platform === 'linux' ? a === b : nameFold(a) === nameFold(b);
 
 /** `path` is `folder` or below it, by whole segments. */
 function within(path: AbsPath, folder: AbsPath, platform: Platform): boolean {

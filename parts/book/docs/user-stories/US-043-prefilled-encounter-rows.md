@@ -1,6 +1,7 @@
 # US-043 — Prefilled encounter rows
 
 **Status:** Done (released in 0.17.0, 2026-11-25; M34 passed). Before: Ready (G1 2026-11-25; D1, D2 decided by the user 2026-11-25)
+**Amended:** 2026-12-17 (RPG Publisher #98: keys, values and names that two texts of the author share compare in Unicode NFC; Compile US-3.1 "Unicode forms")
 **Introduced:** v0.17.0 (planned)
 **Implemented:** —
 **Supersedes:** —
@@ -62,7 +63,7 @@ of the contract page, unless they say otherwise. All names are invented
   `Fen Hare 4`. A dice count adds `1d4 (up to 4)` before the note on the first
   row of that line only.
 - **AC-4 (data):** `data` is read with the `o2t-entry` reader (US-030 AC-5 to
-  AC-7: the same value rules and warnings, the note named by the row's `name`).
+  AC-7: the same value rules and warnings, keys in Unicode NFC too (amended 2026-12-17, RPG Publisher #98), the note named by the row's `name`).
   No `data` → a **blank row** (AC-6). A `data` map with no stat, no box value
   and no attack → a blank row too, with its name.
 

@@ -45,7 +45,7 @@ tab (the Defaults).
 4.  Choose the family in the dropdowns, or write its name in the preset note.
 
 The family name is the name the font file reports, for example `EB Garamond`
-(case does not matter). The dropdowns list the bundled fonts and the fonts in
+(case does not matter, nor how an accent in the name is stored). The dropdowns list the bundled fonts and the fonts in
 the folder of the active preset (its `fonts.folder`, else the Defaults'
 folder).
 

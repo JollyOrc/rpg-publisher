@@ -17,6 +17,7 @@ import type {
   InlineNode,
   WikilinkNode,
 } from '../parse';
+import {nameFold} from '../../../../../src/core/merge/name-key';
 
 /** The info string of an entry block (AC-1). */
 export const ENTRY_BLOCK_LANG = 'o2t-entry';
@@ -404,12 +405,12 @@ export function entryKeys(settings: EntriesSettings | undefined): {
     ...(sb.boxes === undefined ? [] : [sb.boxes]),
     // RPG Publisher US-008 AC-2, AC-3: the rows' fields are single values.
     ...(sb.rows ?? []).flatMap((r) => r.fields.map((f) => f.key)),
-  ].map((k) => k.toLowerCase());
+  ].map(nameFold);
   const lists = [
     ...ENTRY_LIST_KEYS,
-    ...(sb.trackKey === undefined ? [] : [sb.trackKey.toLowerCase()]),
+    ...(sb.trackKey === undefined ? [] : [nameFold(sb.trackKey)]),
     // US-008 AC-5: a block's key holds a list (one text is one item).
-    ...(sb.blocks ?? []).map((b) => b.key.toLowerCase()),
+    ...(sb.blocks ?? []).map((b) => nameFold(b.key)),
   ];
   return {
     single: [...new Set(single)],
@@ -429,7 +430,7 @@ export function lowerKeys(raw: unknown): Map<string, unknown> {
   const fields = new Map<string, unknown>();
   if (raw !== null && typeof raw === 'object' && !Array.isArray(raw)) {
     for (const [key, value] of Object.entries(raw)) {
-      const lower = key.toLowerCase();
+      const lower = nameFold(key);
       if (!fields.has(lower)) fields.set(lower, value);
     }
   }

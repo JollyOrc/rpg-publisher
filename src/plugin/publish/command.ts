@@ -17,7 +17,9 @@ import type VaultCompilerPlugin from '../../../parts/compile/plugin/src/main';
 import type Obsidian2TypstPlugin from '../../../parts/book/src/plugin/main';
 import type GameCardCreatorPlugin from '../../../parts/cards/src/plugin/main';
 import {MENU_SECTION} from '../../core/merge/commands';
+import {nameKey} from '../../core/merge/name-key';
 import type {PathKind, Platform} from '../../core/publish/paths';
+import {findByName} from '../../core/publish/vault-link';
 import {gameNoteChoices, isGameFrontmatter} from '../../core/publish/wiring';
 import type {PartStore} from '../part-store';
 import {existingOf, publishDisk, type VaultWrites} from './disk';
@@ -114,12 +116,16 @@ export function registerPublish(plugin: Plugin, hosts: PublishHosts): void {
     },
     env: (notePath, settings) => ({
       notePath,
+      // RPG Publisher #98: names compare in Unicode NFC (Compile US-3.1).
       presetExists: (name) =>
-        book.presets.entries().some((e) => e.name === name),
+        book.presets.entries().some((e) => nameKey(e.name) === nameKey(name)),
       resolveLink: (link) =>
         app.metadataCache.getFirstLinkpathDest(link, notePath)?.path ??
         app.vault.getAbstractFileByPath(normalizePath(link))?.path ??
-        null,
+        findByName(
+          link,
+          app.vault.getFiles().map((file) => file.path),
+        ),
       vaultKindOf: (path) => {
         const found = app.vault.getAbstractFileByPath(normalizePath(path));
         return found instanceof TFolder

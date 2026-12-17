@@ -87,7 +87,7 @@ The three headings are settings (**Settings → Note properties → Creature
 notes**): `Behaviour`, `Actions` and `Signs` by default. Set them to the
 headings your notes use.
 
-- A section is found by its heading text without regard to case, at any
+- A section is found by its heading text without regard to case or to how an accent is stored, at any
   heading level: `### behaviour` and `## Behaviour` both work.
 - It ends at the next heading of the same or a higher level. A lower heading
   inside it is not shown, but the text under it is.

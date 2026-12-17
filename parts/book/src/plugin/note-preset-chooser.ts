@@ -4,6 +4,7 @@
 import {type App, SuggestModal} from 'obsidian';
 import type {NotePresetChoice} from '../core/presets';
 import {STRINGS} from './strings';
+import {nameFold} from '../../../../src/core/merge/name-key';
 
 class NotePresetChooser extends SuggestModal<NotePresetChoice> {
   private answered = false;
@@ -18,8 +19,8 @@ class NotePresetChooser extends SuggestModal<NotePresetChoice> {
   }
 
   getSuggestions(query: string): NotePresetChoice[] {
-    const q = query.trim().toLowerCase();
-    return this.choices.filter((c) => c.label.toLowerCase().includes(q));
+    const q = nameFold(query.trim());
+    return this.choices.filter((c) => nameFold(c.label).includes(q));
   }
 
   renderSuggestion(choice: NotePresetChoice, el: HTMLElement): void {

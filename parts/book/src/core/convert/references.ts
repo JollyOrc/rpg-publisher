@@ -15,8 +15,9 @@ import {
 } from '../markers';
 import type {BlockNode, InlineNode} from '../parse';
 import type {AssetIndex} from './types';
+import {nameKey} from '../../../../../src/core/merge/name-key';
 
-const nfc = (text: string): string => text.normalize('NFC');
+const nfc = nameKey;
 const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 
 /** URL-decodes like the image emitter; an invalid sequence stays as written. */

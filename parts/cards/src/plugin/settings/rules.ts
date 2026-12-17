@@ -11,6 +11,7 @@ import {
   type CommitResult,
   type SettingsStore,
 } from './commit';
+import {nameFold} from '../../../../../src/core/merge/name-key';
 
 /** US-007 AC-6: one change of the rule list, by the row's index in the file now. */
 export type RuleOp =
@@ -30,16 +31,16 @@ export function suggestFolders(
   folders: readonly string[],
   limit = 20,
 ): string[] {
-  const needle = query.trim().toLowerCase();
+  const needle = nameFold(query.trim());
   return folders
     .filter(
       (f) =>
         f !== '' &&
         f !== '/' &&
         !f.split('/').some((part) => part.startsWith('.')) &&
-        f.toLowerCase().includes(needle),
+        nameFold(f).includes(needle),
     )
-    .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
+    .sort((a, b) => nameFold(a).localeCompare(nameFold(b)))
     .slice(0, limit);
 }
 

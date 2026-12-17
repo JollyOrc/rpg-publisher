@@ -1,6 +1,7 @@
 # US-002 — Skill card
 
 **Status:** Ready (G0 and G1 done 2026-11-11; decisions D1 to D5 made by the owner 2026-11-11)
+**Amended:** 2026-12-17 (RPG Publisher #98: names that two texts of the author share compare in Unicode NFC; Compile US-3.1 "Unicode forms")
 
 **As** a game master **I want** one skill per card — its tags on top and the
 whole description text, no pictures — **so that** I can hand a player a card
@@ -34,7 +35,7 @@ Serif; no fills, no images (the card draws only text and the rule).
 
 | Setting | Default | Allowed |
 |---|---|---|
-| Tags property | `tags` | a property name |
+| Tags property | `tags` | a property name (compared with the note's keys without case and in Unicode NFC, amended 2026-12-17, RPG Publisher #98; two settings that name one property in two forms are refused) |
 | Timing property, label | `timing`, `Time` | a name, a label |
 | Kind property, label | `kind`, `Type` | a name, a label |
 | Requires property, label | `requires`, `Requires` | a name, a label |

@@ -11,6 +11,7 @@ import {
   type CardsArtefact,
   type Plan,
 } from './plan';
+import {nameFold} from '../merge/name-key';
 
 export type CompileResult =
   {ok: true; notePath: string} | {ok: false; reason: string};
@@ -118,11 +119,9 @@ function replacedCopies(plan: Plan, existing: Existing): string[] {
   const own = new Set(
     plan.artefacts
       .filter((a) => a.part === 'extra' && a.alreadyInVaultFolder)
-      .map((a) => (a.vaultPath ?? '').toLowerCase()),
+      .map((a) => nameFold(a.vaultPath ?? '')),
   );
-  return existing.vaultCopies
-    .filter((p) => !own.has(p.toLowerCase()))
-    .sort(byName);
+  return existing.vaultCopies.filter((p) => !own.has(nameFold(p))).sort(byName);
 }
 
 const byName = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);

@@ -58,7 +58,7 @@ Column order and case do not matter. Each row is one branch:
 
 | Column | Content |
 | --- | --- |
-| `Tag` | The note tag of the branch, with or without `#` or backticks. Compared without case. |
+| `Tag` | The note tag of the branch, with or without `#` or backticks. Compared without case, and without regard to how an accent is stored. |
 | `Colour` | `#rrggbb`, for example `#F4D6B0`. Backticks are allowed. |
 | `Icon` | The name of an icon of [RPG Awesome](https://nagoshiashumari.github.io/Rpg-Awesome/), for example `sword`. Backticks are allowed. |
 

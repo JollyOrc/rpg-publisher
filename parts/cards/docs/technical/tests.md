@@ -771,3 +771,15 @@ Obsidian2Typst, kept close to it) turns a caught error into its message;
 `CompileExtra` is defined once, in `core/run/run.ts`; `skillSheetTypst` lives
 in `tests/support/skill-sheet.ts`, not in `src`. Red before the change (the
 helper did not exist). Gate: unit 1309 (1304 before, +5), integration 189.
+
+## Names in Unicode NFC (2026-12-17; RPG Publisher #98)
+
+`tests/unit/rpgp-issue-98-unicode-names.test.ts` (20): the tags property and a
+details property of a skill note in the other Unicode form (both ways), two
+settings that name one property in two forms (refused), a creature section
+heading, a scheme tag against the note's tag, `notesNamed` (a name in the other
+form; two notes whose names differ only in form are both listed), the folder
+suggestions of the settings, and a text check that `.normalize(` is called
+nowhere in Cards and `toLowerCase` only on a file extension. Source of truth:
+the amendment lines of US-002, US-004, US-005, US-009 (2026-12-17) and Compile
+US-3.1 "Unicode forms".

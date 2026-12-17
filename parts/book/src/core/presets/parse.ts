@@ -54,6 +54,7 @@ import {
   type Problem,
 } from './field-readers';
 import {readStatblock} from './statblock';
+import {nameFold} from '../../../../../src/core/merge/name-key';
 
 /** An error of a preset note; `line` counts in the note, the first fence is 1. */
 export interface PresetError {
@@ -1209,14 +1210,14 @@ function readDetails(value: unknown, problems: Problem[]): DetailsSettings {
       problems.push({path: `${at}.key`, message: `${at}.key must be a key`});
       return;
     }
-    if (seen.has(key.trim().toLowerCase())) {
+    if (seen.has(nameFold(key.trim()))) {
       problems.push({
         path: `${at}.key`,
         message: `${at}.key "${key.trim()}" is listed twice`,
       });
       return;
     }
-    seen.add(key.trim().toLowerCase());
+    seen.add(nameFold(key.trim()));
     const item: DetailItem = {key: key.trim()};
     const icon = readText(
       raw,

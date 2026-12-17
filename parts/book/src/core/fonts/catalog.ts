@@ -3,6 +3,7 @@
 // family has. Pure core: the faces come from the compiler (`get_font_info`),
 // the core reads no file.
 import type {FaceInfo} from './types';
+import {nameFold} from '../../../../../src/core/merge/name-key';
 
 /** Half-open ranges `[from, to)` of code points. */
 export type CodePointRange = readonly [number, number];
@@ -33,7 +34,7 @@ export interface FontCatalog {
   hasGlyph(family: string, codePoint: number): boolean;
 }
 
-const key = (name: string): string => name.trim().toLowerCase();
+const key = (name: string): string => nameFold(name.trim());
 
 function merge(ranges: CodePointRange[]): CodePointRange[] {
   const sorted = [...ranges].sort((a, b) => a[0] - b[0]);
@@ -61,7 +62,7 @@ export function createFontCatalog(faces: readonly FaceInfo[]): FontCatalog {
     [...collected].map(([id, list]) => [id, merge(list)]),
   );
   const sorted = [...names.values()].sort((a, b) => {
-    const [x, y] = [a.toLowerCase(), b.toLowerCase()];
+    const [x, y] = [nameFold(a), nameFold(b)];
     return x < y ? -1 : x > y ? 1 : 0;
   });
   return {

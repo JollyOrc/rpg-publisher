@@ -3,6 +3,7 @@
 // the labels and US-004 resolves links to them, so both use this one index.
 import {isNoteEmbed} from './links';
 import type {BlockNode, HeadingNode, InlineNode} from './types';
+import {nameKey} from '../../../../../src/core/merge/name-key';
 
 /** One non-empty heading of the document. */
 export interface HeadingInfo {
@@ -49,8 +50,7 @@ export interface HeadingIndex {
  * gives `section`. Always matches `^h-[a-z0-9]+(-[a-z0-9]+)*$`.
  */
 export function slug(text: string): string {
-  const body = text
-    .normalize('NFC')
+  const body = nameKey(text)
     .replace(/[A-Z]/g, (c) => c.toLowerCase())
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');

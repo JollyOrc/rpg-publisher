@@ -1,6 +1,7 @@
 // US-010 AC-5b, AC-6: the glyphs that features need and what the font picker of
 // the settings tab shows. Pure core.
 import type {FontCatalog} from './catalog';
+import {nameFold} from '../../../../../src/core/merge/name-key';
 
 /** A character that a feature needs from the font. */
 export interface FeatureGlyph {
@@ -50,7 +51,7 @@ export function familyOptions(
   options: {allowUnset?: boolean} = {},
 ): FamilyOption[] {
   const sorted = [...available].sort((a, b) => {
-    const [x, y] = [a.toLowerCase(), b.toLowerCase()];
+    const [x, y] = [nameFold(a), nameFold(b)];
     return x < y ? -1 : x > y ? 1 : 0;
   });
   const result: FamilyOption[] = [];
@@ -60,7 +61,7 @@ export function familyOptions(
   if (
     current !== null &&
     current.trim() !== '' &&
-    !sorted.some((name) => name.toLowerCase() === current.trim().toLowerCase())
+    !sorted.some((name) => nameFold(name) === nameFold(current.trim()))
   ) {
     result.push({value: current, label: `${current} (not found)`});
   }

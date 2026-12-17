@@ -1,6 +1,7 @@
 # US-030 — Entry data and the statblock
 
 **Status:** Done; amendment for #160 Done, ticket #164 (2026-11-10: AC-16c, a split paragraph reads as one paragraph; M28 part A passed on `0.14.1-m28.1`, part B with the author's preset not run). Before: Done; amendment for #139 Done (0.13.0, released 2026-11-09; M25 passed 2026-11-09 and the user checked a real chapter of 30 spreads; decision 5 confirmed by the user 2026-11-09; AC-16 and AC-17, the text wraps around the statblock; G0 and G1 measurements 2026-11-08, the user's answers the same day). Before: Done (M21 to M24 passed 2026-11-07; M21's findings and M23's changes merged without a re-run, the user's decision; G1 2026-11-06; decisions 1 to 4 answered the same day, G1 re-check; decision 4 revised by the user 2026-11-06 at #123's G4)
+**Amended:** 2026-12-17 (RPG Publisher #98: keys, values and names that two texts of the author share compare in Unicode NFC; Compile US-3.1 "Unicode forms")
 **Introduced:** v0.12.0 (planned; a new feature bumps the minor version)
 **Implemented:** v0.12.0 (released 2026-11-07), epic #121 (tickets #122 to #137); test builds `0.12.0-m21.1` (M21 to M24) and `0.12.0-m21.2` (their follow-ups); the amendment for #139 in v0.13.0 (released 2026-11-09), tickets #140 to #145, test build `0.13.0-m25.1` (M25)
 **Supersedes:** —
@@ -157,7 +158,7 @@ They gather at dusk.
     gives `ENTRY_BLOCK_IN_CONTAINER` with its line and is not printed (the
     writer never puts one there; SCAR-041).
 
-- **AC-5 (values):** Keys are compared in lowercase. Unknown keys are ignored
+- **AC-5 (values):** Keys are compared in lowercase and in Unicode NFC (amended 2026-12-17, RPG Publisher #98: a key `énergie` typed precomposed finds the same key written with a separate accent, and the reverse; Compile US-3.1 "Unicode forms"; the track labels, the tags of `tagLabels`, the box key and the keys of rows, blocks, `sum` and `order` follow the same rule; of two keys that differ only in form the first wins, as for case). Unknown keys are ignored
   without a warning (the block carries every property). A key the preset
   uses whose value has the wrong shape gives `ENTRY_VALUE_NOT_TEXT
   "<heading>": <key>` and that value is left out:

@@ -345,6 +345,7 @@ written before the code):
 - External HTTP(S) links remain unchanged.
 - URL-encoded spaces are decoded before resolution.
 - Unicode forms (RPG Publisher #95; `tests/integration/rpgp-issue-95-unicode-names.test.ts`, 49: a link in NFC finds a file in NFD and the reverse, for wiki and markdown embeds, with `.md`, through a folder, links with and without alias, section embeds, heading links and heading paths, images, a glossary link and `[[Glossary#term]]`, the same entry embedded in both forms (one `Duplicate entry omitted`), ignored and expected folders; the output keeps the file's spelling; two files differing only in form; a text check that no name is compared outside `nameKey`; `tests/unit/rpgp-issue-95-link-resolver.test.ts`, 3: the plugin lookup's fallback search).
+- Unicode forms of keys (RPG Publisher #98; `tests/integration/rpgp-issue-98-unicode-keys.test.ts`, 24: `entryMarkerKeys`, `entryExcludeKeys`, `entryAssetKeys`, `detailMarkerKeys` and `encounterCalloutType` against the note's own spelling, both ways; the encounter row's entry data; two keys of one note that differ only in form give one warning; a text check that `.normalize(` is called nowhere in Compile and `toLowerCase` of the key files folds through `nameFold`).
 
 ### Epic 4 — TextMapper diagrams
 

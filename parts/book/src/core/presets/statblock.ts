@@ -21,6 +21,7 @@ import {
   type Group,
   type Problem,
 } from './field-readers';
+import {nameFold} from '../../../../../src/core/merge/name-key';
 
 /**
  * US-030 | AC-8: a list of groups whose fields `names` are all text (keys
@@ -138,8 +139,8 @@ export function readStatblock(value: Group, problems: Problem[]): StatblockSetti
     if (!Array.isArray(trackDefault) || !trackDefault.every(isKey)) {
       problems.push({path, message: `${path} must be a list of track labels`});
     } else {
-      const known = new Set((track ?? []).map((c) => c.label!.toLowerCase()));
-      const unknown = trackDefault.find((l) => !known.has(l.toLowerCase()));
+      const known = new Set((track ?? []).map((c) => nameFold(c.label!)));
+      const unknown = trackDefault.find((l) => !known.has(nameFold(l)));
       if (unknown === undefined) out.trackDefault = trackDefault;
       else
         problems.push({
@@ -333,7 +334,7 @@ function readStatblockRows(
  */
 function checkPartNames(out: StatblockSettings, problems: Problem[]): void {
   const at = 'entries.statblock';
-  const lower = (s: string): string => s.toLowerCase();
+  const lower = nameFold;
   const names = new Set<string>(['band', ...STATBLOCK_PARTS]);
   const taken = (where: 'rows' | 'blocks', name: string): boolean => {
     if (!names.has(lower(name))) {
@@ -385,11 +386,11 @@ function orderProblem(order: unknown, out: StatblockSettings): string | null {
       ...STATBLOCK_PARTS,
       ...(out.rows ?? []).map((r) => r.name),
       ...(out.blocks ?? []).map((b) => b.key),
-    ].map((n) => n.toLowerCase()),
+    ].map(nameFold),
   );
   const seen = new Set<string>();
   for (const name of order) {
-    const n = name.toLowerCase();
+    const n = nameFold(name);
     if (n === 'band') return 'cannot name band (it is always first)';
     if (!known.has(n)) return `names "${name}", which is not a part`;
     if (seen.has(n)) return `names "${name}" twice`;

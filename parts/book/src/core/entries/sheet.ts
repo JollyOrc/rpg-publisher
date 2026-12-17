@@ -9,6 +9,7 @@ import {ENTRY_MARKS_DEF, statblockLook} from '../emit/entry';
 import {escapeMarkup} from '../emit/escape-markup';
 import {typstString} from '../emit/typst-string';
 import type {ColorMode, EntriesSettings} from '../markers/entries';
+import {nameFold} from '../../../../../src/core/merge/name-key';
 
 /** US-036 AC-1: the sheet's texts; `rule` and `credit` empty → left out. */
 export interface SheetText {
@@ -200,9 +201,9 @@ export function sheetData(
   const settings = sheetSettings(entries);
   if (settings === null) return null;
   const sb = entries?.statblock ?? {};
-  const boxKey = sb.boxes?.toLowerCase();
+  const boxKey = sb.boxes === undefined ? undefined : nameFold(sb.boxes);
   const stats = (sb.stats ?? [])
-    .filter((f) => f.key.toLowerCase() !== boxKey)
+    .filter((f) => nameFold(f.key) !== boxKey)
     .map((f) => typstString(f.label.toUpperCase()));
   const cells = (sb.track ?? []).map((c) => {
     const path = icon(c.icon);

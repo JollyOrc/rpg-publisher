@@ -2,6 +2,7 @@
 
 **Status:** Ready 2026-11-13 (G0 and G1 done; all decisions D1 to D14 answered by the owner and the five
 points under "Please read" confirmed by "go"); tests written (G2), red by design; tickets #28 to #34 (G3).
+**Amended:** 2026-12-17 (RPG Publisher #98: names that two texts of the author share compare in Unicode NFC; Compile US-3.1 "Unicode forms")
 **Introduced:** 0.3.0 (planned)
 **Implemented:** 0.3.0 (tickets #28 to #34; M07 passed 2026-11-16)
 
@@ -88,7 +89,7 @@ Spark.md` (spell): tags `Pyromancy`. `Scorch Hex.md` (spell): tags `Pyromancy`, 
   from the vault (as the notes themselves are read: through the vault, never from the cache, never kept
   between runs, SCAR-016) and takes the mapping from it as under "The scheme note". The path is a vault path: it is refused (setting check, one message; the screen trims what is typed, so spaces only become empty and switch the feature off) when it is only spaces in the settings file, starts with `/`, contains a
   backslash or a path part `..` (`a..b.md` is fine), or does not end in `.md`. The header is removed once before anything is read (SCAR-034). Tags compare
-  without case, a leading `#`, backticks and surrounding spaces (`#swordplay ` is `Swordplay`). With
+  without case, in Unicode NFC (amended 2026-12-17, RPG Publisher #98), a leading `#`, backticks and surrounding spaces (`#swordplay ` is `Swordplay`). With
   `schemeNote` empty the source of every card is the same text as before. The example note gives four
   branches in the order of its rows.
 - **AC-2 (what counts as a branch).** The branches of a note are the rows whose tag the note has, **in the

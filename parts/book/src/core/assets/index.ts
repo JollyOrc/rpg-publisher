@@ -2,6 +2,8 @@
 // imports. The vault is given as a map from path to the first bytes of each
 // file; the plugin copies exactly the files that `uses()` lists.
 
+import {nameKey} from '../../../../../src/core/merge/name-key';
+
 /** The image types Typst reads (US-003 AC-5), lower case, without the dot. */
 export const SUPPORTED_IMAGE_EXTENSIONS: readonly string[] = [
   'png',
@@ -85,7 +87,7 @@ export function sniffImage(extension: string, head: Uint8Array): boolean {
   }
 }
 
-const nfc = (text: string): string => text.normalize('NFC');
+const nfc = nameKey;
 const dirOf = (path: string): string =>
   path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
 const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);

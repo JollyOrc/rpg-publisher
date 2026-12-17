@@ -54,7 +54,7 @@ describe('US-038 AC-16 one place for the language, the model and the scan', () =
     const model = read('src/core/details/model.ts');
     expect(model).toContain("code: 'DETAIL_VALUE_UNMAPPED'");
     expect(model).toContain("code: 'DETAIL_VALUE_NOT_TEXT'");
-    expect(model).toContain('.trim().toLowerCase()');
+    expect(model).toContain('nameFold(value.trim())');
     const others = SRC.filter(
       (f) =>
         f !== 'src/core/details/model.ts' &&

@@ -11,6 +11,7 @@ import {
   type StatblockSettings,
   type TrackCell,
 } from '../markers';
+import {nameFold} from '../../../../../src/core/merge/name-key';
 
 /** US-030 AC-12: boxes per row (three groups of 5) and the most boxes drawn. */
 export const BOXES_PER_ROW = 15;
@@ -183,7 +184,7 @@ export function trackCells(
   lists: ReadonlyMap<string, readonly string[]>,
   checks: StatblockCheck[],
 ): TrackCell[] {
-  const lower = (key: string): string => key.toLowerCase();
+  const lower = nameFold;
   const track = sb.track ?? [];
   if (track.length === 0) return [];
   const key = sb.trackKey === undefined ? null : lower(sb.trackKey);
@@ -223,7 +224,7 @@ export function statblockModel(
   const sb = settings.statblock ?? {};
   const fields = lowerKeys(data);
   const {single, lists, wrong} = readEntryValues(fields, settings);
-  const lower = (key: string): string => key.toLowerCase();
+  const lower = nameFold;
   const statFields = sb.stats ?? [];
   const boxesKey = sb.boxes === undefined ? null : lower(sb.boxes);
   const anyStat = statFields.some((f) => single.has(lower(f.key)));
@@ -415,9 +416,9 @@ function orderParts(
     ...(sb.blocks ?? []).map((b) => b.key),
     ...STATBLOCK_PARTS.slice(afterSkills),
   ];
-  const byName = new Map(builtIn.map((n) => [n.toLowerCase(), n]));
+  const byName = new Map(builtIn.map((n) => [nameFold(n), n]));
   const listed = (sb.order ?? []).flatMap((n) => {
-    const name = byName.get(n.toLowerCase());
+    const name = byName.get(nameFold(n));
     return name === undefined ? [] : [name];
   });
   const sequence = [...listed, ...builtIn.filter((n) => !listed.includes(n))];
@@ -439,7 +440,7 @@ export function boxColumnLabel(
   stats: readonly {key: string; label: string}[] | undefined,
 ): string | null {
   if (boxes === undefined) return null;
-  const field = stats?.find((f) => f.key.toLowerCase() === boxes.toLowerCase());
+  const field = stats?.find((f) => nameFold(f.key) === nameFold(boxes));
   if (field !== undefined) return field.label;
   return boxes.charAt(0).toUpperCase() + boxes.slice(1);
 }

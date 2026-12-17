@@ -2,6 +2,8 @@
 // over a structural subset of its `App` (read from the pinned type definitions,
 // G0). No Obsidian import: `main.ts` hands the real `app` over.
 
+import {nameKey} from '../../../../src/core/merge/name-key';
+
 /** The part of a file the access reads (Obsidian's `TFile`). */
 export interface FileLike {
   path: string;
@@ -71,7 +73,7 @@ export function vaultAccess(app: AppLike): VaultAccess {
     notesNamed(name) {
       return app.vault
         .getMarkdownFiles()
-        .filter((file) => file.basename === name)
+        .filter((file) => nameKey(file.basename) === nameKey(name))
         .map((file) => file.path)
         .sort();
     },

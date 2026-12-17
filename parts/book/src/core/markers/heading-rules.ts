@@ -4,6 +4,8 @@
 // matcher of the conversion both use it). Pure: no Obsidian, Node, or I/O
 // imports.
 
+import {nameFold} from '../../../../../src/core/merge/name-key';
+
 /**
  * US-017 AC-1, US-026 AC-1: the rule a heading text maps to: a glossary
  * section, the colophon, the back notes; `none` switches it off.
@@ -49,5 +51,5 @@ export const BUILTIN_HEADING_RULES: HeadingRulesSettings = Object.freeze({
  * hand compares equal to the heading it names. Never fails; `""` stays `""`.
  */
 export function headingRuleKey(text: string): string {
-  return text.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+  return nameFold(text).replace(/\s+/g, ' ').trim();
 }

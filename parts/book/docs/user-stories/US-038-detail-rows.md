@@ -1,6 +1,7 @@
 # US-038 — Detail rows: note properties drawn as a row of icon badges under a heading
 
 **Status:** Done (0.14.0, released 2026-11-09; M27 passed 2026-11-09; code #153 to #156 committed 2026-11-09)
+**Amended:** 2026-12-17 (RPG Publisher #98: keys, values and names that two texts of the author share compare in Unicode NFC; Compile US-3.1 "Unicode forms")
 **Introduced:** v0.14.0
 **Implemented:** v0.14.0 (released 2026-11-09); tickets #153 to #156, test build `0.14.0-m27.1` (M27)
 **Supersedes:** —
@@ -96,7 +97,7 @@ and a note whose block sits under `###### Reed Weaving`.
   an `o2t-entry` block next to it does not change a block's place.
 - **AC-2 (YAML):** Any valid YAML 1.2 mapping is read, not only the fixed
   form; an empty block is an empty mapping (no row, no warning). Keys are
-  compared in lower case, the first of two keys that differ only in case
+  compared in lower case and in Unicode NFC (amended 2026-12-17, RPG Publisher #98; Compile US-3.1 "Unicode forms"; the values of `labels` and `icons` too), the first of two keys that differ only in case or form
   wins (`Pace: slow` + `pace: swift` → `slow`); keys no item names are
   ignored without a warning. YAML that does not parse, or is not a mapping,
   gives `DETAIL_YAML_INVALID "Reed Weaving"` at the block's first line and
