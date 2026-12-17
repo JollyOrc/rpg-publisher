@@ -1,0 +1,188 @@
+# US-022 Book matter from notes
+
+Related issue [#47](https://github.com/JollyOrc/rpg-publisher/issues/47).
+Origin: Obsidian2Typst #102 and #103.
+
+Status: G1 story written and approved by the owner (2026-12-17), D5–D7 included.
+
+As a game author, I want to keep my colophon, glossary and back notes as
+separate notes, and to mark single notes as glossary entries, so that the
+book places, numbers and assembles its matter from my vault without my
+arranging it by hand.
+
+## Decisions
+
+The owner's answers, 2026-12-17 (G0 in the Jeeves vault, RPG Publisher /
+Book matter G0):
+
+1. Scope: A (a note sets its own role; a glossary note works with either
+   heading setting) and B (a glossary assembled from marked entry notes).
+   A generated subject index and a title page are dropped. They are not
+   carried as separate stories.
+2. A note gets its role from a property in the note, not from a picker.
+   A role note is part of the book only when the book lists or embeds it,
+   as every other note is.
+3. Book matter is unnumbered and stays in the table of contents.
+4. A glossary entry is marked by a property on a note whose name is the
+   term.
+
+Proposed by Jeeves within these decisions, open to the owner's review:
+
+5. Hand-written glossary terms and assembled entries are sorted together,
+   alphabetically, case ignored, Ä beside A (Unicode root collation). A
+   glossary without assembled entries keeps its hand-written order.
+6. Assembled entries need a glossary section to go into. A book with
+   marked entries and no glossary section warns and adds none.
+7. An assembled entry includes every marked note that the book **embeds or
+   links to**. A marked note that is linked from nowhere in the book is not
+   included.
+
+## Acceptance criteria
+
+The examples use invented *Lantern Coast* notes and the A5 test book. Each
+AC holds with **Normalise headings** off (the default) and on (SCAR-019).
+
+- **AC-1. Role by property.** A note with `book-part: colophon`,
+  `book-part: glossary` or `book-part: back-notes` in its properties is
+  compiled with an `o2t-book-part` block right before the note's heading,
+  holding the role, at every place the note is embedded. This is how
+  `typst-columns` writes `o2t-columns` (US-018 AC-2). Book gives the heading
+  after the block that role, whatever its text.
+
+  Example: `Imprint.md` with `book-part: colophon`, listed last in
+  `Book.md`, becomes `## Imprint` after the block. Book moves it to the
+  front, with its heading hidden, as a `# Colophon` section is today. With
+  no property, `## Imprint` stays in the body.
+  - The value is matched without case and trailing blanks. Any other value
+    makes Compile warn `The property book-part of "<note>.md" must be
+    colophon, glossary or back-notes; not carried` at the note's first line,
+    and write nothing.
+  - A note embedded as a quote (`> ![[Imprint]]`) or as a section
+    (`![[Imprint#Credits]]`) carries no role, as for `typst-columns`.
+  - The block holds the role and nothing else. A block with any other text
+    is not the marker and prints as a code block (SCAR-039).
+  - With `typst-break`, `typst-keep` or `typst-columns` on the same note,
+    the blocks come in the order already fixed for those three, with
+    `o2t-book-part` first.
+
+- **AC-2. Heading rules still work.** A `# Colophon`, `# Glossary` or
+  `# Back notes` heading, and a heading mapped by `headingRules`, keep
+  their role as today. A block and a heading rule on the same heading
+  agree when they name the same role. When they differ, the block wins and
+  Book warns `BOOK_PART_CONFLICT` at the heading.
+
+- **AC-3. A glossary note keeps its terms.** In a note with
+  `book-part: glossary`, the terms are the headings one level below the
+  note's own first heading, as written in the note, with Normalise
+  headings on or off.
+
+  Example: `Glossary.md` holds `# Glossary`, `## Gambit` and
+  `## Tidal Basin`. With Normalise headings off, today's book gives
+  `## Glossary` and `## Gambit` at the same level, the warning
+  `HEADING_RULE_NO_TERMS`, and *Gambit* printed as a numbered heading
+  (measured 2026-12-17). With this AC, *Gambit* and *Tidal Basin* are
+  run-in terms under the glossary, with no warning, with the setting off
+  and on.
+  - A glossary note with no headings below its first heading changes
+    nothing and gives `HEADING_RULE_NO_TERMS`, as today.
+  - SCAR-017: the same pattern (a role that reads levels relative to the
+    note's own heading) is searched for in every heading rule and in the
+    entries chapter. Each finding is listed in G2.
+
+- **AC-4. Book matter is unnumbered.** A glossary heading and a printed
+  colophon or back-notes heading (`colophonHeading: printed`,
+  `backNotesHeading: printed`) print without a number. They are listed in
+  the table of contents without a number. The next body heading is
+  numbered as if they were not there.
+
+  Example: with `headingNumbering: "1.1"`, chapters *Rules* (1) and *Tides*
+  (2) and a glossary between them: the contents read `1 Rules`,
+  `Glossary`, `2 Tides`. With `headingNumbering: none` nothing changes.
+  - This changes existing books: a `# Glossary` that printed as `3
+    Glossary` now prints as `Glossary`. The release notes say so
+    (SCAR-027).
+  - Hidden colophon and back-notes headings stay out of the contents, as
+    today.
+
+- **AC-5. A marked glossary entry.** A note with a `glossary` property is
+  a glossary entry. Its term is the note's name as Compile writes it
+  (number removed, first letter a capital). Its explanation is:
+  - `glossary: <text>`: the text, read as one paragraph of inline Markdown
+    (bold, italic, links);
+  - `glossary: true`: the note's first paragraph after its first heading
+    (or from the top, without a heading).
+  - `false`, an empty text, or no first paragraph: the note is not an
+    entry. With `true` and no first paragraph, Compile warns `The note
+    "<note>.md" is marked as a glossary entry but has no first paragraph;
+    not added`.
+
+  Example: `Gambit.md` with `glossary: A move you may make twice per
+  round.` gives **Gambit** — A move you may make twice per round.
+
+- **AC-6. Which entries are assembled.** Compile adds an entry for each
+  marked note that the compiled book embeds or links to (D7). An entry is
+  added once, however often it is linked. A marked note that is neither
+  embedded nor linked is not added.
+  - A marked note that is embedded keeps its place in the body. It is also
+    an entry.
+  - A link to a marked note that is not embedded points to its glossary
+    entry. The warning `link target … not embedded in compiled output` is
+    no longer given for it, and the link gets a page number as other links
+    to terms do.
+
+- **AC-7. Where the entries go.** The assembled entries go into the book's
+  glossary section: the first section with the glossary role (a
+  `book-part: glossary` note or a glossary heading rule). They are sorted
+  together with the hand-written terms there (D5).
+
+  Example: the glossary note holds *Tidal Basin* and *Anchor*; the book
+  links to the marked notes *Gambit* and *Éclat*. The glossary reads
+  *Anchor*, *Éclat*, *Gambit*, *Tidal Basin*.
+  - A marked note whose term equals a hand-written term (case ignored) is
+    not added. Compile warns `The glossary already has the term "Gambit";
+    "Gambit.md" not added`.
+  - No glossary section in the book: no entries are added. Compile warns
+    once, `Glossary entries found but the book has no glossary section;
+    add a note with book-part: glossary`, naming the count (D6).
+  - Several glossary sections: entries go into the first. The others keep
+    their own terms only.
+
+- **AC-8. Assembled entries are glossary terms.** An assembled entry
+  prints as a hand-written term does: bold term, dash, explanation; no
+  number; not in the contents or bookmarks; never a running header. A link
+  to it, `[[Gambit]]` or `[[Glossary#Gambit]]`, resolves to the entry.
+  Two terms with the same anchor are made unique against every heading
+  of the book, not only against other terms (SCAR-011).
+
+- **AC-9. One book, every reader.** Book preview, Book export (PDF and
+  exported Typst), and Publish Game give the same colophon placement,
+  glossary terms and order, and numbering for the same compiled book.
+  The PDF is checked for content: the term text, its explanation and the
+  contents line (SCAR-015, SCAR-046). The reader of the `o2t-book-part`
+  block is Book in this plugin; of the PDF and exported Typst, Typst
+  0.14.2 (SCAR-040).
+
+- **AC-10. Manual.** `book/book-structure.md` and
+  `book/glossary-and-heading-rules.md` describe the property, the
+  unnumbered book matter and the assembled glossary. `compile/` describes
+  `book-part`, `glossary` and the new warnings. The warning tables list
+  every new code and message.
+
+## Out of scope
+
+- A generated subject index and a title page (owner, 2026-12-17).
+- Finding role notes anywhere in the vault: a role note must be listed or
+  embedded.
+- Moving the glossary: it stays where the book lists it.
+- A glossary entry marked inline around any text (`%%glossaryterm=…%%`):
+  dropped by the owner (2026-12-17), because markers would have to stand
+  at paragraph boundaries to be cheap.
+
+## G0 evidence
+
+Synthetic probe, 2026-12-17: the in-memory Compile compiler and Book's
+convert (the harness of the #84 tests). A `Colophon` note listed last moved
+to the front with its heading hidden, with Normalise headings off and on.
+A `Glossary` note gave terms only with Normalise headings on. Scope: Compile
+and Book's Typst source only. The PDF, the preview and Publish Game were
+not measured (SCAR-032).
