@@ -5,7 +5,8 @@ Origin: Obsidian2Typst #102 and #103.
 
 Status: G1 story approved (owner, 2026-12-17), D5–D7 included. Amended
 2026-12-17 after G2 (owner: colophon and back-notes sub-headings in scope,
-entries chapter split off as #86; wording gaps found by the tests).
+entries chapter split off as #86; wording gaps found by the tests). G2
+tests written (2026-12-17, `f981d8f`). G3 tickets #87–#91 (2026-12-17).
 
 As a game author, I want to keep my colophon, glossary and back notes as
 separate notes, and to mark single notes as glossary entries, so that the
