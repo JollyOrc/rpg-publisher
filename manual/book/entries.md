@@ -318,7 +318,9 @@ Inside it, a heading with an `o2t-entry` block is an **entry**; another
 heading that holds entries is a **section** (`## Beasts`). An entry inside
 another entry is printed inline in its parent's text. An entry outside every
 entries chapter keeps its statblock but gets no page of its own
-(`ENTRY_OUTSIDE_CHAPTER`).
+(`ENTRY_OUTSIDE_CHAPTER`). In a compiled book, the entries' heading levels
+decide this: see
+[Which notes get the block](../compile/entries.md#which-notes-get-the-block).
 
 ## Layouts
 

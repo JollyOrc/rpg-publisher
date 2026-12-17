@@ -101,9 +101,24 @@ The picture named in an **Entry image key** (`illustration`) is copied into
 
 - Only notes brought in **whole** (listed or embedded) get the block; a
   section embed (`![[Fen Hare#Signs]]`), a quote and the starting note do not.
-- Turn **Normalise headings** on (or give the entry notes headings deeper than
-  their chapter), so the entries sit inside their chapter's heading. See
-  [Headings](headings.md).
+- The entries must sit inside their chapter's heading. The simplest way is to
+  turn **Normalise headings** on: each note then nests below the heading
+  above it, with its own sub-headings. See [Headings](headings.md).
+- With **Normalise headings** off (the default), an entry note's title takes
+  the level its file name gives (`## Fen Hare` for a plain name,
+  `### Fen Hare` for `1.1.1 Fen Hare`), and its other headings keep the level
+  you wrote. Then two things must hold:
+  - The entry's title is deeper than the chapter's heading. With plain file
+    names the entries are level 2, so the chapter must be level 1: a note
+    named `1 Menagerie`, or `# Menagerie` in the starting note. A
+    `## Menagerie` with plain-named entries puts them beside the chapter,
+    and Book warns `ENTRY_OUTSIDE_CHAPTER`.
+  - The entry's sub-headings are deeper than its title: `### Habits` under a
+    plain-named entry. A `## Habits` ends the entry and prints as a numbered
+    heading.
+- Either way, write a note's sub-headings below its own title (`## Habits`
+  under `# Fen Hare`, not `# Habits`). A sub-heading at the title's level ends
+  the entry, also with Normalise headings on.
 - A note that has both an entry marker key and a
   [detail](details.md) marker key is an entry; it gets only the entry block.
 

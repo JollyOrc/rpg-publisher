@@ -189,7 +189,7 @@ path refers to the compiled note used to build the book.
 | `STATBLOCK_TOO_TALL` | A statblock is taller than the page's text area; it is printed whole, past the bottom margin. See [A statblock taller than the page](entries.md#a-statblock-taller-than-the-page). |
 | `STAT_SUM_MISMATCH` | The total of `entries.statblock.sum` does not equal the sum of its keys. |
 | `STAT_ATTACK_NO_DICE` | An attack names no dice (`2d6`). |
-| `ENTRY_OUTSIDE_CHAPTER` | An entry outside every entries chapter is printed as text with its statblock. |
+| `ENTRY_OUTSIDE_CHAPTER` | An entry outside every entries chapter is printed as text with its statblock. In a compiled book the usual cause is the heading levels: with Normalise headings off, an entry note's heading stands at the level of its file name, often the same as the chapter's. See [Which notes get the block](../compile/entries.md#which-notes-get-the-block). |
 | `ENTRY_NESTED_LAYOUT` | An entry inside another entry has a `layout`; it is printed inline. |
 | `ENTRY_LAYOUT_UNKNOWN` | An entry's `layout` is not one of the layouts; `auto` is used. |
 | `ENTRY_LAYOUT_CONFLICT` | A layout needs an illustration the entry lacks, or of another shape; another layout is used. |
