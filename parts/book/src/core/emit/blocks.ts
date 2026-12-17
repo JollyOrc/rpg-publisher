@@ -651,6 +651,9 @@ function rowText(
  * US-001 AC-1d, AC-5b, AC-6b, AC-7b, AC-8, AC-9d, AC-15b, AC-16: renders one
  * level of blocks. `nested` is true inside a list item or a quote, where a list
  * directly after a paragraph is not separated by a blank line.
+ * `keptTop` (US-053 AC-19, #96): the blocks are those of a keep region, written
+ * inside its wrapper as `nested` but still top-level blocks of the book, so
+ * their headings are numbered and listed as without the marker.
  */
 function renderBlocks(
   blocks: readonly BlockNode[],
@@ -658,8 +661,12 @@ function renderBlocks(
   nested: boolean,
   outer: BlockEnv,
   lead?: string,
+  keptTop = false,
 ): string {
-  return join(renderPieces(blocks, ctx, nested, outer, lead), nested);
+  return join(
+    renderPieces(blocks, ctx, nested, outer, lead, keptTop),
+    nested,
+  );
 }
 
 /**
@@ -834,6 +841,7 @@ function renderPieces(
   nested: boolean,
   outer: BlockEnv,
   lead?: string,
+  keptTop = false,
 ): Piece[] {
   // US-052 AC-1 to AC-3 (#226): the keep regions at the top level of the
   // body — the region's first block emits the unbreakable wrapper, the rest
@@ -948,7 +956,7 @@ ${together}
           kind: 'other',
         };
       }
-      const inner = renderBlocks(keep.blocks, ctx, true, held);
+      const inner = renderBlocks(keep.blocks, ctx, true, held, undefined, true);
       return {
         text: keepText(
           inner,
@@ -1057,14 +1065,18 @@ ${together}
         const role = env.glossary.roles.get(block);
         // US-022 AC-4: a glossary or printed colophon heading has no number
         // (never a term or a heading inside one, never nested).
+        // US-053 AC-19 (#96): the blocks of a keep region are top-level blocks
+        // written inside the wrapper (`keptTop`), not nested ones.
+        const topLevel = !nested || keptTop;
         const matter =
-          !nested && role === undefined && env.unnumbered.has(block);
+          topLevel && role === undefined && env.unnumbered.has(block);
         // US-022 AC-4 (#92): a sub-heading of a colophon or back-notes section.
         const matterSub =
-          !nested && role === undefined && env.matterSub.has(block);
+          topLevel && role === undefined && env.matterSub.has(block);
         // US-027 AC-3 (decision 4): with the contents on, a heading in a
         // callout, quote or list item is a `#heading(…)` call, too.
-        const unlisted = nested && env.unlistNested && role === undefined;
+        const unlisted =
+          !topLevel && env.unlistNested && role === undefined;
         // US-002: the children go through emitInline even for an empty heading,
         // so that a comment in it is still counted.
         let text = emitInline(children, ctx, {

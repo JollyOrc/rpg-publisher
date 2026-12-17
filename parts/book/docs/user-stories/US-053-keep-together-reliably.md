@@ -4,6 +4,7 @@
 **Introduced:** 0.27.0
 **Implemented:** 0.27.0 (#229–#233, release commit `425a615`, tag `0.27.0`)
 **Amended:** 2026-12-08 AC-7b (#235: unneeded breaks removed; release 0.27.2)
+**Amended:** 2026-12-17 AC-19 (RPG Publisher #96: a kept heading is in the contents)
 **Amends:** US-052 (keep-together; AC-2, AC-4, AC-5, AC-6, AC-7 corrected — see "What changes in US-052")
 **Extends:** US-051 (the `o2t-break` block pattern), US-016 (callout styles in presets)
 **Partner:** Obsidian Vault Compiler US-9.9 writes the `o2t-keep` block of every note with `typst-keep: true` into the compiled note. VC 0.29.0 needs O2T 0.27.0: O2T 0.26.0 prints the block as an empty code block (measured 2026-12-08).
@@ -115,6 +116,14 @@ Measured at G0 (2026-12-08, Typst 0.14.2, scratch `Gits/scratch/us053-g0/`, `Git
 - **AC-17 (nothing else changes).** A note with no marker line, no `o2t-keep` block, no `typst-keep` key and a preset with no `keep` field converts byte-identically to 0.26.0, checked over the golden/integration corpus in two fresh processes. Internal keeps (statblocks, lists ≤ 10 items) are unchanged.
 
 - **AC-18 (the blocks in Obsidian's reading view).** The plugin registers code-block processors for `o2t-keep` and `o2t-break` that render a small muted line — `keep together` / `break before: right` (the block's rule) — instead of a raw code block, so the compiled note reads cleanly in Obsidian (SCAR-046: the compiled note is a second form; read 2026-12-08: today only `o2t-entry` and `o2t-details` have processors, `main.ts`). *(Jeeves's default — open for the owner.)*
+
+- **AC-19 (a kept heading is a heading of the book: contents, bookmark, running header; amendment 2026-12-17, RPG Publisher #96).** A heading inside a keep region — from a heading marker (AC-5), block markers, the `o2t-keep` block (AC-9, the note's `typst-keep`, compiled or exported directly) — is a top-level heading, not a nested one. Written inside the wrapper it is the same Typst line as without the marker: with the contents on (US-027) a numbered `=` heading, listed in the contents at its level and depth rule, with its number, its link and its bookmark; the running header (US-019) reads it as before; book matter (US-022 AC-4) keeps its unnumbered form. The unlisted `#heading(level: n, outlined: false, bookmarked: true)[…]` of US-027 AC-3 stays for headings in a callout, quote or list item, also when they stand inside a region. Example (contents on, depth 1):
+  ```
+  md : # Alpha ⏎ Text. ⏎ # Tides %% keep %% ⏎ Text. ⏎ # Beta ⏎ Text.
+  typ: the heading line is `= Tides <h-tides>`, as for the same note without the marker
+  pdf: the contents list `1 Alpha`, `2 Tides`, `3 Beta`; the bookmarks `1 Alpha`, `2 Tides`, `3 Beta`
+  ```
+  Measured 2026-12-17 (issue #96; Typst 0.14.2, bundled fonts): before the fix the Typst line was `#heading(level: 1, outlined: false, bookmarked: true)[Tides] <h-tides>` — number and bookmark kept, no contents line, no warning — at levels 1, 2 and 3, for each source of a region, with facing pages on and off; cause: the region's blocks were written as nested blocks (`renderBlocks(…, nested: true)`), which the contents rule of US-027 AC-3 reads as "inside a callout, quote or list item". The same defect, in the code since the wrapper was written (Obsidian2Typst `e154c33`, 0.26.0, 2026-12-06), also left a sub-heading of a kept section unlisted and a printed colophon or glossary heading inside a region numbered. Not changed: a region with the contents off (the line was already `=`); a heading in a callout, quote or list item.
 
 ---
 

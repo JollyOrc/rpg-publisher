@@ -99,6 +99,10 @@ and everything up to the next heading of the same or higher level
 Everything under this heading stays together.
 ```
 
+A kept heading is a heading like any other: it keeps its number and its entry
+in the contents, the bookmarks and the running header, with the contents on as
+well as off.
+
 **The note's property.** `typst-keep: true` in a note's properties keeps its
 section. Exported directly, the note keeps its first heading's section. In a
 book compiled by the Vault Compiler (0.29.0 or later), the compiler writes an
