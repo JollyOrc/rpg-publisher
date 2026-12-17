@@ -3,7 +3,9 @@
 Related issue [#47](https://github.com/JollyOrc/rpg-publisher/issues/47).
 Origin: Obsidian2Typst #102 and #103.
 
-Status: G1 story written and approved by the owner (2026-12-17), D5–D7 included.
+Status: G1 story approved (owner, 2026-12-17), D5–D7 included. Amended
+2026-12-17 after G2 (owner: colophon and back-notes sub-headings in scope,
+entries chapter split off as #86; wording gaps found by the tests).
 
 As a game author, I want to keep my colophon, glossary and back notes as
 separate notes, and to mark single notes as glossary entries, so that the
@@ -57,8 +59,19 @@ AC holds with **Normalise headings** off (the default) and on (SCAR-019).
     makes Compile warn `The property book-part of "<note>.md" must be
     colophon, glossary or back-notes; not carried` at the note's first line,
     and write nothing.
-  - A note embedded as a quote (`> ![[Imprint]]`) or as a section
-    (`![[Imprint#Credits]]`) carries no role, as for `typst-columns`.
+  - An empty value (`book-part:`) is an invalid value (warning above).
+  - A note embedded as a quote (`> ![[Imprint]]`) carries no role, as for
+    `typst-columns`. A note embedded as a section (`![[Imprint#Credits]]`)
+    carries no role either. This is unlike `typst-columns`: part of a note
+    is not the colophon.
+  - The starting note has no note-name heading. A `book-part` property on it
+    makes Compile warn `The property book-part of "<note>.md" has no heading
+    to give the role; not carried`, and Compile writes nothing.
+  - Exported directly, without Compile, a note's own `book-part` property
+    gives its first heading the role, as `typst-columns` does.
+  - A block inside a quote, list or callout is not read
+    (`BOOK_PART_IN_CONTAINER`). A block with no heading after it is dropped
+    (`BOOK_PART_NO_HEADING`). Both warn at the block (SCAR-041).
   - The block holds the role and nothing else. A block with any other text
     is not the marker and prints as a code block (SCAR-039).
   - With `typst-break`, `typst-keep` or `typst-columns` on the same note,
@@ -69,12 +82,17 @@ AC holds with **Normalise headings** off (the default) and on (SCAR-019).
   `# Back notes` heading, and a heading mapped by `headingRules`, keep
   their role as today. A block and a heading rule on the same heading
   agree when they name the same role. When they differ, the block wins and
-  Book warns `BOOK_PART_CONFLICT` at the heading.
+  Book warns `BOOK_PART_CONFLICT` at the heading: `The heading "<text>" has
+  the rule <rule> but its note says book-part: <role>; the note wins`. When
+  a heading rule maps the text to `none`, the block applies without a
+  warning.
 
-- **AC-3. A glossary note keeps its terms.** In a note with
-  `book-part: glossary`, the terms are the headings one level below the
-  note's own first heading, as written in the note, with Normalise
-  headings on or off.
+- **AC-3. A role note keeps its structure.** In a note with any
+  `book-part` role, Compile writes the note's own headings so that their
+  levels relative to the note's first heading stay as written, with
+  Normalise headings on or off. A glossary note's terms are then the
+  headings one level below the note's heading. A colophon or back-notes
+  note keeps its sub-headings inside its section.
 
   Example: `Glossary.md` holds `# Glossary`, `## Gambit` and
   `## Tidal Basin`. With Normalise headings off, today's book gives
@@ -85,9 +103,14 @@ AC holds with **Normalise headings** off (the default) and on (SCAR-019).
   and on.
   - A glossary note with no headings below its first heading changes
     nothing and gives `HEADING_RULE_NO_TERMS`, as today.
-  - SCAR-017: the same pattern (a role that reads levels relative to the
-    note's own heading) is searched for in every heading rule and in the
-    entries chapter. Each finding is listed in G2.
+  Example: `Imprint.md` with `book-part: colophon` holds `# Imprint` and
+  `## Credits`. With Normalise headings off, today's book leaves
+  *Credits* in the body. With this AC, *Credits* moves to the front with
+  the colophon, with the setting off and on.
+  - SCAR-017: the G2 search (docs/technical/tests.md) found the same
+    pattern in the entries chapter. That fix is #86, not this story.
+    `typst-columns`, `typst-keep` and image regions read levels the same
+    way. They are listed there and are not in this story.
 
 - **AC-4. Book matter is unnumbered.** A glossary heading and a printed
   colophon or back-notes heading (`colophonHeading: printed`,
@@ -111,6 +134,8 @@ AC holds with **Normalise headings** off (the default) and on (SCAR-019).
     (bold, italic, links);
   - `glossary: true`: the note's first paragraph after its first heading
     (or from the top, without a heading).
+  - Any other value (a number, a list): Compile warns `The property
+    glossary of "<note>.md" must be text or true; not added`.
   - `false`, an empty text, or no first paragraph: the note is not an
     entry. With `true` and no first paragraph, Compile warns `The note
     "<note>.md" is marked as a glossary entry but has no first paragraph;
@@ -130,20 +155,24 @@ AC holds with **Normalise headings** off (the default) and on (SCAR-019).
     no longer given for it, and the link gets a page number as other links
     to terms do.
 
-- **AC-7. Where the entries go.** The assembled entries go into the book's
-  glossary section: the first section with the glossary role (a
-  `book-part: glossary` note or a glossary heading rule). They are sorted
+- **AC-7. Where the entries go.** Compile hands the assembled entries to
+  Book, and Book places them in the book's glossary section: the first
+  section with the glossary role. That is a `book-part: glossary` note,
+  the built-in `Glossary` heading or a heading rule from the preset. Book
+  places them because Compile cannot see the preset's heading rules. They are sorted
   together with the hand-written terms there (D5).
 
   Example: the glossary note holds *Tidal Basin* and *Anchor*; the book
   links to the marked notes *Gambit* and *Éclat*. The glossary reads
   *Anchor*, *Éclat*, *Gambit*, *Tidal Basin*.
-  - A marked note whose term equals a hand-written term (case ignored) is
-    not added. Compile warns `The glossary already has the term "Gambit";
-    "Gambit.md" not added`.
-  - No glossary section in the book: no entries are added. Compile warns
-    once, `Glossary entries found but the book has no glossary section;
-    add a note with book-part: glossary`, naming the count (D6).
+  - A marked note whose term equals a hand-written term or an earlier
+    marked note's term (case ignored) is not added. Book warns
+    `GLOSSARY_TERM_DUPLICATE`, quoting the term as already in the glossary
+    and the note's file name as written: `The glossary already has the term
+    "Gambit"; "2 Gambit.md" not added`.
+  - No glossary section in the book: no entries are added. Book warns once
+    (`GLOSSARY_NO_SECTION`): `2 glossary entries found but the book has no
+    glossary section; add a note with book-part: glossary` (D6).
   - Several glossary sections: entries go into the first. The others keep
     their own terms only.
 

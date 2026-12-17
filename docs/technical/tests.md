@@ -951,3 +951,86 @@ margin beyond a picture, and a glyph taller than the title was always inline
 in a column. The test of the centring template now reads places, not runs.
 Desktop check: [M15](manual-checks/M15.md).
 The whole gate has 8,685 passes and no failures.
+
+## US-022 (#47) Book matter from notes
+
+G2, 2026-12-17: tests before code, red by design. The Book part has an old
+US-022 of its own (Obsidian2Typst), so every file is named `rpgp-us-022-…` in the parts and `us-022-…` at the root
+(SCAR-011). Test data is the invented *Lantern Coast* book of
+`tests/support/book-matter.ts` (SCAR-035); no case writes a fixed folder
+(SCAR-047: the publish rig uses a private temporary folder). "Control" and
+"guard" cases describe what exists today or must stay and are green now.
+Every case that depends on Compile runs with Normalise headings off and on
+(SCAR-019). Reader of every output: Book (this plugin) for the
+`o2t-book-part` block, Typst 0.14.2 for the PDF and the exported Typst
+(SCAR-040). Files:
+
+Count at G2 (amended 2026-12-17): 176 cases, 123 red (feature missing), 53 green (controls,
+guards and route parity that holds today and must stay).
+
+| Short name | File |
+| --- | --- |
+| C-block | `parts/compile/tests/integration/rpgp-us-022-book-part-block.test.ts` |
+| C-entries | `parts/compile/tests/integration/rpgp-us-022-glossary-entries.test.ts` (warnings of AC-5/6 only) |
+| B-convert | `parts/book/tests/unit/rpgp-us-022-book-part-convert.test.ts` |
+| B-pdf | `parts/book/tests/integration/rpgp-us-022-book-matter-pdf.test.ts` |
+| I-matter | `tests/integration/us-022-book-matter.test.ts` (Compile and Book) |
+| I-routes | `tests/integration/us-022-book-matter-routes.test.ts` (publish, direct, Typst again, preview) |
+| R-manual | `tests/unit/us-022-manual.test.ts` |
+
+| Criteria | Automated checks (test names start with the AC id) |
+| --- | --- |
+| AC-1 | C-block (amended 2026-12-17: empty value invalid, the starting note warns `has no heading to give the role`): the block and its role for the three values, case and trailing blanks, twice embedded, five refused values with the story's message at the first line, quote and section embed carry no role, order with `typst-break`/`keep`/`columns`. B-convert: the direct export reads the note's own `book-part`; `BOOK_PART_IN_CONTAINER` (quote, callout, list) and `BOOK_PART_NO_HEADING` at the block (SCAR-041); colophon, back-notes and glossary roles from the block, printed heading, `HEADING_RULE_NO_TERMS`, joined (`BOOK_PART_JOINED`), empty (`BOOK_PART_EMPTY`), and the SCAR-039 guards (other text, no role, empty, longer fence = code block). |
+| AC-2 | B-convert: controls (`# Colophon`, `# Back notes`, `# Glossary`, a mapped heading), agree (built-in rule and mapping), `BOOK_PART_CONFLICT` at the heading with the exact message and the block winning (three role pairs), a rule mapped to `none` plus a block: no warning. |
+| AC-3 | I-matter (amended: any role note keeps its structure): the Imprint/Credits example for colophon and back notes (heading rule and property), the Lantern glossary note with Normalise off and on (no warning, run-in terms, no numbered term headings), one level deeper in the book, no headings below gives `HEADING_RULE_NO_TERMS`, control with Normalise on. B-convert: terms of a block glossary at a deeper level, the section end. The SCAR-017 search: below. Entries chapter: #86, not here. |
+| AC-4 | B-pdf: contents and bookmarks read `1 Rules`, `Glossary`, `2 Tides` (heading rule and block), pattern `I.1` (SCAR-019), a glossary inside a chapter, printed colophon and back-notes headings, controls (hidden headings out of the contents, `headingNumbering: none`). I-routes: the contents of the whole book. Manual only: the release notes say that a numbered `# Glossary` is now unnumbered (SCAR-027), checked when the release notes are written (G4 of the release). |
+| AC-5 | C-entries: `false` and empty text, number and list refused (`must be text or true`, first line), no first paragraph (story message), property not in the frontmatter. I-matter (end to end through Book, Compile's entry format is not pinned): bold in the text form, the term with number removed and capital, `true` without a heading. |
+| AC-6 | C-entries: no link-target warning for a linked marked note (wiki and markdown link), none for an unlinked one, control: a link to an unmarked note still warns. I-matter: the link resolves with a page number as for a hand-written term, `[[Gambit]]` and `[[Glossary#Gambit]]`, not-linked note not printed. |
+| AC-7 | I-matter, on Book's output and warnings (Book places the entries): sorted together (Ä beside A, case ignored, the story's example), control: hand-written order kept, duplicate with a hand-written term and between two marked notes (first in book order wins, exact message), `GLOSSARY_NO_SECTION` once with the count, several sections, the built-in `# Glossary` heading and a preset rule `Glossar: glossary` as the section. |
+| AC-8 | B-convert: controls and the block case for anchors unique against every heading (SCAR-011). I-matter: an entry whose anchor equals a heading's. B-pdf and I-routes: "Gambit — explanation", no number, not in the contents or bookmarks, never in the running header. |
+| AC-9 | I-routes: Publish Game (Compile) against a direct export of the hand-written equivalent, run by run; the written Typst compiled again; the preview of the compiled note; in both presets, facing and single pages; contents read from the PDF (SCAR-015, SCAR-046). B-pdf: the Typst compiled again. |
+| AC-10 | R-manual: the property, unnumbered matter and `BOOK_PART_CONFLICT` in `book/book-structure.md` and `book/glossary-and-heading-rules.md`; `compile/` names `book-part` and `glossary:`; the warning tables list the new code and every new message; the registry `parts/book/docs/technical/warning-codes.md` lists the code. |
+
+### SCAR-017 search (AC-3): readers of levels relative to a note's own heading
+
+Searched in `parts/book/src/core` and `parts/compile/plugin/src` for every
+`depth`, `level` and "ends at a heading of the same or a higher level" rule
+that reads the compiled text. With Normalise off the sub-headings of an
+embedded note stand at the level of the note's own heading, so a rule that
+reads "the headings one level below" or "until a heading of the same or a
+higher level" sees the wrong levels. Verified with the in-memory Compile
+compiler and Book's `convert` (2026-12-17):
+
+| Finding | Where | Same failure with Normalise off? | Test |
+| --- | --- | --- | --- |
+| Glossary terms: `depth === level + 1`, section end `depth <= level` | `parts/book/src/core/markers/glossary.ts:202`, `:212` | yes: `## Glossary` and `## Gambit`, `HEADING_RULE_NO_TERMS` (the defect of AC-3) | I-matter AC-3 |
+| Colophon and back-notes sections: same function, same section end | `glossary.ts:202`, `:245` (and `parts.ts` arranges them) | yes: `# Colophon` with `## Credits` listed last: *Credits* stays in the body; likewise a back-notes note's sub-heading | I-matter "AC-3: a colophon note…", "…a back-notes note…", "…the same two notes with the book-part property" |
+| Entries chapter: chapter end `depth <= chapter.depth` | `parts/book/src/core/markers/entries.ts:732`, `:737`, `:741` (`placeEntries`) | yes: *Fen Hare* beside *Menagerie* gives `ENTRY_OUTSIDE_CHAPTER`; an entry's own sub-heading is a numbered chapter heading | none: moved to #86 (owner, 2026-12-17) |
+| Entry body: until the next heading of the entry's level | `entries.ts:674`, `:675` (`entryBlocks`); `emit/entry-chapters.ts:145` | yes (same cause: observed with the entries chapter) | covered by the entries case above |
+| `typst-columns` section end (note property, US-018) | `markers/columns.ts:199`, `emit/columns.ts:163` | yes: the section ends at the note's first sub-heading (*Moves* leaves the column section) | none: not a heading rule, outside AC-3; for the owner |
+| `typst-keep` section end (US-9.9) | `markers/keep.ts:295`, `:310`; `emit/blocks.ts:697`, `:756`, `:1202` | same pattern, not run | none; for the owner |
+| Region markers of images | `markers/images.ts:193`, `:205` | same pattern, not run | none; for the owner |
+| Absolute levels, no finding: first H1 of the body (chapter), contents place, chapter marginalia, drop-cap levels, link page level | `convert/parts.ts:71`, `:152`; `markers/marginalia.ts:80`; `emit/drop-cap.ts:164`; `emit/inline.ts:448` | no: they read the level as written in the book, not relative to a note's heading | none needed |
+| Compile: the heading depth of an embedded note | `parts/compile/plugin/src/compiler.ts:1514` (`fileDepth`) | writes the levels the readers above see; not a reader | n/a |
+
+The colophon and back-notes cases are in scope (AC-3, amended 2026-12-17) and
+fail with Normalise off. The entries chapter is #86. `typst-columns`,
+`typst-keep` and image regions are listed here only.
+
+### SCAR-044: whole-tree checks and when they can be green
+
+| Check | State at G2 | Green after |
+| --- | --- | --- |
+| `npm run typecheck`, `typecheck:shell`, `typecheck:parts` | green (new files type-check; no import of a missing module: Compile is loaded by dynamic import or by existing entry points) | stays green; any ticket that renames a tested export breaks it |
+| `npm run lint`, `lint:parts`, `lint:obsidian` | green (new tests are prettier- and eslint-clean) | stays green |
+| `npm run build` | green (no source change) | stays green |
+| `npm test` (root unit) | red: `us-022-manual` only | the manual ticket (AC-10) and the registry row of the Book ticket |
+| `npm run test:compile` / `:integration` | red: C-block and C-entries | the Compile tickets (block and `book-part`; entry collection), each file as its ticket lands |
+| `npm run test:book` / `:integration` | red: B-convert and B-pdf | the Book tickets (block role and conflict; unnumbered matter) |
+| `npm run test:integration` (root) | red: I-matter and I-routes | the last of the Compile and Book tickets (I-matter needs block, entries and Book roles; I-routes needs all and the numbering) |
+| `parts/book/tests/unit/us-015-warning-registry.test.ts` | green now; turns red as soon as `BOOK_PART_CONFLICT` exists in `src/core` without its row in `parts/book/docs/technical/warning-codes.md` | the Book ticket that adds the code adds the row in the same change |
+| Coverage | no coverage script in `package.json`; none gated | n/a |
+
+Tickets must mark the cases that wait for a later ticket (SCAR-044): the
+files above are the unit of assignment; the G3 ticket list names, per ticket,
+the files it turns green.
