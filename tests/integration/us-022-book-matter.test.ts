@@ -49,6 +49,8 @@ const labelOf = (typ: string, name: string): string => {
   expect(found, `term ${name} in\n${typ}`).not.toBeNull();
   return found![1]!;
 };
+const termsIn = (typ: string): string[] =>
+  [...typ.matchAll(/#glossary-term\[([^\]]+)\] <h-/g)].map((m) => m[1]!);
 const codes = (r: {warnings: readonly {code: string}[]}, prefix: string) =>
   r.warnings.filter((w) => w.code.startsWith(prefix)).map((w) => w.code);
 
@@ -109,7 +111,10 @@ for (const normalise of MODES) {
           settings: {
             page: A5_PRINT,
             linkPageNumbers: true,
-            linkPageLevel: 2,
+            // The terms of the book stand at level 3 (`## Glossary`), and a
+            // link to a term counts with the level of its heading (US-018,
+            // decided 2026-10-21), as the hand-written one-note book does.
+            linkPageLevel: 3,
             linkPageWord: 'p.',
             pageFurniture: {
               folios: true,
@@ -142,7 +147,8 @@ for (const normalise of MODES) {
           '# Tides\n\n## Gambit\n\nThe gambit of the tide.\n\n## Gambit 2\n\nMore.\n';
         const {content} = await compileVault(files, normalise);
         const r = await run(content, {settings: {page: A5_PRINT} as never});
-        const labels = [...r.typ.matchAll(/<(h-[a-z0-9-]+)>/g)].map(
+        // The labels that are defined (after a blank), not the links to them.
+        const labels = [...r.typ.matchAll(/\s<(h-[a-z0-9-]+)>/g)].map(
           (m) => m[1],
         );
         expect(new Set(labels).size).toBe(labels.length);
@@ -153,10 +159,13 @@ for (const normalise of MODES) {
 
       it('AC-7: a heading rule is a glossary section as well: the built-in # Glossary heading (no book-part) takes the entries', async () => {
         const files = vaultFiles();
+        // A note named by its heading only keeps today's behaviour (AC-3,
+        // property only): with Normalise headings off its terms must stand one
+        // level below its heading as written, with it on they nest.
         files['Glossary.md'] = files['Glossary.md']!.replace(
           /^---\nbook-part: glossary\n---\n/,
           '',
-        );
+        ).replace(/^## /gm, normalise ? '## ' : '### ');
         const {content} = await compileVault(files, normalise);
         const r = await run(content, {settings: {page: A5_PRINT} as never});
         const order = TERMS.map((t) => r.typ.indexOf(`#glossary-term[${t}]`));
@@ -165,6 +174,71 @@ for (const normalise of MODES) {
           r.typ,
         ).toBe(true);
         expect([...order].sort((a, b) => a - b)).toEqual(order);
+      });
+
+      it('AC-7: a glossary note with only an intro takes both entries, sorted, with no HEADING_RULE_NO_TERMS and no GLOSSARY_NO_SECTION; its heading is unnumbered', async () => {
+        const files = vaultFiles();
+        files['Glossary.md'] =
+          '---\nbook-part: glossary\n---\n# Glossary\n\nOnly an introduction.\n';
+        const {content} = await compileVault(files, normalise);
+        const r = await run(content, {settings: {page: A5_PRINT} as never});
+        expect(termsIn(r.typ)).toEqual(['Éclat', 'Gambit']);
+        expect(codes(r, 'HEADING_RULE')).toEqual([]);
+        expect(codes(r, 'GLOSSARY_')).toEqual([]);
+        expect(r.typ).toMatch(
+          /#heading\(level: 2, numbering: none\)\[Glossary\]/,
+        );
+      });
+
+      it('AC-7: the same with the built-in # Glossary heading and no property', async () => {
+        if (!normalise) return;
+        const files = vaultFiles();
+        files['Glossary.md'] = '# Glossary\n\nOnly an introduction.\n';
+        const {content} = await compileVault(files, normalise);
+        const r = await run(content, {settings: {page: A5_PRINT} as never});
+        expect(termsIn(r.typ)).toEqual(['Éclat', 'Gambit']);
+        expect(codes(r, 'HEADING_RULE')).toEqual([]);
+        expect(codes(r, 'GLOSSARY_')).toEqual([]);
+      });
+
+      it('AC-7: the same with the preset rule Glossar: glossary', async () => {
+        if (!normalise) return;
+        const files = vaultFiles();
+        delete files['Glossary.md'];
+        files['Glossar.md'] = '# Glossar\n\nOnly an introduction.\n';
+        files['Book.md'] = files['Book.md']!.replace(
+          '![[Glossary]]',
+          '![[Glossar]]',
+        );
+        const {content} = await compileVault(files, normalise);
+        const r = await run(content, {
+          settings: {
+            page: A5_PRINT,
+            headingRules: {Glossar: 'glossary'},
+          } as never,
+        });
+        expect(termsIn(r.typ)).toEqual(['Éclat', 'Gambit']);
+        expect(codes(r, 'HEADING_RULE')).toEqual([]);
+        expect(codes(r, 'GLOSSARY_')).toEqual([]);
+      });
+
+      it('AC-7 (D7): the first in book order wins: a note only linked in chapter 1 beats a same-term note embedded in a later chapter', async () => {
+        const files = vaultFiles();
+        files['Book.md'] =
+          '# Lantern Coast\n\n![[Harbour]]\n\n![[Glossary]]\n\n![[Tides]]\n\n![[2 Gambit]]\n';
+        files['2 Gambit.md'] =
+          '---\nglossary: The other gambit.\n---\n# Gambit\n\nEssay.\n';
+        const {content} = await compileVault(files, normalise);
+        const r = await run(content, {settings: {page: A5_PRINT} as never});
+        expect(r.typ).toContain(GAMBIT_TEXT);
+        expect(r.typ).not.toContain('The other gambit.');
+        expect(
+          r.warnings
+            .filter((w) => w.code === 'GLOSSARY_TERM_DUPLICATE')
+            .map((w) => w.message),
+        ).toEqual([
+          'The glossary already has the term "Gambit"; "2 Gambit.md" not added',
+        ]);
       });
 
       it('AC-3: a glossary note one level deeper in the book keeps its terms', async () => {
@@ -184,6 +258,8 @@ for (const normalise of MODES) {
         files['Lexicon.md'] =
           '---\nbook-part: glossary\n---\n# Lexicon\n\nOnly an introduction.\n';
         files['Book.md'] = '# Lantern Coast\n\n![[Harbour]]\n\n![[Lexicon]]\n';
+        // No marked note is linked: nothing is assembled into the section.
+        files['Harbour.md'] = '# Harbour\n\nHarbour prose.\n';
         const {content} = await compileVault(files, normalise);
         const r = await run(content, {settings: {page: A5_PRINT} as never});
         expect(codes(r, 'HEADING_RULE')).toEqual(['HEADING_RULE_NO_TERMS']);
@@ -357,7 +433,7 @@ for (const normalise of MODES) {
         );
         expect(termsOf(typ)).toContain('Tidal gambit');
         expect(typ).toMatch(
-          /#glossary-term\[Tidal gambit\] <h-[a-z0-9-]+> A #strong\[move\]/,
+          /#glossary-term\[Tidal gambit\] <h-[a-z0-9-]+> A \*move\* you may make _twice_ per round\./,
         );
       });
 
@@ -451,9 +527,12 @@ for (const normalise of MODES) {
       });
 
       it('AC-7: a custom preset heading rule (Glossar: glossary) receives the entries', async () => {
+        // A note named by its heading only (AC-3, property only): its terms
+        // stand one level below its heading as written with Normalise
+        // headings off, and nest with it on.
+        const sub = normalise ? '##' : '###';
         const files = withGlossary({
-          'Glossar.md':
-            '# Glossar\n\n## Tidal Basin\n\nThe pool.\n\n## Anchor\n\nHeld fast.\n',
+          'Glossar.md': `# Glossar\n\n${sub} Tidal Basin\n\nThe pool.\n\n${sub} Anchor\n\nHeld fast.\n`,
           'Book.md':
             '# Lantern Coast\n\n![[Harbour]]\n\n![[Glossar]]\n\n![[Tides]]\n',
         });

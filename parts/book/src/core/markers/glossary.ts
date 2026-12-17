@@ -75,6 +75,11 @@ export interface GlossaryPlan {
    * A section without a term changes nothing (`HEADING_RULE_NO_TERMS`).
    */
   sections: ReadonlySet<HeadingNode>;
+  /**
+   * US-022 AC-7: the headings that open a glossary section, with or without
+   * terms, in document order (the first one receives the assembled entries).
+   */
+  glossarySections: readonly HeadingNode[];
   /** True when the note has at least one term (AC-6). */
   hasTerms: boolean;
   /** US-026 AC-1: the colophon and back-notes sections, in note order. */
@@ -89,6 +94,7 @@ export const EMPTY_GLOSSARY_PLAN: GlossaryPlan = Object.freeze({
   explanations: new Set<BlockNode>(),
   inSection: new Set<HeadingNode>(),
   sections: new Set<HeadingNode>(),
+  glossarySections: [],
   hasTerms: false,
   parts: [],
   warnings: [],
@@ -182,6 +188,7 @@ export function findGlossary(
   const explanations = new Set<BlockNode>();
   const inSection = new Set<HeadingNode>();
   const sections = new Set<HeadingNode>();
+  const glossarySections: HeadingNode[] = [];
   const warnings: GlossaryWarning[] = [];
   const parts: BookPart[] = [];
   let section: Section | null = null;
@@ -283,6 +290,7 @@ export function findGlossary(
       return;
     }
     if (rule === 'glossary') {
+      glossarySections.push(block);
       section = {
         heading: block,
         part: null,
@@ -301,6 +309,7 @@ export function findGlossary(
     explanations,
     inSection,
     sections,
+    glossarySections,
     hasTerms,
     parts,
     warnings,

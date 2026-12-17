@@ -178,6 +178,14 @@ AC holds with **Normalise headings** off (the default) and on (SCAR-019).
   - No glossary section in the book: no entries are added. Book warns once
     (`GLOSSARY_NO_SECTION`): `2 glossary entries found but the book has no
     glossary section; add a note with book-part: glossary` (D6).
+    With one entry the message reads `1 glossary entry found but …`.
+  - The first glossary section receives the entries even when it has no
+    hand-written terms (a note with only an introduction). It then prints
+    as a glossary with terms (AC-4, AC-8); `HEADING_RULE_NO_TERMS` is given
+    only when the section ends up with no terms at all.
+  - A link to `[[Glossar#Gambit]]`, where the glossary's heading comes from
+    a preset heading rule that Compile cannot see, is not resolved by
+    Compile. Link to the entry's note instead (`[[Gambit]]`).
   - Several glossary sections: entries go into the first. The others keep
     their own terms only.
 

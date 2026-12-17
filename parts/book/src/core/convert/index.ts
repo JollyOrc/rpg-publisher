@@ -80,6 +80,8 @@ import {
   scanKeepRegions,
   scanColumns,
   scanBookParts,
+  scanGlossaryEntries,
+  placeGlossaryEntries,
   readNoteBookPart,
   scanImageRegions,
   isChapter,
@@ -525,7 +527,10 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
   const bookPartScan = scanBookParts(parsed.root, {
     noteRole: readNoteBookPart(parsed.frontmatter),
   });
-  const marginaliaScan = scanMarginalia(bookPartScan.root);
+  // RPG Publisher US-022 AC-7 (SCAR-034, SCAR-039): with it, the block of
+  // assembled glossary entries, which Compile writes at the end of the note.
+  const entriesScan = scanGlossaryEntries(bookPartScan.root);
+  const marginaliaScan = scanMarginalia(entriesScan.root);
   const noteMarginalia = readNoteMarginalia(parsed.frontmatter);
   const spreadScan = scanSpreadTables(marginaliaScan.root);
   const imagesScan = scanImageRegions(spreadScan.root);
@@ -569,9 +574,35 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
   const withEntry = keepRead.regions.filter((r) =>
     r.blocks.some((b) => entryHeads.has(b)),
   );
+  // RPG Publisher US-022 AC-5 to AC-8: the assembled entries go into the
+  // first glossary section now that every marker is out of the tree, so
+  // that every later step reads them as the terms of a hand-written
+  // glossary. A keep region that holds the whole section (its heading, or all
+  // its terms: a keep marker on the heading) holds the entries, too.
+  const placement = placeGlossaryEntries(
+    keepRead.root,
+    entriesScan.entries,
+    headingRuleTable(input.settings.headingRules),
+    bookPartScan.marks,
+  );
   const keepScan = {
     ...keepRead,
-    regions: keepRead.regions.filter((r) => !withEntry.includes(r)),
+    root: placement.root,
+    regions: keepRead.regions
+      .filter((r) => !withEntry.includes(r))
+      .map((r) =>
+        placement.section !== null &&
+        (r.blocks.includes(placement.section) ||
+          (placement.termHeadings.length > 0 &&
+            placement.termHeadings.every((h) => r.blocks.includes(h))))
+          ? {
+              ...r,
+              blocks: placement.root.filter(
+                (b) => r.blocks.includes(b) || placement.inserted.has(b),
+              ),
+            }
+          : r,
+      ),
     warnings: [
       ...keepRead.warnings,
       ...withEntry.map((r) => ({
@@ -668,6 +699,9 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
     bookPartScan.marks,
   );
   for (const w of bookPartScan.warnings) ctx.warn(w.code, w.message, w.line);
+  for (const w of [...entriesScan.warnings, ...placement.warnings]) {
+    ctx.warn(w.code, w.message, w.line);
+  }
   // US-026 AC-1, AC-2, AC-8: the colophon before the body, the back notes
   // after it; one emitter call, so footnotes and labels stay one document.
   // Before the cover: a colophon changes the cover pages (AC-3).

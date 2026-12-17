@@ -148,6 +148,11 @@ export const STRINGS = {
       `The property book-part of "${note}" must be colophon, glossary or back-notes; not carried`,
     bookPartNoHeading: (note: string): string =>
       `The property book-part of "${note}" has no heading to give the role; not carried`,
+    // RPG Publisher US-022 AC-5: the `glossary` key's warnings.
+    glossaryInvalid: (note: string): string =>
+      `The property glossary of "${note}" must be text or true; not added`,
+    glossaryNoParagraph: (note: string): string =>
+      `The note "${note}" is marked as a glossary entry but has no first paragraph; not added`,
     // RPG Publisher US-021 AC-4: the `chapter-marginalia` key's warnings.
     marginaliaNotText: (note: string): string =>
       `The property chapter-marginalia of "${note}" must be a text in quotes; not carried`,

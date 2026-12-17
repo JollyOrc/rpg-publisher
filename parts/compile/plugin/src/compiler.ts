@@ -31,6 +31,12 @@ import {stringify} from 'yaml';
 import {readNoteTarget} from './note-target.ts';
 import {breakBlock, readBreakKey} from './break-block.ts';
 import {bookPartBlock, readBookPartKey} from './book-part-block.ts';
+import {
+  firstParagraph,
+  glossaryEntriesBlock,
+  readGlossaryKey,
+  type GlossaryEntryData,
+} from './glossary-entry.ts';
 import {columnsBlock, readColumnsKey} from './columns-block.ts';
 import {keepBlock, readKeepKey} from './keep-block.ts';
 import {
@@ -488,7 +494,11 @@ export class InMemoryVaultCompiler {
     return {
       content:
         this.presetFrontmatter() +
-        this.insertEntryBlocks(tidyBlankLines(this.stripSentinels(converted))),
+        this.withGlossaryEntries(
+          this.insertEntryBlocks(
+            tidyBlankLines(this.stripSentinels(converted)),
+          ),
+        ),
       warnings: this.warnings,
       warningDetails: [...this.warningDetails],
       stats: {...this.stats},
@@ -584,7 +594,7 @@ export class InMemoryVaultCompiler {
     // US-9.4 | AC-4: after every other row, as in `compile`.
     this.reportNotCompiled();
     return {
-      content: this.presetFrontmatter() + sanitized,
+      content: this.presetFrontmatter() + this.withGlossaryEntries(sanitized),
       warnings: this.warnings,
       warningDetails: [...this.warningDetails],
       stats: {...this.stats, mapsRendered, mapsDeduplicated},
@@ -869,6 +879,19 @@ export class InMemoryVaultCompiler {
    * converted the links of its values (AC-8); then it is its text.
    */
   private entryBlocks: Array<string | PendingDetails> = [];
+
+  /** RPG Publisher US-022 AC-5: the entry each note makes (null: none), read once. */
+  private glossaryReads = new Map<
+    string,
+    (GlossaryEntryData & {line: number}) | null
+  >();
+  /** RPG Publisher US-022 D7: the order of first mention of each note. */
+  private glossaryRank = new Map<string, number>();
+  /** RPG Publisher US-022 AC-6: the entries of the book, once each, by note. */
+  private glossaryEntries = new Map<
+    string,
+    GlossaryEntryData & {line: number}
+  >();
 
   /** US-9.4 | AC-3: the starting file, and the notes seen whole, as a section or quoted. */
   private root = '';
@@ -1338,6 +1361,9 @@ export class InMemoryVaultCompiler {
     this.stats.filesProcessed += 1;
 
     const note = this.readNote(path);
+    // RPG Publisher US-022 AC-6: a marked note the book embeds is an entry
+    // (the starting note is the book itself; a section embed is no note).
+    if (autoHeading && path !== this.root) this.collectGlossaryEntry(path);
     let content = note.body;
     // US-5.2 AC-12; US-8.4 AC-5: the source line of every line of `content`,
     // kept through every step below that changes the number of lines.
@@ -3164,7 +3190,165 @@ export class InMemoryVaultCompiler {
     const headingsDone = this.convertLinkPhase(content, true, sourceTexts);
     const done = this.convertLinkPhase(headingsDone, false, sourceTexts);
     this.finishDetails(done, sourceTexts);
+    this.rankGlossaryMentions(content);
+    this.finishGlossaryEntries(done, sourceTexts);
     return done;
+  }
+
+  /**
+   * RPG Publisher US-022 AC-5: the glossary entry of note `path`, read once
+   * (its warnings are given once): its term is the note's name as Compile
+   * writes it, its text the `glossary` property or the first paragraph;
+   * null for a note that is no entry. Not collected: see
+   * `collectGlossaryEntry`.
+   */
+  private glossaryEntryOf(
+    path: string,
+  ): (GlossaryEntryData & {line: number}) | null {
+    const known = this.glossaryReads.get(path);
+    if (known !== undefined) return known;
+    const note = this.readNote(path);
+    const name = this.basename(path);
+    const key = readGlossaryKey(note.yaml);
+    const at = note.lines + 1;
+    let text: string | null = null;
+    if (key.kind === 'invalid') {
+      this.report(STRINGS.reasons.glossaryInvalid(name), '', path, at);
+    } else if (key.kind === 'text') {
+      text = key.text;
+    } else if (key.kind === 'first-paragraph') {
+      text = firstParagraph(note.body);
+      if (text === null) {
+        this.report(STRINGS.reasons.glossaryNoParagraph(name), '', path, at);
+      }
+    }
+    const entry =
+      text === null
+        ? null
+        : {term: titleFromBasename(name), file: name, text, line: at};
+    this.glossaryReads.set(path, entry);
+    return entry;
+  }
+
+  /**
+   * RPG Publisher US-022 AC-6, D7: adds the marked note `path` to the entries
+   * of the book, once however often it is embedded or linked; true when the
+   * note is an entry. Order: the notes embedded, in embed order, then the
+   * notes only linked, in link order.
+   */
+  private collectGlossaryEntry(path: string): boolean {
+    const entry = this.glossaryEntryOf(path);
+    if (entry === null) return false;
+    if (!this.glossaryEntries.has(path)) this.glossaryEntries.set(path, entry);
+    return true;
+  }
+
+  /**
+   * RPG Publisher US-022 AC-6: the term that `[[<glossary note>#<term>]]`
+   * names, when `path` is a glossary note (property `book-part: glossary`,
+   * or a first heading or name `Glossary`) and a note of the vault with a
+   * valid `glossary` property has that name (case ignored); it is collected.
+   * Null otherwise: the link is read as any link to a heading.
+   */
+  private assembledTerm(path: string, parts: string[]): string | null {
+    if (parts.length !== 1) return null;
+    const note = this.readNote(path);
+    const glossary =
+      readBookPartKey(note.yaml, this.basename(path)).role === 'glossary' ||
+      titleFromBasename(this.basename(path)).toLowerCase() === 'glossary' ||
+      this.sourceHeadings(path)[0]?.text.toLowerCase() === 'glossary';
+    if (!glossary) return null;
+    const wanted = parts[0].trim().toLowerCase();
+    for (const other of [...this.files.keys()].sort()) {
+      if (
+        !this.isMarkdownPath(other) ||
+        titleFromBasename(this.basename(other)).toLowerCase() !== wanted
+      ) {
+        continue;
+      }
+      if (this.collectGlossaryEntry(other)) {
+        return titleFromBasename(this.basename(other));
+      }
+    }
+    return null;
+  }
+
+  /**
+   * RPG Publisher US-022 AC-7, D7: the place of the first mention of each
+   * note in the assembled `content`: where its part begins (an embed) or the
+   * first link to it outside code. Only the order is used, so a link that
+   * `convertLinks` will not read changes nothing but a tie.
+   */
+  private rankGlossaryMentions(content: string): void {
+    if (this.glossaryEntries.size === 0) return;
+    const mentions: Array<[number, string]> = [];
+    for (const m of content.matchAll(PROVENANCE_SENTINEL)) {
+      if (m[1] === 's') mentions.push([m.index, m[2]]);
+    }
+    const code = codeRanges(content, isProvenanceLine);
+    for (const m of content.matchAll(LINK)) {
+      if (inRanges(code, m.index)) continue;
+      const target = m[1] !== undefined ? m[1].trim() : (m[4] ?? '');
+      const resolved = this.resolve(target, '');
+      if (!resolved.missing) mentions.push([m.index, resolved.path]);
+    }
+    mentions.sort((a, b) => a[0] - b[0]);
+    for (const [, path] of mentions) {
+      if (!this.glossaryRank.has(path)) this.glossaryRank.set(path, this.glossaryRank.size);
+    }
+  }
+
+  /**
+   * RPG Publisher US-022 AC-5, AC-6: converts the links of every entry's text
+   * at the place of its property, as links in body text are; a link to
+   * another marked note collects it (the loop visits entries added meanwhile,
+   * and every note is collected once, so a cycle ends). A link that gets no
+   * target keeps its text (its warning stays).
+   */
+  private finishGlossaryEntries(content: string, sourceTexts: string[]): void {
+    if (this.glossaryEntries.size === 0) return;
+    const doc = outlineOf(content, codeRanges(content, isProvenanceLine));
+    for (const [path, entry] of this.glossaryEntries) {
+      const at: LinkPlace = {
+        doc,
+        sourceTexts,
+        headingLines: false,
+        offset: 0,
+        source: content,
+        location: {file: path, line: entry.line},
+      };
+      entry.text = entry.text.replace(
+        LINK,
+        (
+          m,
+          rawLink?: string,
+          display?: string,
+          label?: string,
+          rawPath?: string,
+        ) => {
+          const converted =
+            rawLink !== undefined
+              ? this.convertWikiLink(rawLink, display, at)
+              : this.convertMarkdownLink(m, label ?? '', rawPath ?? '', at);
+          return converted.startsWith('<!--') ? flattenLinks(m) : converted;
+        },
+      );
+    }
+  }
+
+  /**
+   * RPG Publisher US-022 AC-7: `content` followed by the `o2t-glossary-entries`
+   * block of the entries of the book; unchanged when there is none.
+   */
+  private withGlossaryEntries(content: string): string {
+    if (this.glossaryEntries.size === 0) return content;
+    // D7: book order, by the first mention (embed or link) in the output;
+    // entries mentioned only in another entry's text come last.
+    const rank = (path: string): number =>
+      this.glossaryRank.get(path) ?? Number.MAX_SAFE_INTEGER;
+    const ordered = [...this.glossaryEntries].sort((a, b) => rank(a[0]) - rank(b[0]));
+    const block = glossaryEntriesBlock(ordered.map(([, entry]) => entry));
+    return `${content.replace(/\n*$/, '\n')}\n${block}\n`;
   }
 
   /**
@@ -3334,6 +3518,11 @@ export class InMemoryVaultCompiler {
     // US-8.3: if the target file exists in the vault but was never embedded in
     // the compiled output, replace with a warning comment instead of a broken anchor.
     if (!this.headingMap.has(resolved.path)) {
+      // RPG Publisher US-022 AC-6 (SCAR-026): a note with a valid `glossary`
+      // property is an entry: the link points to it and does not warn.
+      if (!toHeading && this.collectGlossaryEntry(resolved.path)) {
+        return this.noteLink(resolved.path, label, raw, at);
+      }
       const loc = this.locate(at);
       const message = `link target '${raw}' not embedded in compiled output`;
       this.warnings.push(`Warning: ${message}`);
@@ -3468,6 +3657,9 @@ export class InMemoryVaultCompiler {
     raw: string,
     at: LinkPlace,
   ): string {
+    // RPG Publisher US-022 AC-6: a link to a marked note the book does not
+    // embed makes it an entry; the anchor is the term, as the entry's heading.
+    if (!this.headingMap.has(path)) this.collectGlossaryEntry(path);
     const title =
       this.headingMap.get(path) || titleFromBasename(this.basename(path));
     return `[${label ?? title}](#${this.noteStartAnchor(path, null, title, raw, at)})`;
@@ -3515,6 +3707,13 @@ export class InMemoryVaultCompiler {
     const source = this.sourceHeadings(path);
     const index = new Outline(source).find(parts.map(linkKey));
     const loc = () => this.locate(at);
+    // RPG Publisher US-022 AC-6: `[[Glossary#Gambit]]` names a term of the
+    // glossary note that the book assembles from the marked note Gambit.
+    const assembled =
+      index === -1 && same === null ? this.assembledTerm(path, parts) : null;
+    if (assembled !== null) {
+      return `[${label ?? assembled}](#${encodeAnchor(anchorText(assembled))})`;
+    }
     if (index === -1) {
       const where = loc();
       this.report(

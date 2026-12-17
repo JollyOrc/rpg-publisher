@@ -15,3 +15,13 @@ add the title, the **Release date:** line and the row in RELEASES.md. -->
   nothing changes. A reference to a chapter number that counted the glossary
   (for example "see chapter 4" after the glossary) needs a second look.
   [#89](https://github.com/JollyOrc/rpg-publisher/issues/89)
+
+## New
+
+- **Glossary entries from notes.** A note with the property `glossary`
+  (`glossary: <text>` or `glossary: true` for its first paragraph) is a
+  glossary entry. Compile adds each marked note the book embeds or links to,
+  once, and no longer warns that a link to it is "not embedded". Book puts the
+  entries into the first glossary section, sorted with the hand-written terms
+  (case ignored, Ä beside A), and warns `GLOSSARY_TERM_DUPLICATE` and
+  `GLOSSARY_NO_SECTION`. [#90](https://github.com/JollyOrc/rpg-publisher/issues/90)

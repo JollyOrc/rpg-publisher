@@ -37,6 +37,16 @@ function compile(files: Files, normaliseHeadings: boolean): CompileResult {
 const messages = (r: CompileResult): string[] =>
   r.warningDetails.map((w) => w.message);
 
+/** The entries of the o2t-glossary-entries block Compile writes (Book reads it). */
+const entriesOf = (
+  r: CompileResult,
+): Array<{term: string; file: string; text: string}> => {
+  const found = /```o2t-glossary-entries\n([\s\S]*?)\n```\n$/.exec(r.content);
+  return found === null
+    ? []
+    : found[1]!.split('\n').map((line) => JSON.parse(line));
+};
+
 const LINK_WARNING = (target: string): string =>
   `link target '${target}' not embedded in compiled output`;
 
@@ -155,6 +165,114 @@ for (const normalise of [false, true]) {
         normalise,
       );
       assert.deepEqual(messages(r), [LINK_WARNING('Plain')]);
+    });
+  });
+  describe(`RPG Publisher US-022 AC-5, AC-6 the entries handed to Book (${tag})`, () => {
+    it('AC-5: an entry whose text links to another marked note: the link resolves, both are entries, no loop', () => {
+      const r = compile(
+        {
+          ...base,
+          'Rules.md': '# Rules\n\nSee [[Gambit]].\n',
+          'Gambit.md': `${FM('glossary: A move; see [[Éclat]] and [[Gambit]].')}# Gambit\n\nEssay.\n`,
+          'Éclat.md': `${FM('glossary: Flair, the cousin of [[Gambit]].')}# Éclat\n\nEssay.\n`,
+        },
+        normalise,
+      );
+      assert.deepEqual(messages(r), []);
+      assert.deepEqual(entriesOf(r), [
+        {
+          term: 'Gambit',
+          file: 'Gambit.md',
+          text: 'A move; see [Éclat](#Éclat) and [Gambit](#Gambit).',
+        },
+        {
+          term: 'Éclat',
+          file: 'Éclat.md',
+          text: 'Flair, the cousin of [Gambit](#Gambit).',
+        },
+      ]);
+    });
+
+    it('AC-6: a marked note that is embedded and also linked is one entry; its body text is unchanged', () => {
+      const r = compile(
+        {
+          ...base,
+          'Book.md': '# Book\n\n![[Rules]]\n\n![[Gambit]]\n\n![[Glossary]]\n',
+        },
+        normalise,
+      );
+      assert.deepEqual(messages(r), []);
+      assert.deepEqual(
+        entriesOf(r).map((e) => e.term),
+        ['Gambit', 'Éclat'],
+      );
+      assert.equal(r.content.split('Long essay on gambits.').length, 2);
+      assert.ok(r.content.includes('See [Gambit](#Gambit)'), r.content);
+    });
+
+    it('AC-5: the term is the note name as Compile writes it: number removed, first letter a capital', () => {
+      const r = compile(
+        {
+          ...base,
+          'Rules.md': '# Rules\n\nSee [[12 tidal gambit]].\n',
+          '12 tidal gambit.md': `${FM('glossary: A move.')}Essay.\n`,
+        },
+        normalise,
+      );
+      assert.deepEqual(entriesOf(r).slice(0, 1), [
+        {term: 'Tidal gambit', file: '12 tidal gambit.md', text: 'A move.'},
+      ]);
+      assert.deepEqual(messages(r), []);
+    });
+
+    it('AC-6: [[Glossary#Gambit]] points to the entry and does not warn; an unknown term still warns', () => {
+      const r = compile(
+        {
+          ...base,
+          'Rules.md':
+            '# Rules\n\nSee [[Glossary#Gambit]] and [[Glossary#Nothing]].\n',
+        },
+        normalise,
+      );
+      assert.ok(r.content.includes('See [Gambit](#Gambit)'), r.content);
+      assert.deepEqual(
+        entriesOf(r).map((e) => e.term),
+        ['Gambit'],
+      );
+      assert.deepEqual(messages(r), [
+        'Missing heading anchor: Glossary#Nothing',
+      ]);
+    });
+
+    it('AC-6: `glossary: true` with no first paragraph still warns that the link target is not embedded (only an entry is exempt, SCAR-026)', () => {
+      const r = compile(
+        {
+          ...base,
+          'Gambit.md': `${FM('glossary: true')}# Gambit\n\n- a list\n`,
+        },
+        normalise,
+      );
+      assert.ok(
+        messages(r).includes(LINK_WARNING('Gambit')),
+        messages(r).join('\n'),
+      );
+      assert.deepEqual(
+        entriesOf(r).map((e) => e.term),
+        ['Éclat'],
+      );
+    });
+
+    it('AC-5: glossary: true takes the first paragraph after the first heading, skipping a list and a quote; a book with no marked note has no block', () => {
+      const r = compile(
+        {
+          ...base,
+          'Gambit.md': `${FM('glossary: true')}# Gambit\n\n> a quote\n\n- a list\n\nThe real\nparagraph. ^id1\n\nLater.\n`,
+        },
+        normalise,
+      );
+      assert.equal(entriesOf(r)[0]?.text, 'The real paragraph.');
+      const plain = compile({'Book.md': '# Book\n\nText.\n'}, normalise);
+      assert.ok(!plain.content.includes('o2t-glossary-entries'));
     });
   });
 }

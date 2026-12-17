@@ -151,3 +151,12 @@ export {
   type BookPartScanOptions,
   type BookPartScanWarning,
 } from './book-part';
+export {
+  GLOSSARY_ENTRIES_BLOCK_LANG,
+  placeGlossaryEntries,
+  scanGlossaryEntries,
+  type GlossaryEntriesScan,
+  type GlossaryEntriesWarning,
+  type GlossaryEntry,
+  type GlossaryPlacement,
+} from './glossary-entries';
