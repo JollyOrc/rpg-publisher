@@ -130,6 +130,10 @@ heading spans the page, the text under it runs in two columns (see
   set in columns; not carried*.
 - `false`, an empty value or no property: nothing. Any other value (`yes`,
   `"true"` in quotes, `2`) warns and is not carried.
+- With **Normalise headings** off, the section of either property ends at the
+  note's first sub-heading that is not deeper than the note's heading in the
+  book. See
+  [Columns, keep and images sections](headings.md#columns-keep-and-images-sections).
 - The property never reaches the compiled note's properties or a creature
   entry's property rows.
 

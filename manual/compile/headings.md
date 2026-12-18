@@ -10,6 +10,7 @@ headings** (settings tab, section **Headings**).
 
 - [The heading text](#the-heading-text)
 - [Normalise headings off (default)](#normalise-headings-off-default)
+  - [Columns, keep and images sections](#columns-keep-and-images-sections)
 - [Normalise headings on](#normalise-headings-on)
 - [Which should I use?](#which-should-i-use)
 
@@ -51,6 +52,26 @@ Simple and predictable:
 
 This works well if your notes are already written with sensible heading
 levels.
+
+### Columns, keep and images sections
+
+A note's `typst-columns` or `typst-keep` property, or a `%% columns %%`,
+`%% keep %%` or `%% images … %%` marker on its opening heading, applies to the
+section under that heading. In Book a section ends at the next heading of the
+same or a higher level. With *Normalise headings* off, only the opening
+heading is moved (to the level of the file name); the note's sub-headings keep
+the level you wrote. So in a plain-named note (`## Rules` in the book) a
+`## Moves` sub-heading is at the same level as the note's heading: the section
+ends before *Moves*, which is no longer in columns, no longer kept with the
+rest, and its pictures are not placed by the region.
+
+To keep the whole note in the section, either:
+
+- turn **Normalise headings** on, so the note's sub-headings move below its
+  heading; or
+- write the sub-headings deeper than the level the note lands at: `### Moves`
+  in a plain-named note or one numbered `1.2`, `#### Moves` in one numbered
+  `1.2.3`.
 
 ## Normalise headings on
 
@@ -113,4 +134,6 @@ If your notes are numbered (`1`, `1.1`, `1.1.1` …), turn **Normalise
 headings** on: you get a clean, properly nested document. If your notes are
 not numbered and you are happy with their headings, leave it off.
 [Entries](entries.md) need it on (or entry notes with headings deeper than
-their chapter), so that each entry sits inside its chapter.
+their chapter), so that each entry sits inside its chapter. The same holds
+for notes with a columns, keep or images section: see
+[Columns, keep and images sections](#columns-keep-and-images-sections).

@@ -215,7 +215,9 @@ running header or page number. Image fit and width overrides do not apply.
 
 Use `%% images bleed %%` and `%% /images %%` on their own lines to apply a
 placement to a run of pictures. On a heading, the opening marker applies
-through the section. A picture's own placement wins over the region, which
+through the section. In a compiled book with **Normalise headings** off, that
+section may end at the note's first sub-heading: see
+[Columns, keep and images sections](../compile/headings.md#columns-keep-and-images-sections). A picture's own placement wins over the region, which
 wins over the placement of its kind. If you give a picture both `page` and
 `bleed`, the last piece wins and Book warns. To set placement by kind, use a
 preset such as this one and add `kind plate` to the picture's reference.

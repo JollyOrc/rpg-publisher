@@ -180,7 +180,10 @@ that heading (see [Compile](../compile/output-location.md)). The block and a
 In a compiled book a note's opening heading is replaced by the note's name.
 Its markers stay: `# Harbour %% columns %%` in `Ch.md` becomes
 `## Ch %% columns %%`. The same goes for `%% keep %%` and
-`%% images … %%`.
+`%% images … %%`. The note's other headings keep the level they were written
+at unless **Normalise headings** is on, so a `## Moves` in `Ch.md` ends the
+section before *Moves*. See
+[Columns, keep and images sections](../compile/headings.md#columns-keep-and-images-sections).
 
 The contents, the bookmarks and the running header show the plain heading
 text. The gap between the columns is **Column gap (mm)** in the page settings
