@@ -19,21 +19,25 @@ export const FOOTNOTE_RESTART_RULE =
   '#show heading.where(level: 1): it => { counter(footnote).update(0); it }';
 
 /**
- * US-022 | AC-11 (#94): footnotes are numbered from 1 on every page, in the
- * order of their marks on that page, for the mark in the text and the number
- * at the foot alike. Measured with Typst 0.14.2 (SCAR-024): the numbering
- * function is given the document-wide number `n`; the footnote `n` is the
- * `n`-th of `query(footnote)`, its page is where its mark lies, and its
- * number is 1 plus the footnotes before it on that page. Counting by the
- * page of the mark, not of the place where the numbering is called, keeps a
- * footnote text that the compiler carries to the next page (long notes,
- * two columns) under the number of its mark. It needs no page header, so a
- * template's own header does not matter. Until the layout has settled
- * `n` can exceed the number of footnotes found; the plain number is used
- * for that pass. One line, so that the line numbers of the rest do not move.
+ * US-022 | AC-11 (#94, #102): footnotes are numbered from 1 on every page, in
+ * the order of their marks on that page, for the mark in the text and the
+ * number at the foot alike. Measured with Typst 0.14.2 (SCAR-024): the
+ * numbering function is given the document-wide number `n`; the footnote
+ * `n` is the `n`-th of `query(footnote)` (its mark) and of
+ * `query(footnote.entry)` (its text). #102: a text that does not fit under
+ * its page is printed on a later page while its mark stays (a mark in a list
+ * item, measured 2026-12-19); it keeps the number of its mark, and the marks
+ * of the page that receives it continue after the highest carried number,
+ * so no two texts on a page share a number. The numbers are counted in
+ * document order: `top` holds, per page, the highest number given or
+ * received there. A text before its mark (#103) is not counted as carried.
+ * It needs no page header, so a template's own header does not matter.
+ * Until the layout has settled `n` can exceed the footnotes found, or marks
+ * and texts can differ in count; the plain number is used for that pass.
+ * One line, so that the line numbers of the rest do not move.
  */
 export const FOOTNOTE_PAGE_RULE =
-  '#let o2t-footnote-number(n) = context { let all = query(footnote); if n > all.len() { numbering("1", n) } else { let page = all.at(n - 1).location().page(); numbering("1", 1 + all.slice(0, n - 1).filter(f => f.location().page() == page).len()) } }; #set footnote(numbering: (..n) => o2t-footnote-number(n.pos().first()))';
+  '#let o2t-footnote-number(n) = context { let marks = query(footnote); let texts = query(footnote.entry); if n > marks.len() or texts.len() != marks.len() { numbering("1", n) } else { let top = (:); let num = 0; for i in range(n) { let p = str(marks.at(i).location().page()); num = top.at(p, default: 0) + 1; top.insert(p, num); let e = texts.at(i).location().page(); if e > marks.at(i).location().page() { let k = str(e); top.insert(k, calc.max(top.at(k, default: 0), num)) } }; numbering("1", num) } }; #set footnote(numbering: (..n) => o2t-footnote-number(n.pos().first()))';
 
 /** True when `typ` (the emitted body) holds a footnote call. */
 export function hasFootnotes(typ: string): boolean {

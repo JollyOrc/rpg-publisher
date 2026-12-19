@@ -260,6 +260,24 @@ AC holds with **Normalise headings** off (the default) and on (SCAR-019).
   page shows footnotes 1 and 2. A footnote on the next page is 1 again.
   Ticket #94.
 
+  **Carried footnotes** (owner, 2026-12-19, #102). When the text of a
+  footnote does not fit under its page, the compiler prints it on a later
+  page while its mark stays (measured with Typst 0.14.2: a mark in a list
+  item; a mark in a plain paragraph moves to the next page with its text).
+  A carried footnote keeps the number of its mark. On the page that
+  receives it, the footnotes whose marks are on that page continue after
+  the highest carried number, so no two footnote texts on a page share a
+  number and every mark has the number of its text. A page that receives
+  nothing starts at 1 as before. Same scope as above (body and glossary
+  footnotes, containers, columns, facing and single pages, all routes);
+  the manual says so.
+
+  Example (A5): page 21 ends in a list whose last item holds a mark; its
+  footnote does not fit and prints on page 22. Before: page 22 shows ¹
+  (carried) and ¹ (its own). Now: ¹ (carried) and ² (its own). If page 21
+  also keeps a footnote of its own, page 21 shows marks ¹ and ², and page
+  22 shows ² (carried) and ³ (its own).
+
 ## Out of scope
 
 - A generated subject index and a title page (owner, 2026-12-17).

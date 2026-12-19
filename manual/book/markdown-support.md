@@ -99,7 +99,10 @@ every page, in the order of the marks on that page, in one column and in two,
 on single and facing pages; a `#` heading does not restart it, so a page
 that holds the end of one chapter and the start of the next numbers its
 footnotes 1, 2, 3 across both. A footnote whose text does not fit under its
-page is carried to the next page and keeps the number of its mark. Footnote problems are reported (`FOOTNOTE_UNDEFINED`,
+page is carried to the next page and keeps the number of its mark; that
+page's own footnotes continue after it, so no number appears twice on a
+page. Example: a list at the foot of page 21 ends in a mark ¹ whose text
+moves to page 22; the first mark on page 22 is then ², not ¹. Footnote problems are reported (`FOOTNOTE_UNDEFINED`,
 `FOOTNOTE_UNUSED`, `FOOTNOTE_UNCLOSED`, `FOOTNOTE_NESTED`).
 
 ## Links
