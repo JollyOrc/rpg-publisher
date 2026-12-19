@@ -20,6 +20,7 @@ import {
   KEEP_START_LABEL,
 } from '../../core/emit/fit-label';
 import {COLUMNS_BALANCE_LABEL} from '../../core/emit/columns';
+import {FOOTNOTE_EARLY_LABEL} from '../../core/emit/footnote';
 import type {FaceInfo} from '../../core/fonts';
 
 /** Sends a message to the plugin; `transfer` lists buffers that move. */
@@ -137,6 +138,8 @@ export interface LayoutFacts {
   spreadOverflow?: unknown[];
   /** RPG Publisher US-021 AC-3: the folio rows shrunk below 6 pt. */
   marginaliaSmall?: unknown[];
+  /** RPG Publisher #103 (US-022 AC-11): footnote texts before their marks. */
+  footnoteEarly?: unknown[];
 }
 
 /** US-031 AC-14: a document with an entries chapter writes these facts. */
@@ -184,6 +187,7 @@ export async function readLayoutFacts(
   columns = false,
   spreads = false,
   marginalia = false,
+  footnotes = false,
 ): Promise<LayoutFacts> {
   try {
     return await compiler.runWithWorld({mainFilePath}, async (world) => {
@@ -250,6 +254,16 @@ export async function readLayoutFacts(
           if (values !== null) facts.marginaliaSmall = values;
         } catch {
           // no facts, no MARGINALIA_SMALL
+        }
+      }
+      // RPG Publisher #103 (US-022 AC-11): the footnotes printed before
+      // their marks; a failed query gives no FOOTNOTE_BEFORE_MARK.
+      if (footnotes) {
+        try {
+          const values = await queryList(world, FOOTNOTE_EARLY_LABEL);
+          if (values !== null) facts.footnoteEarly = values;
+        } catch {
+          // no facts, no FOOTNOTE_BEFORE_MARK
         }
       }
       // US-034 AC-2: the drawn widths, when a helper that records them is in.
@@ -479,6 +493,7 @@ export function createWorkerCore(post: Post): {
       message.source.includes(`<${COLUMNS_BALANCE_LABEL}>`),
       message.source.includes(`<${SPREAD_OVERFLOW_LABEL}>`),
       message.source.includes(`<${MARGINALIA_SMALL_LABEL}>`),
+      message.source.includes(`<${FOOTNOTE_EARLY_LABEL}>`),
     );
     if (vector) {
       post({type: 'vector-compiled', id: message.id, vector: buffer, ...fit}, [

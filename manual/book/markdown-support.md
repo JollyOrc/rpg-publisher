@@ -102,7 +102,11 @@ footnotes 1, 2, 3 across both. A footnote whose text does not fit under its
 page is carried to the next page and keeps the number of its mark; that
 page's own footnotes continue after it, so no number appears twice on a
 page. Example: a list at the foot of page 21 ends in a mark ¹ whose text
-moves to page 22; the first mark on page 22 is then ², not ¹. Footnote problems are reported (`FOOTNOTE_UNDEFINED`,
+moves to page 22; the first mark on page 22 is then ², not ¹. In a callout
+at the foot of a page, and in two columns, the typesetter can leave a
+footnote's text on the page before its mark; the export then warns
+(`FOOTNOTE_BEFORE_MARK`, with both pages and the mark's line). Moving the
+footnote, or its sentence, a little usually cures it. Footnote problems are reported (`FOOTNOTE_UNDEFINED`,
 `FOOTNOTE_UNUSED`, `FOOTNOTE_UNCLOSED`, `FOOTNOTE_NESTED`).
 
 ## Links

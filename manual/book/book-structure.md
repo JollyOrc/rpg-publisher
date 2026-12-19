@@ -202,6 +202,9 @@ Rules:
 - An `o2t-columns` block with no heading after it is dropped
   (`COLUMNS_NO_HEADING`). A block with text inside it is not the marker; it
   prints as a code block.
+- A footnote in two columns can have its text printed on the page before
+  its mark (a limit of the typesetter); the export warns
+  `FOOTNOTE_BEFORE_MARK` (see [Footnotes](markdown-support.md#footnotes)).
 - With `%% keep %%` on the same heading, the section is kept together
   (see above) and set in two columns.
 - Some things interrupt the columns and are set across the full width: a

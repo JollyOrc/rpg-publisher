@@ -49,6 +49,7 @@ import {
   fitDecisionWarnings,
   fitKindWarnings,
   marginaliaSmallWarnings,
+  footnoteEarlyWarnings,
   type ImageFact,
   type Warning,
 } from '../core/emit';
@@ -443,6 +444,8 @@ export async function runExport(
         ...spreadOverflowWarnings(result.spreadOverflow ?? []),
         // RPG Publisher US-021 AC-3: marginalia too small to read.
         ...marginaliaSmallWarnings(result.marginaliaSmall ?? []),
+        // RPG Publisher #103 (US-022 AC-11): footnote texts before their marks.
+        ...footnoteEarlyWarnings(result.footnoteEarly ?? []),
         // RPG Publisher US-008 AC-3, AC-9: too-wide values, too-tall blocks.
         ...statblockWarnings((result.statblocks ?? []) as StatblockFact[]),
         // US-033 AC-13: the openers' and unpaired pages' warnings.

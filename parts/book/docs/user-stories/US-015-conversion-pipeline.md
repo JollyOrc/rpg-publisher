@@ -147,7 +147,10 @@ fixed, tested order, and the plugin shell only reads, writes, and compiles.
   27    table.header([Weapon], [Cost]),
   28    [Sword], [10],
   29  )
+  30  #o2t-footnote-early((3, 3,))
   ```
+  (Line 30 added 2026-12-19, RPG Publisher #103: the early-footnote probe of
+  US-022 AC-11, with the source line of each footnote's mark.)
   with `assets` = `[{from: "Sample/assets/map.png", to: "assets/map.png"}]`,
   `warnings` = `[]`, and the line map of AC-8. The two footnotes share one
   numbering (US-004 AC-1); the definition `[^1]:` leaves no text of its own.

@@ -38,6 +38,7 @@ export type VectorResult =
       statblocks?: unknown[];
       spreadOverflow?: unknown[];
       marginaliaSmall?: unknown[];
+      footnoteEarly?: unknown[];
     }
   | Extract<CompileResult, {ok: false}>;
 
@@ -135,6 +136,7 @@ interface WorkerAnswer {
   statblocks?: unknown;
   spreadOverflow?: unknown;
   marginaliaSmall?: unknown;
+  footnoteEarly?: unknown;
   columnBalance?: unknown;
 }
 
@@ -198,6 +200,10 @@ function layoutFacts(message: WorkerAnswer) {
       : {}),
     ...(Array.isArray(message.marginaliaSmall)
       ? {marginaliaSmall: message.marginaliaSmall as unknown[]}
+      : {}),
+    // RPG Publisher #103: the early-footnote records, when sent.
+    ...(Array.isArray(message.footnoteEarly)
+      ? {footnoteEarly: message.footnoteEarly as unknown[]}
       : {}),
     ...(Array.isArray(message.spreadOverflow)
       ? {spreadOverflow: message.spreadOverflow as unknown[]}

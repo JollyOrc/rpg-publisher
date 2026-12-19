@@ -278,6 +278,30 @@ AC holds with **Normalise headings** off (the default) and on (SCAR-019).
   also keeps a footnote of its own, page 21 shows marks ¹ and ², and page
   22 shows ² (carried) and ³ (its own).
 
+  **Footnote text before its mark** (owner, 2026-12-19, #103). Typst can
+  print a footnote's text on a page before its mark. Measured with Typst
+  0.14.2, two places:
+  - *Callouts:* the box's bottom padding. When the box's last line fits on
+    the page and its padding does not, the box moves on and its footnote
+    text stays behind.
+  - *Two columns:* Typst's own `columns()` does this, also in a document
+    without the plugin's code (upstream typst#5314).
+  The plugin does not change the layout (owner, option 2: a fix of the
+  callout padding was measured and dropped, because it let large paddings
+  draw over the footnotes and the folio and moved kept passages). The
+  export warns instead: `FOOTNOTE_BEFORE_MARK`, once per footnote whose
+  text prints on an earlier page than its mark, at the mark's line, naming
+  the footnote's number and both PDF pages. It is read after the compile
+  (strict mode does not stop), on every route, for any place it happens.
+  The manual (warnings, footnotes, two-column sections) says so and how to
+  avoid it: move the footnote, or its sentence, a little.
+
+  Example (A5): a callout ends at the foot of page 1 with a footnote mark
+  in its last line; the box does not fit and moves to page 2, its footnote
+  text stays at the foot of page 1. The export warns "Footnote 1 prints on
+  PDF page 1, before its mark on PDF page 2; move the footnote or its
+  sentence a little" at the mark's line.
+
 ## Out of scope
 
 - A generated subject index and a title page (owner, 2026-12-17).

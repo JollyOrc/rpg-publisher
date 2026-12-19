@@ -43,6 +43,7 @@ import {
   pageRefHelper,
   bodyContentsLines,
   frontContentsLines,
+  footnoteEarlyProbe,
   hasFootnotes,
   partStartLine,
   type BookLines,
@@ -1429,7 +1430,11 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
   ].join('\n');
 
   const offset = preamble.split('\n').length + 1;
-  const text = body === '' ? '' : `\n${trimLines(lines).join('\n')}\n`;
+  // #103 (US-022 AC-11): the early-footnote probe after the body, so that the
+  // line numbers of the body do not move.
+  const probe = hasFootnotes(body) ? `${footnoteEarlyProbe(lines, entries)}\n` : '';
+  const text =
+    body === '' ? '' : `\n${trimLines(lines).join('\n')}\n${probe}`;
   return {
     typ: `${preamble}\n${text}`,
     assets: resolver.uses(),

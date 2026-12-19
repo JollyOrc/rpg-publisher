@@ -80,6 +80,7 @@ fixed by the story that owns the code.
 | `FOOTNOTE_UNUSED` | US-005 AC-4 | a definition that is never referenced, or a later definition of a label that is already defined | active |
 | `FOOTNOTE_UNCLOSED` | US-005 AC-4c | an unclosed `^[` is kept as literal text | active |
 | `FOOTNOTE_NESTED` | US-005 AC-4d | a footnote reference inside footnote text is omitted | active |
+| `FOOTNOTE_BEFORE_MARK` | RPG Publisher US-022 AC-11 (#103) | `Footnote N prints on PDF page X, before its mark on PDF page Y; move the footnote or its sentence a little`: Typst printed a footnote's text on an earlier page than its mark (a callout's bottom padding at a page foot; its own `columns()`, typst#5314). Once per such footnote, at the mark's line (0 when the footnote calls and Typst's footnotes differ in count); read after the compile from `<o2t-footnote-early>`, so strict mode does not stop | active |
 | `FONT_MISSING` | US-010 AC-4 | a configured font family is not available (the default family or the bundled font is used) | active |
 | `FONT_FOLDER_MISSING` | US-010 AC-3 | the font folder of the preset does not exist | active |
 | `FONT_ARCHIVE_IGNORED` | US-010 AC-3 | a zip file in the font folder is not read; unzip it first | active |

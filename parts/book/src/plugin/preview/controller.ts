@@ -9,6 +9,7 @@ import {
   fitDecisionWarnings,
   fitKindWarnings,
   marginaliaSmallWarnings,
+  footnoteEarlyWarnings,
 } from '../../core/emit';
 import {
   entryLayoutWarnings,
@@ -65,6 +66,8 @@ export type PreviewCompile =
       spreadOverflow?: unknown[];
       /** RPG Publisher US-021 AC-3: the folio rows shrunk below 6 pt. */
       marginaliaSmall?: unknown[];
+      /** RPG Publisher #103 (US-022 AC-11): footnote texts before their marks. */
+      footnoteEarly?: unknown[];
     }
   | {ok: false; error: string};
 
@@ -292,7 +295,8 @@ export function createPreviewController(deps: PreviewDeps): PreviewController {
         // RPG Publisher US-008 AC-3, AC-9: the statblock warnings, as in the export.
         statblockWarnings((result.statblocks ?? []) as StatblockFact[]).length +
         spreadOverflowWarnings(result.spreadOverflow ?? []).length +
-        marginaliaSmallWarnings(result.marginaliaSmall ?? []).length,
+        marginaliaSmallWarnings(result.marginaliaSmall ?? []).length +
+        footnoteEarlyWarnings(result.footnoteEarly ?? []).length,
       ...applyRange(),
     });
   };

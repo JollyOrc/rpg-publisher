@@ -145,6 +145,10 @@ and invented *Lantern Coast* text.
     inside a column section keep their content within one column. Where the
     rule would break the page, it breaks the column instead. Too tall for a
     column: the rule is dropped with `KEEP_TOO_LONG` (decision D2).
+  - Footnotes (amended 2026-12-19, #103): Typst's `columns()` can print a
+    footnote's text on the page before its mark (measured with Typst
+    0.14.2, upstream typst#5314). The export warns `FOOTNOTE_BEFORE_MARK`
+    (US-022 AC-11 "Footnote text before its mark").
 
 - **AC-8. Both forms and every route.** Book export and the book in
   Publish Game give the same placement. The exported Typst, recompiled with

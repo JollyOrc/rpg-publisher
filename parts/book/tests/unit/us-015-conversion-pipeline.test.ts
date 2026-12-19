@@ -62,6 +62,9 @@ const COMPOSED_TYP =
     '  table.header([Weapon], [Cost]),',
     '  [Sword], [10],',
     ')',
+    // RPG Publisher #103 (US-022 AC-11): the early-footnote probe, with the
+    // source line of each footnote's mark (both in the paragraph of line 3).
+    '#o2t-footnote-early((3, 3,))',
   ].join('\n') + '\n';
 
 describe('US-015 AC-1 shape of the result', () => {

@@ -7,7 +7,7 @@
 // links follow the explanation rule); it is rendered once more, with a
 // context whose warnings are dropped, so each warning is still reported once.
 import type {BlockNode, FootnoteDefNode} from '../parse';
-import {EmitContext} from './context';
+import {EmitContext, type Warning} from './context';
 
 /**
  * US-005 AC-4b: footnote numbers restart at every level-1 heading. Since
@@ -30,14 +30,87 @@ export const FOOTNOTE_RESTART_RULE =
  * of the page that receives it continue after the highest carried number,
  * so no two texts on a page share a number. The numbers are counted in
  * document order: `top` holds, per page, the highest number given or
- * received there. A text before its mark (#103) is not counted as carried.
+ * received there (`o2t-footnote-num`, none until the layout has settled).
+ * A text before its mark (#103) is not counted as carried.
  * It needs no page header, so a template's own header does not matter.
  * Until the layout has settled `n` can exceed the footnotes found, or marks
  * and texts can differ in count; the plain number is used for that pass.
+ *
+ * #103 (US-022 AC-11 "Footnote text before its mark"): `o2t-footnote-early(lines)`,
+ * written once at the end of the body ({@link footnoteEarlyProbe}), records
+ * every footnote whose text prints on an earlier page than its mark (a
+ * callout's bottom padding at a page foot; Typst's own `columns()`,
+ * typst#5314) under `<o2t-footnote-early>`: its
+ * printed number, both pages and the line of its mark (`lines`, one per
+ * footnote call in document order; 0 for all when the counts differ).
  * One line, so that the line numbers of the rest do not move.
  */
 export const FOOTNOTE_PAGE_RULE =
-  '#let o2t-footnote-number(n) = context { let marks = query(footnote); let texts = query(footnote.entry); if n > marks.len() or texts.len() != marks.len() { numbering("1", n) } else { let top = (:); let num = 0; for i in range(n) { let p = str(marks.at(i).location().page()); num = top.at(p, default: 0) + 1; top.insert(p, num); let e = texts.at(i).location().page(); if e > marks.at(i).location().page() { let k = str(e); top.insert(k, calc.max(top.at(k, default: 0), num)) } }; numbering("1", num) } }; #set footnote(numbering: (..n) => o2t-footnote-number(n.pos().first()))';
+  '#let o2t-footnote-num(n) = { let marks = query(footnote); let texts = query(footnote.entry); if n > marks.len() or texts.len() != marks.len() { none } else { let top = (:); let num = 0; for i in range(n) { let p = str(marks.at(i).location().page()); num = top.at(p, default: 0) + 1; top.insert(p, num); let e = texts.at(i).location().page(); if e > marks.at(i).location().page() { let k = str(e); top.insert(k, calc.max(top.at(k, default: 0), num)) } }; num } }; #let o2t-footnote-number(n) = context { let k = o2t-footnote-num(n); numbering("1", if k == none { n } else { k }) }; #let o2t-footnote-early(lines) = context { let marks = query(footnote); let texts = query(footnote.entry); let out = (); if texts.len() == marks.len() { for i in range(marks.len()) { let m = marks.at(i).location().page(); let t = texts.at(i).location().page(); if t < m { out.push((n: o2t-footnote-num(i + 1), mark: m, text: t, line: if lines.len() == marks.len() { lines.at(i) } else { 0 })) } } }; [#metadata(out) <o2t-footnote-early>] }; #set footnote(numbering: (..n) => o2t-footnote-number(n.pos().first()))';
+
+/** #103: the label of the early-footnote record (US-022 AC-11). */
+export const FOOTNOTE_EARLY_LABEL = 'o2t-footnote-early';
+
+const FOOTNOTE_CALL = '#footnote[';
+
+/**
+ * #103 (US-022 AC-11): the probe line written after the body when it holds
+ * footnotes. `lines` are the body's Typst lines (without line marks) and
+ * `entries` its line map (`typLine` counted from the first of `lines`); each
+ * footnote call, in text order, gets the source line of the nearest marked
+ * line at or above it (the block it stands in), 0 without one. Text order is
+ * the document order of the footnotes; a call Typst places elsewhere (none
+ * known) or a `#footnote[` that is no call makes the counts differ, and the
+ * probe then records no lines (Typst side).
+ */
+export function footnoteEarlyProbe(
+  lines: readonly string[],
+  entries: readonly {typLine: number; sourceLine: number}[],
+): string {
+  const sorted = [...entries].sort((a, b) => a.typLine - b.typLine);
+  const found: number[] = [];
+  let at = 0;
+  let source = 0;
+  lines.forEach((line, index) => {
+    while (at < sorted.length && (sorted[at]?.typLine ?? 0) <= index + 1) {
+      source = sorted[at]?.sourceLine ?? source;
+      at++;
+    }
+    let from = line.indexOf(FOOTNOTE_CALL);
+    while (from !== -1) {
+      found.push(source);
+      from = line.indexOf(FOOTNOTE_CALL, from + FOOTNOTE_CALL.length);
+    }
+  });
+  return `#o2t-footnote-early((${found.map((n) => `${n},`).join(' ')}))`;
+}
+
+/**
+ * #103 (US-022 AC-11): one `FOOTNOTE_BEFORE_MARK` per footnote whose text
+ * prints on an earlier page than its mark, at the mark's line, from the
+ * `<o2t-footnote-early>` records of one compile (one record, a list); any
+ * other shape is ignored. Post-compile: strict mode reports it, never stops.
+ */
+export function footnoteEarlyWarnings(values: readonly unknown[]): Warning[] {
+  const out: Warning[] = [];
+  for (const value of values.flat()) {
+    if (typeof value !== 'object' || value === null) continue;
+    const {n, mark, text, line} = value as Record<string, unknown>;
+    if (
+      typeof mark !== 'number' ||
+      typeof text !== 'number' ||
+      typeof line !== 'number'
+    )
+      continue;
+    const number = typeof n === 'number' ? `Footnote ${n}` : 'A footnote';
+    out.push({
+      code: 'FOOTNOTE_BEFORE_MARK',
+      message: `${number} prints on PDF page ${text}, before its mark on PDF page ${mark}; move the footnote or its sentence a little`,
+      line,
+    });
+  }
+  return out;
+}
 
 /** True when `typ` (the emitted body) holds a footnote call. */
 export function hasFootnotes(typ: string): boolean {

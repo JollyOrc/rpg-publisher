@@ -70,7 +70,8 @@ entries' layout warnings (`ENTRY_AUTO`, `ENTRY_LAYOUT_CONFLICT`,
 `ENTRY_OVERFLOW`, `ENTRY_SPREAD_EMPTY`, `ENTRY_BLANK_PAGE`,
 `ENTRY_UNPAIRED`, `SECTION_INTRO_OVERFLOW`), the image warnings
 (`IMAGE_KIND_UNDEFINED`), the chapter text that became too small
-(`MARGINALIA_SMALL`), the statblock's size warnings
+(`MARGINALIA_SMALL`), a footnote printed before its mark
+(`FOOTNOTE_BEFORE_MARK`), the statblock's size warnings
 (`STATBLOCK_VALUE_TOO_WIDE`, `STATBLOCK_TOO_TALL`), the print checks
 (`IMAGE_LOW_DPI`, `TEXT_WIDE_GAP`, `TEXT_GAP_SCAN_FAILED`), the page-layout
 warning of the PDF (`PDF_PAGE_LAYOUT_FAILED`) and the encounter
@@ -131,6 +132,7 @@ path refers to the compiled note used to build the book.
 | `FOOTNOTE_UNUSED` | A footnote definition is never used, or defined twice. |
 | `FOOTNOTE_UNCLOSED` | An inline footnote `^[` is not closed; it is kept as text. |
 | `FOOTNOTE_NESTED` | A footnote reference inside a footnote was left out. |
+| `FOOTNOTE_BEFORE_MARK` | A footnote's text prints on the page before its mark (seen in callouts at the foot of a page and in two columns). The message gives the footnote's number and both PDF pages; the line is the mark's. Move the footnote or its sentence a little. |
 | `FONT_MISSING` | A font family was not found; another font is used. |
 | `FONT_FOLDER_MISSING` | The font folder does not exist. |
 | `FONT_ARCHIVE_IGNORED` | A `.zip` file in the font folder was not read. |

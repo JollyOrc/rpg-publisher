@@ -45,8 +45,11 @@ export {
 } from './marginalia';
 export {headingNumberingRule} from './heading';
 export {
+  FOOTNOTE_EARLY_LABEL,
   FOOTNOTE_PAGE_RULE,
   FOOTNOTE_RESTART_RULE,
+  footnoteEarlyProbe,
+  footnoteEarlyWarnings,
   hasFootnotes,
   type NoteEnv,
 } from './footnote';

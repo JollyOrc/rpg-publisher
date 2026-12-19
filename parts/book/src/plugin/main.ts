@@ -851,6 +851,10 @@ export default class Obsidian2TypstPlugin extends Plugin {
         ...(vector.marginaliaSmall === undefined
           ? {}
           : {marginaliaSmall: vector.marginaliaSmall}),
+        // RPG Publisher #103: the footnotes before their marks are counted.
+        ...(vector.footnoteEarly === undefined
+          ? {}
+          : {footnoteEarly: vector.footnoteEarly}),
         // RPG Publisher US-020 AC-6: the measured spread fallback is counted.
         ...(vector.spreadOverflow === undefined
           ? {}
