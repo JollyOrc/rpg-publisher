@@ -271,56 +271,55 @@ async function plainEarlyOf(lead: number, facing: boolean, trim: string) {
   return value;
 }
 
-describe('RPG Publisher #104 Book preview', () => {
-  /** The preview of `source` as the controller shows it (the compile is the compiler's). */
-  async function preview(source: string, facing: boolean) {
-    const {deps, converted} = await request(source, facing);
-    let shown: PdfPage[] = [];
-    const controller = createPreviewController({
-      setTimer: (fn, delay) => setTimeout(fn, delay),
-      clearTimer: (timer) =>
-        clearTimeout(timer as ReturnType<typeof setTimeout>),
-      prepare: (path) =>
-        preparePreview(deps, path, {
-          downsample: async () => null,
-          bundledFonts: FONTS,
-        }),
-      compile: (req) => ({
-        cancel: () => undefined,
-        result: compiler.compile(req).then((compiled) => {
-          if (!compiled.ok) return compiled;
-          const pages = readPdfPages(compiled.pdf);
-          shown = pages;
-          return {
-            ...compiled,
-            pageCount: pages.length,
-            pageSize: {width: pages[0]!.width, height: pages[0]!.height},
-            document: pages,
-          };
-        }),
+/** The preview of `source` as the controller shows it (the compile is the compiler's). */
+async function preview(source: string, facing: boolean) {
+  const {deps, converted} = await request(source, facing);
+  let shown: PdfPage[] = [];
+  const controller = createPreviewController({
+    setTimer: (fn, delay) => setTimeout(fn, delay),
+    clearTimer: (timer) => clearTimeout(timer as ReturnType<typeof setTimeout>),
+    prepare: (path) =>
+      preparePreview(deps, path, {
+        downsample: async () => null,
+        bundledFonts: FONTS,
       }),
-      onState: () => undefined,
-    });
-    try {
-      controller.setNote(RIG_NOTE);
-      await vi.waitFor(
-        () => {
-          expect(controller.state.status).toBe('ready');
-        },
-        {timeout: 20_000},
-      );
-      // The conversion's own warnings count too; the rest is the layout's.
-      return {
-        pages: shown,
-        warnings: (controller.state.warnings ?? 0) - converted,
-      };
-    } finally {
-      controller.dispose();
-    }
+    compile: (req) => ({
+      cancel: () => undefined,
+      result: compiler.compile(req).then((compiled) => {
+        if (!compiled.ok) return compiled;
+        const pages = readPdfPages(compiled.pdf);
+        shown = pages;
+        return {
+          ...compiled,
+          pageCount: pages.length,
+          pageSize: {width: pages[0]!.width, height: pages[0]!.height},
+          document: pages,
+        };
+      }),
+    }),
+    onState: () => undefined,
+  });
+  try {
+    controller.setNote(RIG_NOTE);
+    await vi.waitFor(
+      () => {
+        expect(controller.state.status).toBe('ready');
+      },
+      {timeout: 20_000},
+    );
+    // The conversion's own warnings count too; the rest is the layout's.
+    return {
+      pages: shown,
+      warnings: (controller.state.warnings ?? 0) - converted,
+    };
+  } finally {
+    controller.dispose();
   }
+}
 
+describe('RPG Publisher #104 Book preview', () => {
   it.each([true, false])(
-    'AC-11 #104: a heading and a paragraph with a mark in its first sentence: the preview prints the footnote text on the mark’s page and counts no warning where the Typst as emitted would print it early; elsewhere it shows the plain layout (sweep of 51, facing=%s)',
+    'AC-11 #104: a heading and a paragraph with a mark in its first sentence: the preview prints the footnote text on the mark’s page and counts no warning where the Typst as emitted would print it early; and honours the shared #105 repair (sweep of 51, facing=%s)',
     async (facing) => {
       let seen = 0;
       for (const lead of LEADS) {
@@ -334,6 +333,19 @@ describe('RPG Publisher #104 Book preview', () => {
             `lead ${lead}: footnotes printed before their mark`,
           ).toEqual([]);
           expect(warnings, `lead ${lead}: the preview's warning count`).toBe(0);
+        } else if (
+          base.pages.findIndex((page) => page.text.includes('Tide')) <
+          base.pages.findIndex((page) => page.text.includes('First words here'))
+        ) {
+          const at = pages.findIndex((page) => page.text.includes('Tide'));
+          expect(
+            at,
+            `lead ${lead}: the repaired heading is present`,
+          ).toBeGreaterThanOrEqual(0);
+          expect(at, `lead ${lead}: repairs #105`).toBe(
+            pages.findIndex((page) => page.text.includes('First words here')),
+          );
+          expect(warnings).toBe(0);
         } else {
           expect(signature(pages), `lead ${lead}: untouched`).toEqual(
             signature(base.pages),
@@ -345,5 +357,82 @@ describe('RPG Publisher #104 Book preview', () => {
       expect(seen, 'a lead where the plain layout is early').toBeGreaterThan(0);
     },
     600_000,
+  );
+});
+
+/** Nearby page breaks of the two paper sizes, each chapter isolated by the preset. */
+const HEADING_LEADS = [22, 23, 24, 25, 34, 35, 36, 37, 38, 39];
+const headingChapter = (lead: number): string =>
+  `# Cove ${lead}\n\n${lines(lead, 'Line')}\n\n### Tide Heading ${lead}xxx\n\nOpening passage ${lead}xxx lorem ipsum.[^1] ${SENTENCE}\n\nTail text.\n\n[^1]: Note one.\n`;
+function headingPages(pages: readonly PdfPage[], lead: number) {
+  const title =
+    pages.findIndex((p) => p.text.includes(`Tide Heading ${lead}xxx`)) + 1;
+  const prose =
+    pages.findIndex((p) => p.text.includes(`Opening passage ${lead}xxx`)) + 1;
+  expect(title, `heading for lead ${lead}`).toBeGreaterThan(0);
+  expect(prose, `first line for lead ${lead}`).toBeGreaterThan(0);
+  return {title, prose};
+}
+
+describe('RPG Publisher #105 AC-12 routes', () => {
+  it.each([true, false])(
+    'Preview keeps the heading with the first line (facing=%s)',
+    async (facing) => {
+      const stranded = [];
+      for (const lead of HEADING_LEADS) {
+        const source = headingChapter(lead);
+        const base = await plainEarly(source, facing);
+        const at = headingPages(base.pages, lead);
+        if (at.title < at.prose && !base.early) stranded.push({source, lead});
+      }
+      expect(
+        stranded.length,
+        'the preview input reproduces #105 independently of #104',
+      ).toBeGreaterThan(0);
+      for (const {source, lead} of stranded) {
+        const result = await preview(source, facing);
+        const at = headingPages(result.pages, lead);
+        expect(at.title, `lead ${lead}: heading joins the paragraph`).toBe(
+          at.prose,
+        );
+        expect(result.warnings).toBe(0);
+      }
+    },
+  );
+
+  let release: Promise<Record<string, Output>>;
+  it.each(PRESETS)(
+    'Publish Game keeps the headings with their paragraphs in $preset',
+    async ({preset, facing, trim}) => {
+      release ??= publish(
+        Object.fromEntries(
+          HEADING_LEADS.map((lead) => [`Cove ${lead}`, headingChapter(lead)]),
+        ),
+      );
+      const released = await release;
+      const stranded = [];
+      for (const lead of HEADING_LEADS) {
+        const source = headingChapter(lead).replace('# Cove', '## Cove');
+        const base = await plainEarly(source, facing, trim);
+        const at = headingPages(base.pages, lead);
+        if (at.title < at.prose && !base.early) stranded.push(lead);
+      }
+      expect(
+        stranded.length,
+        `${preset}: a chapter reproduces #105 as emitted`,
+      ).toBeGreaterThan(0);
+      const pages = readPdfPages(released[preset]!.pdf);
+      for (const lead of stranded) {
+        const at = headingPages(pages, lead);
+        expect(
+          at.title,
+          `${preset}, lead ${lead}: heading joins the paragraph`,
+        ).toBe(at.prose);
+      }
+      expect(released[preset]!.warnings).not.toMatch(
+        /stranded|heading.*PDF page/i,
+      );
+    },
+    300_000,
   );
 });

@@ -132,6 +132,7 @@ import {
   type ArrangedParts,
   type ContentsPlace,
 } from './parts';
+import {strandedHeadingProbe} from '../emit/stranded-heading';
 import {createLineMarks} from './line-map';
 import {
   DEFAULT_HIGHLIGHT_COLOR,
@@ -1471,7 +1472,7 @@ export async function convert(
   const locations =
     footnoteBlocks.length === 0 ? [] : footnoteLocations(lines, entries);
   let location = 0;
-  const footnoteRepair = footnoteBlocks.flatMap(({first, last}) => {
+  const footnoteRepair = footnoteBlocks.flatMap(({first, last, stranded}) => {
     while (location < locations.length && locations[location]!.typ < first) {
       location++;
     }
@@ -1486,6 +1487,7 @@ export async function convert(
             first: first + offset,
             last: last + offset,
             firstNote,
+            ...(stranded === undefined ? {} : {stranded}),
             marks: locations
               .slice(firstNote, location)
               .map(({source}) => source),
@@ -1495,7 +1497,10 @@ export async function convert(
   const probe = hasFootnotes(body)
     ? `${footnoteEarlyProbe(lines, entries)}\n`
     : '';
-  const text = body === '' ? '' : `\n${trimLines(lines).join('\n')}\n${probe}`;
+  const bodyLines = trimLines(lines);
+  const headingProbe = strandedHeadingProbe(bodyLines, footnoteRepair);
+  const text =
+    body === '' ? '' : `\n${bodyLines.join('\n')}\n${probe}${headingProbe}`;
   return {
     typ: `${preamble}\n${text}`,
     assets: resolver.uses(),

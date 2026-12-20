@@ -1,3 +1,7 @@
+import {
+  strandedHeadingWarnings,
+  withoutStrandedHeadingProbe,
+} from '../core/emit/stranded-heading';
 // US-007 AC-1, AC-1b, AC-3, AC-4: one export run: write the .typ, the assets
 // and the template, compile, write the PDF, then the warnings report. The host,
 // the compiler and the file reader are injected; nothing here imports Obsidian.
@@ -238,7 +242,10 @@ export async function runExport(
       void | {failed: true} | {cancelled: true} | {warnings: Warning[]}
     > => {
       if (cancelled()) return {cancelled: true};
-      await host.writeExportFile(`${dir}/${names.typ}`, options.typ);
+      await host.writeExportFile(
+        `${dir}/${names.typ}`,
+        withoutStrandedHeadingProbe(options.typ),
+      );
       const files: Record<string, Uint8Array> = {};
       await copyAssets(
         options.uses,
@@ -402,7 +409,11 @@ export async function runExport(
         if (cancelled()) return {cancelled: true};
         if (
           candidate.ok &&
-          footnoteRepairImproved(repair.marks, candidate.footnoteEarly)
+          footnoteRepairImproved(
+            repair,
+            result.footnoteEarly ?? [],
+            candidate.footnoteEarly,
+          )
         ) {
           result = candidate;
           doneSource = repair.source;
@@ -415,7 +426,10 @@ export async function runExport(
       );
       // US-028 AC-17: the .typ of the result, when it is not the one written.
       if (doneSource !== options.typ) {
-        await host.writeExportFile(`${dir}/${names.typ}`, doneSource);
+        await host.writeExportFile(
+          `${dir}/${names.typ}`,
+          withoutStrandedHeadingProbe(doneSource),
+        );
       }
       // US-037 AC-4 to AC-10: the book's PDF opens as spreads when it has
       // facing pages; the sheet below is written as compiled (AC-5). The
@@ -472,6 +486,7 @@ export async function runExport(
         ...marginaliaSmallWarnings(result.marginaliaSmall ?? []),
         // RPG Publisher #103 (US-022 AC-11): footnote texts before their marks.
         ...footnoteEarlyWarnings(result.footnoteEarly ?? []),
+        ...strandedHeadingWarnings(result.footnoteEarly ?? []),
         // RPG Publisher US-008 AC-3, AC-9: too-wide values, too-tall blocks.
         ...statblockWarnings((result.statblocks ?? []) as StatblockFact[]),
         // US-033 AC-13: the openers' and unpaired pages' warnings.

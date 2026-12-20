@@ -113,7 +113,13 @@ the block may carry forward.
 For callouts, columns, creature-entry text, table cells and kept passages on
 facing pages, or when the repair cannot fix the layout, Book reports
 `FOOTNOTE_BEFORE_MARK` with both PDF pages and the mark's source line.
-Moving the footnote or its sentence a little can clear the warning.
+
+If a heading is left at the foot of a page and its footnoted paragraph
+starts on the next page, Book attempts to keep them together in the same
+repair pass. If they still print apart, `HEADING_STRANDED` gives both PDF
+pages and points to the heading in the source. If that repair would
+introduce an early footnote, Book keeps the first result. Moving the
+footnote or its sentence a little can clear either warning.
 Other footnote warnings include `FOOTNOTE_UNDEFINED`, `FOOTNOTE_UNUSED`,
 `FOOTNOTE_UNCLOSED` and `FOOTNOTE_NESTED`.
 

@@ -1,5 +1,6 @@
 import type {FootnoteRepairBlock, LineMapEntry} from '../convert/types';
 import {footnoteEarlyWarnings} from '../emit/footnote';
+import {headingPlacements} from '../emit/stranded-heading';
 
 const OPEN = ['#context {', 'let body = ['];
 function close(firstNote: number): string[] {
@@ -34,11 +35,19 @@ export function footnoteRepairPass(
   source: string;
   lineMap?: LineMapEntry[];
   marks: ReadonlyMap<number, number>;
+  headings: ReadonlySet<number>;
 } | null {
   if (!blocks?.length || !early?.length) return null;
   const reported = countWarnings(early);
-  const selected = blocks.filter(({marks}) =>
-    marks.some((line) => line > 0 && reported.has(line)),
+  const headings = new Set(
+    headingPlacements(early)
+      .filter(({headingPage, paragraphPage}) => headingPage < paragraphPage)
+      .map(({id}) => id),
+  );
+  const selected = blocks.filter(
+    ({marks, stranded}, index) =>
+      (stranded !== undefined && headings.has(index)) ||
+      marks.some((line) => line > 0 && reported.has(line)),
   );
   if (selected.length === 0) return null;
 
@@ -68,6 +77,7 @@ export function footnoteRepairPass(
       ...entry,
       typLine: entry.typLine + (offsets[entry.typLine] ?? 0),
     })),
+    headings,
     marks: new Map(
       selected.flatMap(({marks}) =>
         marks.flatMap((line) => {
@@ -79,14 +89,74 @@ export function footnoteRepairPass(
   };
 }
 
-/** Keep the original result if no eligible warning was resolved. */
+/**
+ * AC-11/12: retain a verified improvement. When heading placement is also
+ * affected, an early footnote added by the candidate takes precedence.
+ */
 export function footnoteRepairImproved(
-  marks: ReadonlyMap<number, number>,
-  early: readonly unknown[] | undefined,
+  repair: Pick<
+    NonNullable<ReturnType<typeof footnoteRepairPass>>,
+    'marks' | 'headings'
+  >,
+  original: readonly unknown[],
+  candidate: readonly unknown[] | undefined,
 ): boolean {
-  if (early === undefined) return false;
-  const remaining = countWarnings(early);
-  return [...marks].some(([line, count]) => (remaining.get(line) ?? 0) < count);
+  if (candidate === undefined) return false;
+  const before = headingPlacements(original);
+  const after = new Map(
+    headingPlacements(candidate).map((pair) => [pair.id, pair]),
+  );
+  if (before.some(({id}) => !after.has(id))) return false;
+
+  const headingImproved = [...repair.headings].some((id) => {
+    const pair = after.get(id);
+    return pair !== undefined && pair.headingPage === pair.paragraphPage;
+  });
+  const newlyStranded = before.some(({id, headingPage, paragraphPage}) => {
+    const pair = after.get(id);
+    return (
+      headingPage === paragraphPage &&
+      pair !== undefined &&
+      pair.headingPage < pair.paragraphPage
+    );
+  });
+  if (
+    (repair.headings.size > 0 || newlyStranded) &&
+    addsEarlyFootnote(original, candidate)
+  ) {
+    return false;
+  }
+  const remaining = countWarnings(candidate);
+  return (
+    headingImproved ||
+    [...repair.marks].some(
+      ([line, count]) => (remaining.get(line) ?? 0) < count,
+    )
+  );
+}
+
+/** AC-12: compare note identities, including multiple marks on one line. */
+function addsEarlyFootnote(
+  original: readonly unknown[],
+  candidate: readonly unknown[],
+): boolean {
+  const ids = (facts: readonly unknown[]) =>
+    facts.flat().flatMap((value) => {
+      if (typeof value !== 'object' || value === null) return [];
+      const {noteIndex, mark, text} = value as Record<string, unknown>;
+      return typeof noteIndex === 'number' &&
+        typeof mark === 'number' &&
+        typeof text === 'number'
+        ? [noteIndex]
+        : [];
+    });
+  const before = new Set(ids(original));
+  const after = ids(candidate);
+  if (after.some((id) => !before.has(id))) return true;
+  const counts = countWarnings(original);
+  return [...countWarnings(candidate)].some(
+    ([line, count]) => count > (counts.get(line) ?? 0),
+  );
 }
 
 function countWarnings(early: readonly unknown[]): Map<number, number> {

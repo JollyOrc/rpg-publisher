@@ -24,7 +24,7 @@ import {
   type KeepRegion,
 } from '../markers';
 import {indexHeadings, parseInline, visibleText} from '../parse';
-import type {BlockNode, HeadingIndex, InlineNode} from '../parse';
+import type {BlockNode, HeadingIndex, HeadingInfo, InlineNode} from '../parse';
 import {
   createCalloutRecorder,
   emitCallout,
@@ -482,12 +482,14 @@ interface Piece {
   spread?: string;
   footnoteBlocks?: BodyRange[];
   repairHeading?: boolean;
+  strandedHeading?: HeadingInfo;
 }
 
 /** One-based, inclusive line range in the emitted body. */
 export interface BodyRange {
   first: number;
   last: number;
+  stranded?: {line: number; title: string; label: string; paragraph: number};
 }
 
 /** Indents every non-empty line by `n` blanks; empty lines stay empty. */
@@ -592,6 +594,27 @@ function htmlNodes(value: string, firstLine: number): InlineNode[] {
   return nodes;
 }
 
+/**
+ * AC-12: an emitted prefix (including a page break) interrupts adjacency.
+ * The first line is relative to the piece, including any such prefix.
+ */
+export function strandedHeadingPair(
+  heading: Pick<HeadingInfo, 'line' | 'text' | 'label'> | undefined,
+  kind: Kind,
+  first: number,
+  paragraph: number,
+): Pick<BodyRange, 'stranded'> {
+  if (heading === undefined || kind !== 'paragraph' || first !== 1) return {};
+  return {
+    stranded: {
+      line: heading.line,
+      title: heading.text,
+      label: heading.label,
+      paragraph,
+    },
+  };
+}
+
 /** Joins non-empty pieces; see AC-1d and AC-5b for the separators. */
 function join(
   pieces: readonly Piece[],
@@ -618,6 +641,12 @@ function join(
               ? heading
               : nextLine + block.first - 1,
           last: nextLine + block.last - 1,
+          ...strandedHeadingPair(
+            previous?.strandedHeading,
+            piece.kind,
+            block.first,
+            nextLine,
+          ),
         });
       }
       const lineCount = piece.text.split('\n').length;
@@ -1555,6 +1584,9 @@ ${together}
         piece.repairHeading =
           !text.includes('\n') &&
           /^(?:=+ |#heading\()/.test(text.slice(outer.mark(block.line).length));
+        if (piece.repairHeading) {
+          piece.strandedHeading = outer.headings.byNode.get(block);
+        }
         return;
       }
       if (!hasFootnotes(text)) return;

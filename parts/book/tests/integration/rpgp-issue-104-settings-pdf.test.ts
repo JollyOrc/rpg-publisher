@@ -24,6 +24,7 @@ import {
   SINGLE,
   blockSource,
   checkUntouched,
+  pageOf,
   expectRepaired,
   exported,
   plain,
@@ -117,20 +118,33 @@ describe('RPG Publisher #104 repair with a template that sets the orphan and wid
   }
 
   it(
-    'AC-11 #104: a template with costs (orphan: 0%, widow: 0%) removes the case: no position is early (sweep of 81), nothing is changed and there is one compile',
+    'AC-11 #104: a template with costs (orphan: 0%, widow: 0%) removes the case: no position is early (sweep of 81), only independently stranded headings use the repair compile',
     SWEEP,
     async () => {
       const costs = template('(orphan: 0%, widow: 0%)');
+      let stranded = 0;
       for (const shape of ['first', 'lastButOne'] as const) {
         for (let before = 0; before <= 80; before++) {
           const source = blockSource('paragraph', shape, before);
           const base = await plain(source, WITH_TEMPLATE, costs);
           expect(base.early, `${shape} b=${before}`).toEqual([]);
           const out = await exported(source, WITH_TEMPLATE, costs);
-          checkUntouched(base, out, `${shape} b=${before}`);
-          expect(out.compiles).toBe(1);
+          const start =
+            shape === 'first' ? 'First words here' : 'Sentence lorem';
+          const paragraph = pageOf(base.pages, start);
+          expect(paragraph).toBeGreaterThan(0);
+          if (pageOf(base.pages, 'Cove') < paragraph) {
+            stranded++;
+            expect(pageOf(out.pages, 'Cove')).toBe(pageOf(out.pages, start));
+            expect(out.report).not.toContain('HEADING_STRANDED');
+            expect(out.compiles).toBe(2);
+          } else {
+            checkUntouched(base, out, `${shape} b=${before}`);
+            expect(out.compiles).toBe(1);
+          }
         }
       }
+      expect(stranded).toBeGreaterThan(0);
     },
   );
 });

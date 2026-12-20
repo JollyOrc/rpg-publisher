@@ -182,4 +182,6 @@ export interface FootnoteRepairBlock {
   marks: readonly number[];
   /** Zero-based index of the first footnote in the document. */
   firstNote: number;
+  /** AC-12: the labelled heading and first line of its following paragraph. */
+  stranded?: {line: number; title: string; label: string; paragraph: number};
 }

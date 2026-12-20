@@ -1,3 +1,4 @@
+import {strandedHeadingWarnings} from '../../core/emit/stranded-heading';
 import {
   footnoteRepairImproved,
   footnoteRepairPass,
@@ -252,7 +253,11 @@ export function createPreviewController(deps: PreviewDeps): PreviewController {
           }
           if (
             candidate?.ok &&
-            footnoteRepairImproved(repair.marks, candidate.footnoteEarly)
+            footnoteRepairImproved(
+              repair,
+              result.footnoteEarly ?? [],
+              candidate.footnoteEarly,
+            )
           ) {
             original.release?.();
             result = candidate;
@@ -327,7 +332,8 @@ export function createPreviewController(deps: PreviewDeps): PreviewController {
         statblockWarnings((result.statblocks ?? []) as StatblockFact[]).length +
         spreadOverflowWarnings(result.spreadOverflow ?? []).length +
         marginaliaSmallWarnings(result.marginaliaSmall ?? []).length +
-        footnoteEarlyWarnings(result.footnoteEarly ?? []).length,
+        footnoteEarlyWarnings(result.footnoteEarly ?? []).length +
+        strandedHeadingWarnings(result.footnoteEarly ?? []).length,
       ...applyRange(),
     });
   };

@@ -344,6 +344,45 @@ AC holds with **Normalise headings** off (the default) and on (SCAR-019).
   places, 68 repaired; the other 814 layouts unchanged; 12 of the 68 books
   one page longer.
 
+- **AC-12 — Keep a heading with the start of its footnoted paragraph (#105).**
+  In Book PDF export, Book preview and Publish Game, when a printed heading
+  directly precedes a paragraph containing a footnote in the same flow, compare
+  the page with the heading to the page with the paragraph's first line.
+  A later page for the first line means the heading is stranded. A footnote
+  mark or later line appearing on a later page does not by itself trigger
+  repair. An explicit page or spread break between the blocks takes precedence.
+
+  When a stranded heading and its paragraph fit together on a page with the
+  required footnote space, keep them together and compile once more. Share
+  that repair compile with AC-11 when both defects occur in the same export.
+  Leave the source Markdown alone. The Typst 0.14.2 source shipped alongside
+  the PDF reproduces the selected layout when recompiled.
+
+  If the pair is too tall, the repair fails, or a covered heading is
+  stranded in the final layout, report the heading at its source line
+  with the heading page and the paragraph's first page from the selected
+  result. Keep a usable output if the repair compile fails. A new orphan
+  found on the repair compile is reported without a third repair attempt.
+
+  If the shared repair introduces a new footnote that prints before its
+  mark, keep the first compile, even if the repair fixes a stranded
+  heading. If the repair fixes an early footnote and strands a heading
+  without introducing any new early footnote, keep the repair and warn
+  at the newly stranded heading. If there is no new early footnote, a
+  repaired heading can justify selecting the repair on its own. The PDF,
+  exported Typst and warnings always come from the same selected compile.
+
+  Example: in A5, the first PDF puts `### Cove` at the foot of page 1 and
+  its footnoted paragraph begins on page 2. After repair both start on
+  page 2, and the report has no stranded-heading warning for Cove.
+  If they cannot be kept together on one page, the report points to the
+  `### Cove` line and gives pages 1 and 2, if that is the final placement.
+
+  This criterion covers directly adjacent heading and paragraph pairs in
+  the ordinary page flow, with single and facing pages. Containers with
+  their own layout, including columns, kept passages, entry layouts,
+  lists, quotes, callouts and tables, retain their AC-11 behaviour.
+
 ## Out of scope
 
 - A generated subject index and a title page (owner, 2026-12-17).
