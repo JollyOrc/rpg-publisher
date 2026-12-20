@@ -5,6 +5,7 @@ export {
   CALLOUT_ALIASES,
   defaultCalloutTitle,
   findCallout,
+  isMarginPicture,
   parseCalloutHeader,
   resolveCalloutKeep,
   resolveCalloutStyle,

@@ -11,6 +11,13 @@
 // columns #61.
 import type {BlockNode} from '../parse';
 
+/**
+ * RPG Publisher US-021 AC-8 (#99, D7): the key of the Typst state that is
+ * true inside the two columns of a stretch. Written only when a used callout
+ * style has a margin picture; the callout helper reads it.
+ */
+export const COLUMNS_FLAG_KEY = 'o2t-columns-inside';
+
 /** AC-1: the label of the record every stretch ends with. */
 export const COLUMNS_END_LABEL = 'o2t-columns-end';
 
@@ -46,7 +53,7 @@ export const columnsGapLine = (gap: number): string =>
  * width of the place it stands in), else stays in its column. Stretches are
  * unbalanced here: Typst fills the left column first (#62 balances).
  */
-const COLUMNS_START = `${COLUMNS_SLACK_LINE}
+const columnsStart = (flagged: boolean): string => `${COLUMNS_SLACK_LINE}
 ${COLUMNS_OFF_LINE}
 #let o2t-columns(line: 0, id: 0, parts) = {
   let two(key, body) = layout(size => context {
@@ -69,9 +76,10 @@ ${COLUMNS_OFF_LINE}
     }
     let slack = o2t-columns-slack.at(key, default: (0.5 + breaks) * ln / 1pt) * 1pt
     let ends = context [#metadata((key: key, part: "end", page: here().page(), x: here().position().x / 1pt, y: here().position().y / 1pt)) <${COLUMNS_BALANCE_LABEL}>]
-    let cols = columns(2, gutter: gap, body + parbreak() + ends)
+    let cols = columns(2, gutter: gap, ${flagged ? `state("${COLUMNS_FLAG_KEY}").update(true) + ` : ''}body + parbreak() + ends)
     [#metadata((key: key, part: "start", line: line, page: pos.page, x: pos.x / 1pt, y: pos.y / 1pt, w: w / 1pt, ln: ln / 1pt, top: top / 1pt, bottom: bottom / 1pt, slack: slack / 1pt, off: off)) <${COLUMNS_BALANCE_LABEL}>]
-    if off { cols } else { block(height: h + slack, breakable: true, cols) }
+    if off { cols } else { block(height: h + slack, breakable: true, cols) }${flagged ? `
+    state("${COLUMNS_FLAG_KEY}").update(false)` : ''}
     context [#metadata((key: key, part: "after", page: here().page(), y: here().position().y / 1pt)) <${COLUMNS_BALANCE_LABEL}>]
   })
   if type(parts) != array { return two(str(id) + "-0", parts) }`;
@@ -95,12 +103,12 @@ const COLUMNS_ORDINARY = `  layout(size => {
     if open.len() > 0 { two(str(id) + "-" + str(k), open.join(parbreak())) }
   })`;
 
-export const COLUMNS_HELPER_DEF = `${COLUMNS_START}
+export const COLUMNS_HELPER_DEF = `${columnsStart(false)}
 ${COLUMNS_ORDINARY}
 }`;
 
 /** Only stretches containing a spread need a page-level context. */
-export const COLUMNS_WITH_SPREAD = `${COLUMNS_START}
+const columnsWithSpread = (flagged: boolean): string => `${columnsStart(flagged)}
   let spreads = parts.filter(part => type(part) == dictionary and "spread" in part)
   if spreads.len() > 0 {
     return context {
@@ -129,6 +137,18 @@ export const COLUMNS_WITH_SPREAD = `${COLUMNS_START}
   }
 ${COLUMNS_ORDINARY}
 }`;
+
+export const COLUMNS_WITH_SPREAD = columnsWithSpread(false);
+
+/**
+ * AC-1, AC-6: the helper of the stretches with their spreads (or without,
+ * `spreads` false); `flagged` (RPG Publisher US-021 AC-8) also tells the
+ * callouts inside the columns where they stand.
+ */
+export function columnsHelper(spreads: boolean, flagged: boolean): string {
+  if (spreads) return columnsWithSpread(flagged);
+  return `${columnsStart(flagged)}\n${COLUMNS_ORDINARY}\n}`;
+}
 
 /** AC-1: the section of a marked heading, as block indexes: after the heading up to `to`. */
 export interface ColumnRange {

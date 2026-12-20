@@ -10,6 +10,7 @@ import type {AnyImageNode} from '../emit/image';
 import {isImageNode} from '../emit/inline';
 import {
   findCallout,
+  isMarginPicture,
   resolveCalloutStyle,
   type CalloutsSettings,
 } from '../markers';
@@ -75,10 +76,11 @@ export function referencedImageNames(
 
 /**
  * US-016 | AC-13: The file names (NFC) of the icons of the styles that the
- * callouts of `blocks` use, so that the first pass reads their heads with the
- * images. Walks every block, also inside items, quotes, callouts and footnote
- * definitions. Icons set to `none` are left out. Only names: the icon is
- * looked up by its exact vault path later, as the cover file is.
+ * callouts of `blocks` use (RPG Publisher US-021 AC-8: and of their margin
+ * pictures), so that the first pass reads their heads with the images. Walks
+ * every block, also inside items, quotes, callouts and footnote definitions.
+ * Icons set to `none` are left out. Only names: the icon is looked up by its
+ * exact vault path later, as the cover file is.
  */
 export function calloutIconNames(
   blocks: readonly BlockNode[],
@@ -89,8 +91,14 @@ export function calloutIconNames(
     if (node.kind === 'blockquote') {
       const callout = findCallout(node);
       if (callout !== null) {
-        const {icon} = resolveCalloutStyle(callout.header.type, settings).style;
+        const {icon, marginIcon} = resolveCalloutStyle(
+          callout.header.type,
+          settings,
+        ).style;
         if (icon !== null) names.add(nfc(nameOf(icon)));
+        // RPG Publisher US-021 AC-8: the margin picture's head is read too.
+        if (marginIcon !== undefined && isMarginPicture(marginIcon))
+          names.add(nfc(nameOf(marginIcon)));
       }
     }
     if ('children' in node && Array.isArray(node.children)) {

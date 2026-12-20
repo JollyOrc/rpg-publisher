@@ -74,7 +74,8 @@ callouts:
     title: {text: "Example", color: "#8b5a2b"}   # text: "" = no title line
     font: {family: "EB Garamond", size: 9.5}     # size in pt
     icon: "Layout/Icons/quill.png"               # vault path, or "none"
-    marginIcon: "◆"              # one character in the outer margin, or "none"
+    marginIcon: "◆"              # one character or a picture path, in the outer margin; or "none"
+    marginIconLines: 1           # a picture's height in title lines, 1 to 10
     keep: true                   # keep each box on one page (or spread)
   rule-box:                      # your own type: > [!rule-box]
     fill: "#eeeeee"
@@ -112,7 +113,7 @@ A style of your own named like an alias (`summary`) wins over the alias.
 
 ### An icon in the margin
 
-`marginIcon` is one character, such as ◆ or ❖. It stands in the outer margin
+`marginIcon` is one character, such as ◆ or ❖ (or a picture, see below). It stands in the outer margin
 of the page, level with the opening of the box, in the font and colour of the
 title: on the right of a right-hand page and of single pages, on the left of a
 left-hand page. It follows the same chain as the other fields, so
@@ -133,9 +134,81 @@ In a box without a title the icon stands level with the first line. When it
 has to go inside the box, and always in two columns, it gets a line of its own
 above the text.
 
-A value that is not one character is left out and gives `DECORATION_REFUSED`
-with the preset's name and line. Book warns (`FONT_GLYPH_MISSING`) when the
-font lacks the character.
+A value that is neither one character, a picture path nor `"none"` is left
+out and gives `DECORATION_REFUSED` with the preset's name and line. Book warns
+(`FONT_GLYPH_MISSING`) when the font lacks the character.
+
+#### A picture in the margin
+
+`marginIcon` also takes the vault path of a picture, written like `icon`:
+
+```yaml
+callouts:
+  note:
+    marginIcon: "Layout/Icons/rune.png"
+    marginIconLines: 3
+```
+
+A value that ends in `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp` or `.svg`, in any
+case, is a picture path. Anything else that is not one character or `"none"`
+(`"◆◆"`, `"rune.bmp"`, `"Layout/Icons"`) is refused. The picture is copied
+into the export like `icon`, keeps its own colours (the title colour does not
+apply) and its aspect ratio, and gets no `FONT_GLYPH_MISSING` check.
+
+**Size.** `marginIconLines` is the picture's height in lines of the box's
+title: a number from 1 to 10, fractions such as `1.5` allowed, default 1. It
+follows the same chain as the other fields and has no effect on a character.
+`0`, `0.5`, `-1`, `11`, `"big"` and `true` give `DECORATION_REFUSED` with the
+preset's name and line, and the next value of the chain is used. A line is
+a title line: N lines reach from the top of the capitals of the title's first
+line to the baseline of line N, that is N × cap height + (N − 1) × leading, in
+the title's font and size. In Libertinus Serif bold at 10 pt: 1 line is
+2.28 mm, 1.5 lines 4.56 mm, 3 lines 11.41 mm; with a title size of 8 pt, 3
+lines are 9.13 mm. A template that sets its own leading changes the height
+with it.
+
+**Margin or inside.** The rules for a character apply, with the picture's width
+where the character's width counts: the margin needs the picture's width, the
+gap and 2 mm before the trimmed edge. In the margin the picture's top is level
+with the top of the capitals of the title (of the first line in a box without a
+title), on the outer side, and no text moves. Inside the box the picture
+stands at the start of the title line and the title sits on its foot (the
+title's baseline at the picture's lower edge); in a box without a title it has
+a line of its own above the text. Nothing overlaps title or body.
+
+- A picture taller than one line is inline whenever it would cost height. In
+  two columns it therefore stands before the title in both columns, so that
+  the layout settles; a one-line picture follows the rules for a character.
+- In a creature entry, a box with nothing between it and the outer margin has
+  its picture in the margin, whatever its size; where the statblock or an
+  illustration stands between them, the picture stands before the title.
+- A picture inside the box that would be wider than the box's inner width is
+  shrunk to that width, keeping its shape, so it is lower than the lines you
+  asked for. The title still starts on the picture's foot; where no room is
+  left beside the picture, it wraps to the next title line at the start of the
+  text.
+- A picture in the margin whose foot would fall below the text area moves up
+  until it ends at the text area's foot; nothing else on the page moves.
+- A style with both `icon` and a picture shows the icon before the title and
+  the picture in the margin (or both before the title, the picture first). A
+  box split over two pages shows the picture only where it opens.
+
+**Known limits.**
+
+- Margin pictures of boxes that follow each other may overlap: a tall picture
+  beside a short box reaches into the space of the next box's picture (three
+  one-line boxes in a row on A5: a 3-line picture clears the next by 5.2 mm,
+  a 6-line one overlaps it by 8.5 mm). No text moves and there is no warning;
+  choose fewer lines for short boxes.
+- Under a template that centres the title, a first word wider than the box
+  pushes the picture and the title off the page, as it pushes a title without
+  a picture. This is accepted; there is no warning.
+
+**A picture that is missing.** A path that is not found or is not a picture
+gives `CALLOUT_MARGIN_ICON_MISSING`, once per style and export, naming the
+style (`Margin icon "Layout/Icons/rune.png" of callout style "note" was not
+found; the box is drawn without it`). The box is then drawn without a margin
+icon.
 
 ### Keeping a box together
 

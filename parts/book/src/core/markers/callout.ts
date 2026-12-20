@@ -144,8 +144,25 @@ export interface CalloutStyle {
   font: {family: string | null; size: number | null};
   /** Vault path of the icon, or null for none. */
   icon: string | null;
-  /** RPG Publisher US-021 AC-6: the glyph at the opening; absent for none. */
+  /**
+   * RPG Publisher US-021 AC-6: the glyph at the opening; absent for none. With
+   * AC-8 (#99) also the vault path of a picture ({@link isMarginPicture}).
+   */
   marginIcon?: string;
+  /**
+   * RPG Publisher US-021 AC-8: the height of a margin picture in title lines
+   * (1 to 10); set by the resolution for a picture only, default 1.
+   */
+  marginIconLines?: number;
+}
+
+/**
+ * RPG Publisher US-021 | AC-8 (#99, D6): a `marginIcon` value is a picture path
+ * when it ends in `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp` or `.svg`, in any
+ * case; anything else is a character, `none` or refused.
+ */
+export function isMarginPicture(value: string): boolean {
+  return /\.(png|jpe?g|gif|webp|svg)$/i.test(value);
 }
 
 /** One style as a preset note writes it (US-016 AC-7); every field optional. */
@@ -156,8 +173,13 @@ export interface CalloutPresetStyle {
   title?: {text?: string | null; color?: string | null} | null;
   font?: {family?: string | null; size?: number | null} | null;
   icon?: string | null;
-  /** RPG Publisher US-021 AC-6: one glyph for the outer margin, or `none`. */
+  /**
+   * RPG Publisher US-021 AC-6: one glyph for the outer margin, or `none`;
+   * AC-8: or a picture path.
+   */
   marginIcon?: string | null;
+  /** RPG Publisher US-021 AC-8: the margin picture's height in lines, 1 to 10. */
+  marginIconLines?: number | null;
   /** US-053 AC-12: keep every top-level callout of the style together. */
   keep?: boolean | null;
   /** RPG Publisher #44: keep an image-led callout with its preceding paragraph. */
@@ -301,6 +323,7 @@ export function resolveCalloutStyle(
   const fill = pick((s) => s.fill);
   const icon = first(...chain.map((s) => s.icon));
   const marginIcon = first(...chain.map((s) => s.marginIcon));
+  const lines = first(...chain.map((s) => s.marginIconLines));
   return {
     name,
     known,
@@ -322,7 +345,14 @@ export function resolveCalloutStyle(
       icon: icon === undefined || icon === 'none' ? null : icon,
       ...(marginIcon === undefined || marginIcon === 'none'
         ? {}
-        : {marginIcon}),
+        : {
+            marginIcon,
+            // Not in BUILTIN_CALLOUT_STYLES (pinned whole, US-016 AC-9):
+            // the default 1 is applied here, and for a picture only.
+            ...(isMarginPicture(marginIcon)
+              ? {marginIconLines: lines ?? 1}
+              : {}),
+          }),
     },
   };
 }

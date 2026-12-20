@@ -90,7 +90,8 @@ describe('RPG Publisher US-021 AC-6 margin icons from the preset note', () => {
         .filter((w) => w.code === 'DECORATION_REFUSED')
         .map((w) => w.message),
     ).toEqual([
-      'Preset "Book", line 4: callouts.note.marginIcon must be one character, such as ◆, or "none"; it is not used',
+      // AC-8 (#99, owner 2026-12-19): the message names the picture extensions.
+      'Preset "Book", line 4: callouts.note.marginIcon must be one character, such as ◆, a picture (png, jpg, jpeg, gif, webp, svg) or "none"; it is not used',
     ]);
   });
 });

@@ -2,7 +2,7 @@
 // copy, the warnings and the line map out. Pure: no Obsidian, Node, or I/O
 // imports; the vault is only read through the injected `AssetIndex`.
 import {SPREAD_TABLE_HELPER} from '../emit/table';
-import {COLUMNS_WITH_SPREAD} from '../emit/columns';
+import {columnsHelper} from '../emit/columns';
 import {planSpreadTables, scanSpreadTables} from '../markers/spread';
 import {HEX_COLOUR} from '../values';
 import {
@@ -19,7 +19,6 @@ import {
   backNotesStartLines,
   calloutStylesRule,
   chapterBreakLines,
-  COLUMNS_HELPER_DEF,
   columnsGapLine,
   marginaliaMark,
   pageFurnitureRule,
@@ -95,6 +94,7 @@ import {
   readNoteColumns,
   calloutRegions,
   findCallout,
+  isMarginPicture,
   resolveCalloutKeep,
   scanDetailsBlocks,
   scanEntryBlocks,
@@ -1302,8 +1302,34 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       }
       family = found;
     }
+    // RPG Publisher US-021 AC-8 (#99): a margin picture goes through the same
+    // resolver as `icon`; a missing one leaves the style without a margin
+    // icon. A picture gets no glyph check.
+    let shown = style;
+    let marginImage: string | null = null;
+    if (style.marginIcon !== undefined && isMarginPicture(style.marginIcon)) {
+      const result = resolver.resolve({
+        source: 'image',
+        target: `/${style.marginIcon}`,
+        line: 0,
+      });
+      if (result.status === 'found' || result.status === 'ambiguous') {
+        marginImage = result.path;
+      } else {
+        ctx.warn(
+          'CALLOUT_MARGIN_ICON_MISSING',
+          `Margin icon "${style.marginIcon}" of callout style "${name}" ${
+            result.status === 'missing' ? 'was not found' : 'is not an image'
+          }; the box is drawn without it`,
+          0,
+        );
+        shown = {...style};
+        delete shown.marginIcon;
+        delete shown.marginIconLines;
+      }
+    }
     // RPG Publisher US-021 AC-6: the margin icon is set in the title's font.
-    const glyph = style.marginIcon;
+    const glyph = marginImage === null ? shown.marginIcon : undefined;
     const glyphFamily = family ?? resolved?.fonts.body.family;
     if (
       glyph !== undefined &&
@@ -1335,7 +1361,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
         );
       }
     }
-    styleEntries.push({name, style, family, icon});
+    styleEntries.push({name, style: shown, family, icon, marginImage});
   }
   const {lines, entries} = marks.extract(body);
 
@@ -1378,7 +1404,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       columns: ctx.columnsPlaced
         ? `${columnsGapLine(
             input.settings.page.columnGap ?? DEFAULT_COLUMN_GAP_MM,
-          )}\n${spreadPlan.tables.size === 0 ? COLUMNS_HELPER_DEF : COLUMNS_WITH_SPREAD}`
+          )}\n${columnsHelper(spreadPlan.tables.size > 0, styleEntries.some(({marginImage}) => marginImage !== null))}`
         : null,
       // US-031: the entry layout, only when a chapter places an entry.
       entries:

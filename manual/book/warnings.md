@@ -139,7 +139,7 @@ path refers to the compiled note used to build the book.
 | `FONT_FILE_INVALID` | A font file could not be read. |
 | `FONT_VARIABLE_UNSUPPORTED` | Typst warns that a variable font may render incorrectly and may suggest installing a static version. The PDF is still written. |
 | `FONT_GLYPH_MISSING` | A font lacks characters the note uses. |
-| `DECORATION_REFUSED` | A value under `decoration`, or a callout style's `marginIcon`, in the preset cannot be used and is left out. The message names the field and its line in the preset note. |
+| `DECORATION_REFUSED` | A value under `decoration`, or a callout style's `marginIcon` (one character, a picture path or `"none"`) or `marginIconLines` (a number from 1 to 10), in the preset cannot be used and is left out. The message names the field and its line in the preset note. |
 | `MARGINALIA_IGNORED` | A `chapter-marginalia` comment or property is not used: it is not next to a level-1 heading, the heading already has one, the property is not a text, or the note with the property is not a level-1 chapter in this book. |
 | `MARGINALIA_SMALL` | A chapter's `chapter-marginalia` had to be printed smaller than 6 pt to fit beside the page number. The message gives the size. Shorten it. |
 | `TEMPLATE_MISSING` | The template file does not exist. |
@@ -152,6 +152,7 @@ path refers to the compiled note used to build the book.
 | `COVER_BACK_UNSUPPORTED` | `cover.back` is set, but a back cover is not supported yet. |
 | `CALLOUT_TYPE_UNKNOWN` | A callout type has no style; the default box is used. |
 | `CALLOUT_ICON_MISSING` | A callout style's icon was not found or is not an image. |
+| `CALLOUT_MARGIN_ICON_MISSING` | A callout style's margin picture (`marginIcon`) was not found or is not an image; the box is drawn without a margin icon. Once per style and export; the message names the style. |
 | `BOOK_PART_JOINED` | A second colophon or back-notes section was joined to the first. |
 | `BOOK_PART_EMPTY` | A colophon or back-notes section is empty and was left out. |
 | `BOOK_PART_CONFLICT` | A heading has a heading rule and its note says `book-part:` with another role. The note wins. The message reads `The heading "Imprint" has the rule colophon but its note says book-part: back-notes; the note wins`. |

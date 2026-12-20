@@ -18,6 +18,7 @@ import {
   type DetailsSettings,
   type EntriesSettings,
   type NarrowJustification,
+  isMarginPicture,
   type CalloutPresetStyle,
   type CalloutsSettings,
   type HeadingRule,
@@ -614,13 +615,30 @@ function readCalloutStyle(
   const marginIcon = read(style, 'marginIcon');
   if (
     typeof marginIcon === 'string' &&
-    (marginIcon === 'none' || ORNAMENT.test(marginIcon))
+    (marginIcon === 'none' ||
+      ORNAMENT.test(marginIcon) ||
+      isMarginPicture(marginIcon))
   ) {
     out.marginIcon = marginIcon;
   } else if (marginIcon !== undefined) {
     refused.push({
       path: `${at}.marginIcon`,
-      message: `${at}.marginIcon must be one character, such as ◆, or "none"; it is not used`,
+      message: `${at}.marginIcon must be one character, such as ◆, a picture (png, jpg, jpeg, gif, webp, svg) or "none"; it is not used`,
+    });
+  }
+  // RPG Publisher US-021 AC-8 (D5): 1 to 10 lines; a refused value goes on to
+  // the next of the chain. `null` unsets, as for the other fields.
+  const marginLines = read(style, 'marginIconLines');
+  if (
+    typeof marginLines === 'number' &&
+    marginLines >= 1 &&
+    marginLines <= 10
+  ) {
+    out.marginIconLines = marginLines;
+  } else if (marginLines !== undefined && marginLines !== null) {
+    refused.push({
+      path: `${at}.marginIconLines`,
+      message: `${at}.marginIconLines must be a number from 1 to 10; it is not used`,
     });
   }
   // US-053 AC-12 and #44: the two pagination options accept booleans.
