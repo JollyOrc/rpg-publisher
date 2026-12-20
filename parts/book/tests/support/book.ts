@@ -115,6 +115,7 @@ export function bookSettings(options: BookOptions = {}): ConvertSettings {
 export async function convertBook(
   source: string,
   options: BookOptions = {},
+  {planFootnoteRepair = false}: {planFootnoteRepair?: boolean} = {},
 ): Promise<ConvertResult> {
   const images = {...BOOK_IMAGES, ...options.images};
   const index = new FakeIndex([NOTE_PATH, ...Object.keys(images)]);
@@ -123,13 +124,16 @@ export async function convertBook(
   }
   const cover = options.cover ?? 'none';
   const body = cover === 'none' ? source : `![](assets/cover.png)\n\n${source}`;
-  return convert({
-    source: body,
-    noteName: 'Rules',
-    notePath: NOTE_PATH,
-    settings: bookSettings(options),
-    assets: index,
-  });
+  return convert(
+    {
+      source: body,
+      noteName: 'Rules',
+      notePath: NOTE_PATH,
+      settings: bookSettings(options),
+      assets: index,
+    },
+    {planFootnoteRepair},
+  );
 }
 
 /** The compiled book: pages, bookmarks, links, the source and the result. */

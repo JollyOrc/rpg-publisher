@@ -58,7 +58,7 @@ import {
   type DetailsWriter,
 } from './details';
 import {escapeMarkup} from './escape-markup';
-import {Notes} from './footnote';
+import {hasFootnotes, Notes} from './footnote';
 import type {PageRefEnv} from './page-refs';
 import {
   emitInline,
@@ -480,6 +480,14 @@ interface Piece {
    */
   sb?: string;
   spread?: string;
+  footnoteBlocks?: BodyRange[];
+  repairHeading?: boolean;
+}
+
+/** One-based, inclusive line range in the emitted body. */
+export interface BodyRange {
+  first: number;
+  last: number;
 }
 
 /** Indents every non-empty line by `n` blanks; empty lines stay empty. */
@@ -585,15 +593,36 @@ function htmlNodes(value: string, firstLine: number): InlineNode[] {
 }
 
 /** Joins non-empty pieces; see AC-1d and AC-5b for the separators. */
-function join(pieces: readonly Piece[], nested: boolean): string {
+function join(
+  pieces: readonly Piece[],
+  nested: boolean,
+  footnoteBlocks?: BodyRange[],
+): string {
   let out = '';
   let previous: Piece | undefined;
+  let nextLine = 1;
+  let heading: number | undefined;
   for (const piece of pieces) {
     if (piece.text === '') continue;
     if (previous !== undefined) {
       const tight =
         nested && previous.kind === 'paragraph' && piece.kind === 'list';
       out += tight ? '\n' : '\n\n';
+      nextLine += tight ? 1 : 2;
+    }
+    if (footnoteBlocks !== undefined) {
+      for (const block of piece.footnoteBlocks ?? []) {
+        footnoteBlocks.push({
+          first:
+            block.first === 1 && heading !== undefined
+              ? heading
+              : nextLine + block.first - 1,
+          last: nextLine + block.last - 1,
+        });
+      }
+      const lineCount = piece.text.split('\n').length;
+      heading = piece.repairHeading ? nextLine + lineCount - 1 : undefined;
+      nextLine += lineCount - 1;
     }
     out += piece.text;
     previous = piece;
@@ -662,10 +691,20 @@ function renderBlocks(
   outer: BlockEnv,
   lead?: string,
   keptTop = false,
+  footnoteBlocks?: BodyRange[],
 ): string {
   return join(
-    renderPieces(blocks, ctx, nested, outer, lead, keptTop),
+    renderPieces(
+      blocks,
+      ctx,
+      nested,
+      outer,
+      lead,
+      keptTop,
+      footnoteBlocks !== undefined,
+    ),
     nested,
+    footnoteBlocks,
   );
 }
 
@@ -842,6 +881,7 @@ function renderPieces(
   outer: BlockEnv,
   lead?: string,
   keptTop = false,
+  collectFootnoteBlocks = false,
 ): Piece[] {
   // US-052 AC-1 to AC-3 (#226): the keep regions at the top level of the
   // body — the region's first block emits the unbreakable wrapper, the rest
@@ -1075,8 +1115,7 @@ ${together}
           topLevel && role === undefined && env.matterSub.has(block);
         // US-027 AC-3 (decision 4): with the contents on, a heading in a
         // callout, quote or list item is a `#heading(…)` call, too.
-        const unlisted =
-          !topLevel && env.unlistNested && role === undefined;
+        const unlisted = !topLevel && env.unlistNested && role === undefined;
         // US-002: the children go through emitInline even for an empty heading,
         // so that a comment in it is still counted.
         let text = emitInline(children, ctx, {
@@ -1436,7 +1475,10 @@ ${together}
     }
   });
   // US-018: the text of each block before the lines in front of it are added.
-  const core = ranges.length === 0 ? [] : pieces.map((piece) => piece.text);
+  const core =
+    ranges.length === 0 && !collectFootnoteBlocks
+      ? []
+      : pieces.map((piece) => piece.text);
   // US-033 AC-1 to AC-3, AC-7: the openers of the entries chapters.
   if (!nested && outer.where === 'body' && outer.entryHeading === null) {
     const openers = openerLines(
@@ -1490,6 +1532,55 @@ ${together}
       ),
     );
     placeColumns(pieces, core, blocks, ranges, apart, splits, nested, ctx);
+  }
+  if (collectFootnoteBlocks) {
+    blocks.forEach((block, i) => {
+      const piece = pieces[i];
+      const text = core[i];
+      if (
+        !piece ||
+        !text ||
+        !piece.text.endsWith(text) ||
+        inSection(i) ||
+        keepAt.has(i) ||
+        keepCovered.has(i) ||
+        runs.at.has(i) ||
+        runs.covered.has(i) ||
+        beside.has(i)
+      )
+        return;
+      const prefix = piece.text.length - text.length;
+      const start = piece.text.slice(0, prefix).split('\n').length;
+      if (block.kind === 'heading') {
+        piece.repairHeading =
+          !text.includes('\n') &&
+          /^(?:=+ |#heading\()/.test(text.slice(outer.mark(block.line).length));
+        return;
+      }
+      if (!hasFootnotes(text)) return;
+      const rows = text.split('\n');
+      if (block.kind === 'list') {
+        const markers = new Set(
+          block.children.map((item) => outer.mark(item.line)),
+        );
+        const starts = rows.flatMap((line, at) =>
+          [...markers].some((mark) => mark !== '' && line.startsWith(mark))
+            ? [at]
+            : [],
+        );
+        piece.footnoteBlocks = starts.flatMap((at, index) => {
+          const end = starts[index + 1] ?? rows.length;
+          return hasFootnotes(rows.slice(at, end).join('\n'))
+            ? [{first: start + at, last: start + end - 1}]
+            : [];
+        });
+      } else if (
+        block.kind === 'paragraph' ||
+        (block.kind === 'blockquote' && findCallout(block) === null)
+      ) {
+        piece.footnoteBlocks = [{first: start, last: start + rows.length - 1}];
+      }
+    });
   }
   if (lead !== undefined && blocks[0]?.kind !== 'paragraph') {
     // The first block is not a paragraph (or there is none): marker alone.
@@ -1886,6 +1977,8 @@ export interface BlockOptions {
    * removes it again. Default: none.
    */
   mark?: (line: number) => string;
+  /** Eligible top-level footnote blocks, populated without changing the markup. */
+  footnoteBlocks?: BodyRange[];
   /**
    * US-052 AC-1 to AC-3 (#226): the keep regions of the top-level blocks;
    * each region's blocks are wrapped in one unbreakable block. Default: none.
@@ -1994,14 +2087,22 @@ export function emitBlocks(
       fit: undefined,
     }),
   );
-  const text = renderBlocks(blocks, ctx, false, {
-    ...base,
-    notes,
-    where: 'body',
-    inExplanation: false,
-    fit,
-    place: options.place,
-  });
+  const text = renderBlocks(
+    blocks,
+    ctx,
+    false,
+    {
+      ...base,
+      notes,
+      where: 'body',
+      inExplanation: false,
+      fit,
+      place: options.place,
+    },
+    undefined,
+    false,
+    options.footnoteBlocks,
+  );
   notes.finish();
   return text;
 }

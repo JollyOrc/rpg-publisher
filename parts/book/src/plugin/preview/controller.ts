@@ -1,3 +1,7 @@
+import {
+  footnoteRepairImproved,
+  footnoteRepairPass,
+} from '../../core/compile/footnote-repair';
 // US-012 AC-4, AC-5, AC-6, AC-8, AC-9, AC-11: the preview controller. It decides
 // which note is shown, when a compile starts, which result is shown, and who has
 // priority; it draws nothing and imports nothing from Obsidian. Timers, the
@@ -225,11 +229,38 @@ export function createPreviewController(deps: PreviewDeps): PreviewController {
       fail(prepared.error);
       return;
     }
-    const job = deps.compile(prepared.request);
+    let job = deps.compile(prepared.request);
     running = job;
     let result: PreviewCompile;
     try {
       result = await job.result;
+      if (mine === counter && result.ok) {
+        const repair = footnoteRepairPass(
+          prepared.request.source,
+          prepared.footnoteRepair,
+          result.footnoteEarly,
+        );
+        if (repair !== null) {
+          const original = result;
+          let candidate: PreviewCompile | undefined;
+          try {
+            job = deps.compile({...prepared.request, source: repair.source});
+            running = job;
+            candidate = await job.result;
+          } catch {
+            // The original preview and its warning remain available.
+          }
+          if (
+            candidate?.ok &&
+            footnoteRepairImproved(repair.marks, candidate.footnoteEarly)
+          ) {
+            original.release?.();
+            result = candidate;
+          } else if (candidate?.ok) {
+            candidate.release?.();
+          }
+        }
+      }
     } catch (error) {
       if (running === job) running = null;
       if (mine !== counter) return;

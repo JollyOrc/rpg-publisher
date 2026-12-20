@@ -67,8 +67,17 @@ export function footnoteEarlyProbe(
   lines: readonly string[],
   entries: readonly {typLine: number; sourceLine: number}[],
 ): string {
+  const found = footnoteLocations(lines, entries);
+  return `#o2t-footnote-early((${found.map(({source}) => `${source},`).join(' ')}))`;
+}
+
+/** Location of each emitted footnote call, in the order Typst queries them. */
+export function footnoteLocations(
+  lines: readonly string[],
+  entries: readonly {typLine: number; sourceLine: number}[],
+): {typ: number; source: number}[] {
   const sorted = [...entries].sort((a, b) => a.typLine - b.typLine);
-  const found: number[] = [];
+  const found: {typ: number; source: number}[] = [];
   let at = 0;
   let source = 0;
   lines.forEach((line, index) => {
@@ -78,11 +87,11 @@ export function footnoteEarlyProbe(
     }
     let from = line.indexOf(FOOTNOTE_CALL);
     while (from !== -1) {
-      found.push(source);
+      found.push({typ: index + 1, source});
       from = line.indexOf(FOOTNOTE_CALL, from + FOOTNOTE_CALL.length);
     }
   });
-  return `#o2t-footnote-early((${found.map((n) => `${n},`).join(' ')}))`;
+  return found;
 }
 
 /**

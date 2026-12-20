@@ -102,12 +102,20 @@ footnotes 1, 2, 3 across both. A footnote whose text does not fit under its
 page is carried to the next page and keeps the number of its mark; that
 page's own footnotes continue after it, so no number appears twice on a
 page. Example: a list at the foot of page 21 ends in a mark ¹ whose text
-moves to page 22; the first mark on page 22 is then ², not ¹. In a callout
-at the foot of a page, and in two columns, the typesetter can leave a
-footnote's text on the page before its mark; the export then warns
-(`FOOTNOTE_BEFORE_MARK`, with both pages and the mark's line). Moving the
-footnote, or its sentence, a little usually cures it. Footnote problems are reported (`FOOTNOTE_UNDEFINED`,
-`FOOTNOTE_UNUSED`, `FOOTNOTE_UNCLOSED`, `FOOTNOTE_NESTED`).
+moves to page 22. The first mark on page 22 is then ².
+
+Typst can place the footnote text on the page before its mark. For a
+paragraph, list item or quote, Book retries the layout once, keeping the
+block with its preceding heading when they fit on a page. This applies to
+PDF export, exported Typst, preview and Publish Game. A later footnote in
+the block may carry forward.
+
+For callouts, columns, creature-entry text, table cells and kept passages on
+facing pages, or when the repair cannot fix the layout, Book reports
+`FOOTNOTE_BEFORE_MARK` with both PDF pages and the mark's source line.
+Moving the footnote or its sentence a little can clear the warning.
+Other footnote warnings include `FOOTNOTE_UNDEFINED`, `FOOTNOTE_UNUSED`,
+`FOOTNOTE_UNCLOSED` and `FOOTNOTE_NESTED`.
 
 ## Links
 

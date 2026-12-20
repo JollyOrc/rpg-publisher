@@ -79,12 +79,16 @@ export async function exportBook(
   options: BookOptions = {},
   more: Record<string, unknown> = {},
 ): Promise<Exported> {
-  const result = await convertBook(source, options);
+  const result = await convertBook(source, options, {planFootnoteRepair: true});
   const extra = (options.extra ?? {}) as Record<string, unknown>;
-  const at100 = await convertBook(source, {
-    ...options,
-    extra: {...extra, images: {minScale: 100}},
-  });
+  const at100 = await convertBook(
+    source,
+    {
+      ...options,
+      extra: {...extra, images: {minScale: 100}},
+    },
+    {planFootnoteRepair: true},
+  );
   const workers: CountingWorker[] = [];
   const compiler = createTypstCompiler({
     createWorker: () => {
@@ -100,6 +104,7 @@ export async function exportBook(
       noteName: 'Rules',
       source: {path: 'Sample/Rules.md', inVault: true},
       typ: result.typ,
+      footnoteRepair: result.footnoteRepair,
       warnings: result.warnings as Warning[],
       uses: result.assets,
       fixedImages: result.images,
@@ -116,6 +121,7 @@ export async function exportBook(
       facingPages: options.facingPages ?? true,
       fallback: async () => ({
         typ: at100.typ,
+        footnoteRepair: at100.footnoteRepair,
         warnings: at100.warnings,
         images: at100.images,
         uses: at100.assets,

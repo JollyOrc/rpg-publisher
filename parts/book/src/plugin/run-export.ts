@@ -34,7 +34,11 @@ import {
   type RetryScore,
 } from '../core/compile';
 import type {AssetUse} from '../core/assets';
-import type {LineMapEntry} from '../core/convert/types';
+import type {FootnoteRepairBlock, LineMapEntry} from '../core/convert/types';
+import {
+  footnoteRepairImproved,
+  footnoteRepairPass,
+} from '../core/compile/footnote-repair';
 import type {ExportProgress} from '../core/export-progress';
 import {CANCELLED_NOTICE, failedNotice} from '../core/report';
 import {
@@ -116,6 +120,7 @@ export interface RunExportOptions {
   source: ExportSource;
   typ: string;
   lineMap?: readonly LineMapEntry[];
+  footnoteRepair?: readonly FootnoteRepairBlock[];
   warnings: readonly Warning[];
   /** The assets to copy (US-003). */
   uses: readonly AssetUse[];
@@ -170,6 +175,7 @@ export interface RunExportOptions {
 /** US-028 AC-16: the note converted again without image fit. */
 export interface FallbackNote {
   typ: string;
+  footnoteRepair?: readonly FootnoteRepairBlock[];
   lineMap?: readonly LineMapEntry[];
   /** US-034 AC-2: its fixed-width images (sized images lose `fit-flow`). */
   images?: readonly ImageFact[];
@@ -381,6 +387,26 @@ export async function runExport(
         }
         result = recompiled;
         doneSource = next;
+      }
+      const repair = footnoteRepairPass(
+        doneSource,
+        done.fallback === undefined
+          ? options.footnoteRepair
+          : done.fallback.footnoteRepair,
+        result.footnoteEarly,
+        done.fallback === undefined ? options.lineMap : done.fallback.lineMap,
+      );
+      if (repair !== null) {
+        progress?.step({kind: 'compile', n: 0, limit: 0});
+        const candidate = await compileBook(repair.source, repair.lineMap);
+        if (cancelled()) return {cancelled: true};
+        if (
+          candidate.ok &&
+          footnoteRepairImproved(repair.marks, candidate.footnoteEarly)
+        ) {
+          result = candidate;
+          doneSource = repair.source;
+        }
       }
       keepWarnings.push(
         ...columnsUnbalancedWarnings(

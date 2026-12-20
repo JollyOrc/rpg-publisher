@@ -1,3 +1,5 @@
+import type {BodyRange} from '../emit/blocks';
+import {footnoteLocations} from '../emit/footnote';
 // US-015: the conversion pipeline. One note in, the Typst text, the assets to
 // copy, the warnings and the line map out. Pure: no Obsidian, Node, or I/O
 // imports; the vault is only read through the injected `AssetIndex`.
@@ -508,7 +510,10 @@ function detailIconNames(settings: DetailsSettings | undefined): string[] {
  * TypeError for invalid settings; never for the content of a note, whose
  * problems become warnings. The same input gives the same result.
  */
-export async function convert(input: ConvertInput): Promise<ConvertResult> {
+export async function convert(
+  input: ConvertInput,
+  {planFootnoteRepair = false}: {planFootnoteRepair?: boolean} = {},
+): Promise<ConvertResult> {
   checkSettings(input.settings);
   const parsed = parse(input.source);
   // US-030 AC-1, AC-4 (SCAR-034): the entry blocks leave the tree before any
@@ -1196,7 +1201,9 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
           ),
         ],
   );
+  const footnoteBlocks: BodyRange[] = [];
   const body = emitBlocks(arranged.blocks, ctx, {
+    footnoteBlocks: planFootnoteRepair ? footnoteBlocks : undefined,
     spreadTables: spreadPlan.tables,
     spreadWidth: textWidth,
     hidden: arranged.hidden,
@@ -1404,7 +1411,10 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       columns: ctx.columnsPlaced
         ? `${columnsGapLine(
             input.settings.page.columnGap ?? DEFAULT_COLUMN_GAP_MM,
-          )}\n${columnsHelper(spreadPlan.tables.size > 0, styleEntries.some(({marginImage}) => marginImage !== null))}`
+          )}\n${columnsHelper(
+            spreadPlan.tables.size > 0,
+            styleEntries.some(({marginImage}) => marginImage !== null),
+          )}`
         : null,
       // US-031: the entry layout, only when a chapter places an entry.
       entries:
@@ -1458,9 +1468,34 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
   const offset = preamble.split('\n').length + 1;
   // #103 (US-022 AC-11): the early-footnote probe after the body, so that the
   // line numbers of the body do not move.
-  const probe = hasFootnotes(body) ? `${footnoteEarlyProbe(lines, entries)}\n` : '';
-  const text =
-    body === '' ? '' : `\n${trimLines(lines).join('\n')}\n${probe}`;
+  const locations =
+    footnoteBlocks.length === 0 ? [] : footnoteLocations(lines, entries);
+  let location = 0;
+  const footnoteRepair = footnoteBlocks.flatMap(({first, last}) => {
+    while (location < locations.length && locations[location]!.typ < first) {
+      location++;
+    }
+    const firstNote = location;
+    while (location < locations.length && locations[location]!.typ <= last) {
+      location++;
+    }
+    return firstNote === location
+      ? []
+      : [
+          {
+            first: first + offset,
+            last: last + offset,
+            firstNote,
+            marks: locations
+              .slice(firstNote, location)
+              .map(({source}) => source),
+          },
+        ];
+  });
+  const probe = hasFootnotes(body)
+    ? `${footnoteEarlyProbe(lines, entries)}\n`
+    : '';
+  const text = body === '' ? '' : `\n${trimLines(lines).join('\n')}\n${probe}`;
   return {
     typ: `${preamble}\n${text}`,
     assets: resolver.uses(),
@@ -1469,6 +1504,7 @@ export async function convert(input: ConvertInput): Promise<ConvertResult> {
       typLine: e.typLine + offset,
       sourceLine: e.sourceLine,
     })),
+    ...(footnoteRepair.length === 0 ? {} : {footnoteRepair}),
     ...(ctx.fixedImages.length > 0 ? {images: [...ctx.fixedImages]} : {}),
     ...(sheetTyp === null ? {} : {sheetTyp}),
     ...(keeps.length > 0 ? {keepRegions: keeps} : {}),

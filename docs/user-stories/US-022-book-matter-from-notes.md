@@ -8,7 +8,8 @@ owner), ticket #93. G1 story approved (owner, 2026-12-17), D5–D7 included. Ame
 2026-12-17 after G2 (owner: colophon and back-notes sub-headings in scope,
 entries chapter split off as #86; wording gaps found by the tests). G2
 tests written (2026-12-17, `f981d8f`). G3 tickets #87–#91 (2026-12-17). AC-4 amended for sub-headings of book
-matter and entry keys (owner, 2026-12-17), fix ticket #92.
+matter and entry keys (owner, 2026-12-17), fix ticket #92. AC-11 amended 2026-12-20
+(owner, #104): repair of a block moved after its footnote. Code and G4 complete, including the M19 desktop check (2026-12-20).
 
 As a game author, I want to keep my colophon, glossary and back notes as
 separate notes, and to mark single notes as glossary entries, so that the
@@ -301,6 +302,47 @@ AC holds with **Normalise headings** off (the default) and on (SCAR-019).
   text stays at the foot of page 1. The export warns "Footnote 1 prints on
   PDF page 1, before its mark on PDF page 2; move the footnote or its
   sentence a little" at the mark's line.
+
+  **Repair: a block moved after its footnote** (owner, 2026-12-20, #104). A
+  third place, measured with Typst 0.14.2: a paragraph, a list item or a
+  quote whose mark is in its first line (or its last-but-one) near a page
+  foot. Typst places the line and its footnote on the page, then its
+  orphan and widow control moves the block, with a heading directly before
+  it, to the next page; the footnote text stays behind (upstream
+  typst#5314; a picture after the block plays no part: measured with and
+  without). Here the plugin repairs the layout: where the export finds
+  `FOOTNOTE_BEFORE_MARK` for a mark in such a block, it keeps that block,
+  with the heading directly before it, together on one page and compiles
+  once more. The footnote text then prints on the mark's page, and nothing
+  else in the book is set differently, apart from what follows the block
+  moving with it (the book can grow by a page). The repair is made only
+  where the warning is found, never ahead. Every route (PDF, exported
+  Typst, preview, Publish Game); the manual says so. In detail (owner,
+  2026-12-20, after G2):
+  - *Several footnotes in one block:* after the repair no footnote text
+    prints before its mark; a later footnote of the block may still be
+    carried to the next page, after its mark, as above.
+  - *Nested lists:* the block is the outer list item that holds the mark,
+    with the heading directly before the list.
+  - *Fits on one page:* the heading and the block together. If they would
+    not fit, nothing is kept together and the warning stays.
+  - *Second compile:* the warning is read from the second compile. Where
+    the repair moves something else (for example a later callout) into
+    the same trouble, that place is warned.
+  - *Warning only:* callouts and two columns (as above), a kept passage on
+    facing pages, a footnote further down a creature entry's text (the
+    entries layout sets it, not a block the plugin can keep together), a
+    table cell, and any other place the repair does not reach or does not
+    fix. There the warning stays, as above.
+
+  Example (A5, single pages): `### Cove`, then a paragraph whose first
+  sentence ends in a footnote mark, at the foot of page 1. Before: heading
+  and paragraph on page 2, footnote text on page 1, one warning. Now:
+  heading and paragraph on page 2 with the footnote text at the foot of
+  page 2, no warning. Measured on a sweep of 882 exports (one family, A5,
+  single and facing; the repair simulated on the exported Typst): 68 such
+  places, 68 repaired; the other 814 layouts unchanged; 12 of the 68 books
+  one page longer.
 
 ## Out of scope
 

@@ -156,6 +156,7 @@ export interface ConvertResult {
   assets: AssetUse[];
   warnings: Warning[];
   lineMap: LineMapEntry[];
+  footnoteRepair?: readonly FootnoteRepairBlock[];
   /**
    * US-034 AC-2: the block images whose drawn width the conversion fixes (a
    * written size, the cover); absent when there are none. The others are
@@ -172,4 +173,13 @@ export interface ConvertResult {
    * there are none. #226 emits each region as one unbreakable block.
    */
   keepRegions?: import('../markers/keep').KeepRegion[];
+}
+
+/** A whole eligible block (and its heading), with the source lines of its marks. */
+export interface FootnoteRepairBlock {
+  first: number;
+  last: number;
+  marks: readonly number[];
+  /** Zero-based index of the first footnote in the document. */
+  firstNote: number;
 }

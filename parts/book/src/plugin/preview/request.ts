@@ -1,3 +1,4 @@
+import type {FootnoteRepairBlock} from '../../core/convert/types';
 // US-012 AC-10, AC-12, AC-13: what the preview hands to the compiler. Nothing
 // here writes a file, copies an asset, shows a notice or takes the export lock:
 // assets are read into memory under the paths the export would write.
@@ -86,6 +87,7 @@ export async function buildPreviewRequest(
 
 /** US-032 AC-9, US-034 AC-2, AC-4: what the preview's post-compile checks need. */
 export interface PreviewChecks {
+  footnoteRepair?: readonly FootnoteRepairBlock[];
   emptyWarn: number;
   minDpi: number;
   fixedImages: ImageFact[];
@@ -137,6 +139,7 @@ export async function preparePreview(
   return {
     ok: true,
     request,
+    footnoteRepair: prepared.footnoteRepair,
     warnings: count,
     emptyWarn: prepared.emptyWarn,
     // US-034 AC-4: the print resolution check runs in the preview too.

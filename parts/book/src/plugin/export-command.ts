@@ -1,3 +1,4 @@
+import type {FootnoteRepairBlock} from '../core/convert/types';
 // US-008 AC-15, US-007 AC-1: the command "Export current note": which preset,
 // which settings, which folder, and what the export run gets. Everything the
 // command needs from Obsidian is injected, so it runs without Obsidian.
@@ -27,6 +28,7 @@ export interface ExportRequest {
   source: ExportSource;
   typ: string;
   lineMap: readonly LineMapEntry[];
+  footnoteRepair?: readonly FootnoteRepairBlock[];
   warnings: readonly Warning[];
   uses: readonly AssetUse[];
   readAsset: (vaultPath: string) => Promise<Uint8Array>;
@@ -245,6 +247,7 @@ export function runPrepared(
     source: {path, inVault: true},
     typ: prepared.typ,
     lineMap: prepared.lineMap,
+    footnoteRepair: prepared.footnoteRepair,
     warnings: prepared.warnings,
     uses: prepared.uses,
     readAsset: deps.vault.readBytes,
@@ -277,7 +280,12 @@ export function runPrepared(
         imagesOff: true,
       });
       return at100.ok
-        ? {typ: at100.typ, lineMap: at100.lineMap, images: at100.fixedImages}
+        ? {
+            typ: at100.typ,
+            lineMap: at100.lineMap,
+            images: at100.fixedImages,
+            footnoteRepair: at100.footnoteRepair,
+          }
         : null;
     },
   });

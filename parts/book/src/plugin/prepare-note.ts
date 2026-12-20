@@ -1,3 +1,4 @@
+import type {FootnoteRepairBlock} from '../core/convert/types';
 // US-008 AC-15, US-012 AC-13: what the export and the preview share before the
 // compiler: which preset applies, and the conversion of the note with the
 // effective settings. Everything it needs from Obsidian is injected.
@@ -70,6 +71,7 @@ export interface PreparedNote {
   active: string;
   typ: string;
   lineMap: readonly LineMapEntry[];
+  footnoteRepair?: readonly FootnoteRepairBlock[];
   warnings: Warning[];
   uses: AssetUse[];
   /** The text of the template to copy; null when none applies. */
@@ -256,23 +258,27 @@ export async function convertNote(
     options.imagesOff === true
       ? {images: {...effective.settings.images, minScale: 100}}
       : {};
-  const converted = await convert({
-    source,
-    noteName: noteNameOf(path),
-    notePath: path,
-    noteBreak: noteBreak.kind === 'rule' ? noteBreak.rule : undefined,
-    noteKeep: noteKeep.kind === 'keep' ? true : undefined,
-    // US-023 AC-1, AC-9: the hook when the template copy defines `template`,
-    // read from the text read above (each preparation, SCAR-016). A text that
-    // is not null is the one `template: true` stands for (the callback above).
-    settings: {
-      ...effective.settings,
-      ...images,
-      templateHook: templateText !== null && definesTemplateHook(templateText),
+  const converted = await convert(
+    {
+      source,
+      noteName: noteNameOf(path),
+      notePath: path,
+      noteBreak: noteBreak.kind === 'rule' ? noteBreak.rule : undefined,
+      noteKeep: noteKeep.kind === 'keep' ? true : undefined,
+      // US-023 AC-1, AC-9: the hook when the template copy defines `template`,
+      // read from the text read above (each preparation, SCAR-016). A text that
+      // is not null is the one `template: true` stands for (the callback above).
+      settings: {
+        ...effective.settings,
+        ...images,
+        templateHook:
+          templateText !== null && definesTemplateHook(templateText),
+      },
+      assets: {files: deps.vault.files(), readHead: deps.vault.readHead},
+      fonts: fontSet?.catalog,
     },
-    assets: {files: deps.vault.files(), readHead: deps.vault.readHead},
-    fonts: fontSet?.catalog,
-  });
+    {planFootnoteRepair: true},
+  );
   const warnings: Warning[] = [];
   if (templatePath !== null) {
     warnings.push(
@@ -289,6 +295,7 @@ export async function convertNote(
     active,
     typ: converted.typ,
     lineMap: converted.lineMap,
+    footnoteRepair: converted.footnoteRepair,
     warnings,
     uses: converted.assets,
     template: templateText,
