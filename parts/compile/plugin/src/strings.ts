@@ -159,7 +159,7 @@ export const STRINGS = {
     marginaliaNotText: (note: string): string =>
       `The property chapter-marginalia of "${note}" must be a text in quotes; not carried`,
     marginaliaNoHeading: (note: string): string =>
-      `The property chapter-marginalia of "${note}" has no level-1 heading to belong to; not carried`,
+      `The property chapter-marginalia of "${note}" has no heading of level 1 to 3 to belong to; not carried`,
     // US-9.8 AC-1: the `typst-break` key's warnings.
     breakNotRule: (note: string, value: string): string =>
       `The property typst-break of "${note}" is "${value}", not page, right or left; not carried`,

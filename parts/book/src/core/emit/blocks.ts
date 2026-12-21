@@ -482,8 +482,16 @@ interface Piece {
   spread?: string;
   footnoteBlocks?: BodyRange[];
   repairHeading?: boolean;
+  /**
+   * RPG Publisher US-021 AC-9 (#100): lines of the piece after the heading's
+   * own line (its marginalia mark); 0 when absent.
+   */
+  repairTrail?: number;
   strandedHeading?: HeadingInfo;
 }
+
+/** RPG Publisher US-021 AC-9 (#100): a marginalia mark on a line of its own at the end of `text`. */
+const TRAILING_MARGINALIA = /\n#metadata\([^\n]*\) <o2t-marginalia>$/;
 
 /** One-based, inclusive line range in the emitted body. */
 export interface BodyRange {
@@ -650,7 +658,9 @@ function join(
         });
       }
       const lineCount = piece.text.split('\n').length;
-      heading = piece.repairHeading ? nextLine + lineCount - 1 : undefined;
+      heading = piece.repairHeading
+        ? nextLine + lineCount - 1 - (piece.repairTrail ?? 0)
+        : undefined;
       nextLine += lineCount - 1;
     }
     out += piece.text;
@@ -1349,7 +1359,12 @@ ${together}
           ...(sb === undefined ? {} : {sb}),
           // US-017 AC-8: images of a term follow its run-in paragraph.
           text: [
-            withMark(marked(env, block.line, line)),
+            // RPG Publisher US-021 AC-9 (#100): a run-in term's mark opens its
+            // paragraph, so that it stands on the page where the term starts
+            // however long the paragraph runs.
+            role?.kind === 'term' && role.runIn !== null && chapterMark !== undefined
+              ? `${chapterMark}\n${marked(env, block.line, line)}`
+              : withMark(marked(env, block.line, line)),
             ...(inlineMark === null ? [] : [inlineMark]),
             ...(call === null ? [] : [call]),
             ...figures,
@@ -1581,9 +1596,13 @@ ${together}
       const prefix = piece.text.length - text.length;
       const start = piece.text.slice(0, prefix).split('\n').length;
       if (block.kind === 'heading') {
+        // AC-9 (#100): a heading's marginalia mark follows it on a line of
+        // its own; the heading line itself is what pairs with the paragraph.
+        const own = text.replace(TRAILING_MARGINALIA, '');
+        piece.repairTrail = own === text ? 0 : 1;
         piece.repairHeading =
-          !text.includes('\n') &&
-          /^(?:=+ |#heading\()/.test(text.slice(outer.mark(block.line).length));
+          !own.includes('\n') &&
+          /^(?:=+ |#heading\()/.test(own.slice(outer.mark(block.line).length));
         if (piece.repairHeading) {
           piece.strandedHeading = outer.headings.byNode.get(block);
         }

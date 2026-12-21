@@ -87,7 +87,8 @@ import {
   placeGlossaryEntries,
   readNoteBookPart,
   scanImageRegions,
-  isChapter,
+  isSection,
+  type Marginalia,
   marginaliaPieces,
   planMarginalia,
   readNoteMarginalia,
@@ -734,20 +735,32 @@ export async function convert(
   );
   for (const w of columnsPlan.warnings) ctx.warn(w.code, w.message, w.line);
   const book: BookSettings = {...DEFAULT_BOOK, ...input.settings.book};
-  // RPG Publisher US-021 AC-2, AC-3: each chapter's marginalia; without
-  // folios there is no row to print them in.
+  // RPG Publisher US-021 AC-2, AC-3, AC-9: the marks of the sections'
+  // marginalia; without folios there is no row to print them in. The pieces
+  // of one declaration are one array wherever it is in force (SCAR-038).
   const marginaliaPlan = planMarginalia(
     marginaliaScan,
     noteMarginalia.found,
-    arranged.blocks.filter(isChapter),
-    arranged.body.find(isChapter) ?? null,
+    arranged.blocks,
+    arranged.body.find(isSection) ?? null,
+    new Set(
+      [arranged.colophon, arranged.backNotes].filter(
+        (block): block is BlockNode => block !== null,
+      ),
+    ),
   );
+  const marginaliaPieceArrays = new Map<Marginalia, InlineNode[]>();
   const marginalia = new Map(
     [...(folios ? marginaliaPlan.byLine : [])].map(
-      ([line, own]): [number, InlineNode[]] => [
-        line,
-        own === null ? [] : marginaliaPieces(own),
-      ],
+      ([line, own]): [number, InlineNode[]] => {
+        if (own === null) return [line, []];
+        let nodes = marginaliaPieceArrays.get(own);
+        if (nodes === undefined) {
+          nodes = marginaliaPieces(own);
+          marginaliaPieceArrays.set(own, nodes);
+        }
+        return [line, nodes];
+      },
     ),
   );
   // US-027 AC-4, AC-5: the contents and their place; depth 0 (the built-in)
@@ -1160,8 +1173,11 @@ export async function convert(
   // RPG Publisher US-021 AC-4: each image of the marginalia, asked for once
   // per declaration, so that a missing one warns once at its line although
   // the row is drawn on every page (SCAR-038). The rest of the row stays.
+  const markOf = new Map<InlineNode[], string>();
   const chapterMarks = new Map(
     [...marginalia].map(([line, nodes]) => {
+      const known = markOf.get(nodes);
+      if (known !== undefined) return [line, known];
       const found = new Map<string, string | null>();
       const pieces = nodes.flatMap((node): MarginaliaPiece[] => {
         if (node.kind === 'text') return [{text: node.value}];
@@ -1174,7 +1190,9 @@ export async function convert(
         }
         return path === null ? [] : [{image: path}];
       });
-      return [line, marginaliaMark(pieces, nodes[0]?.line ?? line)];
+      const written = marginaliaMark(pieces, nodes[0]?.line ?? line);
+      if (nodes.length > 0) markOf.set(nodes, written);
+      return [line, written];
     }),
   );
   // The top-level blocks of the creature entries; the keep scan may have
@@ -1257,7 +1275,7 @@ export async function convert(
   // US-010 AC-5: characters of the source that their family lacks.
   if (resolved !== null && fontInfo !== undefined) {
     // RPG Publisher US-021 AC-3: the marginalia are set in the body font.
-    const footerText = [...marginalia.values()]
+    const footerText = [...new Set(marginalia.values())]
       // An image's caption is not printed here.
       .map((nodes) => nodes.filter((node) => node.kind === 'text'))
       .filter((nodes) => nodes.length > 0)

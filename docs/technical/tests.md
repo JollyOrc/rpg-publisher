@@ -854,6 +854,7 @@ PDF checks of every criterion are in `integration/…-decoration-pdf.test.ts`.
 | AC-6 | `unit/…-callout-icons`, `integration/…-callout-icons-pdf` |
 | AC-7 | `tests/integration/us-021-combined` (all routes, with and without decoration), `plugin/…-decoration-export`, `plugin/…-decoration-preview` |
 | AC-8 | `unit/…-margin-picture`, `integration/…-margin-picture-pdf`, `plugin/…-margin-picture-export`, `plugin/…-margin-picture-preview`, `tests/integration/us-021-margin-picture-publish` |
+| AC-9 | `unit/…-issue-100-marginalia-levels` and `…-levels-followup`, `integration/…-issue-100-marginalia-levels-pdf` and `…-pdf-followup`, `tests/integration/rpgp-issue-100-routes` and `…-routes-followup`, and in `parts/compile/tests/integration/` `…-issue-100-marginalia-levels-block` and `…-block-followup` (Book's suites are named `rpgp-issue-100-…`, the old rows that pinned level 1 are in `unit/…-marginalia` and Compile's `…-marginalia-block`) |
 
 **AC-8 (#99, G2 written 2026-12-19, red until the code):** the callout margin
 picture is checked in five files. Source of truth: AC-8 of the story.
@@ -895,6 +896,34 @@ colour) is asserted from its painted paths; PNG pixels are not read back.
 The desktop preview, publish and viewer text selection are in
 [M15](manual-checks/M15.md), passed 2026-12-16. Not tested: the colour of a
 heading's rule, and paper.
+
+**AC-9 (#100, G2 written 2026-12-21, G3 follow-up 2026-12-21, red until the
+code):** chapter marginalia at heading levels 2 and 3. Source of truth: AC-9 of
+the story (decisions D1 to D3, (a), (b) and the section-embed rule, owner
+2026-12-21). Book's shared readers are `tests/support/rpgp-issue-100.ts`
+(the Typst walker `stops`, `valueAt`, the pinned message texts) and
+`…-100-pdf.ts` (the footer reader and the books). Each reader is checked on a
+known fixture first (SCAR-028).
+
+| AC-9 part | Where | What is measured |
+| --- | --- | --- |
+| Readers | `unit/…-levels-followup`, `integration/…-pdf-followup` | `stops` and `valueAt` on a fixture with marks, a part start, terms and a heading call; `stops` throws on a mark it cannot read; marks written equal marks read; the footer reader gives `Watch ◆` and nothing, refuses a page with no folio (so a footer that failed to print never reads as nothing), a name on no page, and a roman folio |
+| Footer lookup | `unit/…-levels`, `…-levels-followup` | cost guard (no per-page filter, green) and the planned form `query(selector(<o2t-marginalia>).or(<o2t-part-start>).before(here()))` |
+| Declaring | `unit/…-levels`, `…-levels-followup` | levels 1 to 6 above and below a heading, the example between an empty H2 and an H1, the second comment, containers (quote, list, callout, quote in a list, list in a quote, table, line of text) at levels 2 and 3 with the position table of level 1 repeated, edge text of the writer (`- x`, `= y`, `#z`, `1. a`, `*b*`, `@c`, `end \`) as the same mark at levels 1 to 3 |
+| Messages | `unit/…-levels-followup`, Compile `…-block-followup`, `…-routes-followup` | the four `MARGINALIA_IGNORED` texts word for word, with "a heading of level 1 to 3" for "level-1 heading"; the second-comment text unchanged; the row in the published report |
+| Inheriting, clearing, part starts | `unit/…-levels`, `integration/…-pdf` and `…-pdf-followup` | both worked examples, an empty declaration, levels 4 to 6 neither start nor end a section, skipped levels, a book that starts at level 2 or 3, back notes and contents at H2, padding after an H2 or H3 section, blank pages added by `breakBefore: right`, a creature chapter at H2 with a picture page, front matter with roman folios |
+| Page edge | `integration/…-pdf-followup` | the start of an H2 and an H3 swept over the page foot (one line a step, 10 steps, with and without a page break before it, facing and single): body runs equal the book without declarations, each page's footer follows the section that starts on it, Typst settles |
+| Glossary | `unit/…-levels-followup`, `integration/…-pdf-followup` | a glossary at level 1, 2 and 3: run-in terms (their text where the paragraph starts and on the page it runs over to), a lone term, a heading inside a term, assembled entries, paragraphs that start with `(`, `[`, `=`, `#`, `@`, `/` |
+| One report per declaration | `unit/…-levels-followup`, `integration/…-pdf-followup` | one `ASSET_MISSING`, one `FONT_GLYPH_MISSING` and one `MARGINALIA_SMALL` per declaration at its line, though the value returns to a parent over several sections and pages |
+| Pictures | `unit/…-levels-followup`, `integration/…-pdf-followup`, `…-routes-followup` | copied once at H2 and H3 (comment and carried property), not copied at H4 to H6 or with folios off; drawn in the footer of their section only; in the preview's files, the export, the exported folder compiled again and Publish Game |
+| Compile | `…-block`, `…-block-followup` | whole-note embeds at levels 1 to 6; the starting note's property goes to its first own heading of level 1 to 3 (an H2, an H3, an H2 before an H1, past H4 to H6, past a code block, past an embedded note's headings), warns with the new text for only an H4, H5, H6, only embeds, only code, none; a section embed carries only where it lands at level 1 (controls, green) |
+| Controls | `unit/…-levels`, `integration/…-pdf-followup` | an H1-only book keeps one mark per H1 and the same pages (SCAR-027); the running header at `runningHeaderLevel` 1, 2, 3 and the contents at depth 3 are those of the book without declarations; folios off writes nothing |
+| Repair of a stranded heading (#104, #105) | `integration/…-pdf-followup` | an H2 and an H3 with a declaration directly above a footnoted paragraph, leads 18 to 28 (lead 23 strands the heading, lead 22 moves the footnote): heading and first line on one page, the page's footer is the heading's text, the lines equal the export without declarations |
+
+Not tested here (decided at the code, or at G4): the interface of the resolver
+(F12), the wall-clock time of the lookup (F15: the G0 numbers are Typst CLI
+0.14.2; G4 times the plugin's own compile). A contents page can only stand
+before or after an H1 (`placeContents`), so none falls inside a section.
 
 **G3 assignment (2026-12-16):** each of the 23 cases belongs to one ticket.
 
@@ -1061,7 +1090,8 @@ compiler and Book's `convert` (2026-12-17):
 | `typst-columns` section end (note property, US-018) | `markers/columns.ts:199`, `emit/columns.ts:163` | yes: the section ends at the note's first sub-heading (*Moves* leaves the column section) | none: documented in the manual, no code change (owner, 2026-12-18, #97) |
 | `typst-keep` section end (US-9.9) | `markers/keep.ts:295`, `:310`; `emit/blocks.ts:697`, `:756`, `:1202` | yes (2026-12-17, #97): the keep region ends before *Moves* | none: documented in the manual, no code change (owner, 2026-12-18, #97) |
 | Region markers of images | `markers/images.ts:193`, `:205` | yes (2026-12-17, #97): the picture under *Moves* is an ordinary figure | none: documented in the manual, no code change (owner, 2026-12-18, #97) |
-| Absolute levels, no finding: first H1 of the body (chapter), contents place, chapter marginalia, drop-cap levels, link page level | `convert/parts.ts:71`, `:152`; `markers/marginalia.ts:80`; `emit/drop-cap.ts:164`; `emit/inline.ts:448` | no: they read the level as written in the book, not relative to a note's heading | none needed |
+| Absolute levels, no finding: first H1 of the body (chapter), contents place, drop-cap levels, link page level | `convert/parts.ts:71`, `:152`; `emit/drop-cap.ts:164`; `emit/inline.ts:448` | no: they read the level as written in the book, not relative to a note's heading | none needed |
+| Chapter marginalia (US-021 AC-9, #100): headings of level 1 to 3 take a declaration; Compile's property goes to the first own heading of level 1 to 3 | `markers/marginalia.ts` (`scanMarginalia`, `planMarginalia`); `parts/compile/plugin/src/marginalia-block.ts` (`firstOwnChapter`) | no: the level is read as written in the book, after Compile has shifted an embedded note's headings (AC-9 says so); a section embed stays at level 1 only | US-021 AC-9 (table above) |
 | Compile: the heading depth of an embedded note | `parts/compile/plugin/src/compiler.ts:1514` (`fileDepth`) | writes the levels the readers above see; not a reader | n/a |
 
 The colophon and back-notes cases are in scope (AC-3, amended 2026-12-17) and

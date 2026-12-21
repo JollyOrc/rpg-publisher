@@ -199,13 +199,16 @@ Watch ◆ ![](assets/lantern.svg)
   the warning *Missing asset* at the property or comment. All other text stays
   as you wrote it, links included.
 - Every whole-note embed and list expansion carries it. A section embed
-  carries it only where the section becomes a level-1 heading. A note quoted
+  carries it only where the section becomes a level-1 heading. A note whose
+  heading lands at level 4 to 6 carries it too, but Book does not use it and
+  reports `MARGINALIA_IGNORED`. A note quoted
   inside a quote or callout does not.
 - A note that only embeds another one gives its text to that note's heading,
   unless that note has its own.
-- The starting note gives it to its first own level-1 heading. Without one:
-  the warning *The property chapter-marginalia of "…" has no level-1 heading
-  to belong to; not carried*.
+- The starting note gives it to its first own heading of level 1 to 3,
+  passing headings of level 4 to 6. Without one: the warning *The property
+  chapter-marginalia of "…" has no heading of level 1 to 3 to belong to; not
+  carried*.
 - An empty value or no property: nothing. A number is taken as written. A
   list warns and is not carried.
 - The property never reaches the compiled note's properties or a creature

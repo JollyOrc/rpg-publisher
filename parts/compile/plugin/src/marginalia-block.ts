@@ -125,11 +125,12 @@ export function firstHeadingLevel(content: string): number | null {
 }
 
 /**
- * US-021 AC-4: the index of the first level-1 heading line of the note
- * itself in its compiled `content`, or -1: headings of the notes it embeds
- * (between provenance lines) and lines of code are not its own.
+ * US-021 AC-4, AC-9 (#100): the index of the first heading line of level 1
+ * to 3 of the note itself in its compiled `content`, or -1: headings of the
+ * notes it embeds (between provenance lines) and lines of code are not its
+ * own; headings of level 4 to 6 before it are passed.
  */
-export function firstOwnChapter(content: string): number {
+export function firstOwnSection(content: string): number {
   const lines = content.split('\n');
   const inCode = codeBlockMask(lines);
   let nesting = 0;
@@ -139,7 +140,7 @@ export function firstOwnChapter(content: string): number {
     return (
       nesting === 0 &&
       !inCode[i] &&
-      matchHeading(line.replace(LINE_MARKER, ''))?.level === 1
+      (matchHeading(line.replace(LINE_MARKER, ''))?.level ?? 7) <= 3
     );
   });
 }

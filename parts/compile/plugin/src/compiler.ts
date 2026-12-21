@@ -47,7 +47,7 @@ import {keepBlock, readKeepKey} from './keep-block.ts';
 import {
   declarationLine,
   firstHeadingLevel,
-  firstOwnChapter,
+  firstOwnSection,
   marginaliaBlock,
   oneLine,
   readMarginaliaKey,
@@ -2610,12 +2610,12 @@ export class InMemoryVaultCompiler {
   }
 
   /**
-   * RPG Publisher US-021 AC-4: the starting note with its property as a block
-   * before its first own level-1 heading, the one a direct Book export gives
-   * it to.
+   * RPG Publisher US-021 AC-4, AC-9 (#100): the starting note with its
+   * property as a block before its first own heading of level 1 to 3, the
+   * one a direct Book export gives it to.
    */
   private carryOwnMarginalia(content: string, path: string): string {
-    const at = firstOwnChapter(content);
+    const at = firstOwnSection(content);
     const block = this.marginaliaOf(path, at !== -1);
     if (block === null) return content;
     const lines = content.split('\n');

@@ -153,9 +153,9 @@ sets its own header or footer keeps it for each part you switch off.
 
 ## Chapter text beside the page number
 
-Each chapter (a level-1 heading) can print a short text, an ornament or a
-small picture beside the page number. Write a comment on its own line directly below or above the
-heading:
+Each chapter and section (a heading of level 1, 2 or 3) can print a short
+text, an ornament or a small picture beside the page number. Write a comment
+on its own line directly below or above the heading:
 
 ```text
 # Harbour Watch
@@ -163,20 +163,46 @@ heading:
 %% chapter-marginalia: Watch ◆ the east pier ![[lantern.svg]] %%
 ```
 
-For the first chapter of the note you can use a property instead. Put the
-text in quotes:
+For the first heading of level 1 to 3 in the note you can use a property
+instead (headings of level 4 to 6 before it are passed over). Put the text in
+quotes:
 
 ```yaml
 chapter-marginalia: "Watch ◆ the east pier"
 ```
 
 - When you compile a book from several notes, or use Publish Game, every
-  chapter note can have the property. It goes with the note's heading (see
+  note can have the property. It goes with the note's heading if that heading
+  ends up at level 1, 2 or 3; deeper, it is not used and reported (see
   [Output location](../compile/output-location.md)).
 - A comment at the heading wins over the property. An empty comment,
   `%% chapter-marginalia: %%`, switches the property off.
-- The text belongs to one chapter. A chapter without its own prints none. On
-  a page where several chapters start, the last one counts.
+- A comment between two headings belongs to the one above it; if that one
+  has its own already, to the one below.
+- The text belongs to its section: from its heading to the next heading of
+  the same or a higher level. A section without its own text prints the text
+  of the section it lies in; a chapter without one prints none. An empty
+  comment prints none, also in the sections below it, unless they have their
+  own:
+
+  ```text
+  # Rules            Watch    → Watch
+  ## Combat                   → Watch
+  ### Ranged         Bow      → Bow
+  ### Melee                   → Watch
+  ## Appendix        (empty)  → nothing
+  ### Maps           Map      → Map
+  ## Index                    → Watch
+  ```
+
+- Headings of level 4 to 6 neither start nor end a section.
+- On a page where several sections start, the last one counts. A short
+  section followed on the same page by the start of another one therefore
+  does not show its text there.
+- In a glossary, a term at level 2 or 3 is a section like any other: it can
+  have its own comment, and its text shows from the page where the term
+  starts. Entries added from notes with the `glossary` property print the
+  glossary's text.
 - With facing pages the text stands on the inner side of the page number,
   otherwise to its right. The page number does not move.
 - The text is printed without formatting: `*` and `#` stay as typed. As in the
@@ -193,7 +219,7 @@ chapter-marginalia: "Watch ◆ the east pier"
   a placed picture, and the table of contents. With page numbers off
   (`page.folios`), nothing is printed.
 
-A comment anywhere else, such as in a list or at a level-2 heading, is not
+A comment anywhere else, such as in a list or at a level-4 heading, is not
 used. The export reports `MARGINALIA_IGNORED` with its line.
 
 ## Page numbers after links

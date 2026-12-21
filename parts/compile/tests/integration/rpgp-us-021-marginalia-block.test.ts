@@ -15,8 +15,7 @@ type Files = Record<string, string>;
 
 const FM = (...lines: string[]): string => `---\n${lines.join('\n')}\n---\n`;
 const KEY = 'chapter-marginalia';
-const block = (text: string): string =>
-  `\`\`\`o2t-marginalia\n${text}\n\`\`\``;
+const block = (text: string): string => `\`\`\`o2t-marginalia\n${text}\n\`\`\``;
 const ART: Files = {'art/Watch Lantern.svg': '', 'pier.png': ''};
 
 /** Compiles `index.md`; the plugin passes `normaliseHeadings` both ways. */
@@ -76,7 +75,10 @@ describe('RPG Publisher US-021 AC-4 the property of an embedded chapter', () => 
     ['1.10', '1.10'],
     ['2026-12-16', '2026-12-16'],
     ['"a  b\\n c"', 'a b c'],
-    ['"see [[Harbour]] and ![[1 Harbour]]"', 'see [[Harbour]] and ![[1 Harbour]]'],
+    [
+      '"see [[Harbour]] and ![[1 Harbour]]"',
+      'see [[Harbour]] and ![[1 Harbour]]',
+    ],
     ['"![](https://example.org/a.png)"', '![](https://example.org/a.png)'],
     ['"a ``` b"', 'a ``` b'],
   ])('carries %s as Book reads it in a direct export', (value, text) => {
@@ -113,9 +115,7 @@ describe('RPG Publisher US-021 AC-4 the property of an embedded chapter', () => 
         '\n![[1 Harbour]]\n',
       ),
     );
-    expect(r.blocks).toEqual(
-      Array(2).fill('A ![](assets/pier.png) B'),
-    );
+    expect(r.blocks).toEqual(Array(2).fill('A ![](assets/pier.png) B'));
     expect(r.warnings).toEqual([['Missing asset', '1 Harbour.md', 3]]);
   });
 
@@ -214,7 +214,8 @@ describe('RPG Publisher US-021 AC-4 the starting note', () => {
 
   it.each([
     ['only embeds', '![[1 Harbour]]'],
-    ['a level-2 heading', '## Two\n\nText.'],
+    // AC-9 (#100): a level-2 heading takes the property now; level 4 does not.
+    ['a level-4 heading', '#### Four\n\nText.'],
     ['no heading', 'Text.'],
   ])('with %s warns at the property, naming the note', (_, body) => {
     const r = compile({
@@ -225,11 +226,20 @@ describe('RPG Publisher US-021 AC-4 the starting note', () => {
     expect(r.assets).toEqual({});
     expect(r.warnings).toEqual([
       [
-        'The property chapter-marginalia of "index.md" has no level-1 heading to belong to; not carried',
+        'The property chapter-marginalia of "index.md" has no heading of level 1 to 3 to belong to; not carried',
         'index.md',
         2,
       ],
     ]);
+  });
+
+  it('AC-9 (#100): gives its property to a level-2 heading, where it warned before', () => {
+    const r = compile({
+      'index.md': `${FM(`${KEY}: S`)}## Two\n\nText.`,
+    });
+    expect(r.blocks).toEqual(['S']);
+    expect(r.content).toContain(`${block('S')}\n\n## Two\n`);
+    expect(r.warnings).toEqual([]);
   });
 });
 

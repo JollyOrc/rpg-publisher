@@ -1,5 +1,6 @@
-// RPG Publisher US-021 (#49, #76, #77) AC-2 to AC-4: the Typst of the chapter
-// marginalia: the mark at each H1 and the folio row that reads it. The only
+// RPG Publisher US-021 (#49, #76, #77) AC-2 to AC-4, AC-9: the Typst of the
+// section marginalia: the mark at a heading of level 1 to 3 and the folio row
+// that reads it. The only
 // place in `src` that writes `o2t-marginalia`, `o2t-marginalia-image` and `o2t-folio-row` (SCAR-017).
 // Pure: no Obsidian, Node, or I/O imports.
 import {PART_START_LABEL} from './breaks';
@@ -17,7 +18,7 @@ const SMALLEST_PT = 6;
 export type MarginaliaPiece = {text: string} | {image: string};
 
 /**
- * AC-2, AC-4: the mark after an H1: the chapter's pieces in their order, or
+ * AC-2, AC-4, AC-9: the mark after a heading: its section's pieces in their order, or
  * none, which clears the row; so does a row with nothing left to print (its
  * only image is missing). Blanks at both ends are dropped. `line` is the
  * declaration's, for {@link marginaliaSmallWarnings}. It follows the heading, because a mark before one can stay on the
@@ -49,8 +50,10 @@ export interface MarginaliaPages {
 /**
  * AC-2, AC-3: the helpers of the folio row.
  *
- * `o2t-marginalia(p)` is the value for page `p`: that of the last mark on
- * or before it. The start of the contents, the back notes or the padding
+ * `o2t-marginalia(p)` is the value for page `p`: that of the last mark
+ * before the folio row that asks, which is the last one on or before page `p`
+ * (AC-9: only the marks before it are queried, so the cost does not grow
+ * with pages × marks; measured at #100 G0, same values on every page). The start of the contents, the back notes or the padding
  * (`o2t-part-start`, no value) ends a chapter too. None on a page added by a
  * break and on a creature's picture page. Pages without a number have no
  * folio row at all (`pageFurnitureRule`).
@@ -92,7 +95,7 @@ export function marginaliaHelpers(pages: MarginaliaPages): string {
   box(width: w, height: h * 0.8, place(top + left, image(path, width: w, height: h)))
 }
 #let o2t-marginalia(p) = {
-${off.length === 0 ? '' : `  if ${off.join(' or ')} { return none }\n`}  let marks = query(selector(<${LABEL}>).or(<${PART_START_LABEL}>)).filter(m => m.location().page() <= p)
+${off.length === 0 ? '' : `  if ${off.join(' or ')} { return none }\n`}  let marks = query(selector(<${LABEL}>).or(<${PART_START_LABEL}>).before(here()))
   if marks.len() == 0 { none } else { marks.last().value }
 }
 #let o2t-folio-row(folio, facing) = layout(size => {

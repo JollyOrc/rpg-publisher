@@ -97,7 +97,12 @@ describe('RPG Publisher US-021 AC-2 chapter declarations', () => {
     ['a list item', `# A\n\n- Item.\n\n  ${mark('X')}`, 5],
     ['a line of text', `# A\n\nText ${mark('X')} here.`, 3],
     ['the heading line', `# A ${mark('X')}\n\nText.`, 1],
-    ['a level-2 heading', `# A\n\nText.\n\n## B\n\n${mark('X')}\n\nText.`, 7],
+    // AC-9 (#100): a level-2 heading takes a comment now; level 4 does not.
+    [
+      'a level-4 heading',
+      `# A\n\n## B\n\n### C\n\n#### D\n\n${mark('X')}\n\nText.`,
+      9,
+    ],
     ['the middle of a chapter', `# A\n\nText.\n\n${mark('X')}\n\nText.`, 5],
     ['a table cell', `# A\n\n| K |\n| --- |\n| V ${mark('X')} |`, 5],
   ])('warns once in %s, at its line', async (_, source, line) => {
@@ -106,6 +111,16 @@ describe('RPG Publisher US-021 AC-2 chapter declarations', () => {
     expect(ignored.map((w) => w.line)).toEqual([line]);
     expect(others).toEqual([]);
     expect(typ).not.toContain('marginalia');
+  });
+
+  it('AC-9 (#100): a comment below a level-2 heading is used, where it warned before', async () => {
+    const {typ, ignored} = await read(
+      `# A\n\nText.\n\n## B\n\n${mark('X')}\n\nText.`,
+    );
+    expect(ignored).toEqual([]);
+    expect(typ).toMatch(
+      /== B[^\n]*\n#metadata\(\(line: 7, body: \[X\]\)\) <o2t-marginalia>/,
+    );
   });
 
   it('a second comment at the same heading warns and the first is used', async () => {
@@ -298,6 +313,16 @@ describe('RPG Publisher US-021 AC-4 the property carried by Compile (#78)', () =
     expect(ignored).toEqual([]);
   });
 
+  it('AC-9 (#100): before a level-2 heading it is used, where it warned before', async () => {
+    const {typ, ignored} = await read(
+      `# A\n\n${carried('X')}\n\n## B\n\nText.`,
+    );
+    expect(ignored).toEqual([]);
+    expect(typ).toMatch(
+      /== B[^\n]*\n#metadata\(\(line: 3, body: \[X\]\)\) <o2t-marginalia>/,
+    );
+  });
+
   it('wins over the property of the exported note', async () => {
     const {values} = await read(
       `---\nchapter-marginalia: P\n---\n${carried('X')}\n\n# A`,
@@ -306,7 +331,12 @@ describe('RPG Publisher US-021 AC-4 the property carried by Compile (#78)', () =
   });
 
   it.each([
-    ['before a level-2 heading', `# A\n\n${carried('X')}\n\n## B\n\nText.`, 3],
+    // AC-9 (#100): before a level-2 heading it is used now; level 4 warns.
+    [
+      'before a level-4 heading',
+      `# A\n\n## B\n\n### C\n\n${carried('X')}\n\n#### D\n\nText.`,
+      7,
+    ],
     ['with no heading after it', `# A\n\nText.\n\n${carried('X')}`, 5],
     ['in a quote', `# A\n\n> \`\`\`o2t-marginalia\n> X\n> \`\`\``, 3],
   ])('warns once %s and prints nothing of it', async (_, source, line) => {
