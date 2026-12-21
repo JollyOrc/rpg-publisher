@@ -18,6 +18,7 @@ import {DEFAULT_WARNING_SETTINGS} from '../../src/plugin/warning-flow';
 import {
   BOOK_FONTS,
   BOOK_IMAGES,
+  bookSettings,
   convertBook,
   filler,
   type BookOptions,
@@ -80,6 +81,7 @@ export async function exportBook(
   more: Record<string, unknown> = {},
 ): Promise<Exported> {
   const result = await convertBook(source, options, {planFootnoteRepair: true});
+  const lines = bookSettings(options).pageFurniture?.marginaliaPictureLines;
   const extra = (options.extra ?? {}) as Record<string, unknown>;
   const at100 = await convertBook(
     source,
@@ -108,6 +110,9 @@ export async function exportBook(
       warnings: result.warnings as Warning[],
       uses: result.assets,
       fixedImages: result.images,
+      ...(lines === undefined
+        ? {}
+        : {marginaliaPictureSetting: {lines, source: {preset: 'Book'}}}),
       readAsset: async (from: string) => BOOK_IMAGES[from] as Uint8Array,
       template: null,
       exportDir: '/out',

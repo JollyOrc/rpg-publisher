@@ -21,6 +21,8 @@ import {
   resolveFields,
 } from '../core/presets';
 import {frontmatterSpan} from '../core/presets/parse';
+import {BUILTIN_DEFAULTS} from '../core/presets/schema';
+import type {MarginaliaPictureSetting} from '../core/emit';
 import {
   definesTemplateHook,
   missingTemplateWarning,
@@ -82,6 +84,8 @@ export interface PreparedNote {
   source: string;
   /** US-032 AC-9: `entries.emptyWarn` of the preset (or the built-in). */
   emptyWarn: number;
+  /** US-021 AC-10: the effective picture height and where it came from. */
+  marginaliaPictureSetting: MarginaliaPictureSetting;
   /** US-034 AC-1: `images.minDpi` of the preset (or the built-in 300). */
   minDpi: number;
   /** US-034 AC-5: `entries.maxWordGap` of the preset (or the built-in 200). */
@@ -302,6 +306,17 @@ export async function convertNote(
     fonts: fontSet?.files ?? [],
     emptyWarn:
       effective.settings.entries?.emptyWarn ?? ENTRY_BUILTINS.emptyWarn,
+    marginaliaPictureSetting: {
+      lines:
+        effective.settings.pageFurniture.marginaliaPictureLines ??
+        BUILTIN_DEFAULTS.page.marginaliaPictureLines,
+      source:
+        preset.fields.page?.marginaliaPictureLines != null
+          ? {preset: active}
+          : data.defaults.page?.marginaliaPictureLines != null
+            ? 'defaults'
+            : 'built-in',
+    },
     minDpi: effective.settings.images?.minDpi ?? MIN_DPI_BUILTIN,
     maxWordGap:
       effective.settings.entries?.maxWordGap ?? ENTRY_BUILTINS.maxWordGap,

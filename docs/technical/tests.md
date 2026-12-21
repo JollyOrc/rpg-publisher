@@ -855,6 +855,7 @@ PDF checks of every criterion are in `integration/…-decoration-pdf.test.ts`.
 | AC-7 | `tests/integration/us-021-combined` (all routes, with and without decoration), `plugin/…-decoration-export`, `plugin/…-decoration-preview` |
 | AC-8 | `unit/…-margin-picture`, `integration/…-margin-picture-pdf`, `plugin/…-margin-picture-export`, `plugin/…-margin-picture-preview`, `tests/integration/us-021-margin-picture-publish` |
 | AC-9 | `unit/…-issue-100-marginalia-levels` and `…-levels-followup`, `integration/…-issue-100-marginalia-levels-pdf` and `…-pdf-followup`, `tests/integration/rpgp-issue-100-routes` and `…-routes-followup`, and in `parts/compile/tests/integration/` `…-issue-100-marginalia-levels-block` and `…-block-followup` (Book's suites are named `rpgp-issue-100-…`, the old rows that pinned level 1 are in `unit/…-marginalia` and Compile's `…-marginalia-block`) |
+| AC-10 | `unit/…-issue-101-marginalia-picture` (+ `-followup`), `integration/…-issue-101-marginalia-picture-pdf` (+ `-pdf-followup`), `…-picture-composed-pdf` and `…-picture-messages-followup`, `plugin/…-issue-101-rows` (+ `-rows-followup`) and `…-controller-followup`, `tests/integration/rpgp-issue-101-routes` (+ `-routes-followup`); changed existing: `integration/…-decoration-pdf`, `…-marginalia-fit-pdf`, `plugin/us-029-layout`, `us-029-settings-tab`, `unit/us-008-presets`, `us-019-folios-headers`, `tests/integration/us-012-settings` (snapshot) |
 
 **AC-8 (#99, G2 written 2026-12-19, red until the code):** the callout margin
 picture is checked in five files. Source of truth: AC-8 of the story.
@@ -924,6 +925,76 @@ Not tested here (decided at the code, or at G4): the interface of the resolver
 (F12), the wall-clock time of the lookup (F15: the G0 numbers are Typst CLI
 0.14.2; G4 times the plugin's own compile). A contents page can only stand
 before or after an H1 (`placeContents`), so none falls inside a section.
+
+**AC-10 (#101, first step; G2 written 2026-12-21, red until the code):** the
+size and the place of the chapter picture. Source of truth: AC-10 of the story
+(owner decisions 2026-12-21). The numbers are AC-10's, re-measured at G2 with
+Typst CLI 0.14.2 (Libertinus Serif, A5 print geometry): the height rule
+N × 0.658 em + (N − 1) × 0.65 em of the footer's 0.9 × body size, D = 0.3 ×
+bottom margin + 0.592 × body size (read from the PDF at 25, 30, 20, 18, 13 and
+14 mm and 10 pt, and 25 mm at 12 and 8 pt, within 0.003 pt), the folio's digit
+width 0.465 em (`12` at 9 pt is 8.37 pt, not the 9.0 pt of AC-10's table). The
+helpers are `tests/support/rpgp-issue-101.ts` (PDF side) and
+`…-101-measures.ts` (pure, readable from the root tests); their first checks
+are against AC-10's own numbers in `unit/…-issue-101-marginalia-picture`
+(SCAR-028). The picture is read with `footerImages` (every open `cm`); an SVG
+is drawn as paths and so is not used (the tests use PNG files).
+
+| AC-10 part | Where | What is measured |
+| --- | --- | --- |
+| Helpers against the story | `unit/…-picture` | heights 5.9, 11.8, 17.7, 29.5 (10 pt) and 7.1, 21.2, 35.4 (12 pt); D 27.2, 31.4, 22.9, 28.4, 26.0; 2.8, 2.3, 2.5, 1.9 lines (controls, green) |
+| The keys | `unit/…-picture` | `marginaliaPictureLines` 1, 1.5, 2, 10 read, 0, 0.5, 11, `"big"`, `true` refused with path, message and line; `marginaliaAlign` the four values and `centre` as `center`, `"middle"`, 1, `true` refused; null unset; the Defaults |
+| The chain | `unit/…-picture`, `unit/us-008-presets`, `unit/us-019-folios-headers` | built-ins 2 and `beside`; preset › Defaults › built-in per key; the two keys travel with `pageFurniture` and never reach the page geometry (SCAR-001) |
+| Typst text | `unit/…-picture` | marks as at 1.4.2 (exact), a changed size or place changes the preamble only, `centre` = `center`, no declarations or folios off write the same text, helper and label names for the template check (SCAR-011), one writer of the helpers (SCAR-017) |
+| Rows | `plugin/…-issue-101-rows`, `plugin/us-029-layout`, `plugin/us-029-settings-tab`, `tests/integration/us-012-settings` | labels, paths, kinds, the dropdown's four values and their shown names, saved to the Defaults, a preset's values shown and not editable, refused messages, reset question (draw, change, use), Details table, Page numbers gets a gear whose modal holds the two rows, the 42 rows of the layout, the settings index |
+| Size and fit, facing and single | `integration/…-picture-pdf` | 2 lines by default (26.5 × 17.7 and 11.8 × 17.7 pt), 1, 1.5, 2 lines, the foot on the folio's baseline, aspect kept; eleven geometries: 3 lines fit at 30 mm, 3, 4, 10 lines drawn at D at 25, 20 and 18 mm and at 12 pt, 2 lines at 13 mm (D) and 14 mm (fit); smaller files enlarged; text and ornaments at the footer's size on one baseline, in source order |
+| Place | `integration/…-picture-pdf` | `beside`, `left`, `center`, `right` on a right page, a left page (folio 11, 12) and a single page: edge positions, 1 em to the folio, never nearer; folio unchanged; a 40 : 1 banner scaled to its room (about 302.9 pt facing, 147.0 pt single; centre 285 pt) |
+| Warning | `integration/…-picture-composed-pdf` | once per declaration at its line, over many pages, two declarations of three, the lines that fit rounded down at six geometries, no warning where it fits or for text, folios off, strict mode, no room (D under 1 pt), both warnings for a banner, `MARGINALIA_SMALL` as in AC-3 |
+| Composed | `integration/…-picture-composed-pdf` | the AC-9 example (lantern, lantern, bow, lantern), a shared page, a cleared section, two columns, blank pages added, roman `viii` beside its folio, unnumbered front matter, an entries chapter with its overflow page and a creature's picture page, a template's footer (wins with page numbers off only) |
+| Forms of the output (SCAR-046) | `integration/…-picture-composed-pdf`, `tests/integration/rpgp-issue-101-routes` | compileBook, Book's export and the exported Typst compiled again; Book preview, Publish Game with its exported folder compiled again, with the preset's name in the warning |
+| Controls | `integration/…-picture-pdf`, `unit/…-picture`, routes | text-only marginalia where it stood at 1.4.2 (positions measured at G2), a book without declarations the same pages, no picture on a page without a number, the same book without the keys at 2 lines |
+| G3 follow-up: place of text-only and mixed rows (F1) | `integration/…-picture-pdf-followup` | `Watch ◆ pier` (48.645 pt wide) and `Watch ◆ ![[wide.png]]` at the four alignments on right, left and single pages: the row's near edge by AC-10's table, one baseline with the folio, 1 em from it; controls at `beside`, `right` facing and `center` single |
+| G3 follow-up: running header (F2) | `integration/…-picture-pdf-followup` | header text, font, size and runs equal with and without the two keys and with no declarations, at level 1 and 3, facing and single |
+| G3 follow-up: names (F5), key class (F6) | `unit/…-picture-followup`, `plugin/…-rows-followup` | every label the row's helpers mention is `o2t-marginalia-…` (the breaks' `o2t-part-start` is only read) and named for the template check; the picture fact has a second label of that form; `builtinValue` and `effectiveValue` of both keys (2, `beside`); the rows with nothing set (empty field, hint naming the built-in, not owned); the Details table; `o2t-marginalia(p)` writes no fact (SCAR-038) |
+| G3 follow-up: edges (F7) | `unit/…-picture-followup`, `plugin/…-rows-followup`, `integration/…-picture-pdf-followup`, `…-messages-followup` | `10.01`, `.nan`, `.inf`, `-.inf`, quoted `"2"` refused (preset, Defaults, typed row); 8 pt body (3 lines 23.6 pt fit D = 26.0, 4 and 10 lines drawn at D, warning 3.2 lines); a height equal to D (13.8427 mm) and 0.003 pt under (13.84 mm) fit, 0.04 pt under (13.8 mm) warns with 1.9 lines; a set value 3.5 named as typed |
+| G3 follow-up: another body font (F8) | `integration/…-picture-pdf-followup`, `…-messages-followup` | DejaVu Sans Mono, measured with Typst CLI 0.14.2 on its own (scratch `g3-tests/font/run.sh`): cap 6.8379 pt at 9 pt and 8.2055 pt at 10.8 pt, leading 0.65 em, D = 0.3 × bottom + the footer's cap (28.098 pt at 25 mm and 10 pt, 29.465 pt at 12 pt, 23.846 pt at 20 mm), a digit 5.418 pt: 2 lines 19.53 pt, 3 lines drawn at D, warning 2.6 lines |
+| G3 follow-up: message texts (F9) | `integration/…-picture-messages-followup`, `…-picture-composed-pdf`, `tests/integration/rpgp-issue-101-routes-followup` | the whole texts of `MARGINALIA_PICTURE_SHRUNK` and of the no-room message, with the source part in its three forms (`page.marginaliaPictureLines of preset "<name>"`, `… in the Defaults`, `built-in 2`), through Publish Game with three publishes (built-in at 13 mm, Defaults 3 lines, preset 2 beating Defaults 5; no room at a 0 mm margin and a 1 pt body); the refusal texts with `"center"` |
+| G3 follow-up: shell (F10) | `plugin/…-controller-followup`, `tests/integration/rpgp-issue-101-routes` | the preview controller's count after its compile for `marginaliaSmall` (once per declaration) and the new fact `marginaliaPicture` (`{line, lines}` per page, `lines` 0 = no room; the names are the tests' and may be renamed with them); a text check that `main.ts` passes each fact into `PreviewCompile`; the routes preview test reads the count the controller shows after its compile (with the keys one higher than without at 22 mm, equal at 30 mm) |
+
+Changed existing tests (the 1 em picture became 2 lines): `…-decoration-pdf`
+(the height of the long row's picture), `…-marginalia-fit-pdf` (the `FRAMED`
+row: height 2 lines against the scaled text, foot on the baseline; "a smaller
+picture is not enlarged" now "is enlarged"). The sweep of 16 rows and its
+bounds of 2 and 15, the roman-folio test and the edge and gap checks stay as
+they are: measured by arithmetic, the shrink starts at the same row (10 facing,
+5 single) with 11.8 pt for `tall.png` instead of 6 pt. Also changed for the new
+rows and keys: `us-008-presets`, `us-019-folios-headers`, `us-029-layout`,
+`us-029-settings-tab`, `us-012-settings` (the index snapshot is written from
+the Running header group's pattern and is to be confirmed at the code).
+
+Not tested here: the Typst helper text itself (no test compares it, as before),
+the position of the new rows in `DEFAULT_ROWS` (the layout order is pinned, the
+list order is not), the
+desktop look of the two rows (M-n at G4), a real export at 200 ppi (SCAR-025,
+G4).
+
+**SVG limit (G3 F13):** an SVG picture is drawn by Typst as paths, so the PDF
+reader (`footerImages`, every open `cm`) does not see it and no test asserts
+the size of an SVG row; every picture of these tests is a PNG. The story's own
+examples use `lantern.svg`: manual check M22 (G4) looks at an SVG at 2 lines
+beside a PNG of the same shape at 200 ppi.
+
+**Time limits (G3 F14, SCAR-030, measured 2026-12-21):** one compile takes
+0.1 to 0.3 s alone; the slowest test of the #101 book files 0.9 s alone, 16.2 s
+with the machine busy (load average 12 on 8 cores); the five publishes of the
+two routes files 6.2 s alone, the two of the routes file 48.6 s and the three of
+the follow-up 62 s busy; the preview tests 2.4 s busy. So `HEAVY`
+(`support/rpgp-issue-101-measures.ts`) is 120 s (was 300 s), the routes file
+180 s per `beforeAll` and 60 s per preview test, the follow-up routes 240 s for
+its three publishes: each at least 3.5 times the slowest busy time. One
+existing test (`us-019-folios-headers`, "has the rule and the helpers once")
+needed 66.7 s under that load against its own limit of 60 s: not a #101 test,
+reported in the G3 follow-up entry.
 
 **G3 assignment (2026-12-16):** each of the 23 cases belongs to one ticket.
 

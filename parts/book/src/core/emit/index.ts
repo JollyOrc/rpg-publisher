@@ -40,6 +40,8 @@ export {
   marginaliaHelpers,
   marginaliaMark,
   marginaliaSmallWarnings,
+  marginaliaPictureWarnings,
+  type MarginaliaPictureSetting,
   type MarginaliaPages,
   type MarginaliaPiece,
 } from './marginalia';

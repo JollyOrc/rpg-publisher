@@ -15,6 +15,7 @@ import {
   FIT_DECISION_LABEL,
   IMAGE_FACT_LABEL,
   MARGINALIA_SMALL_LABEL,
+  MARGINALIA_PICTURE_LABEL,
   KEEP_END_LABEL,
   KEEP_PRE_LABEL,
   KEEP_START_LABEL,
@@ -138,6 +139,8 @@ export interface LayoutFacts {
   spreadOverflow?: unknown[];
   /** RPG Publisher US-021 AC-3: the folio rows shrunk below 6 pt. */
   marginaliaSmall?: unknown[];
+  /** US-021 AC-10: the picture height available at each declaration. */
+  marginaliaPicture?: unknown[];
   /** RPG Publisher #103 (US-022 AC-11): footnote texts before their marks. */
   footnoteEarly?: unknown[];
 }
@@ -188,6 +191,7 @@ export async function readLayoutFacts(
   spreads = false,
   marginalia = false,
   footnotes = false,
+  marginaliaPictures = false,
 ): Promise<LayoutFacts> {
   try {
     return await compiler.runWithWorld({mainFilePath}, async (world) => {
@@ -254,6 +258,15 @@ export async function readLayoutFacts(
           if (values !== null) facts.marginaliaSmall = values;
         } catch {
           // no facts, no MARGINALIA_SMALL
+        }
+      }
+      // US-021 AC-10: the pictures shrunk to fit vertically.
+      if (marginaliaPictures) {
+        try {
+          const values = await queryList(world, MARGINALIA_PICTURE_LABEL);
+          if (values !== null) facts.marginaliaPicture = values;
+        } catch {
+          // No measured picture heights.
         }
       }
       // RPG Publisher #103 (US-022 AC-11): the footnotes printed before
@@ -494,6 +507,7 @@ export function createWorkerCore(post: Post): {
       message.source.includes(`<${SPREAD_OVERFLOW_LABEL}>`),
       message.source.includes(`<${MARGINALIA_SMALL_LABEL}>`),
       message.source.includes(`<${FOOTNOTE_EARLY_LABEL}>`),
+      message.source.includes(`<${MARGINALIA_PICTURE_LABEL}>`),
     );
     if (vector) {
       post({type: 'vector-compiled', id: message.id, vector: buffer, ...fit}, [

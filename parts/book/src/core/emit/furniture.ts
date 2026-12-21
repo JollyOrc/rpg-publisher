@@ -268,10 +268,11 @@ export function pageFurnitureRule(
   if (blank || (marginalia && breaks)) helpers.push(O2T_BLANK_HELPER);
   if (marginalia)
     helpers.push(
-      marginaliaHelpers({
-        blank: breaks,
-        fullImage: book.fullImageFolio === true,
-      }),
+      marginaliaHelpers(
+        {blank: breaks, fullImage: book.fullImageFolio === true},
+        furniture.marginaliaPictureLines,
+        furniture.marginaliaAlign,
+      ),
     );
   if (!runningHeader) return [...helpers, line].join('\n');
   if (part) helpers.push(O2T_PART_HELPER);

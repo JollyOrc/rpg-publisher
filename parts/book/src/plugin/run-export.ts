@@ -57,6 +57,8 @@ import {
   fitDecisionWarnings,
   fitKindWarnings,
   marginaliaSmallWarnings,
+  marginaliaPictureWarnings,
+  type MarginaliaPictureSetting,
   footnoteEarlyWarnings,
   type ImageFact,
   type Warning,
@@ -149,6 +151,8 @@ export interface RunExportOptions {
   fitCompileLimit?: number;
   /** US-032 AC-9: `entries.emptyWarn` (built-in 50). */
   entryEmptyWarn?: number;
+  /** US-021 AC-10: the effective chapter picture height and its source. */
+  marginaliaPictureSetting?: MarginaliaPictureSetting;
   /** US-034 AC-1: `images.minDpi` (built-in 300; 0 = off). */
   minDpi?: number;
   /** US-034 AC-2: the block images whose drawn width the conversion fixes. */
@@ -484,6 +488,10 @@ export async function runExport(
         ...spreadOverflowWarnings(result.spreadOverflow ?? []),
         // RPG Publisher US-021 AC-3: marginalia too small to read.
         ...marginaliaSmallWarnings(result.marginaliaSmall ?? []),
+        ...marginaliaPictureWarnings(
+          result.marginaliaPicture ?? [],
+          options.marginaliaPictureSetting,
+        ),
         // RPG Publisher #103 (US-022 AC-11): footnote texts before their marks.
         ...footnoteEarlyWarnings(result.footnoteEarly ?? []),
         ...strandedHeadingWarnings(result.footnoteEarly ?? []),

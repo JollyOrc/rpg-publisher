@@ -6,6 +6,7 @@ import type {
   BreakLevel,
   BreakRule,
   ImagesSettings,
+  MarginaliaAlign,
   TocSettings,
 } from '../layout/page-setup';
 import type {FontsPresetFields} from '../fonts/types';
@@ -48,6 +49,10 @@ export interface PagePresetFields {
   runningHeader?: boolean;
   /** US-019 AC-1: the heading level of the running header, 1 to 6. */
   runningHeaderLevel?: number;
+  /** US-021 AC-10: picture height in footer lines, from 1 to 10. */
+  marginaliaPictureLines?: number;
+  /** US-021 AC-10: the position of the whole chapter marginalia row. */
+  marginaliaAlign?: MarginaliaAlign;
   /** US-025 AC-1: the break rule per heading level; missing keys are unset. */
   breakBefore?: Partial<Record<BreakLevel, BreakRule>>;
 }
@@ -156,6 +161,8 @@ export interface BuiltinDefaults {
     folios: boolean;
     runningHeader: boolean;
     runningHeaderLevel: number;
+    marginaliaPictureLines: number;
+    marginaliaAlign: MarginaliaAlign;
   };
 }
 
@@ -179,5 +186,7 @@ export const BUILTIN_DEFAULTS: Readonly<BuiltinDefaults> = {
     folios: true,
     runningHeader: true,
     runningHeaderLevel: 2,
+    marginaliaPictureLines: 2,
+    marginaliaAlign: 'beside',
   },
 };

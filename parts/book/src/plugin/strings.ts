@@ -122,6 +122,8 @@ export const STRINGS = {
     pageNumbers: 'Page numbers',
     runningHeader: 'Running header',
     runningHeaderLevel: 'Running header level',
+    marginaliaPictureLines: 'Chapter picture height (lines)',
+    marginaliaAlign: 'Chapter row position',
     pageNumbersInLinks: 'Page numbers in links',
     linkPageLevel: 'Link page level',
     linkPageWord: 'Link page word',
@@ -147,12 +149,20 @@ export const STRINGS = {
     templateFile: 'path of a .typ file in the vault',
     trimSize: 'A4, A5, A6 or US Letter',
     runningHeaderLevel: '1 to 6',
+    marginaliaPictureLines: '1 to 10, including fractions. Built-in: 2 lines.',
+    marginaliaAlign: 'Built-in: beside the page number.',
     linkPageLevel: '1 to 6',
     linkPageWord: 'p.',
     smallestImageSize: '%, 10 to 100',
     imageKinds:
       'name: %, page or bleed, e.g. diagram: 90, plate: bleed, map: page 80',
     minimumPrintResolution: 'dpi, 0 to 2400',
+  },
+  marginaliaAlignOptions: {
+    beside: 'Beside the page number',
+    left: 'Left',
+    center: 'Centre',
+    right: 'Right',
   },
   // The layout of the tab and the panel (layout.ts): sections, features.
   sections: {

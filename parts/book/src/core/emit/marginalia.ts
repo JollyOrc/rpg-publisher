@@ -6,7 +6,9 @@
 import {PART_START_LABEL} from './breaks';
 import type {Warning} from './context';
 import {escapeMarkup} from './escape-markup';
-import {MARGINALIA_SMALL_LABEL} from './fit-label';
+import type {MarginaliaAlign} from '../layout/page-setup';
+import {BUILTIN_DEFAULTS} from '../presets/schema';
+import {MARGINALIA_PICTURE_LABEL, MARGINALIA_SMALL_LABEL} from './fit-label';
 import {typstString} from './typst-string';
 
 const LABEL = 'o2t-marginalia';
@@ -58,28 +60,20 @@ export interface MarginaliaPages {
  * break and on a creature's picture page. Pages without a number have no
  * folio row at all (`pageFurnitureRule`).
  *
- * `o2t-folio-row(folio, facing)` is the folio with the content beside it: to
- * its right on a left page and on single pages, else to its left. The content
- * hangs on the folio's baseline from a box without width or height, so
- * neither its length nor a taller font moves the folio. The room is the text
- * width less the folio and a gap of 1em; on single pages, where the folio is
- * centred, half of what the folio leaves, less the gap. Wider content is
- * scaled down as a whole, towards the folio and its baseline, until it fits.
- * (In a box without size Typst scales about the anchored corner whatever
- * `origin` says, measured with 0.14.2; it is written for any other box.)
+ * AC-10: The picture helper keeps the mark's path-only interface. The row
+ * sizes its pictures using the footer's font and available height, then
+ * places all pieces on the folio baseline in a zero-size box. The folio
+ * determines the box's anchor. The row position and width limit are measured
+ * from the full footer width, then AC-3's scale fits the whole row.
  *
- * `o2t-marginalia-image(path)` is an image of the row: as high as the line
- * (1em, a fifth of it below the baseline, where the descenders are), never
- * enlarged, in its own proportions. Its box ends at the baseline, so an image
- * does not lift the text beside it.
- *
- * A row that had to shrink below 6 pt writes the fact `(line, pt)` on its
- * page (`o2t-marginalia-small`), inside that box: beside the folio it moved a
- * centred one by 1.1 pt.
- *
- * All only read where marks fell and change no layout (SCAR-021).
+ * The row records vertical and horizontal fit separately. Neither its size
+ * nor the facts it writes affect pagination (SCAR-021).
  */
-export function marginaliaHelpers(pages: MarginaliaPages): string {
+export function marginaliaHelpers(
+  pages: MarginaliaPages,
+  pictureLines: number = BUILTIN_DEFAULTS.page.marginaliaPictureLines,
+  align: MarginaliaAlign | 'centre' = BUILTIN_DEFAULTS.page.marginaliaAlign,
+): string {
   const off = [
     ...(pages.blank ? ['o2t-blank(p)'] : []),
     ...(pages.fullImage
@@ -88,12 +82,7 @@ export function marginaliaHelpers(pages: MarginaliaPages): string {
         ]
       : []),
   ];
-  return `#let o2t-marginalia-image(path) = context {
-  let m = measure(image(path))
-  let h = calc.min(m.height, 1em.to-absolute())
-  let w = m.width * (h / m.height)
-  box(width: w, height: h * 0.8, place(top + left, image(path, width: w, height: h)))
-}
+  return `#let o2t-marginalia-image(path) = image(path, width: auto)
 #let o2t-marginalia(p) = {
 ${off.length === 0 ? '' : `  if ${off.join(' or ')} { return none }\n`}  let marks = query(selector(<${LABEL}>).or(<${PART_START_LABEL}>).before(here()))
   if marks.len() == 0 { none } else { marks.last().value }
@@ -102,16 +91,54 @@ ${off.length === 0 ? '' : `  if ${off.join(' or ')} { return none }\n`}  let mar
   let p = here().page()
   let own = o2t-marginalia(p)
   if own == none { return folio }
-  let words = own.body
+  let lines = ${pictureLines}
+  let position = ${typstString(align === 'centre' ? 'center' : align)}
+  let folio-size = measure(folio)
+  // Typst lays the footer at the foot of the text area plus its descent.
+  // The footer layout gets the rest of the bottom margin as its height.
+  let depth = page.margin.bottom.length.to-absolute() - size.height
+  let above = depth + measure(text(bottom-edge: "baseline", folio)).height
+  let words = {
+    // The resized image has a fixed width and bypasses this show rule.
+    show image.where(width: auto): it => {
+      let cap = measure(text(top-edge: "cap-height", bottom-edge: "baseline", "H")).height
+      let leading = par.leading.to-absolute()
+      let target = lines * cap + (lines - 1) * leading
+      let fits = above >= 1pt and target < above + 0.01pt
+      let fact = if not fits {
+        let printed = if above < 1pt { 0 } else { (above + leading) / (cap + leading) }
+        [#metadata((line: own.line, lines: printed)) <${MARGINALIA_PICTURE_LABEL}>]
+      }
+      if above < 1pt { return fact }
+      let h = if fits { target } else { above }
+      let original = measure(it)
+      let w = original.width * (h / original.height)
+      let picture = image(it.source, width: w, height: h)
+      box(width: w, height: 0pt, place(bottom + left, fact + picture))
+    }
+    own.body
+  }
   let after = not facing or calc.even(p)
   let side = if after { left } else { right }
   let wide = measure(words).width
-  let free = size.width - measure(folio).width
-  let room = (if facing { free } else { free / 2 }) - 1em.to-absolute()
-  let fit = 100% * calc.max(0.01, calc.min(1, room / wide))
-  let pt = 1em.to-absolute() / 1pt * (fit / 100%)
+  let gap = 1em.to-absolute()
+  let free = size.width - folio-size.width
+  let centered = facing and position == "center"
+  let room = if centered { free - folio-size.width - 2 * gap }
+    else if facing { free - gap } else { free / 2 - gap }
+  let fit = if wide == 0pt { 100% } else { 100% * calc.clamp(room / wide, 0, 1) }
+  let fitted-width = wide * (fit / 100%)
+  let pt = gap / 1pt * (fit / 100%)
   let small = if fit < 100% and pt < ${SMALLEST_PT} [#metadata((line: own.line, pt: pt)) <${MARGINALIA_SMALL_LABEL}>]
-  let row = box(width: 0pt, height: 0pt, place(bottom + side, small) + place(bottom + side, dx: if after { 1em } else { -1em }, scale(x: fit, y: fit, origin: bottom + side, box(width: wide, words))))
+  let folio-edge = if not facing { (size.width + folio-size.width) / 2 }
+    else if after { folio-size.width } else { free }
+  let start = if centered { (size.width - fitted-width) / 2 }
+    else if facing and position == "left" { if after { size.width - fitted-width } else { 0pt } }
+    else if not facing and position == "left" { 0pt }
+    else if not facing and position == "right" { size.width - fitted-width }
+    else if after { folio-edge + gap } else { folio-edge - gap - fitted-width }
+  let dx = start + (if after { 0pt } else { fitted-width }) - folio-edge
+  let row = box(width: 0pt, height: 0pt, place(bottom + side, small) + place(bottom + side, dx: dx, scale(x: fit, y: fit, origin: bottom + side, box(width: wide, words))))
   if after { folio + row } else { row + folio }
 })`;
 }
@@ -135,4 +162,58 @@ export function marginaliaSmallWarnings(values: readonly unknown[]): Warning[] {
     message: `The chapter marginalia are printed at ${(Math.floor(pt * 10) / 10).toFixed(1)} pt to fit beside the page number (under ${SMALLEST_PT} pt); shorten them`,
     line,
   }));
+}
+
+/** US-021 AC-10: the chosen picture height and its source in the preset chain. */
+export interface MarginaliaPictureSetting {
+  lines: number;
+  source: {preset: string} | 'defaults' | 'built-in';
+}
+
+/**
+ * US-021 AC-10: report the least room available on any page, once per
+ * declaration. Zero means the picture was omitted. Otherwise round down to
+ * a tenth of a line. Ignore malformed facts from the compiler.
+ */
+export function marginaliaPictureWarnings(
+  values: readonly unknown[],
+  setting: MarginaliaPictureSetting = {
+    lines: BUILTIN_DEFAULTS.page.marginaliaPictureLines,
+    source: 'built-in',
+  },
+): Warning[] {
+  const smallest = new Map<number, number>();
+  for (const value of values) {
+    if (typeof value !== 'object' || value === null) continue;
+    const {line, lines} = value as Record<string, unknown>;
+    if (
+      typeof line !== 'number' ||
+      !Number.isInteger(line) ||
+      line < 1 ||
+      typeof lines !== 'number' ||
+      !Number.isFinite(lines) ||
+      lines < 0
+    )
+      continue;
+    smallest.set(line, Math.min(smallest.get(line) ?? Infinity, lines));
+  }
+  const {source} = setting;
+  const origin =
+    source === 'built-in'
+      ? `built-in ${setting.lines}`
+      : source === 'defaults'
+        ? 'page.marginaliaPictureLines in the Defaults'
+        : `page.marginaliaPictureLines of preset "${source.preset}"`;
+  const prefix = `The chapter marginalia picture is set to ${setting.lines} lines (${origin})`;
+  return [...smallest].map(([line, lines]) => {
+    const fit = (Math.floor(lines * 10) / 10).toFixed(1);
+    return {
+      line,
+      code: 'MARGINALIA_PICTURE_SHRUNK',
+      message:
+        lines === 0
+          ? `${prefix} but no room is left between the page number and the text; it is not printed (a larger bottom margin gives it room)`
+          : `${prefix} but only ${fit} lines fit between the page number and the text; it is printed at ${fit} lines`,
+    };
+  });
 }

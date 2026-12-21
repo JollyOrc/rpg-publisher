@@ -177,10 +177,17 @@ export const DEFAULT_IMAGES: Readonly<ImagesSettings> = Object.freeze({
   minScale: 100,
 });
 
+/** US-021 AC-10: chapter marginalia row positions before facing-page mirroring. */
+export const MARGINALIA_ALIGNS = ['beside', 'left', 'center', 'right'] as const;
+export type MarginaliaAlign = (typeof MARGINALIA_ALIGNS)[number];
+
+/** US-019 AC-1, US-021 AC-10: the page's folio, running header and marginalia. */
 export interface PageFurniture {
   folios: boolean;
   runningHeader: boolean;
   runningHeaderLevel: number;
+  marginaliaPictureLines?: number;
+  marginaliaAlign?: MarginaliaAlign | 'centre';
 }
 
 /** Final page size and margins including bleed and slug. */

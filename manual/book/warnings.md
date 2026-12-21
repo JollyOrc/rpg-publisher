@@ -143,7 +143,8 @@ path refers to the compiled note used to build the book.
 | `FONT_GLYPH_MISSING` | A font lacks characters the note uses. |
 | `DECORATION_REFUSED` | A value under `decoration`, or a callout style's `marginIcon` (one character, a picture path or `"none"`) or `marginIconLines` (a number from 1 to 10), in the preset cannot be used and is left out. The message names the field and its line in the preset note. |
 | `MARGINALIA_IGNORED` | A `chapter-marginalia` comment or property is not used: it is not next to a heading of level 1 to 3, the heading already has one, the property is not a text, or the note with the property has no heading of level 1 to 3 in this book. |
-| `MARGINALIA_SMALL` | A chapter's `chapter-marginalia` had to be printed smaller than 6 pt to fit beside the page number. The message gives the size. Shorten it. |
+| `MARGINALIA_SMALL` | A chapter's `chapter-marginalia` row had to be printed below 6 pt to fit its available width. The message gives the size. Shorten the row. |
+| `MARGINALIA_PICTURE_SHRUNK` | The chapter picture was too tall for the space above the page number. The message names the height setting and its source, then gives the smallest height used across the affected pages. If there is less than 1 pt of room, Book omits the picture and prints the rest of the row. A larger bottom margin gives the picture more room. |
 | `TEMPLATE_MISSING` | The template file does not exist. |
 | `TEMPLATE_SHADOWS_BUILTIN` | The template redefines a Typst built-in. |
 | `TEMPLATE_NAME_TAKEN` | The template defines a name the plugin defines. |

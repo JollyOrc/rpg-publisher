@@ -153,6 +153,8 @@ export class FakeControl {
   value: string | boolean = '';
   readonly inputEl = new FakeInput();
   readonly options: string[] = [];
+  /** The text each option shows, by value (`addOption(value, display)`). */
+  readonly labels: Record<string, string> = {};
   /**
    * The select element: `options` holds every option in document order, also
    * those inside an `optgroup` made with `createEl` (as Chromium does,
@@ -197,7 +199,8 @@ export class FakeControl {
     this.disabled = disabled;
     return this;
   }
-  addOption(value: string): this {
+  addOption(value: string, display?: string): this {
+    if (display !== undefined) this.labels[value] = display;
     this.options.push(value);
     this.selectEl.options.push({value});
     return this;

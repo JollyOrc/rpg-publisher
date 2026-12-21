@@ -62,6 +62,7 @@ export const PLUGIN_NAMES: readonly string[] = Object.freeze([
   'o2t-marginalia',
   'o2t-marginalia-image',
   'o2t-marginalia-small',
+  'o2t-marginalia-picture',
   'o2t-part',
   'o2t-place',
   'o2t-placed-on',

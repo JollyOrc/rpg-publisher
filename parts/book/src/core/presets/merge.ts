@@ -63,6 +63,8 @@ const FURNITURE_KEYS = [
   'folios',
   'runningHeader',
   'runningHeaderLevel',
+  'marginaliaPictureLines',
+  'marginaliaAlign',
   // US-025 AC-1: the break rules are no geometry either.
   'breakBefore',
   // RPG Publisher US-018 AC-4, D6: the gap is chosen by `effectiveSettings`.
@@ -125,8 +127,15 @@ export function resolveFields(
     key: K,
   ): NonNullable<PresetFields[K]> | (typeof BUILTIN_DEFAULTS)[K] =>
     preset[key] ?? defaults[key] ?? BUILTIN_DEFAULTS[key];
-  const {folios, runningHeader, runningHeaderLevel, columnGap, ...geometry} =
-    BUILTIN_DEFAULTS.page;
+  const {
+    folios,
+    runningHeader,
+    runningHeaderLevel,
+    marginaliaPictureLines,
+    marginaliaAlign,
+    columnGap,
+    ...geometry
+  } = BUILTIN_DEFAULTS.page;
   void columnGap;
   const page: PageSettingsInput = {
     ...geometry,
@@ -143,6 +152,14 @@ export function resolveFields(
       preset.page?.runningHeaderLevel ??
       defaults.page?.runningHeaderLevel ??
       runningHeaderLevel,
+    marginaliaPictureLines:
+      preset.page?.marginaliaPictureLines ??
+      defaults.page?.marginaliaPictureLines ??
+      marginaliaPictureLines,
+    marginaliaAlign:
+      preset.page?.marginaliaAlign ??
+      defaults.page?.marginaliaAlign ??
+      marginaliaAlign,
   };
   // US-025 AC-1: preset, else Defaults, else none, level by level.
   const breakBefore = Object.fromEntries(

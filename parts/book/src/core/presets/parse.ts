@@ -28,6 +28,7 @@ import {
   BREAK_LEVELS,
   BREAK_RULES,
   IMAGE_PLACES,
+  MARGINALIA_ALIGNS,
   type ImageKind,
   type ImageKinds,
 } from '../layout/page-setup';
@@ -254,6 +255,32 @@ function readPage(value: unknown, problems: Problem[]): PagePresetFields {
         path: 'page.runningHeaderLevel',
         message: 'page.runningHeaderLevel must be a whole number from 1 to 6',
       });
+  }
+  // US-021 AC-10: fractions are allowed, and the range excludes NaN and infinity.
+  const lines = read(value, 'marginaliaPictureLines');
+  if (lines !== undefined) {
+    if (typeof lines === 'number' && lines >= 1 && lines <= 10) {
+      out.marginaliaPictureLines = lines;
+    } else {
+      problems.push({
+        path: 'page.marginaliaPictureLines',
+        message: 'page.marginaliaPictureLines must be a number from 1 to 10',
+      });
+    }
+  }
+  const align = read(value, 'marginaliaAlign');
+  if (align !== undefined) {
+    const position = align === 'centre' ? 'center' : align;
+    const valid = MARGINALIA_ALIGNS.find((choice) => choice === position);
+    if (valid !== undefined) {
+      out.marginaliaAlign = valid;
+    } else {
+      problems.push({
+        path: 'page.marginaliaAlign',
+        message:
+          'page.marginaliaAlign must be "beside", "left", "center" or "right"',
+      });
+    }
   }
   // US-025 AC-1: the break rule per heading level.
   const breaks = read(value, 'breakBefore');

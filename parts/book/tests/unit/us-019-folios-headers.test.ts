@@ -50,6 +50,8 @@ const ON: Furniture = {
   runningHeader: true,
   runningHeaderLevel: 2,
 };
+/** RPG Publisher US-021 AC-10 (#101): the two keys the settings add, built-in. */
+const MARGINALIA = {marginaliaPictureLines: 2, marginaliaAlign: 'beside'};
 
 /** Converts `source` with the page furniture `furniture` (default: unset). */
 const convertWith = (
@@ -157,9 +159,13 @@ describe('US-019 AC-1 the page fields', () => {
       folios: false,
       runningHeader: true,
       runningHeaderLevel: 3,
+      ...MARGINALIA,
     });
     const plain = effectiveSettings({fields: {}, lines: {}}, {}, () => false);
-    expect(plain.ok && plain.settings.pageFurniture).toEqual(ON);
+    expect(plain.ok && plain.settings.pageFurniture).toEqual({
+      ...ON,
+      ...MARGINALIA,
+    });
   });
 });
 
@@ -176,6 +182,7 @@ describe('US-019 AC-1 the geometry stays geometry (SCAR-001)', () => {
       folios: false,
       runningHeader: false,
       runningHeaderLevel: 3,
+      ...MARGINALIA,
     });
   });
 });

@@ -84,6 +84,9 @@ describe('US-008 AC-1 precedence of preset, Defaults and built-ins', () => {
         folios: true,
         runningHeader: true,
         runningHeaderLevel: 2,
+        // RPG Publisher US-021 AC-10 (#101): the chapter picture's size and place.
+        marginaliaPictureLines: 2,
+        marginaliaAlign: 'beside',
       },
     });
   });
@@ -595,7 +598,13 @@ describe('US-008 AC-14 effective settings for the pipeline', () => {
       template: false,
       callouts: {},
       headingRules: {},
-      pageFurniture: {folios: true, runningHeader: true, runningHeaderLevel: 2},
+      pageFurniture: {
+        folios: true,
+        runningHeader: true,
+        runningHeaderLevel: 2,
+        marginaliaPictureLines: 2,
+        marginaliaAlign: 'beside',
+      },
       // US-025 AC-1: no level breaks by default.
       breakBefore: {
         h1: 'none',

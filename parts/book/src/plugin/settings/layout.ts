@@ -58,7 +58,10 @@ const PAGE: LayoutSection = {
       name: STRINGS.labels.pageNumbers,
       desc: STRINGS.featureDescs.pageNumbers,
       toggle: 'page.folios',
-      rows: [],
+      rows: [
+        STRINGS.labels.marginaliaPictureLines,
+        STRINGS.labels.marginaliaAlign,
+      ],
     },
     {
       kind: 'feature',

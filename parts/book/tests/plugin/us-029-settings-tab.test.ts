@@ -280,17 +280,13 @@ describe('US-029 AC-2 a feature row', () => {
     expect(row.buttons[1]?.tooltip).toBe('Settings of Running header');
   });
 
-  it('US-029 AC-2: no gear without rows (Page numbers); no toggle without a field (Page setup)', async () => {
+  it('US-029 AC-2: no toggle without a field (Page setup); Page numbers has a gear for its two chapter picture rows (RPG Publisher US-021 AC-10, #101)', async () => {
     const {panel: root} = await rig();
     const numbers = rowIn(section(root, 'Page'), 'Page numbers');
-    expect(numbers.buttons.map((b) => b.icon)).toEqual(['reset']);
-    // the gear's space is kept by a class (its width: M19)
-    expect(numbers.settingEl.classes.has('o2t-no-gear')).toBe(true);
-    expect(
-      rowIn(section(root, 'Page'), 'Running header').settingEl.classes.has(
-        'o2t-no-gear',
-      ),
-    ).toBe(false);
+    expect(numbers.controls.map((c) => c.kind)).toEqual(['toggle']);
+    expect(numbers.buttons.map((b) => b.icon)).toEqual(['reset', 'settings']);
+    expect(numbers.buttons[1]?.tooltip).toBe('Settings of Page numbers');
+    expect(numbers.settingEl.classes.has('o2t-no-gear')).toBe(false);
     const setup = rowIn(section(root, 'Page'), 'Page setup');
     expect(setup.controls).toEqual([]);
     expect(setup.buttons.map((b) => b.icon)).toEqual(['settings']);
@@ -365,6 +361,36 @@ describe('US-029 AC-5 the modal of a feature row', () => {
     expect(rowsIn(breaks.contentEl).map((s) => s.name)).toEqual(
       [1, 2, 3, 4, 5, 6].map((n) => `Break before H${n}`),
     );
+  });
+
+  it('US-029 AC-5, RPG Publisher US-021 AC-10 (#101): the Page numbers modal holds the picture height and the row position, number and dropdown, saved into the Defaults', async () => {
+    const {panel: root, settings} = await rig();
+    const gear = rowIn(section(root, 'Page'), 'Page numbers');
+    expect(gear.buttons.map((b) => b.icon)).toContain('settings');
+    const modal = openGear(gear);
+    expect(modal.titleEl.text).toBe('Page numbers');
+    expect(rowsIn(modal.contentEl).map((s) => s.name)).toEqual([
+      'Chapter picture height (lines)',
+      'Chapter row position',
+    ]);
+    const height = rowIn(modal.contentEl, 'Chapter picture height (lines)');
+    // Not set: the built-in 2 lines show as the hint, the field is empty.
+    expect(height.controls[0]?.kind).toBe('text');
+    const saved = () =>
+      (settings.data.defaults as {page?: Record<string, unknown>}).page;
+    height.controls[0]?.type('3');
+    await vi.waitFor(() =>
+      expect(saved()).toMatchObject({marginaliaPictureLines: 3}),
+    );
+    const position = rowIn(modal.contentEl, 'Chapter row position');
+    const select = position.controls[0]!;
+    expect(select.kind).toBe('dropdown');
+    expect(select.options).toEqual(['', 'beside', 'left', 'center', 'right']);
+    await (select.changed as (v: string) => Promise<void>)('center');
+    expect(saved()).toMatchObject({
+      marginaliaPictureLines: 3,
+      marginaliaAlign: 'center',
+    });
   });
 
   it('US-029 AC-5, US-010 AC-6: the Fonts modal draws its rows once the fonts are read', async () => {

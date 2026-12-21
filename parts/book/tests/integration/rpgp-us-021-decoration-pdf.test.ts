@@ -8,6 +8,7 @@ import {
 } from '../support/book';
 import {A5_PRINT} from '../support/convert';
 import {readPdfPaint, readPdfPages} from '../support/pdf';
+import {footerSize, pictureHeight} from '../support/rpgp-issue-101';
 import {exportBook} from '../support/rpgp-us-018';
 
 afterAll(disposeBookCompiler);
@@ -89,7 +90,14 @@ describe('RPG Publisher US-021', () => {
         expect(page.images).toHaveLength(1);
         const image = page.images[0]!;
         expect(image.width / image.height).toBeCloseTo(1.5, 1);
-        expect(image.height).toBeLessThan(12);
+        // RPG Publisher US-021 AC-10 (#101): 2 lines high at the footer's
+        // size (was 1 em, under 12 pt), whatever scale the long row gets.
+        const drawn = page.footerImages[0]!;
+        const label = page.footerRuns.find((r) => r.text.includes('Lantern'))!;
+        expect((drawn.bottom - drawn.top) / label.size).toBeCloseTo(
+          pictureHeight(2) / footerSize(),
+          2,
+        );
         expect(image.x).toBeGreaterThan(0);
         expect(image.x + image.width).toBeLessThan(page.width);
       }

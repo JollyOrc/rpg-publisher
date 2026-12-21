@@ -115,7 +115,9 @@ the default 5 mm is used`.
 
 ```yaml
 page:
-  folios: true             # page numbers; built-in true
+  folios: true                  # page numbers, built-in true
+  marginaliaPictureLines: 2     # chapter picture height, 1 to 10 lines
+  marginaliaAlign: beside       # beside, left, center or right
   runningHeader: true      # chapter title at the top; built-in true
   runningHeaderLevel: 2    # 1 to 6; built-in 2
 ```
@@ -203,24 +205,48 @@ chapter-marginalia: "Watch ◆ the east pier"
   have its own comment, and its text shows from the page where the term
   starts. Entries added from notes with the `glossary` property print the
   glossary's text.
-- With facing pages the text stands on the inner side of the page number,
-  otherwise to its right. The page number does not move.
+- By default the row stands on the inner side of the page number with facing
+  pages and to its right on single pages. The page number stays in place.
 - The text is printed without formatting: `*` and `#` stay as typed. As in the
   body, `--` becomes a dash, `...` an ellipsis and straight quotes curly ones.
-- A picture, `![[lantern.svg]]` or `![](assets/lantern.svg)`, is as high as
-  the line and never enlarged. A size or caption in the link is not used. A
-  picture that is missing or cannot be read is reported at the line of the
-  comment or property; the rest is still printed.
-- Everything stays on one line. If it is too long, all of it is made smaller
-  until it fits beside the page number. Keep it short when facing pages are
-  off: the number is centred, so there is less than half a line of room.
-  Below 6 pt the export reports `MARGINALIA_SMALL`; the text is still printed.
+- A picture, `![[lantern.svg]]` or `![](assets/lantern.svg)`, stands on the
+  page number's baseline. The built-in height is two footer lines. Sizes and
+  captions in the link are ignored. If a picture is missing or unreadable,
+  the export reports the declaration's line and prints the rest of the row.
+- Everything stays on one line. A row that is too wide scales down as a
+  whole until it fits, with at least one em between it and the page number.
+  On single pages the centred number leaves less than half a line of room.
+  The export reports `MARGINALIA_SMALL` if fitting the row takes it below 6 pt.
 - It is left out on pages without a number, blank pages, pages that hold only
   a placed picture, and the table of contents. With page numbers off
   (`page.folios`), nothing is printed.
 
 A comment anywhere else, such as in a list or at a level-4 heading, is not
 used. The export reports `MARGINALIA_IGNORED` with its line.
+
+### Chapter picture height and row position
+
+Open the gear next to **Page numbers** to set **Chapter picture height
+(lines)** and **Chapter row position**. You can edit both with page numbers
+switched off. A preset can set `page.marginaliaPictureLines` and
+`page.marginaliaAlign`. Unset values come from the Defaults, then the built-ins.
+
+The height accepts 1 to 10 lines, including fractions such as `1.5`. One
+line is the height of a capital in the footer font. Each additional line
+adds a capital height and the space between lines. The picture keeps its
+proportions. If it reaches above the bottom of the text area, Book shrinks
+it to fit and reports `MARGINALIA_PICTURE_SHRUNK`. With less than 1 pt of
+room, Book prints the rest of the row and reports that the picture was omitted.
+
+| Preset value | Facing pages | Single pages |
+| --- | --- | --- |
+| `beside` | Beside the number, towards the spine | Beside the number, on its right |
+| `left` | At the inside text edge | At the left text edge |
+| `center` (`centre` also accepted) | Centred on the text area | Beside the number, on its right |
+| `right` | Beside the number at the outside edge | At the right text edge |
+
+With page numbers on, the Book footer takes precedence over a template's
+footer. With page numbers off, the template can supply the footer.
 
 ## Page numbers after links
 

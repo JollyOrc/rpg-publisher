@@ -14,6 +14,7 @@ import {
   fitDecisionWarnings,
   fitKindWarnings,
   marginaliaSmallWarnings,
+  marginaliaPictureWarnings,
   footnoteEarlyWarnings,
 } from '../../core/emit';
 import {
@@ -71,6 +72,8 @@ export type PreviewCompile =
       spreadOverflow?: unknown[];
       /** RPG Publisher US-021 AC-3: the folio rows shrunk below 6 pt. */
       marginaliaSmall?: unknown[];
+      /** US-021 AC-10: the picture height available at each declaration. */
+      marginaliaPicture?: unknown[];
       /** RPG Publisher #103 (US-022 AC-11): footnote texts before their marks. */
       footnoteEarly?: unknown[];
     }
@@ -332,6 +335,7 @@ export function createPreviewController(deps: PreviewDeps): PreviewController {
         statblockWarnings((result.statblocks ?? []) as StatblockFact[]).length +
         spreadOverflowWarnings(result.spreadOverflow ?? []).length +
         marginaliaSmallWarnings(result.marginaliaSmall ?? []).length +
+        marginaliaPictureWarnings(result.marginaliaPicture ?? []).length +
         footnoteEarlyWarnings(result.footnoteEarly ?? []).length +
         strandedHeadingWarnings(result.footnoteEarly ?? []).length,
       ...applyRange(),

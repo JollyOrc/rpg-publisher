@@ -34,3 +34,6 @@ export const MARGINALIA_SMALL_LABEL = 'o2t-marginalia-small';
  * placed picture; read only by the preamble's own header and footer.
  */
 export const PLACE_LABEL = 'o2t-place';
+
+/** US-021 AC-10: the picture height available at a marginalia declaration. */
+export const MARGINALIA_PICTURE_LABEL = 'o2t-marginalia-picture';

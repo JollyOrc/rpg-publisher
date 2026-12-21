@@ -94,7 +94,8 @@ const EXPECTED_TAB: LayoutSection[] = [
         name: 'Page numbers',
         desc: 'A page number at the foot of every body page.',
         toggle: 'page.folios',
-        rows: [],
+        // RPG Publisher US-021 AC-10 (#101): the two chapter picture rows.
+        rows: ['Chapter picture height (lines)', 'Chapter row position'],
       },
       {
         kind: 'feature',
@@ -221,13 +222,14 @@ describe('US-029 AC-1, AC-2 the settings tab layout', () => {
     expect(JSON.parse(JSON.stringify(TAB_LAYOUT))).toEqual(EXPECTED_TAB);
   });
 
-  it('US-029 AC-1: every row of DEFAULT_ROWS and FONT_ROWS and every global row stands exactly once (40 + 10 + 3)', async () => {
+  it('US-029 AC-1: every row of DEFAULT_ROWS and FONT_ROWS and every global row stands exactly once (42 + 10 + 3)', async () => {
     const {TAB_LAYOUT} = await load();
     const labels = labelsOf(TAB_LAYOUT);
     // US-034 AC-1 (#132): Minimum print resolution added.
     // US-048 AC-3 (#212): Image kinds added.
     // RPG Publisher US-018 AC-4: Column gap added.
-    expect(DEFAULT_ROWS).toHaveLength(40);
+    // RPG Publisher US-021 AC-10 (#101): Chapter picture height and Chapter row position added.
+    expect(DEFAULT_ROWS).toHaveLength(42);
     expect(FONT_ROWS).toHaveLength(10);
     const all = [
       ...DEFAULT_ROWS.map((r) => r.label),
@@ -310,6 +312,9 @@ describe('US-029 AC-9 the details table in the order of the layout', () => {
     expect(labels).toEqual([
       ...PAGE_SETUP,
       'Page numbers',
+      // RPG Publisher US-021 AC-10 (#101): the rows of the Page numbers modal.
+      'Chapter picture height (lines)',
+      'Chapter row position',
       'Running header',
       'Running header level',
       ...BREAKS,
@@ -393,8 +398,8 @@ describe('US-029 AC-3, AC-9 one built-in lookup for every row (SCAR-017)', () =>
       .filter((row) => effectiveValue({}, {}, row.path) === undefined)
       .map((row) => row.label);
     expect(missing).toEqual([]);
-    // RPG Publisher US-018 AC-4: Column gap added (built-in 5 mm).
-    expect(checked).toHaveLength(36);
+    // RPG Publisher US-021 AC-10: both marginalia rows have built-ins.
+    expect(checked).toHaveLength(38);
     const value = (label: string): unknown =>
       effectiveValue(
         {},

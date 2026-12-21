@@ -38,6 +38,8 @@ export type VectorResult =
       statblocks?: unknown[];
       spreadOverflow?: unknown[];
       marginaliaSmall?: unknown[];
+      /** US-021 AC-10: the picture height available at each declaration. */
+      marginaliaPicture?: unknown[];
       footnoteEarly?: unknown[];
     }
   | Extract<CompileResult, {ok: false}>;
@@ -136,6 +138,8 @@ interface WorkerAnswer {
   statblocks?: unknown;
   spreadOverflow?: unknown;
   marginaliaSmall?: unknown;
+  /** US-021 AC-10: the picture height available at each declaration. */
+  marginaliaPicture?: unknown;
   footnoteEarly?: unknown;
   columnBalance?: unknown;
 }
@@ -200,6 +204,9 @@ function layoutFacts(message: WorkerAnswer) {
       : {}),
     ...(Array.isArray(message.marginaliaSmall)
       ? {marginaliaSmall: message.marginaliaSmall as unknown[]}
+      : {}),
+    ...(Array.isArray(message.marginaliaPicture)
+      ? {marginaliaPicture: message.marginaliaPicture as unknown[]}
       : {}),
     // RPG Publisher #103: the early-footnote records, when sent.
     ...(Array.isArray(message.footnoteEarly)

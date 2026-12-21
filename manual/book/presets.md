@@ -275,6 +275,8 @@ page:
   slug: 0
   facingPages: true
   folios: true                   # page numbers
+  marginaliaPictureLines: 2      # 1 to 10, fractions allowed
+  marginaliaAlign: beside        # beside, left, center (or centre), right
   runningHeader: true
   runningHeaderLevel: 2          # 1 to 6
   breakBefore:                   # none, page, right, left

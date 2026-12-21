@@ -16,6 +16,7 @@ import {A5_PRINT} from '../support/convert';
 import {png} from '../support/images';
 import {readPdfPages, type PdfPage} from '../support/pdf';
 import {exportBook, PT_PER_MM} from '../support/rpgp-us-018';
+import {footerSize, pictureHeight} from '../support/rpgp-issue-101';
 
 afterAll(disposeBookCompiler);
 
@@ -103,10 +104,14 @@ describe('RPG Publisher US-021 marginalia fitted to the row', HEAVY, () => {
         ] as const) {
           const height = image.bottom - image.top;
           expect((image.right - image.left) / height).toBeCloseTo(ratio, 2);
-          // Scaled with the text, not on its own.
-          expect(height).toBeCloseTo(words.size, 1);
-          // A fifth of it below the baseline, beside the descenders.
-          expect(image.bottom - at.top).toBeCloseTo(height / 5, 1);
+          // Scaled with the text, not on its own: 2 lines high at the
+          // footer's size (AC-10, #101; was 1 em).
+          expect(height).toBeCloseTo(
+            words.size * (pictureHeight(2) / footerSize()),
+            1,
+          );
+          // The foot stands on the baseline (AC-10; was a fifth below it).
+          expect(image.bottom - at.top).toBeCloseTo(0, 1);
         }
       }
       // The same on every page of the chapter (SCAR-021).
@@ -180,14 +185,14 @@ describe('RPG Publisher US-021 marginalia fitted to the row', HEAVY, () => {
     }
   });
 
-  it('AC-3: a picture smaller than the row is not enlarged', async () => {
+  it('AC-10: a picture smaller than the row is enlarged to it (AC-3 had it never enlarged, #101)', async () => {
     const {pages} = await compileBook(
       `# Harbour\n\n${mark('Watch ![[dot.png]] ![[map.png]]')}\n\nText.`,
       {images: {'Sample/assets/dot.png': png(6, 4)}},
     );
     const heights = pages[0]!.footerImages.map((i) => i.bottom - i.top);
-    expect(heights[0]).toBeCloseTo(4, 1);
-    expect(heights[1]).toBeCloseTo(9, 1);
+    expect(heights[0]).toBeCloseTo(pictureHeight(2), 1);
+    expect(heights[1]).toBeCloseTo(pictureHeight(2), 1);
   });
 
   it('AC-3: a row of one picture stands beside the folio', async () => {

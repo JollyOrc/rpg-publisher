@@ -4,7 +4,7 @@ import type {FootnoteRepairBlock} from '../core/convert/types';
 // command needs from Obsidian is injected, so it runs without Obsidian.
 import type {AssetUse} from '../core/assets';
 import type {LineMapEntry} from '../core/convert/types';
-import type {ImageFact, Warning} from '../core/emit';
+import type {ImageFact, MarginaliaPictureSetting, Warning} from '../core/emit';
 import type {FontSet} from './fonts';
 import {
   convertNote,
@@ -42,6 +42,8 @@ export interface ExportRequest {
   fallback?: () => Promise<FallbackNote | null>;
   /** US-032 AC-9: `entries.emptyWarn` of the preset. */
   entryEmptyWarn?: number;
+  /** US-021 AC-10: the effective chapter picture height and its source. */
+  marginaliaPictureSetting?: MarginaliaPictureSetting;
   /** US-034 AC-1: `images.minDpi` of the preset. */
   minDpi?: number;
   /** US-034 AC-2: the block images whose drawn width the conversion fixes. */
@@ -260,6 +262,7 @@ export function runPrepared(
     },
     // US-032 AC-9: the threshold of ENTRY_SPREAD_EMPTY.
     entryEmptyWarn: prepared.emptyWarn,
+    marginaliaPictureSetting: prepared.marginaliaPictureSetting,
     // US-034 AC-1, AC-2: the print resolution check.
     minDpi: prepared.minDpi,
     fixedImages: prepared.fixedImages,

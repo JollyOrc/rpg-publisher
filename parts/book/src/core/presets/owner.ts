@@ -64,7 +64,13 @@ export function shownValue(
 let builtins: ResolvedFields | null = null;
 
 /** Furniture fields that live under `page` in a preset but apart when resolved. */
-const FURNITURE = ['folios', 'runningHeader', 'runningHeaderLevel'];
+const FURNITURE = [
+  'folios',
+  'runningHeader',
+  'runningHeaderLevel',
+  'marginaliaPictureLines',
+  'marginaliaAlign',
+];
 
 /**
  * US-029 | AC-3, AC-9: The built-in value of the Defaults field at `path` (a

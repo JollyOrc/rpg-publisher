@@ -115,6 +115,8 @@ export type CompileResult =
       spreadOverflow?: unknown[];
       /** RPG Publisher US-021 AC-3: the folio rows shrunk below 6 pt. */
       marginaliaSmall?: unknown[];
+      /** US-021 AC-10: the picture height available at each declaration. */
+      marginaliaPicture?: unknown[];
       /** RPG Publisher #103 (US-022 AC-11): footnote texts before their marks. */
       footnoteEarly?: unknown[];
     }

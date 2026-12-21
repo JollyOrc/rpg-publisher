@@ -3,7 +3,11 @@
 // Obsidian import: the row functions (`rows.ts`) draw them, and the details
 // pop-up (`details.ts`) lists them in the same order.
 import {BUNDLED_CODE_FAMILY, BUNDLED_DEFAULT_FAMILY} from '../../core/fonts';
-import {BREAK_LEVELS, BREAK_RULES} from '../../core/layout/page-setup';
+import {
+  BREAK_LEVELS,
+  BREAK_RULES,
+  MARGINALIA_ALIGNS,
+} from '../../core/layout/page-setup';
 import type {FieldPath} from '../../core/presets';
 import {STRINGS} from '../strings';
 
@@ -92,6 +96,8 @@ export interface FieldRow {
   hint?: string;
   /** US-025 AC-7: the values of a `dropdown` row, in the order shown. */
   options?: readonly string[];
+  /** Display names for choices whose stored values are preset keys. */
+  optionLabels?: Readonly<Record<string, string>>;
 }
 
 export const DEFAULT_ROWS: readonly FieldRow[] = [
@@ -198,6 +204,21 @@ export const DEFAULT_ROWS: readonly FieldRow[] = [
     path: ['linkPageWord'],
     kind: 'text',
     hint: STRINGS.hints.linkPageWord,
+  },
+  // US-021 AC-10: layout.ts puts these two rows in the Page numbers gear.
+  {
+    label: STRINGS.labels.marginaliaPictureLines,
+    path: ['page', 'marginaliaPictureLines'],
+    kind: 'number',
+    hint: STRINGS.hints.marginaliaPictureLines,
+  },
+  {
+    label: STRINGS.labels.marginaliaAlign,
+    path: ['page', 'marginaliaAlign'],
+    kind: 'dropdown',
+    options: MARGINALIA_ALIGNS,
+    optionLabels: STRINGS.marginaliaAlignOptions,
+    hint: STRINGS.hints.marginaliaAlign,
   },
   // US-025 AC-7: the break rule per heading level (after the link rows: the
   // US-018 and US-019 tests pin the rows that follow the furniture rows).

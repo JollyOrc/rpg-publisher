@@ -376,9 +376,12 @@ export function addDefaultRow(
   if (owner !== null) setting.descEl.addClass('o2t-owned');
   const current = env.shown(row.path);
   /** Saves a new value; a refused value shows its message, the old one stays. */
+  let edit = 0;
   const save = async (value: unknown): Promise<boolean> => {
+    const currentEdit = ++edit;
     const result = await saveDefaultsField(env, row.path, value);
-    showResult(env, setting, hint, result);
+    // An earlier save can finish after a later value has been refused.
+    if (currentEdit === edit) showResult(env, setting, hint, result);
     if (!result.ok) return false;
     for (const notice of result.notices) new Notice(notice);
     return true;
@@ -392,7 +395,9 @@ export function addDefaultRow(
     const numeric = options.every((o) => /^\d+$/.test(o));
     setting.addDropdown((d) => {
       d.addOption('', '—');
-      for (const option of options) d.addOption(option, option);
+      for (const option of options) {
+        d.addOption(option, row.optionLabels?.[option] ?? option);
+      }
       d.setValue(current === undefined ? '' : scalarText(current));
       if (owner !== null) d.setDisabled(true);
       d.onChange(async (value) => {

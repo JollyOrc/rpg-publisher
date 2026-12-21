@@ -851,6 +851,9 @@ export default class Obsidian2TypstPlugin extends Plugin {
         ...(vector.marginaliaSmall === undefined
           ? {}
           : {marginaliaSmall: vector.marginaliaSmall}),
+        ...(vector.marginaliaPicture === undefined
+          ? {}
+          : {marginaliaPicture: vector.marginaliaPicture}),
         // RPG Publisher #103: the footnotes before their marks are counted.
         ...(vector.footnoteEarly === undefined
           ? {}

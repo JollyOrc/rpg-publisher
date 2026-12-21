@@ -468,9 +468,10 @@ it('US-012 AC-10: the combined index preserves every editor and action under its
    Book / Presets / Presets → Lantern
    Book / Presets → New preset
    Book / Page / Page setup → Trim size, Trim width (mm), Trim height (mm), Top margin (mm), Bottom margin (mm), Inside margin (mm), Outside margin (mm), Bleed (mm), Slug (mm), Facing pages, Gutter (mm), Column gap (mm)
-   Book / Page → Page numbers, Reset this section to defaults
+   Book / Page / Page numbers → Page numbers, Chapter picture height (lines), Chapter row position
    Book / Page / Running header → Running header, Running header level
    Book / Page / Page breaks → Break before H1, Break before H2, Break before H3, Break before H4, Break before H5, Break before H6
+   Book / Page → Reset this section to defaults
    Book / Text / Fonts → Font folder, Default font, Body font, Body size (pt), Heading font, Heading size (pt), Caption font, Caption size (pt), Code font, Code size (pt)
    Book / Text → Heading numbering, Highlight colour, Footnotes for external links, Template file, Reset this section to defaults
    Book / Text / Page numbers in links → Page numbers in links, Link page level, Link page word
