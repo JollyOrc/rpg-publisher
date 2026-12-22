@@ -1316,3 +1316,22 @@ in the ticket drafts): T1 107 (keys 98, Defaults 6, routes 3), T2 142
 (slots 41, pictures 39, written-out 22, items 14, typst-text 9, mirror 8,
 stability 7, routes 2), T3 63 (parts 51, template 8, typst-text 2, slots 1,
 stability 1), T4 37 (manual 27, hints 5, routes 5).
+
+### US-023 (#107) T4 (#111): routes, hints, manual, M24 (G4, 2026-12-22)
+
+Written by a subagent, uncommitted, not yet checked by Jeeves. The 37 tests
+assigned to #111 turn green except one reported as wrong (below); new tests
+and one support fix:
+
+| Test (file) | What it checks | Red / control |
+| --- | --- | --- |
+| `tests/integration/…-routes` (5 + 5) | AC-16: Publish Game, the exported Typst folder compiled again and the preview show the same headers and footers; the preview's count is the export report's; A5 copies the one lantern once | green except A4 "no picture is copied" (reported: the A4 book's chapter row prints the same picture, so one copy is needed) |
+| `plugin/…-hints` (20) | AC-17: the second sentence on *Page numbers*, *Chapter row position*, *Running header*; goes with the keys | green; `support/book-rig.ts` `rowsRig` now looks a row up among the rows its own call drew (two rigs in one test) |
+| `plugin/…-panel-hint` (2, new) | the sentence in the real style panel: comes and goes when the preset note changes, no closing | control |
+| `unit/…-manual` (27) | AC-19: the manual names every key, part, message and the hint sentence | green |
+| `unit/…-manual-examples` (12, new) | AC-19: every `page:` example of the manual is a valid preset note; the five messages of the table are the real ones | control |
+| `unit/…-identical` (6, new) | AC-9, AC-16: one picture reached by two paths (Compile's copy beside the compiled note and the vault path) is found by its bytes and copied once; nothing is read for a note at the vault root | control |
+
+Manual check: M24 (`manual-checks/M24.md`). The Book part's index
+(`parts/book/docs/technical/manual-checks.md`) has an M24 of its own, so it
+gets no row for this one.

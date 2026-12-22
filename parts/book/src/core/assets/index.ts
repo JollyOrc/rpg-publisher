@@ -118,6 +118,12 @@ export interface AssetResolverOptions {
    * file list but no bytes (the editor menu). Default true.
    */
   checkBytes?: boolean;
+  /**
+   * US-023 AC-9, AC-16: a vault file mapped to another vault file with the
+   * same bytes (both paths as in `files`). A use of the first is a use of the
+   * second, so one picture reached by two paths is copied once. Optional.
+   */
+  sameAs?: ReadonlyMap<string, string>;
 }
 
 /**
@@ -142,9 +148,14 @@ export function createAssetResolver(
   const uses: AssetUse[] = [];
   const byFrom = new Map<string, string>();
   const taken = new Set<string>();
+  const same = new Map(
+    [...(options.sameAs ?? [])].map(([from, to]) => [nfc(from), nfc(to)]),
+  );
 
   /** The destination of `path`, assigned on first use. */
-  const destination = (path: string): string => {
+  const destination = (asked: string): string => {
+    const twin = same.get(asked);
+    const path = twin !== undefined && heads.has(twin) ? twin : asked;
     const known = byFrom.get(path);
     if (known !== undefined) return known;
     let to: string;
@@ -203,6 +214,7 @@ export function createAssetResolver(
   };
 }
 
+export {findIdenticalFiles} from './identical';
 export {
   IMAGE_SIZE_READ_BYTES,
   readImageSize,

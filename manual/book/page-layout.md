@@ -13,6 +13,7 @@ table of contents are in [Book structure](book-structure.md).
 - [Column gap](#column-gap)
 - [Page numbers and running header](#page-numbers-and-running-header)
 - [Chapter text beside the page number](#chapter-text-beside-the-page-number)
+- [Your own header and footer](#your-own-header-and-footer)
 - [Page numbers after links](#page-numbers-after-links)
 - [Heading numbering](#heading-numbering)
 - [Heading ornaments and rules](#heading-ornaments-and-rules)
@@ -271,8 +272,9 @@ row stay on the baseline of the page number whatever the setting; only the
 picture moves. Page breaks, the place of the row and the number of lines you
 asked for do not change. A picture one line high (the height of a capital)
 stands in the same place under all three values. A book that sets nothing
-prints as before (`bottom`). The setting applies to the footer; the running
-header has no pictures yet.
+prints as before (`bottom`). The setting applies to every picture in the
+footer and, in the same way, to a picture you put in the header (see
+[Your own header and footer](#your-own-header-and-footer)).
 
 Under `top` and `center` the picture reaches below the baseline, so the lower
 limit applies (the upper limit as well under `center`). With a 22 mm bottom
@@ -291,6 +293,255 @@ upper side.
 
 With page numbers on, the Book footer takes precedence over a template's
 footer. With page numbers off, the template can supply the footer.
+
+## Your own header and footer
+
+Without any setting, a book has the running title at the top of the page and
+the page number at the foot, as described above. If you want something else
+there (the name of your game, a small picture, the page number in another
+place), you can write the header and the footer yourself in a preset note.
+These keys are for preset notes only. The Defaults of the settings tab do not
+take them; a value there is refused with
+`page.footer can be set in a preset note only`.
+
+### Slots and items
+
+The header and the footer each have three **slots**: `left`, `centre` (also
+written `center`) and `right`. You write them under `page.header` and
+`page.footer`. Each slot holds a list of **items**, or `none` for an empty
+slot. A slot you do not write is empty. Use left, centre or right and nothing
+else; a name such as `middle` is refused.
+
+There are five kinds of item:
+
+| You write | What is printed |
+| --- | --- |
+| `text: "Lantern Coast"` | The words, exactly as typed. No Markdown is read. |
+| `picture: {path: "Layout/Icons/lantern.png", lines: 2}` | A picture from your vault. `lines` is its height, from 1 to 10, fractions allowed; built-in 2. |
+| `pageNumber` | The page number, as the book prints it today (roman in the front matter, none where numbering is off). |
+| `runningHeader` | The running title, with all its rules (see above). |
+| `marginalia` | The chapter text and pictures of the page (see [Chapter text beside the page number](#chapter-text-beside-the-page-number)). `marginalia: {lines: 3}` sets the picture height. |
+
+Any item can stand in any slot of the header or the footer, any number of
+times. Write the five words exactly: `pagenumber` is not an item.
+
+```yaml
+page:
+  header:
+    left:
+      - text: "Lantern Coast"
+    centre:
+      - runningHeader
+    right:
+      - picture:
+          path: "Layout/Icons/lantern.png"
+          lines: 2
+  footer:
+    right: [marginalia, pageNumber]
+```
+
+The items of a slot stand next to each other on one line, in the order you
+write them, with a space of about one letter M between them. The left slot
+starts at the left edge of the text, the right slot ends at the right edge and
+the centre slot stays in the middle. Words that are too long for their room
+wrap onto a second line. A picture, or the chapter row, shrinks to fit
+instead, and its proportions stay.
+
+**A half you write replaces the built-in half.** As soon as the header has at
+least one slot, the running title is no longer printed unless you write
+`runningHeader`. In the same way a footer with only a `left` slot has no page
+number unless you write `pageNumber`. A group with no slot, or with only
+`font`, `size` and `color`, does not count as written; the built-in is kept in
+that style.
+
+The built-in on facing pages, written out in slots, is
+`header: {centre: [runningHeader]}` and `footer: {right: [marginalia,
+pageNumber]}`; it prints the same pages as a preset with no such keys. On
+single pages the built-in is different (the number is in the middle and the
+chapter row hangs beside it), and slots cannot say that.
+
+### Style: font, size and colour
+
+The header has one style and the footer has one. Set it with three keys in
+the half:
+
+```yaml
+page:
+  header:
+    centre: [runningHeader]
+    font: heading     # body, heading, caption or code; built-in body
+    size: 9           # points, above 0 and up to 200; built-in 0.9 × the body size
+    color: "#444444"  # #rrggbb; built-in the text colour
+```
+
+Every item of that half, also in a part (see below), uses this style; there is
+no style for a single slot or a single item. A picture keeps its own colours.
+
+### Pictures
+
+A header picture and a footer picture follow the same rule as the chapter
+pictures: its height is the number of lines you ask for, counted at the size
+of the header or footer. **Row alignment beside a picture** decides whether it
+stands on, hangs below or is centred on the text line. A picture stays at
+least 3 mm inside the edge of the cut page and does not reach into the text
+area. If your number of lines is too tall for that room, the picture is
+printed smaller, with its proportions kept, and the export reports
+`MARGINALIA_PICTURE_SHRUNK`. A header picture needs room above the text: with
+the built-in alignment, the top margin plus the bleed should be about 18 mm
+for the default two lines.
+
+The path is a path in your vault and the file must be a picture (`png`, `jpg`,
+`jpeg`, `gif`, `webp` or `svg`). A picture that is not found is not printed
+and the rest of the slot is; the export reports `PAGE_PICTURE_MISSING` once
+for that path. A picture used both in a header and in a chapter row is copied
+into the export once.
+
+### Facing pages: mirroring
+
+With facing pages, the slots are mirrored on left-hand pages: `left` becomes
+the inside of the page and `right` the outside, and the order of the items in
+the two slots is reversed. So `right: [marginalia, pageNumber]` prints the
+chapter row and then the number on a right-hand page, and the number and then
+the row on a left-hand page: the number is always at the outer edge. The
+centre does not change. Single pages are never mirrored.
+
+To print the slots as written on every page, set `page.mirror: false`; then
+`right: [pageNumber]` is at the right edge of every page. The built-in is
+`true`.
+
+### The old settings and the slots
+
+The settings you already know are shorthands for the built-in slots. Each
+belongs to one half:
+
+| Setting | Belongs to |
+| --- | --- |
+| **Page numbers** (`page.folios`), **Chapter row position** (`page.marginaliaAlign`) | the footer |
+| **Running header** (`page.runningHeader`) | the header |
+
+When a preset writes a half, these settings no longer have any effect on it:
+the slots win. The other settings keep working in written slots:
+`page.runningHeaderLevel` is the level of a `runningHeader` item,
+`page.marginaliaPictureLines` is the height of a `marginalia` item that has no
+`lines`, and `page.rowVerticalAlign` places every picture.
+
+If the same preset note writes a half and also sets one of the old settings of
+that half, the preset is valid, the slots win and the export reports
+`PAGE_FURNITURE_CONFLICT` once for each such setting, with both lines:
+
+```yaml
+page:
+  folios: false          # line 9
+  footer:                # line 13
+    right: [pageNumber]  # line 14
+```
+
+This prints the page number at the right edge and reports `page.footer (line
+13) replaces page.folios (line 9) of preset "Book"; page.folios is not used`.
+Without the `footer` key the same preset prints no page number and reports
+nothing.
+
+In the style panel, the rows that no longer apply say so. While the active
+preset sets `page.footer`, the hints of **Page numbers** and **Chapter row
+position** end with `Not used while this preset sets page.footer.`; while it
+sets `page.header`, the hint of **Running header** ends with `Not used while
+this preset sets page.header.` The sentence goes when you choose another preset
+or remove the key. The rows themselves stay as they are.
+
+### Parts of the book
+
+You can give a kind of page its own header and footer. There are eleven kinds,
+called **parts**:
+
+| Part | The pages |
+| --- | --- |
+| `cover` | The cover and the blank page after it. |
+| `colophon` | The colophon pages. |
+| `contents` | The table of contents. |
+| `chapterOpening` | A page where a heading of level 1 starts. |
+| `addedBlank` | A page added by a page break rule to reach a left or right page. |
+| `padding` | The pages added before the back notes to fill a signature. |
+| `glossary` | The pages from the opening of the glossary to the next chapter. |
+| `entriesChapter` | The pages of an entries chapter, the opening included. |
+| `backNotes` | The back notes pages. |
+| `placedPicture` | A page that holds only a placed picture. |
+| `fullImagePage` | A creature's page with a full-page picture. |
+
+Write them under `page.parts`. A part is `none` (nothing in its header or
+footer) or a group with `header` and/or `footer`, each of them `none` or
+slots written as above:
+
+```yaml
+page:
+  parts:
+    cover: none
+    addedBlank:
+      header: none
+    chapterOpening:
+      header: none
+      footer:
+        centre: [{text: "◆"}, pageNumber, {text: "◆"}]
+        right: none
+    contents:
+      footer: none
+```
+
+Here a chapter opening prints `◆ 12 ◆` in the middle of the foot and nothing
+else, the added blank pages have no header, the contents have no footer, and
+every other page is as the rest of the preset says.
+
+- **A slot you write in a part replaces that slot** of the book's header or
+  footer on the pages of that part. The slots you do not write there stay as
+  the book has them. `none` empties a slot or a whole half. Items are never
+  mixed into a slot.
+- A part that the book has no page of changes nothing and gives no warning.
+- The header and the footer of a page are decided one at a time.
+- The book's own slots (`page.header`, `page.footer`) print on every body
+  page, also on the colophon, the contents, the padding and the back notes;
+  use `none` in a part to stop them there. They do not print on a cover, on a
+  page that holds only a placed picture, or on a creature's full-image page
+  (unless `entries.fullImageHeader` is on). A `cover` override can write on
+  the cover.
+
+**When a page belongs to two parts.** A page can be in more than one part, for
+example the first page of a glossary is both `glossary` and `chapterOpening`.
+Book looks at the parts in this fixed order, **most specific first**:
+
+1.  `placedPicture`
+2.  `fullImagePage`
+3.  `cover`
+4.  `addedBlank`
+5.  `padding`
+6.  `chapterOpening`
+7.  `colophon`, `contents`, `backNotes`, `glossary`, `entriesChapter`
+    (in that order)
+8.  the book's own slots
+
+The page takes the first part of this list that it belongs to **and that you
+have written** for that half. A part you did not write is skipped, so the
+page falls through to the next one. Three cases that are easy to get wrong:
+
+- The blank page a break adds after the glossary is an `addedBlank` page.
+- The colophon, the contents and the back notes are never `chapterOpening`
+  pages, whatever heading they start with.
+- The pages after the last creature of an entries chapter belong to
+  `entriesChapter`.
+
+### Templates
+
+A [template](templates.md) may print its own header or footer. Book writes a
+half only when some slot of it has something to print, in the book's slots or
+in a part. If every slot of a half is empty for the whole book (`page.header:
+none`, the running header switched off, page numbers off, or a footer with no
+items) and no part gives it anything, the template's own header or footer
+prints on every body page. The cover, its blank page and a full-image page
+stay clean. As soon as Book writes that half, it replaces the template's on
+every page, and a page with nothing to print stays empty: it does not fall back
+to the template. A part set to `none` also prints nothing.
+
+If a preset note has a mistake in these keys, the preset is invalid and the
+message names the key and the line; the messages are listed in
+[Presets](presets.md#header-and-footer-keys).
 
 ## Page numbers after links
 

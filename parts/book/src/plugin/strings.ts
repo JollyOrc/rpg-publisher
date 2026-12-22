@@ -72,6 +72,9 @@ export const STRINGS = {
     preset: 'Preset',
     pages: 'Pages',
     pagesDesc: 'all, a page such as 4, or a range such as 3-5',
+    // RPG Publisher US-023 AC-17: the second sentence of a hint.
+    notUsedWhile: (half: 'header' | 'footer'): string =>
+      `Not used while this preset sets page.${half}.`,
   },
   nameModal: {name: 'Name', ok: 'OK'},
   panel: {

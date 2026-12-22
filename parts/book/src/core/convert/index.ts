@@ -10,6 +10,7 @@ import {HEX_COLOUR} from '../values';
 import {
   createAssetResolver,
   extensionOf,
+  findIdenticalFiles,
   readImageSize,
   type ImageSize,
 } from '../assets';
@@ -848,6 +849,13 @@ export async function convert(
     files: new Map(
       input.assets.files.map((path) => [path, heads.get(path) ?? none]),
     ),
+    // RPG Publisher US-023 AC-9, AC-16: a header or footer picture that is the
+    // same file as one beside the note (Compile's copy) is copied once.
+    sameAs: await findIdenticalFiles(
+      input.assets,
+      input.notePath,
+      furniturePictures.map(({path}) => path),
+    ),
   });
 
   const ctx = new EmitContext();
@@ -1308,9 +1316,7 @@ export async function convert(
     ...(glossary.sections.size === 0 ? [] : (['glossary'] as const)),
   ]);
   const partMarks: PartMarks =
-    furniture === undefined
-      ? new Set()
-      : markedParts(furniture, presentParts);
+    furniture === undefined ? new Set() : markedParts(furniture, presentParts);
   const pageLines = bookLines(
     arranged,
     book,
@@ -1674,12 +1680,11 @@ export async function convert(
     furniture !== undefined &&
     overriddenParts(furniture, havePages).includes('fullImagePage');
   const fullImageOff = `#let o2t-full-off = ${
-    fullImageOverridden
-      ? '(:)'
-      : '(header: none, footer: none)'
+    fullImageOverridden ? '(:)' : '(header: none, footer: none)'
   }`;
   const coverOverridden =
-    furniture !== undefined && overriddenParts(furniture, havePages).includes('cover');
+    furniture !== undefined &&
+    overriddenParts(furniture, havePages).includes('cover');
   const preamble = [
     header,
     ...(spreadPlan.tables.size === 0 ? [] : [SPREAD_TABLE_HELPER]),

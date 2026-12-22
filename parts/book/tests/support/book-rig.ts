@@ -57,9 +57,12 @@ export async function rowsRig(preset: Record<string, unknown> | null = null) {
       shownValue(preset ?? {}, settings.data.defaults, path),
     trim: createTrimState(),
   };
+  // RPG Publisher US-023 AC-17 (G4): a row is looked up among the rows this
+  // rig drew, so that two rigs in one test (two presets) each find their own.
+  const first = made.length;
   addDefaultRows({} as HTMLElement, env);
   const row = (name: string): FakeSetting => {
-    const found = made.find((s) => s.name === name);
+    const found = made.slice(first).find((s) => s.name === name);
     if (found === undefined) throw new Error(`no row ${name}`);
     return found;
   };

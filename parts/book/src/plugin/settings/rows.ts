@@ -28,7 +28,12 @@ import {
   type PendingFields,
 } from './commit';
 import type {SettingsStore} from './data';
-import type {FeatureItem, LayoutSection} from './layout';
+import {
+  furnitureHalfOf,
+  furnitureHint,
+  type FeatureItem,
+  type LayoutSection,
+} from './layout';
 import {addSection, type SectionState} from './sections';
 import {saveDefaultsField} from './save-field';
 import {resetDefaultField, type DeleteConfirmation} from './dialog';
@@ -371,7 +376,13 @@ export function addDefaultRow(
   }
   const owner = env.ownerNote(row.path);
   const setting = (env.nativeRow ?? new Setting(root)).setName(row.label);
-  const hint = owner ?? ownHint ?? row.hint ?? '';
+  // RPG Publisher US-023 AC-17: the hint follows the active preset of now.
+  const half = furnitureHalfOf(row.path);
+  const hint = furnitureHint(
+    owner ?? ownHint ?? row.hint ?? '',
+    half,
+    half !== null && env.ownerNote(['page', half]) !== null,
+  );
   setting.setDesc(hint);
   if (owner !== null) setting.descEl.addClass('o2t-owned');
   const current = env.shown(row.path);

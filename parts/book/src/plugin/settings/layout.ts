@@ -240,3 +240,35 @@ export function layoutRowOrder(): string[] {
   }
   return labels.filter((label) => pathOf(label) !== undefined);
 }
+
+/**
+ * RPG Publisher US-023 | AC-17: which half of the page furniture a settings
+ * row is only a shorthand of, by its Defaults path: the page numbers and the
+ * chapter row position stand for the footer, the running header for the
+ * header; every other row, none. Pure.
+ */
+export function furnitureHalfOf(
+  path: readonly string[],
+): 'header' | 'footer' | null {
+  if (path.length !== 2 || path[0] !== 'page') return null;
+  if (path[1] === 'folios' || path[1] === 'marginaliaAlign') return 'footer';
+  return path[1] === 'runningHeader' ? 'header' : null;
+}
+
+/**
+ * RPG Publisher US-023 | AC-17 (SCAR-016): the hint of a row for the preset
+ * that is active now. `explicit` tells whether that preset sets the half the
+ * row is a shorthand of (`page.header`, `page.footer`); then the old hint is
+ * followed by a space and the second sentence, otherwise it is returned as it
+ * is. Called on every draw, so a change of preset or of its keys shows at
+ * the next draw and nothing is kept between two draws.
+ */
+export function furnitureHint(
+  hint: string,
+  half: 'header' | 'footer' | null,
+  explicit: boolean,
+): string {
+  return half !== null && explicit
+    ? `${hint} ${STRINGS.rows.notUsedWhile(half)}`
+    : hint;
+}

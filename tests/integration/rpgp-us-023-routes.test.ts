@@ -49,6 +49,9 @@ const PUBLISH_LIMIT = 180_000;
 const A5_NAME = 'A5 Lantern Print';
 const A4_NAME = 'A4 Lantern Screen';
 const MISSING = 'Gone Light.png';
+/** Letters and digits only, lower case: a copied file's name may be sanitised. */
+const letters = (text: string): string =>
+  text.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /** The page group of the A5 preset: line numbers below are those of the note. */
 const A5_KEYS = [
@@ -301,10 +304,20 @@ describe.each(PRESETS)(
       async () => {
         const shown = seen(pages());
         const {typ, files} = published[preset]!;
+        // Jeeves, #111 G4: both books print the chapter row's picture in the
+        // built-in footer, so one file is copied for each; in A5 the header
+        // picture is the same file (copied once, AC-9). The missing picture
+        // of A4 is never copied.
         expect(
           Object.keys(files).length,
-          preset === A5_NAME ? 'the picture is copied' : 'no picture is copied',
-        ).toBe(preset === A5_NAME ? 1 : 0);
+          'one picture is copied (the chapter row’s; A5’s header uses the same file)',
+        ).toBe(1);
+        expect(
+          Object.keys(files).some((path) =>
+            letters(path).includes(letters(MISSING.replace(/\.png$/, ''))),
+          ),
+          'the missing picture is not copied',
+        ).toBe(false);
         const done = await compiler.compile({
           file: 'main.typ',
           source: typ,

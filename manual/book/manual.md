@@ -317,6 +317,15 @@ allowed then shows its message as a notice.
 | Book | Image fit | page | Smallest image size, Image kinds |
 | Book | Print resolution | page | Minimum print resolution |
 
+In the style panel, where a preset is active, three rows can say that they no
+longer apply. When the active preset writes its own footer (`page.footer`),
+the hints of **Page numbers** and **Chapter row position** end with `Not used
+while this preset sets page.footer.`; when it writes its own header
+(`page.header`), the hint of **Running header** ends with `Not used while this
+preset sets page.header.` The sentence goes when you choose another preset or
+remove the keys, without closing the panel. The rows stay as they are. See
+[Your own header and footer](page-layout.md#your-own-header-and-footer).
+
 The built-in value of every setting:
 
 | Setting | Built-in value | Meaning | Guide |

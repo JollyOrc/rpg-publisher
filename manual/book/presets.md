@@ -19,6 +19,7 @@ can edit them by hand.
 - [Groups](#groups)
 - [The preset's window](#the-presets-window)
 - [Menu items that change the active preset](#menu-items-that-change-the-active-preset)
+- [Header and footer keys](#header-and-footer-keys)
 - [Field reference](#field-reference)
 
 ## A preset is a note
@@ -246,6 +247,62 @@ the exact change. Only that one setting is written; comments, the order of
 the other lines and the body of the note are kept. The item is disabled when
 there is no preset or the active preset is invalid.
 
+## Header and footer keys
+
+Four groups of keys under `page` describe the header and the footer. They are
+read in preset notes only; the Defaults refuse them. The full explanation, with
+examples, is in [Page layout](page-layout.md#your-own-header-and-footer).
+
+```yaml
+page:
+  header:                        # slots: left, centre, right
+    left: [{text: "Lantern Coast"}]
+    centre: [runningHeader]
+    right: [{picture: {path: "Layout/Icons/lantern.png", lines: 2}}]
+    font: body                   # body, heading, caption or code
+    size: 9                      # points, above 0 and up to 200
+    color: "#444444"             # #rrggbb
+  footer:
+    right: [marginalia, pageNumber]
+  parts:                         # a different header or footer for one kind of page
+    cover: none
+    chapterOpening:
+      header: none
+  mirror: true                   # swap left and right on left-hand pages
+```
+
+- `page.header` and `page.footer` hold slots, each a list of items
+  (`pageNumber`, `runningHeader`, `marginalia`, `text`, `picture`) or `none`.
+- `page.parts` names one of the eleven parts: `cover`, `colophon`, `contents`,
+  `chapterOpening`, `addedBlank`, `padding`, `glossary`, `entriesChapter`,
+  `backNotes`, `placedPicture`, `fullImagePage`.
+- `page.mirror` is `true` or `false`; built-in `true`.
+
+A mistake in these keys makes the preset invalid; the message names the key
+and the line, counted from the opening `---` as line 1. For example:
+
+| You write | The message |
+| --- | --- |
+| `page.footer.right: [pagenumber]` | `page.footer.right[1] is not an item: use pageNumber, runningHeader, marginalia, text or picture (line 14)` |
+| `page.header.middle: [runningHeader]` | `page.header.middle is not a slot: use left, centre or right (line 12)` |
+| `page.parts.frontcover: none` | `page.parts.frontcover is not a part: use cover, colophon, contents, chapterOpening, addedBlank, padding, glossary, entriesChapter, backNotes, placedPicture or fullImagePage (line 20)` |
+| `picture: {path: "rune.bmp"}` | `page.footer.left[1].picture.path must be a picture (png, jpg, jpeg, gif, webp, svg) written as a vault path (line 16)` |
+| `picture: {path: "a.png", lines: 11}` | `page.footer.left[1].picture.lines must be a number from 1 to 10 (line 17)` |
+
+The other messages are of the same kind: `page.footer.left must be a list of
+items or none`, `page.header must be a group of slots or none`,
+`page.parts.cover must be none or a group with header and footer`,
+`page.parts.cover.top is not a half: use header or footer`,
+`page.footer.left[1].text must be text`, `page.mirror must be true or false`,
+`page.header.font must be "body", "heading", "caption" or "code"`,
+`page.header.size must be a number of pt greater than 0 and at most 200` and
+`page.header.color must be a colour written #rrggbb`. A picture file that is
+missing is not a mistake of the preset; it is a warning (see
+[Warnings](warnings.md)).
+
+In the Defaults the same keys are refused with `page.footer can be set in a
+preset note only` (with the key you wrote); the previous Defaults stay.
+
 ## Field reference
 
 All fields are optional. Lengths are in millimetres, font sizes in points.
@@ -280,6 +337,10 @@ page:
   rowVerticalAlign: bottom       # a picture beside the text: top, center (or centre), bottom
   runningHeader: true
   runningHeaderLevel: 2          # 1 to 6
+  header: {centre: [runningHeader]}   # preset notes only: slots, see above
+  footer: {right: [marginalia, pageNumber]}
+  parts: {cover: none}           # preset notes only
+  mirror: true                   # preset notes only
   breakBefore:                   # none, page, right, left
     h1: right
     h2: page
