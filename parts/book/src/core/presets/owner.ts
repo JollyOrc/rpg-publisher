@@ -3,6 +3,7 @@
 // with the built-in value from the export's own merge. Pure core: no Obsidian
 // or I/O imports.
 import {DEFAULT_COLUMN_GAP_MM, MIN_DPI_BUILTIN} from '../layout/page-setup';
+import {BUILTIN_MIRROR} from './furniture';
 import {resolveFields, type ResolvedFields} from './merge';
 
 /** Trim size, width and height are one group (US-009 AC-14). */
@@ -71,6 +72,12 @@ const FURNITURE = [
   'marginaliaPictureLines',
   'marginaliaAlign',
   'rowVerticalAlign',
+  // RPG Publisher US-023 AC-1: preset notes only, no Defaults row, no built-in
+  // value of their own except `mirror` (below).
+  'header',
+  'footer',
+  'parts',
+  'mirror',
 ];
 
 /**
@@ -95,6 +102,8 @@ export function builtinValue(path: readonly string[]): unknown {
     return MIN_DPI_BUILTIN;
   }
   if (head === 'page' && second !== undefined) {
+    // RPG Publisher US-023 AC-10: the one built-in of the new keys.
+    if (second === 'mirror' && rest.length === 0) return BUILTIN_MIRROR;
     if (FURNITURE.includes(second) && rest.length === 0) {
       return valueAt(builtins.pageFurniture, [second]);
     }

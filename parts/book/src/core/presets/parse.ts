@@ -57,6 +57,7 @@ import {
   type Problem,
 } from './field-readers';
 import {readStatblock} from './statblock';
+import {FURNITURE_MESSAGES, readHalf, readParts} from './furniture-read';
 import {nameFold} from '../../../../../src/core/merge/name-key';
 
 /** An error of a preset note; `line` counts in the note, the first fence is 1. */
@@ -193,7 +194,11 @@ function readDecoration(
 }
 
 /** Checks one group of numbers or flags; wrong values become problems. */
-function readPage(value: unknown, problems: Problem[]): PagePresetFields {
+function readPage(
+  value: unknown,
+  problems: Problem[],
+  fromNote: boolean,
+): PagePresetFields {
   const out: PagePresetFields = {};
   if (!isGroup(value)) {
     problems.push({path: 'page', message: 'page must be a group of settings'});
@@ -297,6 +302,7 @@ function readPage(value: unknown, problems: Problem[]): PagePresetFields {
       });
     }
   }
+  readFurniture(value, problems, fromNote, out);
   // US-025 AC-1: the break rule per heading level.
   const breaks = read(value, 'breakBefore');
   if (breaks !== undefined) out.breakBefore = readBreakBefore(breaks, problems);
@@ -323,6 +329,58 @@ function readPage(value: unknown, problems: Problem[]): PagePresetFields {
     }
   }
   return out;
+}
+
+/**
+ * RPG Publisher US-023 | AC-1, AC-10, AC-12, AC-15, AC-17: reads the four
+ * keys of the header and footer, the only place that reads them from the
+ * page group (SCAR-031). In a preset note the values are read by
+ * `furniture-read` and kept; where the settings do not come from a note (the
+ * Defaults) a key that is set is refused with the preset-only message, in the
+ * order header, footer, parts, mirror (G2-5).
+ */
+function readFurniture(
+  value: Group,
+  problems: Problem[],
+  fromNote: boolean,
+  out: PagePresetFields,
+): void {
+  const header = read(value, 'header');
+  const footer = read(value, 'footer');
+  const parts = read(value, 'parts');
+  const mirror = read(value, 'mirror');
+  if (!fromNote) {
+    for (const [key, set] of [
+      ['header', header],
+      ['footer', footer],
+      ['parts', parts],
+      ['mirror', mirror],
+    ] as const) {
+      if (set === undefined) continue;
+      problems.push({
+        path: `page.${key}`,
+        message: FURNITURE_MESSAGES.presetOnly(`page.${key}`),
+      });
+    }
+    return;
+  }
+  if (header !== undefined) {
+    const half = readHalf(header, 'page.header', problems);
+    if (half !== undefined) out.header = half;
+  }
+  if (footer !== undefined) {
+    const half = readHalf(footer, 'page.footer', problems);
+    if (half !== undefined) out.footer = half;
+  }
+  if (parts !== undefined) {
+    const found = readParts(parts, 'page.parts', problems);
+    if (found !== undefined) out.parts = found;
+  }
+  if (mirror !== undefined) {
+    if (typeof mirror === 'boolean') out.mirror = mirror;
+    else
+      problems.push({path: 'page.mirror', message: FURNITURE_MESSAGES.mirror});
+  }
 }
 
 /**
@@ -1402,7 +1460,7 @@ function readFields(
       });
   }
   const page = read(input, 'page');
-  if (page !== undefined) out.page = readPage(page, problems);
+  if (page !== undefined) out.page = readPage(page, problems, fromNote);
   const fontsValue = read(input, 'fonts');
   if (fontsValue !== undefined) out.fonts = readFonts(fontsValue, problems);
   // US-026 AC-9: preset notes and the Defaults, as the fonts.

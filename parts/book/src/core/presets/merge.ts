@@ -28,6 +28,11 @@ import {
 import type {DecorationSettings} from '../layout/decoration';
 import {isLength} from '../values';
 import type {Warning} from '../emit/context';
+import {
+  conflictMessage,
+  furnitureConflicts,
+  type FurnitureConflict,
+} from './furniture';
 import type {PresetError} from './parse';
 import {
   BUILTIN_DEFAULTS,
@@ -70,6 +75,11 @@ const FURNITURE_KEYS = [
   'breakBefore',
   // RPG Publisher US-018 AC-4, D6: the gap is chosen by `effectiveSettings`.
   'columnGap',
+  // RPG Publisher US-023 AC-1: the header and footer keys, preset notes only.
+  'header',
+  'footer',
+  'parts',
+  'mirror',
 ] as const;
 
 /** Copies the set values of `layer` over `target` (undefined is not set; null never gets here, the parser drops it). */
@@ -166,6 +176,12 @@ export function resolveFields(
       preset.page?.rowVerticalAlign ??
       defaults.page?.rowVerticalAlign ??
       rowVerticalAlign,
+    // RPG Publisher US-023 AC-1: from the preset note only (the Defaults
+    // refuse the keys), carried only when set; the model is `furnitureModel`.
+    ...(preset.page?.header === undefined ? {} : {header: preset.page.header}),
+    ...(preset.page?.footer === undefined ? {} : {footer: preset.page.footer}),
+    ...(preset.page?.mirror === undefined ? {} : {mirror: preset.page.mirror}),
+    ...(preset.page?.parts === undefined ? {} : {parts: preset.page.parts}),
   };
   // US-025 AC-1: preset, else Defaults, else none, level by level.
   const breakBefore = Object.fromEntries(
@@ -292,7 +308,12 @@ export interface SettingsWarning {
   message: string;
   line: number | null;
   /** The warning's code; `COLUMNS_GAP_REFUSED` when absent. */
-  code?: 'DECORATION_REFUSED';
+  code?: 'DECORATION_REFUSED' | 'PAGE_FURNITURE_CONFLICT';
+  /**
+   * RPG Publisher US-023 AC-4: set on `PAGE_FURNITURE_CONFLICT`; the export's
+   * text names the preset, which the effective settings do not know.
+   */
+  conflict?: FurnitureConflict;
 }
 
 export type EffectiveResult =
@@ -355,6 +376,16 @@ export function effectiveSettings(
         ...w,
         code: 'DECORATION_REFUSED' as const,
       })),
+      // RPG Publisher US-023 AC-4 (E4): an explicit half beside an old key of
+      // it in the same note, once per old key, at the explicit key's line.
+      ...furnitureConflicts(preset.fields.page ?? {}, preset.lines).map(
+        (conflict): SettingsWarning => ({
+          code: 'PAGE_FURNITURE_CONFLICT',
+          message: conflictMessage(conflict),
+          line: conflict.halfLine,
+          conflict,
+        }),
+      ),
     ],
     settings: {
       page: {...page.value, columnGap: gap.value},
@@ -440,13 +471,23 @@ function chooseColumnGap(
 
 /**
  * RPG Publisher US-018 D6, US-021 AC-7: a settings warning as an export
- * warning, `COLUMNS_GAP_REFUSED` or `DECORATION_REFUSED`, naming the preset and its line, or the Defaults
+ * warning, `COLUMNS_GAP_REFUSED`, `DECORATION_REFUSED` or
+ * `PAGE_FURNITURE_CONFLICT` (US-023 AC-4: both lines, not the one), naming the preset and its line, or the Defaults
  * (no line). Line 0: it belongs to no line of the exported note.
  */
 export function settingsWarning(
   preset: string,
   warning: SettingsWarning,
 ): Warning {
+  // RPG Publisher US-023 AC-4: the text names both keys' lines and the
+  // preset; the warning stands at the explicit key's line (E4).
+  if (warning.conflict !== undefined) {
+    return {
+      code: 'PAGE_FURNITURE_CONFLICT',
+      message: conflictMessage(warning.conflict, preset),
+      line: warning.conflict.halfLine ?? 0,
+    };
+  }
   return {
     code: warning.code ?? 'COLUMNS_GAP_REFUSED',
     message:

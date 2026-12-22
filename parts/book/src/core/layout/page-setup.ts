@@ -1,5 +1,6 @@
 // US-009: page geometry, validation, and the `#set page(...)` line.
 // Pure core: no Obsidian or I/O imports. All lengths are millimetres.
+import type {FontRole} from '../fonts/types';
 import {isLength} from '../values';
 
 export interface Margins {
@@ -185,7 +186,82 @@ export type MarginaliaAlign = (typeof MARGINALIA_ALIGNS)[number];
 export const ROW_VERTICAL_ALIGNS = ['top', 'center', 'bottom'] as const;
 export type RowVerticalAlign = (typeof ROW_VERTICAL_ALIGNS)[number];
 
-/** US-019 AC-1, US-021 AC-10: the page's folio, running header and marginalia. */
+/** RPG Publisher US-023 AC-1: the three slots of a header or a footer. */
+export const FURNITURE_SLOTS = ['left', 'centre', 'right'] as const;
+export type FurnitureSlot = (typeof FURNITURE_SLOTS)[number];
+
+/** RPG Publisher US-023 AC-1: the two halves of a page's furniture. */
+export const FURNITURE_HALVES = ['header', 'footer'] as const;
+export type FurnitureHalfName = (typeof FURNITURE_HALVES)[number];
+
+/**
+ * RPG Publisher US-023 AC-11: the eleven parts a preset can override, in the
+ * order of AC-13 (most specific first).
+ */
+export const FURNITURE_PARTS = [
+  'placedPicture',
+  'fullImagePage',
+  'cover',
+  'addedBlank',
+  'padding',
+  'chapterOpening',
+  'colophon',
+  'contents',
+  'backNotes',
+  'glossary',
+  'entriesChapter',
+] as const;
+export type FurniturePart = (typeof FURNITURE_PARTS)[number];
+
+/**
+ * RPG Publisher US-023 AC-2: one item of a slot. `hanging` is set only on the
+ * marginalia of the built-in's single-page footer (AC-12): the row hangs
+ * beside the page number and takes no width; a preset never writes it.
+ */
+export type FurnitureItem =
+  | {kind: 'pageNumber'}
+  | {kind: 'runningHeader'}
+  | {kind: 'marginalia'; lines?: number; hanging?: true}
+  | {kind: 'text'; text: string}
+  | {kind: 'picture'; path: string; lines?: number};
+
+/** RPG Publisher US-023 AC-1: the items of the slots that are written. */
+export type FurnitureSlots = Partial<Record<FurnitureSlot, FurnitureItem[]>>;
+
+/** RPG Publisher US-023 AC-5: the style keys of a half, as written. */
+export interface FurnitureStyle {
+  font?: FontRole;
+  /** In pt, greater than 0 and at most 200. */
+  size?: number;
+  /** `#rrggbb`. */
+  color?: string;
+}
+
+/**
+ * RPG Publisher US-023 AC-1: a header or a footer as a preset writes it. A
+ * slot that is not written has no entry; `none` and `[]` are an empty list.
+ * The half is *explicit* when at least one slot is written (AC-1).
+ */
+export interface FurnitureHalf {
+  slots: FurnitureSlots;
+  style?: FurnitureStyle;
+}
+
+/** RPG Publisher US-023 AC-12: the override of one part; a half not written is the global one. */
+export type FurniturePartOverride = Partial<
+  Record<FurnitureHalfName, FurnitureSlots>
+>;
+export type FurnitureParts = Partial<
+  Record<FurniturePart, FurniturePartOverride>
+>;
+
+/**
+ * US-019 AC-1, US-021 AC-10: the page's folio, running header and marginalia.
+ *
+ * RPG Publisher US-023: `header`, `footer`, `mirror` and `parts` are set only
+ * when the preset note writes the keys (never by the Defaults); the model
+ * made of them is `furnitureModel` (core/presets/furniture).
+ */
 export interface PageFurniture {
   folios: boolean;
   runningHeader: boolean;
@@ -194,6 +270,10 @@ export interface PageFurniture {
   marginaliaAlign?: MarginaliaAlign | 'centre';
   /** US-021 AC-11: a taller picture of the row stands at its top, middle or foot. */
   rowVerticalAlign?: RowVerticalAlign | 'centre';
+  header?: FurnitureHalf;
+  footer?: FurnitureHalf;
+  mirror?: boolean;
+  parts?: FurnitureParts;
 }
 
 /** Final page size and margins including bleed and slug. */

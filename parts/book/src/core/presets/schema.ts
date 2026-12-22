@@ -5,6 +5,8 @@ import type {
   BookSettings,
   BreakLevel,
   BreakRule,
+  FurnitureHalf,
+  FurnitureParts,
   ImagesSettings,
   MarginaliaAlign,
   RowVerticalAlign,
@@ -58,6 +60,15 @@ export interface PagePresetFields {
   rowVerticalAlign?: RowVerticalAlign;
   /** US-025 AC-1: the break rule per heading level; missing keys are unset. */
   breakBefore?: Partial<Record<BreakLevel, BreakRule>>;
+  /**
+   * RPG Publisher US-023 AC-1, AC-5, AC-10, AC-12: the header and footer
+   * slots, mirroring and the part overrides. Preset notes only: the Defaults
+   * refuse the four keys (AC-17).
+   */
+  header?: FurnitureHalf;
+  footer?: FurnitureHalf;
+  mirror?: boolean;
+  parts?: FurnitureParts;
 }
 
 /** US-011 AC-1: the cover settings of a preset note (never of the Defaults). */
