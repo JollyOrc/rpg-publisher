@@ -14,6 +14,8 @@
  * of US-043; `o2t-details`, `o2t-detail-icon`
  * of US-038; `o2t-place`, `o2t-placed-on` of RPG Publisher US-019; `o2t-heading-decor`,
  * `o2t-marginalia`, `o2t-marginalia-image`, `o2t-folio-row`, `o2t-furniture-title`,
+ * `o2t-roles`, `o2t-in`, `o2t-in-tail`, `o2t-in-glossary`, `o2t-bare`, `o2t-header-slots`,
+ * `o2t-footer-slots`, `o2t-full-off` (RPG Publisher US-023: which parts a page belongs to),
  * `o2t-drop-cap`, `o2t-cap-atoms`, `o2t-callout-icon` of RPG Publisher US-021). The
  * preamble comes
  * after the template import, so these replace a template's definition of the
@@ -27,6 +29,7 @@ export const PLUGIN_NAMES: readonly string[] = Object.freeze([
   'fit-image',
   'glossary-term',
   'o2t-atoms',
+  'o2t-bare',
   'o2t-blank',
   'o2t-box-rows',
   'o2t-box-size',
@@ -44,6 +47,8 @@ export const PLUGIN_NAMES: readonly string[] = Object.freeze([
   'o2t-entry-end',
   'o2t-entry-mark',
   'o2t-even',
+  'o2t-footer-slots',
+  'o2t-full-off',
   'o2t-fit',
   'o2t-fit-decision',
   'o2t-keep-start',
@@ -58,8 +63,12 @@ export const PLUGIN_NAMES: readonly string[] = Object.freeze([
   'o2t-fitted',
   'o2t-folio-row',
   'o2t-furniture-title',
+  'o2t-header-slots',
   'o2t-heading-decor',
   'o2t-icon',
+  'o2t-in',
+  'o2t-in-glossary',
+  'o2t-in-tail',
   'o2t-marginalia',
   'o2t-marginalia-image',
   'o2t-marginalia-small',
@@ -67,6 +76,7 @@ export const PLUGIN_NAMES: readonly string[] = Object.freeze([
   'o2t-part',
   'o2t-place',
   'o2t-placed-on',
+  'o2t-roles',
   'o2t-sb-box',
   'o2t-section-end',
   'o2t-sheet',

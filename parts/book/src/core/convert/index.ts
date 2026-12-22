@@ -46,8 +46,10 @@ import {
   frontContentsLines,
   footnoteEarlyProbe,
   hasFootnotes,
+  partMarkerLines,
   partStartLine,
   type BookLines,
+  type PartMarks,
   type CalloutStyleEntry,
   type EntryLayoutEnv,
   type EntryLayoutInfo,
@@ -103,11 +105,28 @@ import {
   scanEntryBlocks,
 } from '../markers';
 import {detailsModel, type DetailsModel} from '../details/model';
-import {indexHeadings, parse, type BlockNode, type InlineNode} from '../parse';
+import {
+  indexHeadings,
+  parse,
+  type BlockNode,
+  type HeadingIndex,
+  type HeadingNode,
+  type InlineNode,
+} from '../parse';
 import {isImageNode} from '../emit/inline';
-import {itemKey, slotsFurnitureRule} from '../emit/furniture-slots';
-import {furnitureModel} from '../presets/furniture';
-import type {FurnitureItem, FurnitureSlot} from '../layout/page-setup';
+import {
+  itemKey,
+  partItemKey,
+  slotsFurniture,
+  type SlotsFurniture,
+} from '../emit/furniture-slots';
+import {
+  furnitureModel,
+  markedParts,
+  overriddenParts,
+  placedItems,
+} from '../presets/furniture';
+import {FURNITURE_PARTS, type FurniturePart} from '../layout/page-setup';
 import {
   boxColumnLabel,
   statblockModel,
@@ -129,6 +148,7 @@ import {
   readEncounterBlock,
   scanEncounterBlocks,
 } from '../markers';
+import {emitCoverPages} from '../cover';
 import {coverNames, planCover, resolveCover} from './cover';
 import {
   arrangeParts,
@@ -183,6 +203,7 @@ function bookLines(
   facingPages: boolean,
   folios: boolean,
   contents: Contents | null,
+  marks: PartMarks,
 ): BookLines | undefined {
   const {colophon, backNotes} = arranged;
   const frontContents = contents?.place.front === true ? contents : null;
@@ -204,16 +225,20 @@ function bookLines(
   const noBreak = new Set<BlockNode>(arranged.partHeadings);
   let end: string | null = null;
   if (front) {
-    if (colophon !== null) add(colophon, partStartLine());
+    if (colophon !== null) add(colophon, partStartLine(marks));
+    // RPG Publisher US-023: the colophon's range ends where the contents
+    // begin, else with the front matter.
     const chapterLines = chapterBreakLines(
       book.firstChapter,
       facingPages,
       folios,
+      marks,
+      colophon !== null && frontContents === null,
     );
     const lead =
       frontContents === null
         ? chapterLines
-        : `${frontContentsLines(frontContents.text, colophon !== null)}\n${chapterLines}`;
+        : `${frontContentsLines(frontContents.text, colophon !== null, marks)}\n${chapterLines}`;
     const anchor = arranged.chapter;
     if (anchor === null) {
       if (backNotes === null) end = lead;
@@ -228,21 +253,89 @@ function bookLines(
     const lines = bodyContentsLines(
       bodyContents.text,
       at !== null && at !== backNotes,
+      marks,
     );
     if (at === null) end = end === null ? lines : `${end}\n${lines}`;
     else add(at, lines);
   }
   if (backNotes !== null) {
-    add(backNotes, backNotesStartLines(book.signature));
+    add(backNotes, backNotesStartLines(book.signature, marks));
     end = end === null ? '' : `${end}\n`;
-    end += backNotesEndLines(book.signature);
+    end += backNotesEndLines(book.signature, marks);
   } else if (book.signature > 0) {
     end =
       end === null
-        ? paddingEndLines(book.signature)
-        : `${end}\n${paddingEndLines(book.signature)}`;
+        ? paddingEndLines(book.signature, marks)
+        : `${end}\n${paddingEndLines(book.signature, marks)}`;
   }
   return {before, end, noBreak};
+}
+
+/**
+ * RPG Publisher US-023 | AC-11, AC-18 (SCAR-039): the end marker of each
+ * glossary section and the labels of its headings, which start its range.
+ * A glossary section runs to the next top-level heading of its level or less
+ * (US-017 AC-3), so its last page is the page that heading's break leaves: the
+ * marker stands in front of that block (before its break lines, so it is on
+ * the glossary's last page and not on a blank page a break adds), or at the
+ * end of the document. The glossary's pages are from its heading's page to
+ * that marker's page. No lines without the glossary part's markers.
+ */
+function glossaryRanges(
+  arranged: ArrangedParts,
+  sections: ReadonlySet<HeadingNode>,
+  headings: HeadingIndex,
+  marks: PartMarks,
+): {before: Map<BlockNode, string>; end: string | null; labels: string[]} {
+  const before = new Map<BlockNode, string>();
+  let end: string | null = null;
+  const labels: string[] = [];
+  if (!marks.has('glossary')) return {before, end, labels};
+  const lines = partMarkerLines(marks, 'glossary', 'end').join('\n');
+  for (const heading of sections) {
+    const at = arranged.blocks.indexOf(heading);
+    const label = headings.byNode.get(heading)?.label;
+    if (at < 0 || label === undefined) continue;
+    labels.push(label);
+    const next = arranged.blocks.findIndex(
+      (block, index) =>
+        index > at &&
+        block.kind === 'heading' &&
+        block.depth <= heading.depth &&
+        headings.byNode.has(block),
+    );
+    if (next < 0) end = end === null ? lines : `${end}\n${lines}`;
+    else {
+      const block = arranged.blocks[next]!;
+      const known = before.get(block);
+      before.set(block, known === undefined ? lines : `${known}\n${lines}`);
+    }
+  }
+  return {before, end, labels};
+}
+
+/**
+ * RPG Publisher US-023: `lines` with the glossary's end markers put in
+ * front of what each block and the end of the document already have (the
+ * markers come first: they belong to the page before the break).
+ */
+function withGlossaryEnds(
+  lines: BookLines | undefined,
+  ranges: {before: Map<BlockNode, string>; end: string | null},
+): BookLines | undefined {
+  if (ranges.before.size === 0 && ranges.end === null) return lines;
+  const before = new Map(lines?.before ?? []);
+  for (const [block, text] of ranges.before) {
+    const known = before.get(block);
+    before.set(block, known === undefined ? text : `${text}\n${known}`);
+  }
+  const end =
+    ranges.end === null
+      ? (lines?.end ?? null)
+      : lines?.end == null
+        ? ranges.end
+        : `${ranges.end}\n${lines.end}`;
+  return {before, end, noBreak: lines?.noBreak ?? new Set<BlockNode>()};
 }
 
 /** US-026 AC-5: the blocks of the back notes, from their first to the end. */
@@ -426,6 +519,12 @@ function planEntryLayout(
     narrow: narrowLimits(settings.entries?.narrowJustification),
     facingPages: page.facingPages,
     fullImageHeader: settings.entries?.fullImageHeader === true,
+    entriesMark:
+      settings.pageFurniture !== undefined &&
+      overriddenParts(
+        settings.pageFurniture,
+        new Set<FurniturePart>(['entriesChapter']),
+      ).length > 0,
     bodies,
     chapters,
     sections,
@@ -660,31 +759,43 @@ export async function convert(
     furniture === undefined ? null : furnitureModel(furniture);
   const folios = furnitureOf?.pageNumbers === true;
   const furnitureSet = input.settings.page.facingPages ? 'facing' : 'single';
-  const marginaliaDrawn =
-    furnitureOf !== null &&
-    (['header', 'footer'] as const).some((half) =>
-      Object.values(furnitureOf[half][furnitureSet]).some((items) =>
-        items.some((item) => item.kind === 'marginalia'),
-      ),
-    );
+  // RPG Publisher US-023 AC-11, AC-12: the items of the slots, global and of the
+  // part overrides; a part the note cannot have a page of (no cover, no entry)
+  // is left out here, the others are decided once the book is arranged.
+  const maybePresent = new Set<FurniturePart>(
+    FURNITURE_PARTS.filter(
+      (part) =>
+        (part !== 'cover' || plan.target !== null) &&
+        ((part !== 'entriesChapter' && part !== 'fullImagePage') ||
+          reads.length > 0),
+    ),
+  );
+  const furnitureItems =
+    furnitureOf === null
+      ? []
+      : placedItems(furnitureOf, furnitureSet === 'facing', maybePresent);
+  const marginaliaDrawn = furnitureItems.some(
+    ({item}) => item.kind === 'marginalia',
+  );
   // RPG Publisher US-023 AC-9: the picture items of the slots, by their keys.
   const furniturePictures: {
     key: string;
     half: 'header' | 'footer';
     path: string;
-  }[] =
-    furnitureOf === null
-      ? []
-      : (['header', 'footer'] as const).flatMap((half) =>
-          (['left', 'centre', 'right'] as FurnitureSlot[]).flatMap((slot) =>
-            furnitureOf[half][furnitureSet][slot].flatMap(
-              (item: FurnitureItem, index) =>
-                item.kind === 'picture'
-                  ? [{key: itemKey(half, slot, index), half, path: item.path}]
-                  : [],
-            ),
-          ),
-        );
+  }[] = furnitureItems.flatMap(({half, slot, index, part, item}) =>
+    item.kind === 'picture'
+      ? [
+          {
+            key:
+              part === null
+                ? itemKey(half, slot, index)
+                : partItemKey(part, half, slot, index),
+            half,
+            path: item.path,
+          },
+        ]
+      : [],
+  );
   const footerImages = marginaliaDrawn
     ? referencedImageNames(
         [
@@ -1185,16 +1296,45 @@ export async function convert(
         }
       : undefined;
   const facingPages = input.settings.page.facingPages;
-  const pageLines = bookLines(arranged, book, facingPages, folios, contents);
+  // RPG Publisher US-023 AC-11, AC-18 (SCAR-039): the parts the book has and
+  // the range markers its overrides ask for; a book that overrides no part
+  // writes none, and a part it has not is not written at all.
+  const presentParts = new Set<FurniturePart>([
+    'chapterOpening',
+    ...(arranged.colophon === null ? [] : (['colophon'] as const)),
+    ...(contents === null ? [] : (['contents'] as const)),
+    ...(arranged.backNotes === null ? [] : (['backNotes'] as const)),
+    ...(book.signature > 0 ? (['padding'] as const) : []),
+    ...(glossary.sections.size === 0 ? [] : (['glossary'] as const)),
+  ]);
+  const partMarks: PartMarks =
+    furniture === undefined
+      ? new Set()
+      : markedParts(furniture, presentParts);
+  const pageLines = bookLines(
+    arranged,
+    book,
+    facingPages,
+    folios,
+    contents,
+    partMarks,
+  );
+  const glossaryPages = glossaryRanges(
+    arranged,
+    glossary.sections,
+    headings,
+    partMarks,
+  );
+  const bookBlockLines = withGlossaryEnds(pageLines, glossaryPages);
   // RPG Publisher US-023: every book's header and footer are drawn from the
   // model, the built-in's slots or the preset's (SCAR-017, one row drawing).
   const furnitureRule = (
     facing: boolean,
     withBreaks: boolean,
     furnitureBook: BookFurniture,
-  ): string | null => {
+  ): SlotsFurniture | null => {
     if (furniture === undefined) return null;
-    return slotsFurnitureRule(furniture, facing, withBreaks, furnitureBook, {
+    return slotsFurniture(furniture, facing, withBreaks, furnitureBook, {
       pictures: furnitureFiles,
       template: input.settings.template === true,
       ...(input.settings.furnitureLines === undefined
@@ -1330,7 +1470,7 @@ export async function convert(
     assets: resolver,
     mark: (line) => marks.mark(line),
     breaks,
-    book: pageLines,
+    book: bookBlockLines,
     unlistNested: contents !== null,
     fit: imageFit(input.settings, arranged, placed.bodies),
     // RPG Publisher US-019 AC-1, AC-10: whether the image fit is on or not;
@@ -1484,6 +1624,62 @@ export async function convert(
 
   const name = input.noteName.replace(LINE_BREAKS, ' ');
   const header = `// ${GENERATED_BY} "${name}.md". Regenerated on every export.`;
+  // RPG Publisher US-023: the rule of the furniture, and with it the halves
+  // Book writes (a cover, a full-image page and a template meet them below).
+  const withBreaks =
+    // US-026 AC-6: the first chapter's break and the padding before the
+    // back notes write the US-025 markers too.
+    breaks !== undefined ||
+    // US-031 AC-5: the entry layout adds pages with the same markers.
+    entryLayout !== undefined ||
+    frontMatter ||
+    (book.signature > 0 && arranged.backNotes !== null);
+  const coverPageCount =
+    coverPages === null ? 0 : coverPages.blankPageAfter ? 2 : 1;
+  const havePages = new Set<FurniturePart>([
+    ...presentParts,
+    ...(coverPages === null ? [] : (['cover'] as const)),
+    ...(ctx.picturePlaced ? (['placedPicture'] as const) : []),
+    ...(withBreaks ? (['addedBlank'] as const) : []),
+    ...(entryLayout === undefined
+      ? []
+      : (['entriesChapter', 'fullImagePage'] as const)),
+  ]);
+  const furnitureOut = furnitureRule(facingPages, withBreaks, {
+    // US-026 AC-6, US-027 AC-6: the no-header ranges of the parts and
+    // the contents.
+    parts: pageLines !== undefined,
+    front: !frontMatter ? null : book.romanFrontMatter ? 'roman' : 'none',
+    // US-032 AC-8: the "(continued)" line of overflowing entries.
+    continued: entryLayout !== undefined,
+    placed: ctx.picturePlaced,
+    marginalia: marginalia.size > 0,
+    fullImageFolio: entryLayout?.fullImageHeader === true,
+    // US-021 AC-11: the lower limit of a row's picture is measured from
+    // the trim edge, which lies the bleed plus the slug inside the page.
+    trimMm: (input.settings.page.bleed ?? 0) + input.settings.page.slug,
+    // RPG Publisher US-023 AC-11, AC-13, AC-18: the parts the book has.
+    pages: {
+      present: havePages,
+      marks: partMarks,
+      glossaryHeads: glossaryPages.labels,
+      coverPages: coverPageCount,
+      fullImageHeader: entryLayout?.fullImageHeader === true,
+    },
+  });
+  // AC-12: a cover with a header or footer of its own is drawn by the rule;
+  // AC-14 (owner, 2026-12-22): the cover (and its blank) and a full-image page
+  // print no header and no footer of the template's either, as today.
+  const fullImageOverridden =
+    furniture !== undefined &&
+    overriddenParts(furniture, havePages).includes('fullImagePage');
+  const fullImageOff = `#let o2t-full-off = ${
+    fullImageOverridden
+      ? '(:)'
+      : '(header: none, footer: none)'
+  }`;
+  const coverOverridden =
+    furniture !== undefined && overriddenParts(furniture, havePages).includes('cover');
   const preamble = [
     header,
     ...(spreadPlan.tables.size === 0 ? [] : [SPREAD_TABLE_HELPER]),
@@ -1496,7 +1692,15 @@ export async function convert(
       usesPlace: ctx.picturePlaced,
       usesDropCap: ctx.dropCapPlaced,
       usesFootnotes: hasFootnotes(body),
-      cover: coverPages,
+      cover:
+        coverPages === null
+          ? null
+          : emitCoverPages({
+              ...coverPages,
+              ...(coverOverridden
+                ? {furniture: true}
+                : {off: {header: true, footer: true}}),
+            }),
       fonts: resolved === null ? null : emitFonts(resolved.fonts),
       callouts: calloutStylesRule(styleEntries, input.settings.page),
       glossary: glossary.hasTerms ? GLOSSARY_HELPER : null,
@@ -1538,31 +1742,11 @@ export async function convert(
               ...(entryLayout.sheet == null
                 ? []
                 : [ENTRY_MARKS_DEF, SHEET_HELPER_DEF]),
+              // RPG Publisher US-023 AC-11, AC-14: the halves a creature's
+              // full-image page switches off.
+              fullImageOff,
             ].join('\n'),
-      furniture: furnitureRule(
-        facingPages,
-        // US-026 AC-6: the first chapter's break and the padding before the
-        // back notes write the US-025 markers too.
-        breaks !== undefined ||
-          // US-031 AC-5: the entry layout adds pages with the same markers.
-          entryLayout !== undefined ||
-          frontMatter ||
-          (book.signature > 0 && arranged.backNotes !== null),
-        {
-          // US-026 AC-6, US-027 AC-6: the no-header ranges of the parts and
-          // the contents.
-          parts: pageLines !== undefined,
-          front: !frontMatter ? null : book.romanFrontMatter ? 'roman' : 'none',
-          // US-032 AC-8: the "(continued)" line of overflowing entries.
-          continued: entryLayout !== undefined,
-          placed: ctx.picturePlaced,
-          marginalia: marginalia.size > 0,
-          fullImageFolio: entryLayout?.fullImageHeader === true,
-          // US-021 AC-11: the lower limit of a row's picture is measured from
-          // the trim edge, which lies the bleed plus the slug inside the page.
-          trimMm: (input.settings.page.bleed ?? 0) + input.settings.page.slug,
-        },
-      ),
+      furniture: furnitureOut?.rule ?? null,
       // US-018 AC-3: the word follows ` (` inside a content block.
       pageRefs:
         pageRefCalls > 0

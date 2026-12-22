@@ -443,11 +443,15 @@ function furnitureItemLines(lines: Readonly<Record<string, number>>): {
 } {
   const found: Record<string, number> = {};
   for (const [path, line] of Object.entries(lines)) {
+    // RPG Publisher US-023 AC-12: the items of a part override too
+    // (`page.parts.cover.footer.right[1]`).
     const match =
-      /^page\.(header|footer)\.(left|center|centre|right)(\[\d+\])$/.exec(path);
+      /^page\.((?:parts\.[A-Za-z]+\.)?)(header|footer)\.(left|center|centre|right)(\[\d+\])$/.exec(
+        path,
+      );
     if (match === null) continue;
-    const slot = match[2] === 'center' ? 'centre' : match[2];
-    found[`page.${match[1]}.${slot}${match[3]}`] = line;
+    const slot = match[3] === 'center' ? 'centre' : match[3];
+    found[`page.${match[1]}${match[2]}.${slot}${match[4]}`] = line;
   }
   return Object.keys(found).length === 0 ? {} : {furnitureLines: found};
 }

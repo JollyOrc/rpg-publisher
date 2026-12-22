@@ -9,10 +9,14 @@
 import type {FontRole} from '../fonts/types';
 import {
   FURNITURE_HALVES,
+  FURNITURE_PARTS,
+  FURNITURE_SLOTS,
   type FurnitureHalf,
   type FurnitureHalfName,
   type FurnitureItem,
+  type FurniturePart,
   type FurnitureParts,
+  type FurnitureSlot,
   type FurnitureSlots,
   type MarginaliaAlign,
   type PageFurniture,
@@ -243,4 +247,150 @@ export function conflictMessage(
     line === null ? '' : ` (line ${line})`;
   const of = preset === undefined ? '' : ` of preset "${preset}"`;
   return `page.${conflict.half}${at(conflict.halfLine)} replaces page.${conflict.old}${at(conflict.oldLine)}${of}; page.${conflict.old} is not used`;
+}
+
+/**
+ * RPG Publisher US-023 | AC-11, AC-12: the parts a preset overrides, in the
+ * order of AC-13 (most specific first), that the book has. A part named in
+ * `page.parts` that the book has no page of changes nothing and writes
+ * nothing (AC-11); `present` says which parts the book has.
+ */
+export function overriddenParts(
+  furniture: PageFurniture,
+  present: ReadonlySet<FurniturePart>,
+): FurniturePart[] {
+  return FURNITURE_PARTS.filter(
+    (part) =>
+      present.has(part) &&
+      FURNITURE_HALVES.some((half) => furniture.parts?.[part]?.[half]),
+  );
+}
+
+/** The parts whose pages are told by a range of markers of their own (SCAR-039). */
+export const MARKED_PARTS = [
+  'colophon',
+  'contents',
+  'backNotes',
+  'padding',
+  'glossary',
+] as const;
+export type MarkedPart = (typeof MARKED_PARTS)[number];
+
+/**
+ * RPG Publisher US-023 | AC-11, AC-18 (SCAR-039): the parts that write their
+ * own range markers: the marked parts the book has that are overridden, and,
+ * when `chapterOpening` is overridden, the colophon, the contents and the
+ * back notes the book has (G2-2: they are never chapter openings, so the
+ * layout has to tell their pages), and the padding when `addedBlank` is
+ * overridden (its pages are not added blanks). A book without an override
+ * writes none.
+ * The one decider for the emitter of the markers and the one that reads them
+ * (SCAR-017).
+ */
+export function markedParts(
+  furniture: PageFurniture,
+  present: ReadonlySet<FurniturePart>,
+): ReadonlySet<MarkedPart> {
+  const overridden = new Set(overriddenParts(furniture, present));
+  const asked = new Set<MarkedPart>(
+    MARKED_PARTS.filter((part) => overridden.has(part)),
+  );
+  if (overridden.has('chapterOpening'))
+    for (const part of ['colophon', 'contents', 'backNotes'] as const)
+      if (present.has(part)) asked.add(part);
+  // The padding pages are not added blanks (they keep the global slots when
+  // only `addedBlank` is overridden): its range is told as well.
+  if (
+    overriddenParts(furniture, new Set(FURNITURE_PARTS)).includes(
+      'addedBlank',
+    ) &&
+    present.has('padding')
+  )
+    asked.add('padding');
+  return asked;
+}
+
+/** Where a slot of an overridden page comes from (it decides the item keys of AC-9). */
+export interface SlotSource {
+  /** The slot is written by the preset (an explicit half or a part override), not the built-in's. */
+  explicit: boolean;
+  /** The part whose override wrote it; null for the global slot. */
+  part: FurniturePart | null;
+}
+
+/** The slots a half prints on the pages of a part, with where each comes from. */
+export interface ResolvedSlots {
+  slots: Required<FurnitureSlots>;
+  source: Record<FurnitureSlot, SlotSource>;
+}
+
+/**
+ * RPG Publisher US-023 | AC-12: the slots `half` prints on the pages of
+ * `part` for facing or single pages: a slot the override writes replaces that
+ * slot (`none` and `[]` empty it); a slot it does not write is the global
+ * one (the explicit half's, else the built-in's); a half the override does
+ * not write is the global half. Null when the part has no override of the
+ * half. Never merges items into a slot.
+ */
+export function partSlots(
+  model: FurnitureModel,
+  part: FurniturePart,
+  half: FurnitureHalfName,
+  facing: boolean,
+): ResolvedSlots | null {
+  const override = model.parts[part]?.[half];
+  if (override === undefined) return null;
+  const global = facing ? model[half].facing : model[half].single;
+  const slots = {} as Required<FurnitureSlots>;
+  const source = {} as Record<FurnitureSlot, SlotSource>;
+  for (const slot of FURNITURE_SLOTS) {
+    const own = override[slot];
+    slots[slot] = own ?? global[slot];
+    source[slot] =
+      own === undefined
+        ? {explicit: model[half].explicit, part: null}
+        : {explicit: true, part};
+  }
+  return {slots, source};
+}
+
+/** One item of a slot with its place: the global slot, or a slot of a part override. */
+export interface PlacedItem {
+  half: FurnitureHalfName;
+  slot: FurnitureSlot;
+  /** 0-based position in the slot. */
+  index: number;
+  /** The part whose override wrote the slot; null for a global slot. */
+  part: FurniturePart | null;
+  item: FurnitureItem;
+}
+
+/**
+ * RPG Publisher US-023 | AC-9, AC-12: every item of the global slots (for
+ * facing or single pages) and of the slots the overrides of `parts` write, in
+ * the order of AC-13, each with its place (the key of its warnings and lines).
+ * A slot an override does not write is the global one and is listed once.
+ */
+export function placedItems(
+  model: FurnitureModel,
+  facing: boolean,
+  parts: ReadonlySet<FurniturePart>,
+): PlacedItem[] {
+  const out: PlacedItem[] = [];
+  for (const half of FURNITURE_HALVES) {
+    const global = facing ? model[half].facing : model[half].single;
+    for (const slot of FURNITURE_SLOTS)
+      global[slot].forEach((item, index) =>
+        out.push({half, slot, index, part: null, item}),
+      );
+    for (const part of FURNITURE_PARTS) {
+      const own = parts.has(part) ? model.parts[part]?.[half] : undefined;
+      if (own === undefined) continue;
+      for (const slot of FURNITURE_SLOTS)
+        (own[slot] ?? []).forEach((item, index) =>
+          out.push({half, slot, index, part, item}),
+        );
+    }
+  }
+  return out;
 }

@@ -60,6 +60,11 @@ export interface EntryLayoutEnv {
   narrow: string;
   facingPages: boolean;
   fullImageHeader: boolean;
+  /**
+   * RPG Publisher US-023 AC-11: the book overrides `entriesChapter`, so each
+   * chapter's last run writes the marker of its end (`ENTRIES_END_LABEL`).
+   */
+  entriesMark?: boolean;
   /** The top-level blocks of the chapter entries (headings included). */
   bodies: ReadonlySet<BlockNode>;
   /** US-033 AC-1, AC-2: the chapter headings and section headings. */

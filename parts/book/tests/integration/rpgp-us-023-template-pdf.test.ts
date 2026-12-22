@@ -78,15 +78,29 @@ describe('US-023 AC-14 the template and the slots', HEAVY, () => {
     },
   );
 
-  it('AC-14 (the example): a template with `runningHeader: false` and `footer.right: [pageNumber]` prints *MU HEADER BAR* on every page; the same book with `parts.cover.header.centre` gives Book a header (the cover only): the bar is gone and the body pages have no header', async () => {
+  it('AC-14 (the example): a template with `runningHeader: false` and `footer.right: [pageNumber]` prints *MU HEADER BAR* on every body page (the cover, its blank and a full-image page stay clean); the same book with `parts.cover.header.centre` gives Book a header (the cover only): the bar is gone and the body pages have no header', async () => {
     const plain = await roles(
       'runningHeader: false\nfooter:\n  right: [pageNumber]',
       false,
     );
-    expect(
-      headers(plain.pages).every((h) => h.includes(HEADER)),
-      'the bar is on every page without the part',
-    ).toBe(true);
+    const clean = new Set([
+      ROLES.single.cover,
+      ROLES.single.coverBlank,
+      ROLES.single.fullImage,
+    ]);
+    const plainHeaders = headers(plain.pages);
+    // G4 follow-up (owner, 2026-12-22): every body page, not the picture pages.
+    for (const [i, h] of plainHeaders.entries())
+      if (!clean.has(i))
+        expect(h.includes(HEADER), `page ${i + 1} prints the bar`).toBe(true);
+    // The cover, its blank and the full-image page print neither Book's nor the template's half.
+    for (const i of clean) {
+      expect(plainHeaders[i], `page ${i + 1} header`).toEqual([]);
+      expect(
+        textsOf(plain.pages[i]!.footerRuns),
+        `page ${i + 1} footer`,
+      ).toEqual([]);
+    }
     const withCover = await roles(
       'runningHeader: false\nfooter:\n  right: [pageNumber]\nparts:\n  cover:\n    header:\n      centre: [{text: "Lantern Coast"}]',
       false,

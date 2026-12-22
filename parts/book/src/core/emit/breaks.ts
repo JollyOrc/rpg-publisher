@@ -5,9 +5,19 @@
 // `weak: true` adds nothing on an empty page, an added page is told from a
 // real one by the two markers around the break (`o2t-blank`, furniture.ts).
 import type {BreakLevel, BreakRule, BreakRules} from '../layout/page-setup';
+import type {MarkedPart} from '../presets/furniture';
 import type {BlockNode} from '../parse';
 import {NARROW_COLUMN_SHARE} from '../markers/entries';
 import {IMAGE_FACT_LABEL} from './fit-label';
+
+/**
+ * RPG Publisher US-023 AC-11, AC-18 (SCAR-039): the label the entry layout
+ * writes after the last run of an entries chapter and the break that follows
+ * it, when the book overrides `entriesChapter`. Read by `furniture-parts.ts`.
+ * Written as `label("…")`, so a book that does not override it has no such
+ * label in its text (the helper is in every entries book).
+ */
+export const ENTRIES_END_LABEL = 'o2t-entries-end';
 
 /** US-025 AC-2: the label before every written break. */
 export const BREAK_BEFORE_LABEL = 'o2t-break-before';
@@ -83,8 +93,53 @@ const BACK_END_LABEL = 'o2t-back-end';
 
 const marker = (label: string): string => `#metadata(none) <${label}>`;
 
+/**
+ * RPG Publisher US-023 | AC-11, AC-18 (SCAR-039): the labels of the page range
+ * of each part that is told by markers of its own, one writer (this file) and
+ * one reader (`furniture-parts.ts`). The marginalia lookup reads none of them:
+ * it keeps reading `o2t-part-start`. The glossary has no start marker: its
+ * range starts at the page of its heading (the heading's own label). The
+ * colophon, contents, back notes and glossary pages are from the start
+ * marker's page (the glossary's heading's) to the end marker's, both
+ * included; the padding pages are after the start marker's page, which is
+ * the page the padding follows (measured: it may be an empty page after the
+ * last entry of an entries chapter, which is that chapter's, not a padding
+ * page) up to the end marker's, the last padding page.
+ */
+export const PART_RANGE_LABELS: Readonly<
+  Record<MarkedPart, {start: string | null; end: string}>
+> = Object.freeze({
+  colophon: {start: 'o2t-colophon-start', end: 'o2t-colophon-end'},
+  contents: {start: 'o2t-contents-start', end: 'o2t-contents-end'},
+  backNotes: {start: 'o2t-notes-start', end: 'o2t-notes-end'},
+  padding: {start: 'o2t-padding-start', end: 'o2t-padding-end'},
+  glossary: {start: null, end: 'o2t-glossary-end'},
+});
+
+/** The parts that write range markers (none for a book without overrides). */
+export type PartMarks = ReadonlySet<MarkedPart>;
+const NO_MARKS: PartMarks = new Set();
+
+/**
+ * RPG Publisher US-023 | AC-18: the range marker lines of `part`, `edge` of
+ * its range, when `marks` has the part; none otherwise (a book that overrides
+ * no part writes today's text).
+ */
+export function partMarkerLines(
+  marks: PartMarks,
+  part: MarkedPart,
+  edge: 'start' | 'end',
+): string[] {
+  if (!marks.has(part)) return [];
+  const label = PART_RANGE_LABELS[part][edge];
+  return label === null ? [] : [marker(label)];
+}
+
 /** US-026 | AC-6: The marker line before the first block of the colophon. */
-export const partStartLine = (): string => marker(PART_START_LABEL);
+export const partStartLine = (marks: PartMarks = NO_MARKS): string =>
+  [marker(PART_START_LABEL), ...partMarkerLines(marks, 'colophon', 'start')].join(
+    '\n',
+  );
 
 /**
  * US-027 | AC-4, AC-6: The lines of the contents `text` in the front matter,
@@ -99,11 +154,16 @@ export const partStartLine = (): string => marker(PART_START_LABEL);
 export function frontContentsLines(
   text: string,
   afterColophon: boolean,
+  marks: PartMarks = NO_MARKS,
 ): string {
   return [
+    // RPG Publisher US-023: the colophon's pages end where the contents begin.
+    ...(afterColophon ? partMarkerLines(marks, 'colophon', 'end') : []),
     '#pagebreak(weak: true)',
-    ...(afterColophon ? [] : [partStartLine()]),
+    ...(afterColophon ? [] : [marker(PART_START_LABEL)]),
+    ...partMarkerLines(marks, 'contents', 'start'),
     text,
+    ...partMarkerLines(marks, 'contents', 'end'),
   ].join('\n');
 }
 
@@ -115,11 +175,17 @@ export function frontContentsLines(
  * document a break would add an empty page). Weak breaks: a page that is
  * already new adds nothing.
  */
-export function bodyContentsLines(text: string, newPageAfter: boolean): string {
+export function bodyContentsLines(
+  text: string,
+  newPageAfter: boolean,
+  marks: PartMarks = NO_MARKS,
+): string {
   return [
     '#pagebreak(weak: true)',
-    partStartLine(),
+    marker(PART_START_LABEL),
+    ...partMarkerLines(marks, 'contents', 'start'),
     text,
+    ...partMarkerLines(marks, 'contents', 'end'),
     marker(PART_END_LABEL),
     ...(newPageAfter ? ['#pagebreak(weak: true)'] : []),
   ].join('\n');
@@ -140,9 +206,13 @@ export function chapterBreakLines(
   side: 'left' | 'right',
   facingPages: boolean,
   folios: boolean,
+  /** RPG Publisher US-023: the markers, and whether a colophon ends here (no contents after it). */
+  marks: PartMarks = NO_MARKS,
+  endsColophon = false,
 ): string {
   const to = !facingPages ? '' : side === 'left' ? 'to: "even"' : 'to: "odd"';
   return [
+    ...(endsColophon ? partMarkerLines(marks, 'colophon', 'end') : []),
     marker(PART_END_LABEL),
     marker(BREAK_BEFORE_LABEL),
     `#pagebreak(${to})`,
@@ -165,31 +235,53 @@ export function chapterBreakLines(
  * 4 and 8, back notes of one and several pages: every total right, the back
  * notes on the last page, no oscillation (SCAR-021).
  */
-export function backNotesStartLines(signature: number): string {
+export function backNotesStartLines(
+  signature: number,
+  marks: PartMarks = NO_MARKS,
+): string {
   if (signature === 0) {
-    return ['#pagebreak(weak: true)', marker(PART_START_LABEL)].join('\n');
+    return [
+      '#pagebreak(weak: true)',
+      marker(PART_START_LABEL),
+      ...partMarkerLines(marks, 'backNotes', 'start'),
+    ].join('\n');
   }
+  // RPG Publisher US-023: the last padding page holds the end marker (a book
+  // that overrides the padding); with no padding page there is none.
+  const padding = marks.has('padding')
+    ? `[${marker(PART_RANGE_LABELS.padding.end)}]`
+    : null;
+  const loop =
+    padding === null
+      ? `for _ in range(calc.rem(${signature} - calc.rem(used + notes, ${signature}), ${signature})) { place(hide[.]); pagebreak() }`
+      : `let k = calc.rem(${signature} - calc.rem(used + notes, ${signature}), ${signature}); for i in range(k) { place(hide[.]); if i == k - 1 ${padding}; pagebreak() }`;
   return [
     marker(BREAK_BEFORE_LABEL),
+    ...partMarkerLines(marks, 'padding', 'start'),
     '#pagebreak(weak: true)',
     marker(PAD_START_LABEL),
     '#context {',
     `  let used = query(<${PAD_START_LABEL}>).first().location().page() - 1`,
     `  let notes = query(<${BACK_END_LABEL}>).first().location().page() - query(<${BACK_START_LABEL}>).first().location().page() + 1`,
-    `  for _ in range(calc.rem(${signature} - calc.rem(used + notes, ${signature}), ${signature})) { place(hide[.]); pagebreak() }`,
+    `  ${loop}`,
     '}',
     '#pagebreak(weak: true)',
     marker(BREAK_AFTER_LABEL),
     marker(PART_START_LABEL),
     marker(BACK_START_LABEL),
+    ...partMarkerLines(marks, 'backNotes', 'start'),
   ].join('\n');
 }
 
 /** US-026 | AC-5, AC-6: The lines after the last block of the back notes. */
-export function backNotesEndLines(signature: number): string {
+export function backNotesEndLines(
+  signature: number,
+  marks: PartMarks = NO_MARKS,
+): string {
+  const notes = partMarkerLines(marks, 'backNotes', 'end');
   return signature === 0
-    ? marker(PART_END_LABEL)
-    : [marker(BACK_END_LABEL), marker(PART_END_LABEL)].join('\n');
+    ? [...notes, marker(PART_END_LABEL)].join('\n')
+    : [marker(BACK_END_LABEL), ...notes, marker(PART_END_LABEL)].join('\n');
 }
 
 /**
@@ -198,14 +290,24 @@ export function backNotesEndLines(signature: number): string {
  * its folio only (a no-header range opened on the first one). Measured with
  * the same sweep as `backNotesStartLines` (F4, `notes=null`).
  */
-export function paddingEndLines(signature: number): string {
+export function paddingEndLines(
+  signature: number,
+  marks: PartMarks = NO_MARKS,
+): string {
+  // RPG Publisher US-023: the padding's range is the pages after the one that
+  // holds its start marker up to the one that holds its end marker, the last
+  // padding page (see `backNotesStartLines`).
+  const end = partMarkerLines(marks, 'padding', 'end')
+    .map((line) => ` ${line}`)
+    .join('');
   return [
     marker(PAD_START_LABEL),
+    ...partMarkerLines(marks, 'padding', 'start'),
     '#context {',
     `  let used = query(<${PAD_START_LABEL}>).first().location().page()`,
     `  let k = calc.rem(${signature} - calc.rem(used, ${signature}), ${signature})`,
     `  for i in range(k) { pagebreak(); if i == 0 [${marker(PART_START_LABEL)}]; place(hide[.]) }`,
-    `  if k > 0 [${marker(PART_END_LABEL)}]`,
+    `  if k > 0 [${marker(PART_END_LABEL)}${end}]`,
     '}',
   ].join('\n');
 }
@@ -228,7 +330,8 @@ export function paddingEndLines(signature: number): string {
  * - illustrations fit their slot (the smaller of the two scales, never
  *   cropped), the credit as a caption whose height is part of the slot;
  * - a `full-image` right page is its own `page()` without header and folio
- *   (`full-header: true` keeps them);
+ *   (`full-header: true` keeps them; RPG Publisher US-023: `full-off` says which
+ *   halves it switches off, the rule of the furniture decides the others);
  * - `spread-portrait` splits the body between the pages at block boundaries
  *   (as many blocks as fit the left page; Typst cannot flow a page into a
  *   narrower column on the next one).
@@ -255,7 +358,7 @@ export function entriesLayoutHelper(bandSize: string): string {
   let s = query(selector(<o2t-section-start>).before(here())).last()
   [#metadata((section: s.value.name, first: s.value.first, page: s.location().page(), introEnd: here().page())) <o2t-section>]
 }
-#let o2t-entries(es, next-opener: false, next-left: false, closes: false, tw: 0pt, th: 0pt, top: 0pt, facing: true, full-header: false, min-scale: 70, min-dpi: 300, narrow: none) = context {
+#let o2t-entries(es, next-opener: false, next-left: false, closes: false, tw: 0pt, th: 0pt, top: 0pt, facing: true, full-header: false, full-off: (header: none, footer: none), entries-end: false, min-scale: 70, min-dpi: 300, narrow: none) = context {
   let lh = measure([A \\ A]).height - measure([A]).height
   // US-030 AC-16a (#139): each entry's body wrapped around its statblock at
   // the text width; what follows the column (the full-width part) is what
@@ -540,7 +643,7 @@ export function entriesLayoutHelper(bandSize: string): string {
       // page; its end marker goes there, not onto the page after it.
       let rest = e.blocks.slice(sp.k)
       let end = if rest.len() == 0 { fin(e, l, "spread", none) } else { none }
-      if full-header { page({ im; end }) } else { page(header: none, footer: none, { im; end }) }
+      if full-header { page({ im; end }) } else { page(..full-off, { im; end }) }
       if rest.len() > 0 { rest.join(parbreak()) }
       ended = rest.len() == 0
     } else {
@@ -586,6 +689,8 @@ export function entriesLayoutHelper(bandSize: string): string {
   // US-033 AC-9: the quick reference after the run opens its own left page.
   if facing and last-left { if next-opener and not next-left { pagebreak() } else { o2t-even() } }
   else if not next-opener and not next-left { pagebreak(weak: true) }
+  // RPG Publisher US-023 AC-11 (G2-4): the end of the chapter's pages, after the break; the page it lands on may be an empty page after the last entry.
+  if closes and entries-end { [#metadata(none)#label("${ENTRIES_END_LABEL}")] }
 }`;
 }
 

@@ -11,7 +11,7 @@ import {
 import {
   cropMessage,
   cropPercent,
-  emitCoverPages,
+  type CoverPagesOptions,
   fillArea,
   fillWidth,
   findCoverImage,
@@ -102,7 +102,8 @@ export function coverNames(target: CoverTarget | null): Set<string> {
 /**
  * US-011 AC-4 to AC-7, AC-9, AC-10: resolves the cover before any image of the
  * body, so that the cover gets its name first (US-003 AC-4b), reports the
- * problems and returns the cover pages, or null when there is no cover.
+ * problems and returns what the cover pages are written from (`emitCoverPages`,
+ * called once the furniture is known), or null when there is no cover.
  * Never reports an `ASSET_*` problem for the cover, except `ASSET_AMBIGUOUS`.
  */
 export function resolveCover(options: {
@@ -120,7 +121,7 @@ export function resolveCover(options: {
    * the next right page; the counter is not reset (the first chapter does).
    */
   frontMatter?: boolean;
-}): string | null {
+}): CoverPagesOptions | null {
   const {target, cover, resolver, heads, page, ctx} = options;
   if (cover === undefined) return null;
   if (cover.back) {
@@ -185,11 +186,11 @@ export function resolveCover(options: {
     }
   }
   const front = options.frontMatter === true;
-  return emitCoverPages({
+  return {
     path: result.path,
     blankPageAfter: cover.blankPageAfter || (front && page.facingPages),
     slug: page.slug,
     numberingNone: options.numberingNone === true,
     resetCounter: !front,
-  });
+  };
 }

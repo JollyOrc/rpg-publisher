@@ -163,6 +163,20 @@ describe('US-023 AC-11, AC-12 one override per part', HEAVY, () => {
       async (part) => {
         const {pages} = await roleBook(parts(part), {facing: t === 'facing'});
         const {on, off} = EXPECT[part](t);
+        if (part === 'addedBlank' && t === 'single') {
+          // G4 follow-up (owner, 2026-12-22): without facing pages no break
+          // adds a page (US-025 AC-2: every side acts as a new page), so the
+          // single role book has no added blank; the override is the one of
+          // "a part with no page" and prints on no page.
+          expect(on, 'the single role book has no added blank').toEqual([]);
+          for (const [i, page] of pages.entries())
+            for (const half of ['header', 'footer'] as const)
+              expect(
+                has(page, tag(part, half), half),
+                `${part}: page ${i + 1} does not print the ${half} text`,
+              ).toBe(false);
+          return;
+        }
         expect(on.length, 'the table has pages for the part').toBeGreaterThan(
           0,
         );
@@ -209,6 +223,11 @@ describe('US-023 AC-11, AC-12 one override per part', HEAVY, () => {
     const base = (extra: string) =>
       roleBook(`${global}\n${extra}`, {facing: false});
     const opening = ROLES.single.chapterOpening;
+    // The folio is the one of the same book without an override (the front
+    // matter is roman and the counter restarts at the first chapter).
+    const control = await base('');
+    const folio = (i: number): string =>
+      textsOf(control.pages[i]!.footerRuns).at(-1)!;
     const only = await base(
       'parts:\n  chapterOpening:\n    footer:\n      right: [{text: "ZqR"}]',
     );
@@ -226,14 +245,14 @@ describe('US-023 AC-11, AC-12 one override per part', HEAVY, () => {
     expect(
       textsOf(half.pages[ROLES.single.chapterPages[0]!]!.footerRuns),
       'other pages keep the global footer',
-    ).toEqual(['GL', 'GC', String(ROLES.single.chapterPages[0]! + 1)]);
+    ).toEqual(['GL', 'GC', folio(ROLES.single.chapterPages[0]!)]);
     const header = await base(
       'parts:\n  chapterOpening:\n    header:\n      centre: [{text: "ZqHdr"}]',
     );
     expect(
       textsOf(header.pages[opening]!.footerRuns),
       'footer is the global one',
-    ).toEqual(['GL', 'GC', String(opening + 1)]);
+    ).toEqual(['GL', 'GC', folio(opening)]);
     expect(textsOf(header.pages[opening]!.headerRuns)).toEqual(['ZqHdr']);
   });
 
@@ -243,11 +262,11 @@ describe('US-023 AC-11, AC-12 one override per part', HEAVY, () => {
     const now = await roleBook(body, {facing: true});
     const today = await roleBook('folios: true', {facing: true});
     const i = ROLES.facing.chapterOpening;
-    expect(textsOf(now.pages[i]!.footerRuns)).toEqual([
-      '◆',
-      String(i + 1),
-      '◆',
-    ]);
+    // The folio of the opening in today's book (roman front matter: it is 1).
+    const folio = textsOf(today.pages[i]!.footerRuns).find((t) =>
+      /^\d+$/.test(t),
+    )!;
+    expect(textsOf(now.pages[i]!.footerRuns)).toEqual(['◆', folio, '◆']);
     expect(now.pages[i]!.headerRuns).toHaveLength(0);
     const e = edges(A5, i, true);
     const runs = now.pages[i]!.footerRuns;
@@ -270,9 +289,12 @@ describe('US-023 AC-11, AC-12 one override per part', HEAVY, () => {
       named.pages.every((p) => !has(p, tag('backNotes', 'footer'), 'footer')),
     ).toBe(true);
     expect(named.result.warnings.length).toBe(plain.result.warnings.length);
+    // The slot book has no cover: no page prints the cover's text, and every
+    // page is the plain book's (G4 follow-up, owner 2026-12-22).
     expect(
       named.pages.some((p) => has(p, tag('cover', 'footer'), 'footer')),
-    ).toBe(true);
+    ).toBe(false);
+    expect(snapshot(named.pages)).toEqual(snapshot(plain.pages));
   });
 });
 
@@ -334,6 +356,7 @@ describe('US-023 AC-13 a page with two roles', HEAVY, () => {
       const only = await roleBook(`${global}\n${parts('backNotes')}`, {
         facing: t === 'facing',
       });
+      const control = await roleBook(global, {facing: t === 'facing'});
       for (const i of ROLES[t].padding) {
         expect(
           has(both.pages[i]!, tag('padding', 'footer'), 'footer'),
@@ -342,7 +365,10 @@ describe('US-023 AC-13 a page with two roles', HEAVY, () => {
         expect(has(only.pages[i]!, tag('backNotes', 'footer'), 'footer')).toBe(
           false,
         );
-        expect(textsOf(only.pages[i]!.footerRuns)).toEqual([String(i + 1)]);
+        // The page's folio is the one of the book without any override.
+        expect(textsOf(only.pages[i]!.footerRuns)).toEqual(
+          textsOf(control.pages[i]!.footerRuns),
+        );
       }
       expect(
         has(
@@ -360,8 +386,16 @@ describe('US-023 AC-13 a page with two roles', HEAVY, () => {
       {facing: true},
     );
     const page = pages[ROLES.facing.chapterOpening]!;
+    const control = await roleBook('header:\n  centre: [{text: "GH"}]', {
+      facing: true,
+    });
     expect(textsOf(page.headerRuns)).toEqual(['GH']);
-    expect(textsOf(page.footerRuns)).toEqual(['ZqF']);
+    // AC-12: a written slot replaces that slot only: `centre` is ZqF and the
+    // built-in footer's right slot (folio, marginalia) stays.
+    expect(textsOf(page.footerRuns)).toEqual([
+      ...textsOf(control.pages[ROLES.facing.chapterOpening]!.footerRuns),
+      'ZqF',
+    ]);
   });
 
   it('AC-13: global slots reach every body page of a part with no override (added blanks, colophon, contents, padding, back notes) and not a cover, a placed picture’s page or a full-image page', async () => {

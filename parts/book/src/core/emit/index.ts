@@ -107,8 +107,11 @@ export {
   paddingEndLines,
   bodyContentsLines,
   frontContentsLines,
+  partMarkerLines,
   partStartLine,
+  PART_RANGE_LABELS,
   type BreakOptions,
+  type PartMarks,
 } from './breaks';
 export {pageRefCall, pageRefHelper, type PageRefEnv} from './page-refs';
 export {

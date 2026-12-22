@@ -3,6 +3,7 @@
 // (SCAR-017; a text check in the US-019 tests). Pure: no Obsidian, Node, or
 // I/O imports. Measured 2026-10-19 with the bundled Typst 0.14.2; the same
 // text is the expected value in tests/support/furniture.ts.
+import type {PartPages} from './furniture-parts';
 
 /**
  * US-019 | AC-6, AC-7: The title text without footnotes. A footnote call in a
@@ -106,6 +107,11 @@ export interface BookFurniture {
    * mm, the bleed plus the slug (0 or absent without both).
    */
   trimMm?: number;
+  /**
+   * RPG Publisher US-023 AC-11, AC-13, AC-18: the parts the book has and what
+   * the layout needs to tell their pages; absent where no part is overridden.
+   */
+  pages?: PartPages;
 }
 
 /** US-026: no book parts; the furniture text is as before. */

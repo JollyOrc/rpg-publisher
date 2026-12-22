@@ -484,6 +484,8 @@ describe('US-016 AC-11 names the plugin defines (template)', () => {
       'fit-image',
       'glossary-term',
       'o2t-atoms',
+      // RPG Publisher US-023 (#110): the part overrides of the header and footer.
+      'o2t-bare',
       'o2t-blank',
       // US-036 (#135): the marks shared with the statblock, the sheet.
       'o2t-box-rows',
@@ -512,10 +514,16 @@ describe('US-016 AC-11 names the plugin defines (template)', () => {
       'o2t-fitted',
       // RPG Publisher US-021 (#75): heading ornaments and rules.
       'o2t-folio-row',
+      'o2t-footer-slots',
+      'o2t-full-off',
       // RPG Publisher US-023 (#109): the title and the row of the configurable header and footer.
       'o2t-furniture-title',
+      'o2t-header-slots',
       'o2t-heading-decor',
       'o2t-icon',
+      'o2t-in',
+      'o2t-in-glossary',
+      'o2t-in-tail',
       // US-052 AC-5 (#227): the keep region records.
       'o2t-keep-end',
       // US-053 AC-7b (#235): the pre record's position helper and label,
@@ -535,6 +543,7 @@ describe('US-016 AC-11 names the plugin defines (template)', () => {
       // RPG Publisher US-019 (#66): a picture on a page of its own.
       'o2t-place',
       'o2t-placed-on',
+      'o2t-roles',
       'o2t-sb-box',
       'o2t-section-end',
       'o2t-sheet',

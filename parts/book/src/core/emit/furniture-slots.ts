@@ -10,11 +10,18 @@ import type {FontRole} from '../fonts/types';
 import type {
   FurnitureHalfName,
   FurnitureItem,
+  FurniturePart,
   FurnitureSlot,
   FurnitureSlots,
   PageFurniture,
 } from '../layout/page-setup';
-import {furnitureModel} from '../presets/furniture';
+import {
+  furnitureModel,
+  overriddenParts,
+  partSlots,
+  type FurnitureModel,
+  type ResolvedSlots,
+} from '../presets/furniture';
 import {BUILTIN_DEFAULTS} from '../presets/schema';
 import {
   type BookFurniture,
@@ -27,6 +34,7 @@ import {
   RUNNING_TITLE_HELPER,
   runningTitleCode,
 } from './furniture';
+import {rolesCode} from './furniture-parts';
 import {marginaliaResolver} from './marginalia';
 import {MARGINALIA_PICTURE_LABEL, MARGINALIA_SMALL_LABEL} from './fit-label';
 import {typstString} from './typst-string';
@@ -62,6 +70,18 @@ export const itemKey = (
   index: number,
 ): string => `page.${half}.${slot}[${index + 1}]`;
 
+/**
+ * RPG Publisher US-023 | AC-9, AC-12: the key of item `index` (0-based) of a
+ * slot of a part override, as the messages and the preset's lines name it:
+ * `page.parts.cover.footer.right[1]`.
+ */
+export const partItemKey = (
+  part: FurniturePart,
+  half: FurnitureHalfName,
+  slot: FurnitureSlot,
+  index: number,
+): string => `page.parts.${part}.${half}.${slot}[${index + 1}]`;
+
 /** The slots of a half, in the order left, centre, right. */
 const SLOT_NAMES: readonly FurnitureSlot[] = ['left', 'centre', 'right'];
 
@@ -72,10 +92,14 @@ function itemTypst(
   slot: FurnitureSlot,
   index: number,
   explicit: boolean,
+  part: FurniturePart | null,
   furniture: PageFurniture,
   context: SlotsContext,
 ): string | null {
-  const key = itemKey(half, slot, index);
+  const key =
+    part === null
+      ? itemKey(half, slot, index)
+      : partItemKey(part, half, slot, index);
   const defaultLines =
     furniture.marginaliaPictureLines ??
     BUILTIN_DEFAULTS.page.marginaliaPictureLines;
@@ -114,22 +138,28 @@ const array = (entries: readonly string[]): string =>
     ? '()'
     : `(${entries.join(', ')}${entries.length === 1 ? ',' : ''})`;
 
-/** The Typst of the slots of a half, as the argument `slots` of `o2t-folio-row`. */
+/**
+ * The Typst of the slots of a half, as the argument `slots` of `o2t-folio-row`.
+ * Each slot knows where it comes from (RPG Publisher US-023 AC-12): the global
+ * slot of an explicit half or of the built-in, or the slot of a part override,
+ * whose items are named by the part (AC-9).
+ */
 function slotsTypst(
   half: FurnitureHalfName,
-  slots: Required<FurnitureSlots>,
-  explicit: boolean,
+  resolved: ResolvedSlots,
   furniture: PageFurniture,
   context: SlotsContext,
 ): string {
   const fields = SLOT_NAMES.map((slot) => {
-    const items = slots[slot].flatMap((item, index) => {
+    const {explicit, part} = resolved.source[slot];
+    const items = resolved.slots[slot].flatMap((item, index) => {
       const written = itemTypst(
         item,
         half,
         slot,
         index,
         explicit,
+        part,
         furniture,
         context,
       );
@@ -377,15 +407,54 @@ ${
 })`;
 }
 
+/** The global slots of a half for the page set, each slot with its source (AC-12). */
+function globalSlots(
+  model: FurnitureModel,
+  half: FurnitureHalfName,
+  facing: boolean,
+): ResolvedSlots {
+  const {explicit} = model[half];
+  return {
+    slots: facing ? model[half].facing : model[half].single,
+    source: {
+      left: {explicit, part: null},
+      centre: {explicit, part: null},
+      right: {explicit, part: null},
+    },
+  };
+}
+
+/** The Typst of a half's slots on the pages of one entry of the rule, with the order its marks are written in. */
+function entryTypst(
+  half: FurnitureHalfName,
+  resolved: ResolvedSlots,
+  explicit: boolean,
+  furniture: PageFurniture,
+  facingPages: boolean,
+  context: SlotsContext,
+): string {
+  // The built-in's centre of a single page is written first, as its folio always was.
+  const first =
+    !facingPages && !explicit && resolved.source.centre.part === null;
+  return `(slots: ${slotsTypst(half, resolved, furniture, context)}, first: ${first})`;
+}
+
 /**
- * RPG Publisher US-023 | AC-1 to AC-10: the preamble rule `page-furniture`
+ * RPG Publisher US-023 | AC-1 to AC-14: the preamble rule `page-furniture`
  * for a book whose furniture is not the built-in's untouched: the header and
- * the footer drawn from their slots (`furnitureModel`), or null when neither
- * half has an item (the template's header and footer, if any, then print:
- * AC-14). Page numbers are on when a `pageNumber` item is anywhere (AC-4).
+ * the footer drawn from their slots (`furnitureModel`) and the part overrides
+ * of AC-12, or null when neither half has an item anywhere (the template's
+ * header and footer, if any, then print: AC-14). Page numbers are on when a
+ * `pageNumber` item is anywhere (AC-4).
  *
- * A half writes its rule only where it has an item; with page numbers on and
- * no footer, `footer: none` keeps Typst from drawing its own number.
+ * A half writes its rule only where it has an item in a global slot or in an
+ * override of a part the book has (AC-14); with page numbers on and no footer,
+ * `footer: none` keeps Typst from drawing its own number. With overrides each
+ * half's rule asks `o2t-roles` which parts the page belongs to, takes the
+ * slots of the first that the preset overrides for the half (AC-13), else the
+ * global ones, and nothing on a cover, a placed picture's page or a full-image
+ * page that no override reaches (AC-11); a page whose slots are empty prints
+ * nothing. A book with no override writes what it wrote before.
  * RPG Publisher US-019 AC-5: both halves are empty on the page of a placed
  * picture; the page still counts. The running header item hides where today's
  * header hides (`runningTitleCode`).
@@ -397,18 +466,52 @@ export function slotsFurnitureRule(
   book: BookFurniture,
   context: SlotsContext,
 ): string | null {
+  return slotsFurniture(furniture, facingPages, breaks, book, context).rule;
+}
+
+/** The rule of the furniture and the halves Book writes it for (AC-14). */
+export interface SlotsFurniture {
+  rule: string | null;
+  halves: readonly FurnitureHalfName[];
+}
+
+/**
+ * RPG Publisher US-023 | AC-14: {@link slotsFurnitureRule} and the halves it
+ * writes: a page that has an explicit `header: none` of its own (the cover, a
+ * full-image page) keeps it only for a half Book writes; a half Book does not
+ * write is the template's, on every page.
+ */
+export function slotsFurniture(
+  furniture: PageFurniture,
+  facingPages: boolean,
+  breaks: boolean,
+  book: BookFurniture,
+  context: SlotsContext,
+): SlotsFurniture {
   const model = furnitureModel(furniture);
   const drawn: SlotsContext = {
     ...context,
     marginalia: book.marginalia === true,
   };
-  const set = facingPages ? 'facing' : 'single';
+  const pages = book.pages;
+  const overridden =
+    pages === undefined ? [] : overriddenParts(furniture, pages.present);
+  // The slots of each overridden part, by half (AC-12).
+  const over = overridden.map((part) => ({
+    part,
+    header: partSlots(model, part, 'header', facingPages),
+    footer: partSlots(model, part, 'footer', facingPages),
+  }));
+  const resolvedOf = (half: FurnitureHalfName): ResolvedSlots[] => [
+    globalSlots(model, half, facingPages),
+    ...over.flatMap((o) => (o[half] === null ? [] : [o[half]])),
+  ];
   const halves = (['header', 'footer'] as const).filter((name) =>
-    hasItems(model[name][set]),
+    resolvedOf(name).some((r) => hasItems(r.slots)),
   );
-  if (halves.length === 0) return null;
+  if (halves.length === 0) return {rule: null, halves: []};
   const items = (kind: FurnitureItem['kind']): boolean =>
-    halves.some((name) => hasKind(model[name][set], kind));
+    halves.some((name) => resolvedOf(name).some((r) => hasKind(r.slots, kind)));
   const title = items('runningHeader');
   const marginalia = items('marginalia') && book.marginalia === true;
   const parts: string[] = [];
@@ -419,15 +522,51 @@ export function slotsFurnitureRule(
     book.placed === true
       ? `if o2t-placed-on(here().page()).len() == 0 { ${body} }`
       : body;
+  const roles =
+    pages === undefined || overridden.length === 0
+      ? null
+      : rolesCode({
+          overridden: new Set(overridden),
+          pages,
+          placed: book.placed === true,
+          breaks,
+          entries: book.continued === true,
+        });
+  const dispatched: string[] = [];
+  if (roles !== null) {
+    dispatched.push(
+      roles.bare.length === 0
+        ? '#let o2t-bare = ()'
+        : `#let o2t-bare = (${roles.bare.map((r) => `"${r}"`).join(', ')}${roles.bare.length === 1 ? ',' : ''})`,
+    );
+  }
   for (const name of ['header', 'footer'] as const) {
     const half = model[name];
-    const slots = half[set];
-    if (!hasItems(slots)) continue;
+    if (!halves.includes(name)) continue;
     const big =
       half.style.size === undefined ? 'text.size' : `${half.style.size}pt`;
-    const call = `o2t-folio-row(${typstString(name)}, ${slotsTypst(name, slots, half.explicit, furniture, drawn)}, ${facingPages}, ${model.mirror}, big, ${!half.explicit && !facingPages})`;
+    const style = `let big = ${big}; ${styleTypst(half.style, drawn)}`;
+    if (roles === null) {
+      const call = `o2t-folio-row(${typstString(name)}, ${slotsTypst(name, globalSlots(model, name, facingPages), furniture, drawn)}, ${facingPages}, ${model.mirror}, big, ${!half.explicit && !facingPages})`;
+      parts.push(`${name}: context { ${unlessPlaced(`${style}; ${call}`)} }`);
+      continue;
+    }
+    const table = [
+      `global: ${entryTypst(name, globalSlots(model, name, facingPages), half.explicit, furniture, facingPages, drawn)}`,
+      ...over.flatMap((o) => {
+        const resolved = o[name];
+        return resolved === null
+          ? []
+          : [
+              `${o.part}: ${entryTypst(name, resolved, half.explicit, furniture, facingPages, drawn)}`,
+            ];
+      }),
+      'nothing: (slots: (left: (), centre: (), right: ()), first: false)',
+    ];
+    dispatched.push(`#let o2t-${name}-slots = (${table.join(', ')})`);
+    const call = `o2t-folio-row(${typstString(name)}, at.slots, ${facingPages}, ${model.mirror}, big, at.first)`;
     parts.push(
-      `${name}: context { ${unlessPlaced(`let big = ${big}; ${styleTypst(half.style, drawn)}; ${call}`)} }`,
+      `${name}: context { ${style}; let roles = o2t-roles(here().page()); let found = roles.find(n => n in o2t-${name}-slots); let at = if found != none { o2t-${name}-slots.at(found) } else if roles.any(n => n in o2t-bare) { o2t-${name}-slots.nothing } else { o2t-${name}-slots.global }; ${call} }`,
     );
   }
   if (
@@ -440,7 +579,8 @@ export function slotsFurnitureRule(
   const blank = title && breaks;
   const part = title && book.parts;
   if (title) helpers.push(RUNNING_TEXT_HELPER, RUNNING_TITLE_HELPER);
-  if (blank || (marginalia && breaks)) helpers.push(O2T_BLANK_HELPER);
+  if (blank || (marginalia && breaks) || roles?.usesBlank === true)
+    helpers.push(O2T_BLANK_HELPER);
   if (marginalia)
     helpers.push(
       marginaliaResolver({
@@ -472,5 +612,9 @@ export function slotsFurnitureRule(
       {marginalia, pictures: items('picture')},
     ),
   );
-  return [...helpers, `#set page(${parts.join(', ')})`].join('\n');
+  if (roles !== null) helpers.push(...roles.helpers, ...dispatched);
+  return {
+    rule: [...helpers, `#set page(${parts.join(', ')})`].join('\n'),
+    halves,
+  };
 }

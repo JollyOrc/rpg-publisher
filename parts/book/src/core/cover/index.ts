@@ -7,6 +7,6 @@ export {
   mmForMessage,
   type PageMm,
 } from './crop';
-export {emitCoverPages} from './emit';
+export {emitCoverPages, type CoverPagesOptions} from './emit';
 export {findCoverImage, type CoverCandidate} from './find';
 export {DEFAULT_COVER, type CoverMode, type CoverSettings} from './types';
