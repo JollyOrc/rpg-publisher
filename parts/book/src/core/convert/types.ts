@@ -79,6 +79,12 @@ export interface ConvertSettings {
    */
   pageFurniture?: PageFurniture;
   /**
+   * RPG Publisher US-023 AC-9: the lines of the items of the header and the
+   * footer in the preset note (`page.header.right[1]`), for the warnings of a
+   * picture; missing means line 0.
+   */
+  furnitureLines?: Readonly<Record<string, number>>;
+  /**
    * US-025 AC-1: the break rule per heading level; missing (or a missing
    * level) means `none` (older callers and tests are unchanged).
    */

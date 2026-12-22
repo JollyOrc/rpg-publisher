@@ -159,9 +159,16 @@ describe('RPG Publisher US-021 AC-2 chapter declarations', () => {
 describe('RPG Publisher US-021 AC-3, AC-7 the Typst of the folio row', () => {
   it('a book without a declaration is written as before', async () => {
     const source = '# A\n\nText.\n\n# B\n\nText.';
-    expect((await run(source, FOLIOS)).typ).toContain(
-      'footer: context { set text(size: 0.9em); align(if calc.even(here().page()) { left } else { right }, counter(page).display()) }',
+    // G4 follow-up (2026-12-22), owner decision A: the footer is drawn from the
+    // built-in's slots, so its text changed while the page did not (old: the
+    // text of the old footer rule; new: the footer calls the row with a page
+    // number in the right slot and nothing of the marginalia is written; the
+    // pages: rpgp-us-023-builtin-pdf goldens).
+    const {typ} = await run(source, FOLIOS);
+    expect(typ).toContain(
+      'footer: context { let big = text.size; set text(size: 0.9em); o2t-folio-row("footer", (left: (), centre: (), right: ((k: "num"),)), true, true, big, false) }',
     );
+    expect(typ).not.toContain('marginalia');
   });
 
   it('without folios nothing of a declaration is written', async () => {

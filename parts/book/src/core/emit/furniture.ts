@@ -3,8 +3,6 @@
 // (SCAR-017; a text check in the US-019 tests). Pure: no Obsidian, Node, or
 // I/O imports. Measured 2026-10-19 with the bundled Typst 0.14.2; the same
 // text is the expected value in tests/support/furniture.ts.
-import type {PageFurniture} from '../layout/page-setup';
-import {marginaliaHelpers} from './marginalia';
 
 /**
  * US-019 | AC-6, AC-7: The title text without footnotes. A footnote call in a
@@ -180,114 +178,54 @@ export const O2T_TAIL_HEADER_HELPER = [
   '}',
 ].join('\n');
 
+/** The tests of RPG Publisher US-023 AC-8's running header: which pages it hides on. */
+export interface RunningTitleKind {
+  /** US-025 AC-6: no title on a page added by a break. */
+  blank: boolean;
+  /** US-026 AC-6: none in the colophon, back notes and padding ranges. */
+  part: boolean;
+  /** US-032 AC-8, US-033 AC-7: an entries chapter is laid out. */
+  continued: boolean;
+}
+
 /**
- * US-019 | AC-3, AC-4, AC-5, AC-8: The preamble rule `page-furniture`, or null
- * when both parts are off or the settings are missing (the output then is
- * exactly as before, AC-8).
+ * RPG Publisher US-023 | AC-8: the Typst code that decides what the running
+ * header prints on the page it is called on, one implementation for the
+ * built-in header and for the `runningHeader` item of a slot (SCAR-017): the
+ * "(continued)" line of an entry's overflow page, the entries chapter's
+ * section title, the tail's title, the running title of `level`, nothing on a
+ * page that a break added or on the colophon, back notes and padding.
  *
- * Writes the two helpers only with the header on, and `numbering: "1"` only
- * with folios on (with the header alone a numbering would bring back Typst's
- * default footer). On facing pages the folio sits at the outer edge (left on
- * even PDF pages, right on odd ones, the sides of the outside margin; measured
- * 2026-10-19), on single pages centred. Header and folio use the body font at
- * 0.9em. US-025 AC-6: with `breaks` (a break rule is set) and the header on,
- * the header asks `o2t-blank` and prints nothing on an added page; the folio
- * stays. Without `breaks` the text is as before. US-026 AC-3, AC-4, AC-6:
- * `book` sets the front matter's numbering and lets the header skip the
- * no-header ranges; `NO_BOOK_FURNITURE` gives the text as before. RPG
- * Publisher US-019 AC-5: with `book.placed` both are empty on the page of a
- * placed picture; the page still counts. RPG Publisher US-021 AC-3: with
- * `book.marginalia` the folio is drawn with the chapter's text beside it.
+ * `print` wraps the expression of a title in what is drawn (the built-in's
+ * centred line at 0.9 em; a slot's own item: the expression itself);
+ * `printBold` does the same for the bold "(continued)" line, which keeps its
+ * size (it is set in the body size, as it was before US-023).
  */
-export function pageFurnitureRule(
-  furniture: PageFurniture | undefined,
-  facingPages: boolean,
-  breaks = false,
-  book: BookFurniture = NO_BOOK_FURNITURE,
-): string | null {
-  if (furniture === undefined) return null;
-  const {folios, runningHeader, runningHeaderLevel} = furniture;
-  if (!folios && !runningHeader) return null;
-  const side = facingPages
-    ? 'if calc.even(here().page()) { left } else { right }'
-    : 'center';
-  const parts: string[] = [];
-  // RPG Publisher US-019 AC-5: nothing on a placed picture's own page.
-  const unlessPlaced = (body: string): string =>
-    book.placed === true
-      ? `if o2t-placed-on(here().page()).len() == 0 { ${body} }`
-      : body;
-  // US-026 AC-3, AC-4: the front matter's numbering; the first chapter
-  // switches to "1" (breaks.ts).
-  const numbering =
-    book.front === 'roman' ? '"i"' : book.front === 'none' ? 'none' : '"1"';
-  if (folios) parts.push(`numbering: ${numbering}`);
-  // US-025 AC-6: a page added by a break prints no header.
-  const blank = runningHeader && breaks;
-  const marginalia = folios && book.marginalia === true;
-  // US-026 AC-6: nor does a page of the colophon or the back notes.
-  const part = runningHeader && book.parts;
-  if (runningHeader) {
-    const title = `set text(size: 0.9em); align(center, running-title(${runningHeaderLevel}))`;
-    const tests = [
-      ...(blank ? ['not o2t-blank(here().page())'] : []),
-      ...(part ? ['not o2t-part(here().page())'] : []),
-    ];
-    const header =
-      tests.length > 0 ? `if ${tests.join(' and ')} { ${title} }` : title;
-    // US-033 AC-7: inside an entries chapter the section's title, none on
-    // the opener page; blank pages stay without a header.
-    // US-033 AC-7 (amended for #139): after the chapter's last entry, the
-    // title of the page written there (quick reference, sheet page).
-    const own = (v: string): string =>
-      `${v} != ""` +
-      (tests.length > 0 ? ` and ${tests.join(' and ')}` : '') +
-      ` { set text(size: 0.9em); align(center, ${v}) }`;
-    const chapterHeader = `let h = o2t-chapter-header(here().page()); if h == none { let t = o2t-tail-header(here().page()); if t == none { ${header} } else if ${own('t')} } else if ${own('h')}`;
-    // US-032 AC-8 (decision 1): on an entry's overflow page the line
-    // "<heading> (continued)" replaces the running header; the folio stays.
-    parts.push(
-      book.continued === true
-        ? `header: context { ${unlessPlaced(`let c = o2t-continued(here().page()); if c != none { align(center, text(weight: "bold", c + " (continued)")) } else { ${chapterHeader} }`)} }`
-        : `header: context { ${unlessPlaced(header)} }`,
-    );
-  }
-  if (folios) {
-    const folio = `set text(size: 0.9em); align(${side}, ${
-      marginalia
-        ? `o2t-folio-row(counter(page).display(), ${facingPages})`
-        : 'counter(page).display()'
-    })`;
-    // US-026 AC-4: with no numbering the counter would still print (measured,
-    // F2: `3` on the colophon), so the footer asks for one.
-    parts.push(
-      book.front === 'none'
-        ? `footer: context { ${unlessPlaced(`if here().page-numbering() != none { ${folio} }`)} }`
-        : `footer: context { ${unlessPlaced(folio)} }`,
-    );
-  }
-  const line = `#set page(${parts.join(', ')})`;
-  const helpers = runningHeader
-    ? [RUNNING_TEXT_HELPER, RUNNING_TITLE_HELPER]
-    : [];
-  if (blank || (marginalia && breaks)) helpers.push(O2T_BLANK_HELPER);
-  if (marginalia)
-    helpers.push(
-      marginaliaHelpers(
-        {blank: breaks, fullImage: book.fullImageFolio === true},
-        furniture.marginaliaPictureLines,
-        furniture.marginaliaAlign,
-        furniture.rowVerticalAlign,
-        book.trimMm,
-      ),
-    );
-  if (!runningHeader) return [...helpers, line].join('\n');
-  if (part) helpers.push(O2T_PART_HELPER);
-  if (book.continued === true)
-    helpers.push(
-      O2T_CONTINUED_HELPER,
-      O2T_CHAPTER_HEADER_HELPER,
-      O2T_TAIL_HEADER_HELPER,
-    );
-  return [...helpers, line].join('\n');
+export function runningTitleCode(
+  level: number,
+  {blank, part, continued}: RunningTitleKind,
+  print: (value: string) => string,
+  printBold: (value: string) => string,
+): string {
+  const title = print(`running-title(${level})`);
+  const tests = [
+    ...(blank ? ['not o2t-blank(here().page())'] : []),
+    ...(part ? ['not o2t-part(here().page())'] : []),
+  ];
+  const header =
+    tests.length > 0 ? `if ${tests.join(' and ')} { ${title} }` : title;
+  // US-033 AC-7: inside an entries chapter the section's title, none on
+  // the opener page; blank pages stay without a header.
+  // US-033 AC-7 (amended for #139): after the chapter's last entry, the
+  // title of the page written there (quick reference, sheet page).
+  const own = (v: string): string =>
+    `${v} != ""` +
+    (tests.length > 0 ? ` and ${tests.join(' and ')}` : '') +
+    ` { ${print(v)} }`;
+  const chapterHeader = `let h = o2t-chapter-header(here().page()); if h == none { let t = o2t-tail-header(here().page()); if t == none { ${header} } else if ${own('t')} } else if ${own('h')}`;
+  // US-032 AC-8 (decision 1): on an entry's overflow page the line
+  // "<heading> (continued)" replaces the running header; the folio stays.
+  return continued
+    ? `let c = o2t-continued(here().page()); if c != none { ${printBold('text(weight: "bold", c + " (continued)")')} } else { ${chapterHeader} }`
+    : header;
 }

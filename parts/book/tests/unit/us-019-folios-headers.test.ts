@@ -22,13 +22,7 @@ import {
 import {PLUGIN_NAMES} from '../../src/core/template';
 import {A5_PRINT, NOTE_PATH, SETTINGS, run} from '../support/convert';
 import {readSample} from '../support/sample';
-import {
-  FOOTER_FACING,
-  FOOTER_SINGLE,
-  HEADER,
-  RUNNING_TEXT,
-  RUNNING_TITLE,
-} from '../support/furniture';
+import {RUNNING_TEXT, RUNNING_TITLE} from '../support/furniture';
 
 /** US-019: the settings `convert` gets (absent today, so read untyped). */
 interface Furniture {
@@ -73,6 +67,13 @@ const convertWith = (
       pageFurniture: furniture,
     } as ConvertSettings,
   });
+
+/** The header or footer rule of the built-in, drawn from its slots (G4 follow-up): `half`, the slots, facing. */
+const ROW = (half: 'header' | 'footer', slots: string, facing: boolean) =>
+  `${half}: context { let big = text.size; set text(size: 0.9em); o2t-folio-row("${half}", ${slots}, ${facing}, true, big, ${!facing}) }`;
+const TITLE_SLOTS = '(left: (), centre: ((k: "title"),), right: ())';
+const NUM_RIGHT = '(left: (), centre: (), right: ((k: "num"),))';
+const NUM_CENTRE = '(left: (), centre: ((k: "num"),), right: ())';
 
 /** The preamble: everything before the first blank line. */
 const preambleOf = (typ: string): string => typ.slice(0, typ.indexOf('\n\n'));
@@ -203,20 +204,28 @@ describe('US-019 AC-3, AC-5 the preamble rule page-furniture', () => {
 
   it('US-019 AC-3, AC-5: facing pages, both on: the two helpers and one #set page line, exactly', async () => {
     const preamble = preambleOf((await convertWith('# A\n\nText.', ON)).typ);
+    // G4 follow-up (2026-12-22), owner decision A: the built-in is drawn from its
+    // slots (SCAR-017, one row drawing), so the Typst text changed while the pages
+    // did not (the 109 goldens of rpgp-us-023-builtin-pdf and this story's PDF
+    // tests are green). Old assertion: the text of the old rule, `#set page(numbering: "1", ${HEADER(2)}, ${FOOTER_FACING})`. New: the same
+    // facts about the new text.
+    expect(preamble).toContain([RUNNING_TEXT, RUNNING_TITLE].join('\n'));
     expect(preamble).toContain(
-      [
-        RUNNING_TEXT,
-        RUNNING_TITLE,
-        `#set page(numbering: "1", ${HEADER(2)}, ${FOOTER_FACING})`,
-      ].join('\n'),
+      `#set page(numbering: "1", ${ROW('header', TITLE_SLOTS, true)}, ${ROW('footer', NUM_RIGHT, true)})`,
     );
+    expect(preamble.match(/#set page\(numbering/g)).toHaveLength(1);
   });
 
   it('US-019 AC-4: single pages centre the folio', async () => {
     const page = {...A5_PRINT, facingPages: false};
     const preamble = preambleOf((await convertWith('# A', ON, {page})).typ);
+    // G4 follow-up (2026-12-22), owner decision A: the built-in is drawn from its
+    // slots (SCAR-017, one row drawing), so the Typst text changed while the pages
+    // did not (the 109 goldens of rpgp-us-023-builtin-pdf and this story's PDF
+    // tests are green). Old assertion: the text of the old rule, `#set page(numbering: "1", ${HEADER(2)}, ${FOOTER_SINGLE})`. New: the same
+    // facts about the new text.
     expect(preamble).toContain(
-      `#set page(numbering: "1", ${HEADER(2)}, ${FOOTER_SINGLE})`,
+      `#set page(numbering: "1", ${ROW('header', TITLE_SLOTS, false)}, ${ROW('footer', NUM_CENTRE, false)})`,
     );
   });
 
@@ -238,7 +247,14 @@ describe('US-019 AC-3, AC-5 the preamble rule page-furniture', () => {
     const preamble = preambleOf(
       (await convertWith('# A', {...ON, runningHeader: false})).typ,
     );
-    expect(preamble).toContain(`#set page(numbering: "1", ${FOOTER_FACING})`);
+    // G4 follow-up (2026-12-22), owner decision A: the built-in is drawn from its
+    // slots (SCAR-017, one row drawing), so the Typst text changed while the pages
+    // did not (the 109 goldens of rpgp-us-023-builtin-pdf and this story's PDF
+    // tests are green). Old assertion: the text of the old rule, `#set page(numbering: "1", ${FOOTER_FACING})`. New: the same
+    // facts about the new text.
+    expect(preamble).toContain(
+      `#set page(numbering: "1", ${ROW('footer', NUM_RIGHT, true)})`,
+    );
     expect(preamble).not.toContain('running-');
     expect(preamble).not.toContain('header:');
   });
@@ -247,8 +263,14 @@ describe('US-019 AC-3, AC-5 the preamble rule page-furniture', () => {
     const preamble = preambleOf(
       (await convertWith('# A', {...ON, folios: false})).typ,
     );
+    // G4 follow-up (2026-12-22), owner decision A: the built-in is drawn from its
+    // slots (SCAR-017, one row drawing), so the Typst text changed while the pages
+    // did not (the 109 goldens of rpgp-us-023-builtin-pdf and this story's PDF
+    // tests are green). Old assertion: the text of the old rule, `#set page(${HEADER(2)})` after the two helpers. New: the same
+    // facts about the new text.
+    expect(preamble).toContain([RUNNING_TEXT, RUNNING_TITLE].join('\n'));
     expect(preamble).toContain(
-      [RUNNING_TEXT, RUNNING_TITLE, `#set page(${HEADER(2)})`].join('\n'),
+      `#set page(${ROW('header', TITLE_SLOTS, true)})`,
     );
     expect(preamble).not.toContain('numbering: "1"');
     expect(preamble).not.toContain('footer:');
@@ -275,7 +297,15 @@ describe('US-019 AC-3, AC-5 the preamble rule page-furniture', () => {
     const names = [...preamble.matchAll(/^#let ([A-Za-z_][\w-]*)/gm)].map(
       (m) => m[1],
     );
-    expect(names).toEqual(['running-text', 'running-title']);
+    // G4 follow-up (2026-12-22), decision A. Old: ['running-text',
+    // 'running-title']; new: the two helpers, the title helper and the one row
+    // helper of the slots (same rule: each is a name of PLUGIN_NAMES).
+    expect(names).toEqual([
+      'running-text',
+      'running-title',
+      'o2t-furniture-title',
+      'o2t-folio-row',
+    ]);
     for (const name of names) expect(PLUGIN_NAMES).toContain(name);
   });
 });
@@ -347,7 +377,11 @@ describe('US-019 AC-11 the sample note', {timeout: 60_000}, () => {
     const second = (await convertWith(source, ON)).typ;
     expect(second).toBe(first);
     expect(first.split('#let running-title(').length - 1).toBe(1);
-    expect(first).toContain(`#set page(numbering: "1", ${HEADER(2)}`);
+    // G4 follow-up (2026-12-22), decision A. Old: the text of the old header
+    // rule; new: the header of the slots on the same `#set page` line.
+    expect(first).toContain(
+      `#set page(numbering: "1", ${ROW('header', TITLE_SLOTS, true)}`,
+    );
   });
 
   it('US-019 AC-11, AC-8: the body is the same with and without furniture', async () => {

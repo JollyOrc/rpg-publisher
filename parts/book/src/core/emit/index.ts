@@ -37,7 +37,6 @@ export {
 export {headingDecorationRule} from './decoration';
 export {DROP_CAP_HELPER} from './drop-cap';
 export {
-  marginaliaHelpers,
   marginaliaMark,
   marginaliaSmallWarnings,
   marginaliaPictureWarnings,
@@ -93,7 +92,6 @@ export {
   O2T_PART_HELPER,
   RUNNING_TEXT_HELPER,
   RUNNING_TITLE_HELPER,
-  pageFurnitureRule,
   type BookFurniture,
 } from './furniture';
 export {

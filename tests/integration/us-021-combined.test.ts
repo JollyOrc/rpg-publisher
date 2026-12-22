@@ -288,8 +288,13 @@ describe.each(PRESETS)('US-021 AC-7 the decorated book, $preset', (row) => {
 
   it('AC-7: without settings and declarations the book is ordinary, with the same text', () => {
     const {pdf, typ, files} = plain[preset]!;
+    // G4 follow-up (2026-12-22), owner decision A. Old: no `o2t-folio-row` in
+    // the Typst of an ordinary book. New: the page number is drawn by the one
+    // row helper (SCAR-017), so the name is there; nothing of the marginalia is
+    // (the pattern without `folio-row`), and the PDF criterion below is the
+    // same: the footer of page i is the number i + 1, no picture.
     expect(typ).not.toMatch(
-      /o2t-(heading-decor|marginalia|folio-row|drop-cap|cap-atoms|callout-icon)|margin-icon/,
+      /o2t-(heading-decor|marginalia|drop-cap|cap-atoms|callout-icon)|margin-icon/,
     );
     expect(files).toEqual({});
     const ordinary = readPdfPages(pdf);

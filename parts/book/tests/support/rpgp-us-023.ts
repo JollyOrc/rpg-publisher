@@ -23,9 +23,12 @@ import {
   effectiveSettings,
   type EffectiveResult,
 } from '../../src/core/presets/merge';
+import {marginaliaPictureWarnings} from '../../src/core/emit/marginalia';
 import {parsePreset} from '../../src/core/presets/parse';
 import {DEFAULT_FONTS} from '../../src/core/fonts';
 import {
+  BOOK_FONTS,
+  bookCompiler,
   BOOK_IMAGES,
   compileBook,
   compileSource,
@@ -903,6 +906,48 @@ export async function slotBook(
     o.source ?? chapterBook(o.row === undefined ? 'Watch' : o.row, o.n ?? 6),
     options,
   );
+}
+
+/**
+ * `slotBook` with the warnings of the compile added, as the export route holds
+ * them (G4 follow-up, 2026-12-22): `MARGINALIA_PICTURE_SHRUNK` is made from
+ * the facts the compiled document records (`marginaliaPictureWarnings` over the
+ * queried `<o2t-marginalia-picture>` facts), so it can never be in the warnings
+ * of `convert` alone. The row's alignment, which a lower-side message names, is
+ * read from the document's row helper.
+ */
+export async function slotBookCompiled(
+  body: string,
+  o: SlotOptions = {},
+): Promise<CompiledBook> {
+  const book = await slotBook(body, o);
+  const files: Record<string, Uint8Array> = {};
+  for (const use of book.result.assets)
+    files[use.to] = {...BOOK_IMAGES, ...PICTURES, ...o.images}[
+      use.from
+    ] as Uint8Array;
+  const compiled = await bookCompiler().compile({
+    file: 'main.typ',
+    source: book.typ,
+    files,
+    fonts: BOOK_FONTS,
+  });
+  if (!compiled.ok) throw new Error(compiled.error);
+  const facts = (compiled as {marginaliaPicture?: unknown[]}).marginaliaPicture;
+  const align = /let row-align = "(\w+)"/.exec(book.typ)?.[1];
+  const shrunk = marginaliaPictureWarnings(facts ?? [], {
+    lines: 2,
+    source: {preset: 'Lantern Coast'},
+    preset: 'Lantern Coast',
+    ...(align === undefined ? {} : {align: align as 'bottom'}),
+  });
+  return {
+    ...book,
+    result: {
+      ...book.result,
+      warnings: [...book.result.warnings, ...shrunk],
+    } as typeof book.result,
+  };
 }
 
 /** The role book with the preset whose `page:` group is `body`. */

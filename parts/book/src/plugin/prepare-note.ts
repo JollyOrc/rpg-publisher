@@ -307,6 +307,7 @@ export async function convertNote(
     emptyWarn:
       effective.settings.entries?.emptyWarn ?? ENTRY_BUILTINS.emptyWarn,
     marginaliaPictureSetting: {
+      preset: active,
       lines:
         effective.settings.pageFurniture.marginaliaPictureLines ??
         BUILTIN_DEFAULTS.page.marginaliaPictureLines,

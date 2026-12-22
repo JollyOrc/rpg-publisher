@@ -173,6 +173,20 @@ describe(
   },
 );
 
+/** A PDF without the lines that change from one compile to the next. */
+const stablePdf = (pdf: Uint8Array): string =>
+  Buffer.from(pdf)
+    .toString('latin1')
+    .replace(/D:\d{14}Z/g, 'D:0Z')
+    .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00/g, '0')
+    .replace(/\/ID \[\([^)]*\) \([^)]*\)\]/g, '/ID [() ()]')
+    .replace(/(<xmpMM:(?:Document|Instance)ID>)[^<]*/g, '$1');
+
+// G4 follow-up (2026-12-22), owner decision A. The built-in's furniture is
+// now drawn from its slots (SCAR-017), so the Typst of an unmarked book changed
+// (old guard: the sha256 of the Typst, d3d4c055… and 08559b1d…) while its PDF
+// did not: the new guard is the sha256 of the PDF, whose values were measured
+// on the code before the change (the two-path drawing) and are the same now.
 it('AC-7: unmarked fixtures stay byte-for-byte unchanged (guard)', async () => {
   const ordinary = harbourBook(undefined, '');
   const columns = [
@@ -181,14 +195,15 @@ it('AC-7: unmarked fixtures stay byte-for-byte unchanged (guard)', async () => {
     harbourTable(),
     'Then the tide turns.',
   ].join('\n\n');
-  const results = await Promise.all(
-    [ordinary, columns].map((source) => convertBook(source)),
+  const books = await Promise.all(
+    [ordinary, columns].map((source) => compileBook(source)),
   );
-  expect(results.map(({typ}) => createHash('sha256').update(typ).digest('hex')))
-    .toMatchInlineSnapshot(`
-    [
-      "d3d4c0557f7ac3ba675026633319ee4b59d4c1f5673d01700d2918ce1bc9fe13",
-      "08559b1d99915308c4dba17db5bb02b44c5a3fe14b114ecb80024eb77140bb1b",
-    ]
-  `);
+  expect(
+    books.map(({pdf}) =>
+      createHash('sha256').update(stablePdf(pdf)).digest('hex'),
+    ),
+  ).toEqual([
+    'cf85f2fb75e6cd8ea5a62e674dbd8e4fcc5740d9eb66d623c40405a42eb4b80b',
+    '1e92c48162f499c625a8e740cbc009ba360dd2b1a17e94ec5bc7cc1cf4450f90',
+  ]);
 });

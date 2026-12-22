@@ -228,9 +228,14 @@ describe('AC-10 the Typst: marks as at 1.4.2, constants in the preamble only', (
 
   it('AC-10: a different size or place changes lines of the preamble and none after it', async () => {
     const base = (await typOf(PICTURE_BOOK, 2, 'beside')).split('\n');
+    // G4 follow-up (2026-12-22), owner decision A. Old: [2, 'right'] changed a
+    // preamble line (the old row wrote `position`). New: the built-in's slots
+    // for facing pages are the same for `beside` and `right` (AC-12: the
+    // marginalia, then the number, in the right slot), so the text is the same
+    // and so is the page; the case is `left` at 2 lines instead.
     for (const [lines, align] of [
       [3, 'beside'],
-      [2, 'right'],
+      [2, 'left'],
       [1.5, 'center'],
       [10, 'left'],
     ] as const) {
@@ -253,10 +258,15 @@ describe('AC-10 the Typst: marks as at 1.4.2, constants in the preamble only', (
   it('AC-10: size and place differ between the two helpers texts, so the constants are written (not only read)', async () => {
     const two = await typOf(PICTURE_BOOK, 2, 'beside');
     const three = await typOf(PICTURE_BOOK, 3, 'beside');
+    // G4 follow-up (2026-12-22), decision A. Old: `right` differs from
+    // `beside`; new: it is the same text on facing pages (same slots, AC-12),
+    // `left` is the one that differs.
     const right = await typOf(PICTURE_BOOK, 2, 'right');
+    const left = await typOf(PICTURE_BOOK, 2, 'left');
     expect(three).not.toBe(two);
-    expect(right).not.toBe(two);
-    expect(three).not.toBe(right);
+    expect(right).toBe(two);
+    expect(left).not.toBe(two);
+    expect(three).not.toBe(left);
   });
 
   it('AC-10 control: the default is the same text as 2 lines and beside, written out', async () => {
@@ -275,7 +285,9 @@ describe('AC-10 the Typst: marks as at 1.4.2, constants in the preamble only', (
     const source = '# Harbour\n\nText.\n\n## Pier\n\nText.';
     const plain = await typOf(source);
     expect(await typOf(source, 7, 'right')).toBe(plain);
-    expect(plain).not.toContain('o2t-folio-row');
+    // Old: no row helper at all; new (decision A, G4 follow-up): the one row
+    // helper draws the page number, and nothing of the marginalia is written.
+    expect(plain).not.toContain('o2t-marginalia');
   });
 
   it('AC-10 control: with page numbers off nothing is written for the two settings', async () => {
@@ -319,6 +331,13 @@ describe('AC-10 the one writer (SCAR-017)', () => {
         /#let o2t-marginalia-image\(|#let o2t-folio-row\(/.test(text),
       )
       .map(([name]) => name.split('\\').join('/'));
-    expect(writers).toEqual(['core/emit/marginalia.ts']);
+    // G4 follow-up (2026-12-22): the built-in's footer is drawn from its slots,
+    // so the row drawing moved with it. Old: ['core/emit/marginalia.ts'] wrote
+    // both helpers; new: the picture helper is still written there and the row
+    // in the slots' drawing, each by one file.
+    expect([...writers].sort()).toEqual([
+      'core/emit/furniture-slots.ts',
+      'core/emit/marginalia.ts',
+    ]);
   });
 });

@@ -13,7 +13,7 @@
  * `o2t-sheet`, `o2t-sheet-row` of US-036; `o2t-encounter`, `o2t-encounter-row`
  * of US-043; `o2t-details`, `o2t-detail-icon`
  * of US-038; `o2t-place`, `o2t-placed-on` of RPG Publisher US-019; `o2t-heading-decor`,
- * `o2t-marginalia`, `o2t-marginalia-image`, `o2t-folio-row`,
+ * `o2t-marginalia`, `o2t-marginalia-image`, `o2t-folio-row`, `o2t-furniture-title`,
  * `o2t-drop-cap`, `o2t-cap-atoms`, `o2t-callout-icon` of RPG Publisher US-021). The
  * preamble comes
  * after the template import, so these replace a template's definition of the
@@ -57,6 +57,7 @@ export const PLUGIN_NAMES: readonly string[] = Object.freeze([
   'o2t-fit-pinned',
   'o2t-fitted',
   'o2t-folio-row',
+  'o2t-furniture-title',
   'o2t-heading-decor',
   'o2t-icon',
   'o2t-marginalia',

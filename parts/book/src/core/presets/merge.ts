@@ -266,6 +266,12 @@ export interface EffectiveSettings {
   page: PageGeometry;
   /** US-019 AC-1: preset, else Defaults, else built-in, field by field. */
   pageFurniture: PageFurniture;
+  /**
+   * RPG Publisher US-023 AC-9: the lines of the items of the header and the
+   * footer in the preset note (`page.header.right[1]`), for the warnings of a
+   * picture; absent when the note writes no item.
+   */
+  furnitureLines?: Readonly<Record<string, number>>;
   /** US-025 AC-1: preset, else Defaults, else `none`, level by level. */
   breakBefore: BreakRules;
   /** US-026 AC-9: preset, else Defaults, else built-in, field by field. */
@@ -390,6 +396,7 @@ export function effectiveSettings(
     settings: {
       page: {...page.value, columnGap: gap.value},
       pageFurniture: resolved.pageFurniture,
+      ...furnitureItemLines(preset.lines),
       breakBefore: resolved.breakBefore,
       book: resolved.book,
       toc: resolved.toc,
@@ -423,6 +430,26 @@ export function effectiveSettings(
     },
     template: path === null ? null : {path, exists},
   };
+}
+
+/**
+ * RPG Publisher US-023 | AC-9: the lines of the items of a slot in the preset
+ * note, `page.footer.left[2]` → its line, with `center` named as `centre`;
+ * empty when the note writes none (so a preset without them gives the
+ * settings it gave before).
+ */
+function furnitureItemLines(lines: Readonly<Record<string, number>>): {
+  furnitureLines?: Record<string, number>;
+} {
+  const found: Record<string, number> = {};
+  for (const [path, line] of Object.entries(lines)) {
+    const match =
+      /^page\.(header|footer)\.(left|center|centre|right)(\[\d+\])$/.exec(path);
+    if (match === null) continue;
+    const slot = match[2] === 'center' ? 'centre' : match[2];
+    found[`page.${match[1]}.${slot}${match[3]}`] = line;
+  }
+  return Object.keys(found).length === 0 ? {} : {furnitureLines: found};
 }
 
 /**

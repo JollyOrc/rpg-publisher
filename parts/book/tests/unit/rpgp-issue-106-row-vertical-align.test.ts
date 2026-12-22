@@ -513,10 +513,13 @@ describe('AC-11 the one writer (SCAR-017)', () => {
     const writers = files
       .filter(([, text]) => /#let o2t-folio-row\(/.test(text))
       .map(([name]) => name.split('\\').join('/'));
-    expect(writers).toEqual(['core/emit/marginalia.ts']);
+    // G4 follow-up (2026-12-22): the built-in's footer is drawn from its slots,
+    // so the row drawing and the reading of `rowVerticalAlign` moved with it.
+    // Old: ['core/emit/marginalia.ts'] for both; new: the slots' drawing.
+    expect(writers).toEqual(['core/emit/furniture-slots.ts']);
     const reads = files
       .filter(([, text]) => /rowVerticalAlign/.test(text))
       .map(([name]) => name.split('\\').join('/'));
-    expect(reads).toContain('core/emit/marginalia.ts');
+    expect(reads).toContain('core/emit/furniture-slots.ts');
   });
 });

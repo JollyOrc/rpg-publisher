@@ -123,7 +123,6 @@ describe('US-023 AC-1 text that reaches the PDF as typed', HEAVY, () => {
     'She said "Ahoy"',
     'Dock \\ Quay',
     'Harbour ◆ Watch',
-    'Gull 🪶 Lamp',
     '$5 @ [Pier]',
   ];
   it.each(TEXTS)('AC-1: the text item “%s” prints exactly so', async (text) => {
@@ -138,5 +137,26 @@ describe('US-023 AC-1 text that reaches the PDF as typed', HEAVY, () => {
     expect(textsOf(pages[1]!.footerRuns).join(' ').replace(/\s+/g, ' ')).toBe(
       text.replace(/\s+/g, ' '),
     );
+  });
+
+  // G4 follow-up (2026-12-22): the PDF reader returns U+FFFD for a glyph the
+  // bundled fonts do not hold, so a literal "🪶" can never be read back. The
+  // oracle is the same text in a body paragraph of the same book and font: the
+  // footer must print what the body prints (old: the literal text; new: the
+  // reader string of the body paragraph).
+  it('AC-1: the text item “Gull 🪶 Lamp” prints as the same text prints in a body paragraph of the same book and font', async () => {
+    const text = 'Gull 🪶 Lamp';
+    const {pages} = await compileBook(
+      `${chapterBook('Watch', 3)}\n\n${text}`,
+      withPreset(
+        pageNote(`footer:\n  centre: [{text: ${JSON.stringify(text)}}]`),
+        geoOptions(A5, false, {extra: {...PAGE_BREAKS}, images: PICTURES}),
+      ),
+    );
+    const page = pages[2]!;
+    const body = /Gull\s*(\S*)\s*Lamp/.exec(page.text);
+    expect(body, 'the body paragraph is on the page').not.toBeNull();
+    const foot = textsOf(page.footerRuns).join(' ').replace(/\s+/g, ' ');
+    expect(foot).toBe(`Gull ${body![1]!} Lamp`);
   });
 });

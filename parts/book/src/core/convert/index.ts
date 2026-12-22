@@ -23,7 +23,7 @@ import {
   chapterBreakLines,
   columnsGapLine,
   marginaliaMark,
-  pageFurnitureRule,
+  type BookFurniture,
   createCalloutRecorder,
   contentsLines,
   emitBlocks,
@@ -105,6 +105,9 @@ import {
 import {detailsModel, type DetailsModel} from '../details/model';
 import {indexHeadings, parse, type BlockNode, type InlineNode} from '../parse';
 import {isImageNode} from '../emit/inline';
+import {itemKey, slotsFurnitureRule} from '../emit/furniture-slots';
+import {furnitureModel} from '../presets/furniture';
+import type {FurnitureItem, FurnitureSlot} from '../layout/page-setup';
 import {
   boxColumnLabel,
   statblockModel,
@@ -649,8 +652,40 @@ export async function convert(
   ]);
   // RPG Publisher US-021 AC-4: the images of every declaration; without
   // folios none is printed.
-  const folios = input.settings.pageFurniture?.folios === true;
-  const footerImages = folios
+  // RPG Publisher US-023 AC-4, AC-7: page numbers are on when a `pageNumber`
+  // item is anywhere (the model's one rule); the marginalia are drawn where
+  // the footer is the built-in's with page numbers, or an item asks for them.
+  const furniture = input.settings.pageFurniture;
+  const furnitureOf =
+    furniture === undefined ? null : furnitureModel(furniture);
+  const folios = furnitureOf?.pageNumbers === true;
+  const furnitureSet = input.settings.page.facingPages ? 'facing' : 'single';
+  const marginaliaDrawn =
+    furnitureOf !== null &&
+    (['header', 'footer'] as const).some((half) =>
+      Object.values(furnitureOf[half][furnitureSet]).some((items) =>
+        items.some((item) => item.kind === 'marginalia'),
+      ),
+    );
+  // RPG Publisher US-023 AC-9: the picture items of the slots, by their keys.
+  const furniturePictures: {
+    key: string;
+    half: 'header' | 'footer';
+    path: string;
+  }[] =
+    furnitureOf === null
+      ? []
+      : (['header', 'footer'] as const).flatMap((half) =>
+          (['left', 'centre', 'right'] as FurnitureSlot[]).flatMap((slot) =>
+            furnitureOf[half][furnitureSet][slot].flatMap(
+              (item: FurnitureItem, index) =>
+                item.kind === 'picture'
+                  ? [{key: itemKey(half, slot, index), half, path: item.path}]
+                  : [],
+            ),
+          ),
+        );
+  const footerImages = marginaliaDrawn
     ? referencedImageNames(
         [
           ...marginaliaScan.comments.values(),
@@ -682,6 +717,9 @@ export async function convert(
       ...coverFile,
       ...calloutIconNames(root, callouts),
       ...footerImages,
+      ...furniturePictures.map(({path}) =>
+        nameKey(path.slice(path.lastIndexOf('/') + 1)),
+      ),
     ]),
     new Set([
       ...coverFile,
@@ -702,6 +740,33 @@ export async function convert(
   });
 
   const ctx = new EmitContext();
+  // RPG Publisher US-023 AC-9 (SCAR-033): a picture item goes through the same
+  // resolver as `marginIcon` and is never joined as text; a path that is not
+  // found, or not a picture, warns once per path, and the rest of its slot is
+  // printed.
+  const furnitureFiles = new Map<string, string>();
+  {
+    const asked = new Set<string>();
+    for (const {key, half, path} of furniturePictures) {
+      const result = resolver.resolve({
+        source: 'image',
+        target: `/${path}`,
+        line: 0,
+      });
+      if (result.status === 'found' || result.status === 'ambiguous') {
+        furnitureFiles.set(key, result.path);
+      } else if (!asked.has(path)) {
+        asked.add(path);
+        ctx.warn(
+          'PAGE_PICTURE_MISSING',
+          `${half === 'header' ? 'Header' : 'Footer'} picture "${path}" (${key}) ${
+            result.status === 'missing' ? 'was not found' : 'is not an image'
+          }; it is not printed`,
+          input.settings.furnitureLines?.[key] ?? 0,
+        );
+      }
+    }
+  }
   // US-017 AC-1 to AC-3: one heading index for the plan and the emitter, so
   // terms keep the labels the links use (AC-7). Pure; the warnings are
   // reported below, in their old place.
@@ -751,7 +816,7 @@ export async function convert(
   );
   const marginaliaPieceArrays = new Map<Marginalia, InlineNode[]>();
   const marginalia = new Map(
-    [...(folios ? marginaliaPlan.byLine : [])].map(
+    [...(marginaliaDrawn ? marginaliaPlan.byLine : [])].map(
       ([line, own]): [number, InlineNode[]] => {
         if (own === null) return [line, []];
         let nodes = marginaliaPieceArrays.get(own);
@@ -1121,6 +1186,32 @@ export async function convert(
       : undefined;
   const facingPages = input.settings.page.facingPages;
   const pageLines = bookLines(arranged, book, facingPages, folios, contents);
+  // RPG Publisher US-023: every book's header and footer are drawn from the
+  // model, the built-in's slots or the preset's (SCAR-017, one row drawing).
+  const furnitureRule = (
+    facing: boolean,
+    withBreaks: boolean,
+    furnitureBook: BookFurniture,
+  ): string | null => {
+    if (furniture === undefined) return null;
+    return slotsFurnitureRule(furniture, facing, withBreaks, furnitureBook, {
+      pictures: furnitureFiles,
+      template: input.settings.template === true,
+      ...(input.settings.furnitureLines === undefined
+        ? {}
+        : {lines: input.settings.furnitureLines}),
+      ...(resolved === null
+        ? {}
+        : {
+            families: {
+              body: resolved.fonts.body.family,
+              heading: resolved.fonts.heading.family,
+              caption: resolved.fonts.caption.family,
+              code: resolved.fonts.code.family,
+            },
+          }),
+    });
+  };
   const gone = new Set(
     [...arranged.dropped].flatMap((heading) => {
       const label = headings.byNode.get(heading)?.label;
@@ -1448,8 +1539,7 @@ export async function convert(
                 ? []
                 : [ENTRY_MARKS_DEF, SHEET_HELPER_DEF]),
             ].join('\n'),
-      furniture: pageFurnitureRule(
-        input.settings.pageFurniture,
+      furniture: furnitureRule(
         facingPages,
         // US-026 AC-6: the first chapter's break and the padding before the
         // back notes write the US-025 markers too.

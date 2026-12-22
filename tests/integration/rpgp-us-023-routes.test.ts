@@ -255,7 +255,13 @@ const rows = (
 ): {message: string; line: number}[] =>
   [
     ...report.matchAll(new RegExp(`\\| ${code} \\| (.*) \\| (\\d+) \\|`, 'g')),
-  ].map((m) => ({message: m[1]!, line: Number(m[2])}));
+  ].map((m) => ({
+    // G4 follow-up (2026-12-22). Old: the cell as the report writes it, with
+    // US-006's escapes (`\\[1\\]`); new: the cell with those escapes undone
+    // (`\\`, `\|`, `\[`, `\]`), as the reader of the report sees it.
+    message: m[1]!.replace(/\\([\\|[\]])/g, '$1'),
+    line: Number(m[2]),
+  }));
 
 let published: Record<string, Output>;
 beforeAll(async () => {

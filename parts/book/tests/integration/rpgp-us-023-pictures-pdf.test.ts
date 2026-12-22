@@ -19,6 +19,7 @@ import {disposeEntriesCompiler} from '../support/entries-pdf';
 import type {PdfPage} from '../support/pdf';
 import {
   A5,
+  capAt,
   edges,
   footerBaseline,
   HEAVY,
@@ -31,7 +32,8 @@ import {
   linesAt,
   pageSize,
   reachAt,
-  slotBook,
+  roomT,
+  slotBookCompiled as slotBook,
   textWidth,
   type Geo,
   type RowAlign,
@@ -106,11 +108,18 @@ describe('US-023 AC-9 height and place of a picture', HEAVY, () => {
     }
   });
 
-  it('AC-9: lines are N × cap + (N − 1) × leading at the half’s own size: 12 pt header, 3 lines = 38.18 pt', async () => {
+  // G4 follow-up (2026-12-22). Old: title "= 38.18 pt", 21 mm top margin,
+  // asserted 39.288 pt; at 21 mm the `top` limit (T + cap = 25.76 pt) is below
+  // the 3 lines, so the test measured the limit, not the line rule, and 38.18
+  // was a wrong number (heightAt(3, 12) = 3 × 7.896 + 2 × 7.8 = 39.29 pt). New:
+  // a 40 mm top margin, where T + cap = 0.3 × 40 mm + 7.9 pt = 41.9 pt >=
+  // 39.29 pt, so nothing is shrunk and the height is the line rule's.
+  it('AC-9: lines are N × cap + (N − 1) × leading at the half’s own size: 12 pt header, 3 lines = 39.29 pt (40 mm top margin: T + cap = 41.9 pt, no limit applies)', async () => {
     const {pages} = await slotBook(
       `header:\n  right: [${pic(3)}]\n  size: 12\nrowVerticalAlign: top`,
-      {n: 3},
+      {n: 3, geo: {...A5, top: 40}},
     );
+    expect(roomT(40) + capAt(12)).toBeGreaterThanOrEqual(heightAt(3, 12));
     near('height', picOf(pages[1]!, 'header').height, heightAt(3, 12));
   });
 });

@@ -327,10 +327,18 @@ describe('US-025 AC-6 the blank-page test in the furniture', () => {
       } as ConvertSettings,
     });
     expect(typ).toMatch(/^#let o2t-blank\(p\)/m);
+    // G4 follow-up (2026-12-22), owner decision A: the built-in's header is
+    // drawn from its slots, so the blank-page test sits in the title helper that
+    // the `#set page` line calls, not in that line (old: the page rule contained
+    // `o2t-blank(`; new: the rule asks the title helper, which does). The pages
+    // are the same (rpgp-us-023-builtin-pdf goldens, US-025 PDF tests).
     const pageRule = typ
       .split('\n')
       .find((line) => line.startsWith('#set page(numbering:'));
-    expect(pageRule).toContain('o2t-blank(');
+    expect(pageRule).toContain('(k: "title")');
+    expect(typ).toMatch(
+      /#let o2t-furniture-title\(big\) = \{\n[^\n]*o2t-blank\(/,
+    );
   });
 
   it('US-025 AC-6 guard: without a rule the furniture is as today (no o2t-blank)', async () => {
