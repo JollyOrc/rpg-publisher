@@ -1,0 +1,7389 @@
+{
+  "commit": "b758d8d",
+  "scenarios": {
+    "roles facing roman=true fullImageHeader=false": [
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "iii",
+        "hr": [],
+        "fr": [["iii", 378.19, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Printed by nobody."
+      },
+      {
+        "header": "",
+        "footer": "iv",
+        "hr": [],
+        "fr": [["iv", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Contents 1 Harbour . . ."
+      },
+      {
+        "header": "",
+        "footer": "v",
+        "hr": [],
+        "fr": [["v", 381.04, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "1 Watch ",
+        "hr": [],
+        "fr": [
+          ["1", 51.02, 568.6, 9],
+          ["Watch ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[90.13, 116.67, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour Filler 0 lorem"
+      },
+      {
+        "header": "Tides",
+        "footer": "Watch  2",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["Watch ", 319.87, 568.6, 9],
+          ["2", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 15 lorem ipsum do"
+      },
+      {
+        "header": "Tides",
+        "footer": "3 Watch ",
+        "hr": [["Tides", 201.23, 41.67, 9]],
+        "fr": [
+          ["3", 51.02, 568.6, 9],
+          ["Watch ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[90.13, 116.67, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 10 lorem ipsum do"
+      },
+      {
+        "header": "Tides",
+        "footer": "Watch  4",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["Watch ", 319.87, 568.6, 9],
+          ["4", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 25 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "5",
+        "hr": [],
+        "fr": [["5", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "6",
+        "hr": [],
+        "fr": [["6", 381.33, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Glossary Terms. Gambit —"
+      },
+      {
+        "header": "Glossary",
+        "footer": "7",
+        "hr": [["Glossary", 195.02, 41.67, 9]],
+        "fr": [["7", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Filler 13 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "8",
+        "hr": [],
+        "fr": [["8", 381.33, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "2 Pier Filler 0 lorem ip"
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "Beasts  10",
+        "hr": [],
+        "fr": [
+          ["Beasts ", 316.06, 568.6, 9],
+          ["10", 377.14, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[341.6, 368.14, 550.91, 568.6]],
+        "shown": true,
+        "body": "3 Menagerie Intro."
+      },
+      {
+        "header": "",
+        "footer": "11 Beasts ",
+        "hr": [],
+        "fr": [
+          ["11", 51.02, 568.6, 9],
+          ["Beasts ", 68.39, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[93.94, 120.48, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.1 Bog Wight Short. ◆"
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "13 Beasts ",
+        "hr": [],
+        "fr": [
+          ["13", 51.02, 568.6, 9],
+          ["Beasts ", 68.39, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[93.94, 120.48, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.2 Fen Hare Filler 0 "
+      },
+      {
+        "header": "Fen Hare (continued)",
+        "footer": "Beasts  14",
+        "hr": [["Fen Hare (continued)", 177.51, 41.67, 10]],
+        "fr": [
+          ["Beasts ", 316.06, 568.6, 9],
+          ["14", 377.14, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[341.6, 368.14, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 13 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "15 Beasts ",
+        "hr": [],
+        "fr": [
+          ["15", 51.02, 568.6, 9],
+          ["Beasts ", 68.39, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[93.94, 120.48, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.3 Dune Cat Short. ◆ "
+      },
+      {
+        "header": "",
+        "footer": "16",
+        "hr": [],
+        "fr": [["16", 377.14, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "Menagerie",
+        "footer": "17 Beasts ",
+        "hr": [["Menagerie", 191.73, 41.67, 9]],
+        "fr": [
+          ["17", 51.02, 568.6, 9],
+          ["Beasts ", 68.39, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[93.94, 120.48, 550.91, 568.6]],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "18",
+        "hr": [],
+        "fr": [["18", 377.14, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "19",
+        "hr": [],
+        "fr": [["19", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Thanks to all."
+      }
+    ],
+    "roles facing roman=true fullImageHeader=true": [
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "iii",
+        "hr": [],
+        "fr": [["iii", 378.19, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Printed by nobody."
+      },
+      {
+        "header": "",
+        "footer": "iv",
+        "hr": [],
+        "fr": [["iv", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Contents 1 Harbour . . ."
+      },
+      {
+        "header": "",
+        "footer": "v",
+        "hr": [],
+        "fr": [["v", 381.04, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "1 Watch ",
+        "hr": [],
+        "fr": [
+          ["1", 51.02, 568.6, 9],
+          ["Watch ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[90.13, 116.67, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour Filler 0 lorem"
+      },
+      {
+        "header": "Tides",
+        "footer": "Watch  2",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["Watch ", 319.87, 568.6, 9],
+          ["2", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 15 lorem ipsum do"
+      },
+      {
+        "header": "Tides",
+        "footer": "3 Watch ",
+        "hr": [["Tides", 201.23, 41.67, 9]],
+        "fr": [
+          ["3", 51.02, 568.6, 9],
+          ["Watch ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[90.13, 116.67, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 10 lorem ipsum do"
+      },
+      {
+        "header": "Tides",
+        "footer": "Watch  4",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["Watch ", 319.87, 568.6, 9],
+          ["4", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 25 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "5",
+        "hr": [],
+        "fr": [["5", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "6",
+        "hr": [],
+        "fr": [["6", 381.33, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Glossary Terms. Gambit —"
+      },
+      {
+        "header": "Glossary",
+        "footer": "7",
+        "hr": [["Glossary", 195.02, 41.67, 9]],
+        "fr": [["7", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Filler 13 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "8",
+        "hr": [],
+        "fr": [["8", 381.33, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "2 Pier Filler 0 lorem ip"
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "Beasts  10",
+        "hr": [],
+        "fr": [
+          ["Beasts ", 316.06, 568.6, 9],
+          ["10", 377.14, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[341.6, 368.14, 550.91, 568.6]],
+        "shown": true,
+        "body": "3 Menagerie Intro."
+      },
+      {
+        "header": "",
+        "footer": "11 Beasts ",
+        "hr": [],
+        "fr": [
+          ["11", 51.02, 568.6, 9],
+          ["Beasts ", 68.39, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[93.94, 120.48, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.1 Bog Wight Short. ◆"
+      },
+      {
+        "header": "",
+        "footer": "12",
+        "hr": [],
+        "fr": [["12", 377.14, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "13 Beasts ",
+        "hr": [],
+        "fr": [
+          ["13", 51.02, 568.6, 9],
+          ["Beasts ", 68.39, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[93.94, 120.48, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.2 Fen Hare Filler 0 "
+      },
+      {
+        "header": "Fen Hare (continued)",
+        "footer": "Beasts  14",
+        "hr": [["Fen Hare (continued)", 177.51, 41.67, 10]],
+        "fr": [
+          ["Beasts ", 316.06, 568.6, 9],
+          ["14", 377.14, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[341.6, 368.14, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 13 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "15 Beasts ",
+        "hr": [],
+        "fr": [
+          ["15", 51.02, 568.6, 9],
+          ["Beasts ", 68.39, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[93.94, 120.48, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.3 Dune Cat Short. ◆ "
+      },
+      {
+        "header": "",
+        "footer": "16",
+        "hr": [],
+        "fr": [["16", 377.14, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "Menagerie",
+        "footer": "17 Beasts ",
+        "hr": [["Menagerie", 191.73, 41.67, 9]],
+        "fr": [
+          ["17", 51.02, 568.6, 9],
+          ["Beasts ", 68.39, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[93.94, 120.48, 550.91, 568.6]],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "18",
+        "hr": [],
+        "fr": [["18", 377.14, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "19",
+        "hr": [],
+        "fr": [["19", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Thanks to all."
+      }
+    ],
+    "roles facing roman=false fullImageHeader=false": [
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": "Printed by nobody."
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": "Contents 1 Harbour . . ."
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "1 Watch ",
+        "hr": [],
+        "fr": [
+          ["1", 51.02, 568.6, 9],
+          ["Watch ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[90.13, 116.67, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour Filler 0 lorem"
+      },
+      {
+        "header": "Tides",
+        "footer": "Watch  2",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["Watch ", 319.87, 568.6, 9],
+          ["2", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 15 lorem ipsum do"
+      },
+      {
+        "header": "Tides",
+        "footer": "3 Watch ",
+        "hr": [["Tides", 201.23, 41.67, 9]],
+        "fr": [
+          ["3", 51.02, 568.6, 9],
+          ["Watch ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[90.13, 116.67, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 10 lorem ipsum do"
+      },
+      {
+        "header": "Tides",
+        "footer": "Watch  4",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["Watch ", 319.87, 568.6, 9],
+          ["4", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 25 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "5",
+        "hr": [],
+        "fr": [["5", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "6",
+        "hr": [],
+        "fr": [["6", 381.33, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Glossary Terms. Gambit —"
+      },
+      {
+        "header": "Glossary",
+        "footer": "7",
+        "hr": [["Glossary", 195.02, 41.67, 9]],
+        "fr": [["7", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Filler 13 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "8",
+        "hr": [],
+        "fr": [["8", 381.33, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "2 Pier Filler 0 lorem ip"
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "Beasts  10",
+        "hr": [],
+        "fr": [
+          ["Beasts ", 316.06, 568.6, 9],
+          ["10", 377.14, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[341.6, 368.14, 550.91, 568.6]],
+        "shown": true,
+        "body": "3 Menagerie Intro."
+      },
+      {
+        "header": "",
+        "footer": "11 Beasts ",
+        "hr": [],
+        "fr": [
+          ["11", 51.02, 568.6, 9],
+          ["Beasts ", 68.39, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[93.94, 120.48, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.1 Bog Wight Short. ◆"
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "13 Beasts ",
+        "hr": [],
+        "fr": [
+          ["13", 51.02, 568.6, 9],
+          ["Beasts ", 68.39, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[93.94, 120.48, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.2 Fen Hare Filler 0 "
+      },
+      {
+        "header": "Fen Hare (continued)",
+        "footer": "Beasts  14",
+        "hr": [["Fen Hare (continued)", 177.51, 41.67, 10]],
+        "fr": [
+          ["Beasts ", 316.06, 568.6, 9],
+          ["14", 377.14, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[341.6, 368.14, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 13 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "15 Beasts ",
+        "hr": [],
+        "fr": [
+          ["15", 51.02, 568.6, 9],
+          ["Beasts ", 68.39, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[93.94, 120.48, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.3 Dune Cat Short. ◆ "
+      },
+      {
+        "header": "",
+        "footer": "16",
+        "hr": [],
+        "fr": [["16", 377.14, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "Menagerie",
+        "footer": "17 Beasts ",
+        "hr": [["Menagerie", 191.73, 41.67, 9]],
+        "fr": [
+          ["17", 51.02, 568.6, 9],
+          ["Beasts ", 68.39, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[93.94, 120.48, 550.91, 568.6]],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "18",
+        "hr": [],
+        "fr": [["18", 377.14, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "19",
+        "hr": [],
+        "fr": [["19", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Thanks to all."
+      }
+    ],
+    "roles facing roman=false fullImageHeader=true": [
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": "Printed by nobody."
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": "Contents 1 Harbour . . ."
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "1 Watch ",
+        "hr": [],
+        "fr": [
+          ["1", 51.02, 568.6, 9],
+          ["Watch ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[90.13, 116.67, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour Filler 0 lorem"
+      },
+      {
+        "header": "Tides",
+        "footer": "Watch  2",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["Watch ", 319.87, 568.6, 9],
+          ["2", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 15 lorem ipsum do"
+      },
+      {
+        "header": "Tides",
+        "footer": "3 Watch ",
+        "hr": [["Tides", 201.23, 41.67, 9]],
+        "fr": [
+          ["3", 51.02, 568.6, 9],
+          ["Watch ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[90.13, 116.67, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 10 lorem ipsum do"
+      },
+      {
+        "header": "Tides",
+        "footer": "Watch  4",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["Watch ", 319.87, 568.6, 9],
+          ["4", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 25 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "5",
+        "hr": [],
+        "fr": [["5", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "6",
+        "hr": [],
+        "fr": [["6", 381.33, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Glossary Terms. Gambit —"
+      },
+      {
+        "header": "Glossary",
+        "footer": "7",
+        "hr": [["Glossary", 195.02, 41.67, 9]],
+        "fr": [["7", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Filler 13 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "8",
+        "hr": [],
+        "fr": [["8", 381.33, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "2 Pier Filler 0 lorem ip"
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "Beasts  10",
+        "hr": [],
+        "fr": [
+          ["Beasts ", 316.06, 568.6, 9],
+          ["10", 377.14, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[341.6, 368.14, 550.91, 568.6]],
+        "shown": true,
+        "body": "3 Menagerie Intro."
+      },
+      {
+        "header": "",
+        "footer": "11 Beasts ",
+        "hr": [],
+        "fr": [
+          ["11", 51.02, 568.6, 9],
+          ["Beasts ", 68.39, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[93.94, 120.48, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.1 Bog Wight Short. ◆"
+      },
+      {
+        "header": "",
+        "footer": "12",
+        "hr": [],
+        "fr": [["12", 377.14, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "13 Beasts ",
+        "hr": [],
+        "fr": [
+          ["13", 51.02, 568.6, 9],
+          ["Beasts ", 68.39, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[93.94, 120.48, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.2 Fen Hare Filler 0 "
+      },
+      {
+        "header": "Fen Hare (continued)",
+        "footer": "Beasts  14",
+        "hr": [["Fen Hare (continued)", 177.51, 41.67, 10]],
+        "fr": [
+          ["Beasts ", 316.06, 568.6, 9],
+          ["14", 377.14, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[341.6, 368.14, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 13 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "15 Beasts ",
+        "hr": [],
+        "fr": [
+          ["15", 51.02, 568.6, 9],
+          ["Beasts ", 68.39, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[93.94, 120.48, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.3 Dune Cat Short. ◆ "
+      },
+      {
+        "header": "",
+        "footer": "16",
+        "hr": [],
+        "fr": [["16", 377.14, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "Menagerie",
+        "footer": "17 Beasts ",
+        "hr": [["Menagerie", 191.73, 41.67, 9]],
+        "fr": [
+          ["17", 51.02, 568.6, 9],
+          ["Beasts ", 68.39, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[93.94, 120.48, 550.91, 568.6]],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "18",
+        "hr": [],
+        "fr": [["18", 377.14, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "19",
+        "hr": [],
+        "fr": [["19", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Thanks to all."
+      }
+    ],
+    "roles single roman=true fullImageHeader=false": [
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "iii",
+        "hr": [],
+        "fr": [["iii", 221.7, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Printed by nobody."
+      },
+      {
+        "header": "",
+        "footer": "iv",
+        "hr": [],
+        "fr": [["iv", 221.9, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Contents 1 Harbour . . ."
+      },
+      {
+        "header": "",
+        "footer": "1 Watch ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 288.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour Filler 0 lorem"
+      },
+      {
+        "header": "Tides",
+        "footer": "2 Watch ",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 288.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 15 lorem ipsum do"
+      },
+      {
+        "header": "Tides",
+        "footer": "3 Watch ",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 288.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 10 lorem ipsum do"
+      },
+      {
+        "header": "Tides",
+        "footer": "4 Watch ",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 288.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 25 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "5",
+        "hr": [],
+        "fr": [["5", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Glossary Terms. Gambit —"
+      },
+      {
+        "header": "Glossary",
+        "footer": "6",
+        "hr": [["Glossary", 209.19, 41.67, 9]],
+        "fr": [["6", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Filler 13 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "7",
+        "hr": [],
+        "fr": [["7", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "2 Pier Filler 0 lorem ip"
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "9 Beasts ",
+        "hr": [],
+        "fr": [
+          ["9", 223.26, 568.6, 9],
+          ["Beasts ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[261.99, 288.53, 550.91, 568.6]],
+        "shown": true,
+        "body": "3 Menagerie Intro."
+      },
+      {
+        "header": "",
+        "footer": "10 Beasts ",
+        "hr": [],
+        "fr": [
+          ["10", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.1 Bog Wight Short. ◆"
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "12 Beasts ",
+        "hr": [],
+        "fr": [
+          ["12", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.2 Fen Hare Filler 0 "
+      },
+      {
+        "header": "Fen Hare (continued)",
+        "footer": "13 Beasts ",
+        "hr": [["Fen Hare (continued)", 177.51, 41.67, 10]],
+        "fr": [
+          ["13", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 13 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "14 Beasts ",
+        "hr": [],
+        "fr": [
+          ["14", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.3 Dune Cat Short. ◆ "
+      },
+      {
+        "header": "Menagerie",
+        "footer": "15 Beasts ",
+        "hr": [["Menagerie", 205.91, 41.67, 9]],
+        "fr": [
+          ["15", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "16",
+        "hr": [],
+        "fr": [["16", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "17",
+        "hr": [],
+        "fr": [["17", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "18",
+        "hr": [],
+        "fr": [["18", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "19",
+        "hr": [],
+        "fr": [["19", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "20",
+        "hr": [],
+        "fr": [["20", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Thanks to all."
+      }
+    ],
+    "roles single roman=true fullImageHeader=true": [
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "iii",
+        "hr": [],
+        "fr": [["iii", 221.7, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Printed by nobody."
+      },
+      {
+        "header": "",
+        "footer": "iv",
+        "hr": [],
+        "fr": [["iv", 221.9, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Contents 1 Harbour . . ."
+      },
+      {
+        "header": "",
+        "footer": "1 Watch ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 288.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour Filler 0 lorem"
+      },
+      {
+        "header": "Tides",
+        "footer": "2 Watch ",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 288.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 15 lorem ipsum do"
+      },
+      {
+        "header": "Tides",
+        "footer": "3 Watch ",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 288.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 10 lorem ipsum do"
+      },
+      {
+        "header": "Tides",
+        "footer": "4 Watch ",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 288.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 25 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "5",
+        "hr": [],
+        "fr": [["5", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Glossary Terms. Gambit —"
+      },
+      {
+        "header": "Glossary",
+        "footer": "6",
+        "hr": [["Glossary", 209.19, 41.67, 9]],
+        "fr": [["6", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Filler 13 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "7",
+        "hr": [],
+        "fr": [["7", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "2 Pier Filler 0 lorem ip"
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "9 Beasts ",
+        "hr": [],
+        "fr": [
+          ["9", 223.26, 568.6, 9],
+          ["Beasts ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[261.99, 288.53, 550.91, 568.6]],
+        "shown": true,
+        "body": "3 Menagerie Intro."
+      },
+      {
+        "header": "",
+        "footer": "10 Beasts ",
+        "hr": [],
+        "fr": [
+          ["10", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.1 Bog Wight Short. ◆"
+      },
+      {
+        "header": "",
+        "footer": "11",
+        "hr": [],
+        "fr": [["11", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "12 Beasts ",
+        "hr": [],
+        "fr": [
+          ["12", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.2 Fen Hare Filler 0 "
+      },
+      {
+        "header": "Fen Hare (continued)",
+        "footer": "13 Beasts ",
+        "hr": [["Fen Hare (continued)", 177.51, 41.67, 10]],
+        "fr": [
+          ["13", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 13 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "14 Beasts ",
+        "hr": [],
+        "fr": [
+          ["14", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.3 Dune Cat Short. ◆ "
+      },
+      {
+        "header": "Menagerie",
+        "footer": "15 Beasts ",
+        "hr": [["Menagerie", 205.91, 41.67, 9]],
+        "fr": [
+          ["15", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "16",
+        "hr": [],
+        "fr": [["16", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "17",
+        "hr": [],
+        "fr": [["17", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "18",
+        "hr": [],
+        "fr": [["18", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "19",
+        "hr": [],
+        "fr": [["19", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "20",
+        "hr": [],
+        "fr": [["20", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Thanks to all."
+      }
+    ],
+    "roles single roman=false fullImageHeader=false": [
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": "Printed by nobody."
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": "Contents 1 Harbour . . ."
+      },
+      {
+        "header": "",
+        "footer": "1 Watch ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 288.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour Filler 0 lorem"
+      },
+      {
+        "header": "Tides",
+        "footer": "2 Watch ",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 288.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 15 lorem ipsum do"
+      },
+      {
+        "header": "Tides",
+        "footer": "3 Watch ",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 288.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 10 lorem ipsum do"
+      },
+      {
+        "header": "Tides",
+        "footer": "4 Watch ",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 288.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 25 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "5",
+        "hr": [],
+        "fr": [["5", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Glossary Terms. Gambit —"
+      },
+      {
+        "header": "Glossary",
+        "footer": "6",
+        "hr": [["Glossary", 209.19, 41.67, 9]],
+        "fr": [["6", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Filler 13 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "7",
+        "hr": [],
+        "fr": [["7", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "2 Pier Filler 0 lorem ip"
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "9 Beasts ",
+        "hr": [],
+        "fr": [
+          ["9", 223.26, 568.6, 9],
+          ["Beasts ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[261.99, 288.53, 550.91, 568.6]],
+        "shown": true,
+        "body": "3 Menagerie Intro."
+      },
+      {
+        "header": "",
+        "footer": "10 Beasts ",
+        "hr": [],
+        "fr": [
+          ["10", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.1 Bog Wight Short. ◆"
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "12 Beasts ",
+        "hr": [],
+        "fr": [
+          ["12", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.2 Fen Hare Filler 0 "
+      },
+      {
+        "header": "Fen Hare (continued)",
+        "footer": "13 Beasts ",
+        "hr": [["Fen Hare (continued)", 177.51, 41.67, 10]],
+        "fr": [
+          ["13", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 13 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "14 Beasts ",
+        "hr": [],
+        "fr": [
+          ["14", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.3 Dune Cat Short. ◆ "
+      },
+      {
+        "header": "Menagerie",
+        "footer": "15 Beasts ",
+        "hr": [["Menagerie", 205.91, 41.67, 9]],
+        "fr": [
+          ["15", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "16",
+        "hr": [],
+        "fr": [["16", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "17",
+        "hr": [],
+        "fr": [["17", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "18",
+        "hr": [],
+        "fr": [["18", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "19",
+        "hr": [],
+        "fr": [["19", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "20",
+        "hr": [],
+        "fr": [["20", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Thanks to all."
+      }
+    ],
+    "roles single roman=false fullImageHeader=true": [
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": "Printed by nobody."
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": false,
+        "body": "Contents 1 Harbour . . ."
+      },
+      {
+        "header": "",
+        "footer": "1 Watch ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 288.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour Filler 0 lorem"
+      },
+      {
+        "header": "Tides",
+        "footer": "2 Watch ",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 288.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 15 lorem ipsum do"
+      },
+      {
+        "header": "Tides",
+        "footer": "3 Watch ",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 288.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 10 lorem ipsum do"
+      },
+      {
+        "header": "Tides",
+        "footer": "4 Watch ",
+        "hr": [["Tides", 215.4, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 288.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 25 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "5",
+        "hr": [],
+        "fr": [["5", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Glossary Terms. Gambit —"
+      },
+      {
+        "header": "Glossary",
+        "footer": "6",
+        "hr": [["Glossary", 209.19, 41.67, 9]],
+        "fr": [["6", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Filler 13 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "7",
+        "hr": [],
+        "fr": [["7", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "2 Pier Filler 0 lorem ip"
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "9 Beasts ",
+        "hr": [],
+        "fr": [
+          ["9", 223.26, 568.6, 9],
+          ["Beasts ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[261.99, 288.53, 550.91, 568.6]],
+        "shown": true,
+        "body": "3 Menagerie Intro."
+      },
+      {
+        "header": "",
+        "footer": "10 Beasts ",
+        "hr": [],
+        "fr": [
+          ["10", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.1 Bog Wight Short. ◆"
+      },
+      {
+        "header": "",
+        "footer": "11",
+        "hr": [],
+        "fr": [["11", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "12 Beasts ",
+        "hr": [],
+        "fr": [
+          ["12", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.2 Fen Hare Filler 0 "
+      },
+      {
+        "header": "Fen Hare (continued)",
+        "footer": "13 Beasts ",
+        "hr": [["Fen Hare (continued)", 177.51, 41.67, 10]],
+        "fr": [
+          ["13", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 13 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "14 Beasts ",
+        "hr": [],
+        "fr": [
+          ["14", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": "3.0.3 Dune Cat Short. ◆ "
+      },
+      {
+        "header": "Menagerie",
+        "footer": "15 Beasts ",
+        "hr": [["Menagerie", 205.91, 41.67, 9]],
+        "fr": [
+          ["15", 221.17, 568.6, 9],
+          ["Beasts ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.08, 290.62, 550.91, 568.6]],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "16",
+        "hr": [],
+        "fr": [["16", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "17",
+        "hr": [],
+        "fr": [["17", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "18",
+        "hr": [],
+        "fr": [["18", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "19",
+        "hr": [],
+        "fr": [["19", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "20",
+        "hr": [],
+        "fr": [["20", 221.17, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "Thanks to all."
+      }
+    ],
+    "chapter facing geometry default": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 202.94, 41.67, 9]],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 202.94, 41.67, 9]],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["5", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 202.94, 41.67, 9]],
+        "fr": [
+          ["6", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing geometry top16-bottom16": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 311.62, 586.46, 9],
+          ["1", 381.33, 586.46, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 568.76, 586.46]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 202.94, 31.75, 9]],
+        "fr": [
+          ["2", 51.02, 586.46, 9],
+          ["Watch ◆ ", 64.21, 586.46, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 568.76, 586.46]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 217.11, 31.75, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 586.46, 9],
+          ["3", 381.33, 586.46, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 568.76, 586.46]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 202.94, 31.75, 9]],
+        "fr": [
+          ["4", 51.02, 586.46, 9],
+          ["Watch ◆ ", 64.21, 586.46, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 568.76, 586.46]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec5", 217.11, 31.75, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 586.46, 9],
+          ["5", 381.33, 586.46, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 568.76, 586.46]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 202.94, 31.75, 9]],
+        "fr": [
+          ["6", 51.02, 586.46, 9],
+          ["Watch ◆ ", 64.21, 586.46, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 568.76, 586.46]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing geometry top26": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 202.94, 51.59, 9]],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 217.11, 51.59, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 202.94, 51.59, 9]],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec5", 217.11, 51.59, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["5", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 202.94, 51.59, 9]],
+        "fr": [
+          ["6", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing geometry no-bleed-top13": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 303.12, 551.59, 9],
+          ["1", 372.82, 551.59, 9]
+        ],
+        "hi": [],
+        "fi": [[337.28, 363.82, 533.9, 551.59]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 194.43, 25.8, 9]],
+        "fr": [
+          ["2", 42.52, 551.59, 9],
+          ["Watch ◆ ", 55.7, 551.59, 9]
+        ],
+        "hi": [],
+        "fi": [[89.87, 116.41, 533.9, 551.59]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 208.61, 25.8, 9]],
+        "fr": [
+          ["Watch ◆ ", 303.12, 551.59, 9],
+          ["3", 372.82, 551.59, 9]
+        ],
+        "hi": [],
+        "fi": [[337.28, 363.82, 533.9, 551.59]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 194.43, 25.8, 9]],
+        "fr": [
+          ["4", 42.52, 551.59, 9],
+          ["Watch ◆ ", 55.7, 551.59, 9]
+        ],
+        "hi": [],
+        "fi": [[89.87, 116.41, 533.9, 551.59]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec5", 208.61, 25.8, 9]],
+        "fr": [
+          ["Watch ◆ ", 303.12, 551.59, 9],
+          ["5", 372.82, 551.59, 9]
+        ],
+        "hi": [],
+        "fi": [[337.28, 363.82, 533.9, 551.59]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 194.43, 25.8, 9]],
+        "fr": [
+          ["6", 42.52, 551.59, 9],
+          ["Watch ◆ ", 55.7, 551.59, 9]
+        ],
+        "hi": [],
+        "fi": [[89.87, 116.41, 533.9, 551.59]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing geometry bleed5-slug4": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 328.63, 602.61, 9],
+          ["1", 398.33, 602.61, 9]
+        ],
+        "hi": [],
+        "fi": [[362.79, 389.33, 584.92, 602.61]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 219.94, 41.67, 9]],
+        "fr": [
+          ["2", 68.03, 602.61, 9],
+          ["Watch ◆ ", 81.22, 602.61, 9]
+        ],
+        "hi": [],
+        "fi": [[115.38, 141.92, 584.92, 602.61]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 234.12, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 328.63, 602.61, 9],
+          ["3", 398.33, 602.61, 9]
+        ],
+        "hi": [],
+        "fi": [[362.79, 389.33, 584.92, 602.61]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 219.94, 41.67, 9]],
+        "fr": [
+          ["4", 68.03, 602.61, 9],
+          ["Watch ◆ ", 81.22, 602.61, 9]
+        ],
+        "hi": [],
+        "fi": [[115.38, 141.92, 584.92, 602.61]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec5", 234.12, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 328.63, 602.61, 9],
+          ["5", 398.33, 602.61, 9]
+        ],
+        "hi": [],
+        "fi": [[362.79, 389.33, 584.92, 602.61]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 219.94, 41.67, 9]],
+        "fr": [
+          ["6", 68.03, 602.61, 9],
+          ["Watch ◆ ", 81.22, 602.61, 9]
+        ],
+        "hi": [],
+        "fi": [[115.38, 141.92, 584.92, 602.61]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing geometry margins-28-12": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 328.63, 568.6, 9],
+          ["1", 398.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[362.79, 389.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 187.35, 41.67, 9]],
+        "fr": [
+          ["2", 34.02, 568.6, 9],
+          ["Watch ◆ ", 47.2, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[81.36, 107.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 232.7, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 328.63, 568.6, 9],
+          ["3", 398.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[362.79, 389.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 187.35, 41.67, 9]],
+        "fr": [
+          ["4", 34.02, 568.6, 9],
+          ["Watch ◆ ", 47.2, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[81.36, 107.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec5", 232.7, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 328.63, 568.6, 9],
+          ["5", 398.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[362.79, 389.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 187.35, 41.67, 9]],
+        "fr": [
+          ["6", 34.02, 568.6, 9],
+          ["Watch ◆ ", 47.2, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[81.36, 107.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing geometry body12": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 296.84, 569.78, 10.8],
+          ["1", 380.49, 569.78, 10.8]
+        ],
+        "hi": [],
+        "fi": [[337.84, 369.69, 548.55, 569.78]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 201.29, 41.67, 10.8]],
+        "fr": [
+          ["2", 51.02, 569.78, 10.8],
+          ["Watch ◆ ", 66.85, 569.78, 10.8]
+        ],
+        "hi": [],
+        "fi": [[107.84, 139.69, 548.55, 569.78]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 215.46, 41.67, 10.8]],
+        "fr": [
+          ["Watch ◆ ", 296.84, 569.78, 10.8],
+          ["3", 380.49, 569.78, 10.8]
+        ],
+        "hi": [],
+        "fi": [[337.84, 369.69, 548.55, 569.78]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 201.29, 41.67, 10.8]],
+        "fr": [
+          ["4", 51.02, 569.78, 10.8],
+          ["Watch ◆ ", 66.85, 569.78, 10.8]
+        ],
+        "hi": [],
+        "fi": [[107.84, 139.69, 548.55, 569.78]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec5", 215.46, 41.67, 10.8]],
+        "fr": [
+          ["Watch ◆ ", 296.84, 569.78, 10.8],
+          ["5", 380.49, 569.78, 10.8]
+        ],
+        "hi": [],
+        "fi": [[337.84, 369.69, 548.55, 569.78]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 201.29, 41.67, 10.8]],
+        "fr": [
+          ["6", 51.02, 569.78, 10.8],
+          ["Watch ◆ ", 66.85, 569.78, 10.8]
+        ],
+        "hi": [],
+        "fi": [[107.84, 139.69, 548.55, 569.78]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing geometry body8": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 326.4, 567.41, 7.2],
+          ["1", 382.16, 567.41, 7.2]
+        ],
+        "hi": [],
+        "fi": [[353.73, 374.96, 553.26, 567.41]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 204.59, 41.67, 7.2]],
+        "fr": [
+          ["2", 51.02, 567.41, 7.2],
+          ["Watch ◆ ", 61.57, 567.41, 7.2]
+        ],
+        "hi": [],
+        "fi": [[88.9, 110.14, 553.26, 567.41]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 218.76, 41.67, 7.2]],
+        "fr": [
+          ["Watch ◆ ", 326.4, 567.41, 7.2],
+          ["3", 382.16, 567.41, 7.2]
+        ],
+        "hi": [],
+        "fi": [[353.73, 374.96, 553.26, 567.41]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 204.59, 41.67, 7.2]],
+        "fr": [
+          ["4", 51.02, 567.41, 7.2],
+          ["Watch ◆ ", 61.57, 567.41, 7.2]
+        ],
+        "hi": [],
+        "fi": [[88.9, 110.14, 553.26, 567.41]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec5", 218.76, 41.67, 7.2]],
+        "fr": [
+          ["Watch ◆ ", 326.4, 567.41, 7.2],
+          ["5", 382.16, 567.41, 7.2]
+        ],
+        "hi": [],
+        "fi": [[353.73, 374.96, 553.26, 567.41]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 204.59, 41.67, 7.2]],
+        "fr": [
+          ["6", 51.02, 567.41, 7.2],
+          ["Watch ◆ ", 61.57, 567.41, 7.2]
+        ],
+        "hi": [],
+        "fi": [[88.9, 110.14, 553.26, 567.41]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing geometry mono": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 298.46, 569.52, 9],
+          ["1", 380.09, 569.52, 9]
+        ],
+        "hi": [],
+        "fi": [[341.8, 371.09, 549.99, 569.52]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 200.34, 41.67, 9]],
+        "fr": [
+          ["2", 51.02, 569.52, 9],
+          ["Watch ◆ ", 65.44, 569.52, 9]
+        ],
+        "hi": [],
+        "fi": [[108.79, 138.08, 549.99, 569.52]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 214.52, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 298.46, 569.52, 9],
+          ["3", 380.09, 569.52, 9]
+        ],
+        "hi": [],
+        "fi": [[341.8, 371.09, 549.99, 569.52]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 200.34, 41.67, 9]],
+        "fr": [
+          ["4", 51.02, 569.52, 9],
+          ["Watch ◆ ", 65.44, 569.52, 9]
+        ],
+        "hi": [],
+        "fi": [[108.79, 138.08, 549.99, 569.52]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec5", 214.52, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 298.46, 569.52, 9],
+          ["5", 380.09, 569.52, 9]
+        ],
+        "hi": [],
+        "fi": [[341.8, 371.09, 549.99, 569.52]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 200.34, 41.67, 9]],
+        "fr": [
+          ["6", 51.02, 569.52, 9],
+          ["Watch ◆ ", 65.44, 569.52, 9]
+        ],
+        "hi": [],
+        "fi": [[108.79, 138.08, 549.99, 569.52]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing shorthand folios-off": [
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "",
+        "hr": [["Sec2", 202.94, 41.67, 9]],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "",
+        "hr": [["Sec4", 202.94, 41.67, 9]],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "",
+        "hr": [["Sec6", 202.94, 41.67, 9]],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing shorthand header-off": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "",
+        "footer": "2 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "",
+        "footer": "Watch ◆  3",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "",
+        "footer": "4 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "",
+        "footer": "Watch ◆  5",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["5", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "",
+        "footer": "6 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["6", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing shorthand level-1": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Harbour",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Harbour", 195.57, 41.67, 9]],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Harbour",
+        "footer": "Watch ◆  3",
+        "hr": [["Harbour", 209.74, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Harbour",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Harbour", 195.57, 41.67, 9]],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Harbour",
+        "footer": "Watch ◆  5",
+        "hr": [["Harbour", 209.74, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["5", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Harbour",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Harbour", 195.57, 41.67, 9]],
+        "fr": [
+          ["6", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing shorthand level-3": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Harbour",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Harbour", 195.57, 41.67, 9]],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec2",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec3",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec3", 202.94, 41.67, 9]],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec4",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["5", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec5",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec5", 202.94, 41.67, 9]],
+        "fr": [
+          ["6", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing shorthand align-left": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 65.2, 568.6, 9],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[99.36, 125.9, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 202.94, 41.67, 9]],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch ◆ ", 310.63, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[344.8, 371.34, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 65.2, 568.6, 9],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[99.36, 125.9, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 202.94, 41.67, 9]],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch ◆ ", 310.63, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[344.8, 371.34, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 65.2, 568.6, 9],
+          ["5", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[99.36, 125.9, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 202.94, 41.67, 9]],
+        "fr": [
+          ["6", 51.02, 568.6, 9],
+          ["Watch ◆ ", 310.63, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[344.8, 371.34, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing shorthand align-right": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 202.94, 41.67, 9]],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 202.94, 41.67, 9]],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["5", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 202.94, 41.67, 9]],
+        "fr": [
+          ["6", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing shorthand align-center": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 195, 568.6, 9],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[229.17, 255.71, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 202.94, 41.67, 9]],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch ◆ ", 180.83, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[214.99, 241.53, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 195, 568.6, 9],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[229.17, 255.71, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 202.94, 41.67, 9]],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch ◆ ", 180.83, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[214.99, 241.53, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 195, 568.6, 9],
+          ["5", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[229.17, 255.71, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 202.94, 41.67, 9]],
+        "fr": [
+          ["6", 51.02, 568.6, 9],
+          ["Watch ◆ ", 180.83, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[214.99, 241.53, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing shorthand align-beside": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 202.94, 41.67, 9]],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 202.94, 41.67, 9]],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["5", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 202.94, 41.67, 9]],
+        "fr": [
+          ["6", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing shorthand lines-1": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 329.28, 568.6, 9],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[363.44, 372.33, 562.68, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 202.94, 41.67, 9]],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 107.26, 562.68, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 329.28, 568.6, 9],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[363.44, 372.33, 562.68, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 202.94, 41.67, 9]],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 107.26, 562.68, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 329.28, 568.6, 9],
+          ["5", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[363.44, 372.33, 562.68, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 202.94, 41.67, 9]],
+        "fr": [
+          ["6", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 107.26, 562.68, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing shorthand lines-3": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 297.39, 568.6, 9],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[331.55, 372.33, 541.42, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 202.94, 41.67, 9]],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 139.15, 541.42, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 297.39, 568.6, 9],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[331.55, 372.33, 541.42, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 202.94, 41.67, 9]],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 139.15, 541.42, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 297.39, 568.6, 9],
+          ["5", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[331.55, 372.33, 541.42, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 202.94, 41.67, 9]],
+        "fr": [
+          ["6", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 139.15, 541.42, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing shorthand row-top": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 562.68, 580.37]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 202.94, 41.67, 9]],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 562.68, 580.37]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 562.68, 580.37]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 202.94, 41.67, 9]],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 562.68, 580.37]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["5", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 562.68, 580.37]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 202.94, 41.67, 9]],
+        "fr": [
+          ["6", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 562.68, 580.37]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing shorthand row-center": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 556.79, 574.49]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 202.94, 41.67, 9]],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 556.79, 574.49]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 556.79, 574.49]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 202.94, 41.67, 9]],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 556.79, 574.49]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["5", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 556.79, 574.49]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 202.94, 41.67, 9]],
+        "fr": [
+          ["6", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 556.79, 574.49]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing shorthand right-top-3": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 293.96, 568.6, 9],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[328.13, 372.33, 562.68, 592.14]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 202.94, 41.67, 9]],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 142.57, 562.68, 592.14]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 293.96, 568.6, 9],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[328.13, 372.33, 562.68, 592.14]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 202.94, 41.67, 9]],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 142.57, 562.68, 592.14]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch ◆  5",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 293.96, 568.6, 9],
+          ["5", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[328.13, 372.33, 562.68, 592.14]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 202.94, 41.67, 9]],
+        "fr": [
+          ["6", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 142.57, 562.68, 592.14]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing shorthand folios-off-header-off": [
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing no declaration": [
+      {
+        "header": "",
+        "footer": "1",
+        "hr": [],
+        "fr": [["1", 381.33, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2",
+        "hr": [["Sec2", 202.94, 41.67, 9]],
+        "fr": [["2", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [["3", 381.33, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4",
+        "hr": [["Sec4", 202.94, 41.67, 9]],
+        "fr": [["4", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [["5", 381.33, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6",
+        "hr": [["Sec6", 202.94, 41.67, 9]],
+        "fr": [["6", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter facing text-only marginalia": [
+      {
+        "header": "",
+        "footer": "Watch 1",
+        "hr": [],
+        "fr": [
+          ["Watch", 348.66, 568.6, 9],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch",
+        "hr": [["Sec2", 202.94, 41.67, 9]],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch 3",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch", 348.66, 568.6, 9],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch",
+        "hr": [["Sec4", 202.94, 41.67, 9]],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch 5",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch", 348.66, 568.6, 9],
+          ["5", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch",
+        "hr": [["Sec6", 202.94, 41.67, 9]],
+        "fr": [
+          ["6", 51.02, 568.6, 9],
+          ["Watch", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "room facing flag": [
+      {
+        "header": "",
+        "footer": "Watch  1",
+        "hr": [],
+        "fr": [
+          ["Watch ", 311.02, 568.6, 9],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[336.94, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ",
+        "hr": [["Sec2", 202.94, 41.67, 9]],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[90.13, 125.52, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch  3",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ", 311.02, 568.6, 9],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[336.94, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ",
+        "hr": [["Sec4", 202.94, 41.67, 9]],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[90.13, 125.52, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch  5",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ", 311.02, 568.6, 9],
+          ["5", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[336.94, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ",
+        "hr": [["Sec6", 202.94, 41.67, 9]],
+        "fr": [
+          ["6", 51.02, 568.6, 9],
+          ["Watch ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[90.13, 125.52, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      },
+      {
+        "header": "Sec7",
+        "footer": "Watch  7",
+        "hr": [["Sec7", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ", 311.02, 568.6, 9],
+          ["7", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[336.94, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.6 Sec7 Body7."
+      },
+      {
+        "header": "Sec8",
+        "footer": "8 Watch ",
+        "hr": [["Sec8", 202.94, 41.67, 9]],
+        "fr": [
+          ["8", 51.02, 568.6, 9],
+          ["Watch ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[90.13, 125.52, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.7 Sec8 Body8."
+      },
+      {
+        "header": "Sec9",
+        "footer": "Watch  9",
+        "hr": [["Sec9", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ", 311.02, 568.6, 9],
+          ["9", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[336.94, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.8 Sec9 Body9."
+      },
+      {
+        "header": "Sec10",
+        "footer": "10 Watch ",
+        "hr": [["Sec10", 200.84, 41.67, 9]],
+        "fr": [
+          ["10", 51.02, 568.6, 9],
+          ["Watch ", 68.39, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[94.31, 129.7, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.9 Sec10 Body10."
+      },
+      {
+        "header": "Sec11",
+        "footer": "Watch  11",
+        "hr": [["Sec11", 215.02, 41.67, 9]],
+        "fr": [
+          ["Watch ", 306.83, 568.6, 9],
+          ["11", 377.14, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[332.75, 368.14, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.10 Sec11 Body11."
+      },
+      {
+        "header": "Sec12",
+        "footer": "12 Watch ",
+        "hr": [["Sec12", 200.84, 41.67, 9]],
+        "fr": [
+          ["12", 51.02, 568.6, 9],
+          ["Watch ", 68.39, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[94.31, 129.7, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.11 Sec12 Body12."
+      }
+    ],
+    "room facing banner": [
+      {
+        "header": "",
+        "footer": "Watch  1",
+        "hr": [],
+        "fr": [
+          ["Watch ", 65.2, 568.6, 3.77],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[76.05, 372.33, 561.19, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ",
+        "hr": [["Sec2", 202.94, 41.67, 9]],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch ", 64.21, 568.6, 3.77]
+        ],
+        "hi": [],
+        "fi": [[75.06, 371.34, 561.19, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch  3",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ", 65.2, 568.6, 3.77],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[76.05, 372.33, 561.19, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ",
+        "hr": [["Sec4", 202.94, 41.67, 9]],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch ", 64.21, 568.6, 3.77]
+        ],
+        "hi": [],
+        "fi": [[75.06, 371.34, 561.19, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "Watch  5",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ", 65.2, 568.6, 3.77],
+          ["5", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[76.05, 372.33, 561.19, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ",
+        "hr": [["Sec6", 202.94, 41.67, 9]],
+        "fr": [
+          ["6", 51.02, 568.6, 9],
+          ["Watch ", 64.21, 568.6, 3.77]
+        ],
+        "hi": [],
+        "fi": [[75.06, 371.34, 561.19, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      },
+      {
+        "header": "Sec7",
+        "footer": "Watch  7",
+        "hr": [["Sec7", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ", 65.2, 568.6, 3.77],
+          ["7", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[76.05, 372.33, 561.19, 568.6]],
+        "shown": true,
+        "body": "1.6 Sec7 Body7."
+      },
+      {
+        "header": "Sec8",
+        "footer": "8 Watch ",
+        "hr": [["Sec8", 202.94, 41.67, 9]],
+        "fr": [
+          ["8", 51.02, 568.6, 9],
+          ["Watch ", 64.21, 568.6, 3.77]
+        ],
+        "hi": [],
+        "fi": [[75.06, 371.34, 561.19, 568.6]],
+        "shown": true,
+        "body": "1.7 Sec8 Body8."
+      },
+      {
+        "header": "Sec9",
+        "footer": "Watch  9",
+        "hr": [["Sec9", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ", 65.2, 568.6, 3.77],
+          ["9", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[76.05, 372.33, 561.19, 568.6]],
+        "shown": true,
+        "body": "1.8 Sec9 Body9."
+      },
+      {
+        "header": "Sec10",
+        "footer": "10 Watch ",
+        "hr": [["Sec10", 200.84, 41.67, 9]],
+        "fr": [
+          ["10", 51.02, 568.6, 9],
+          ["Watch ", 68.39, 568.6, 3.72]
+        ],
+        "hi": [],
+        "fi": [[79.1, 371.34, 561.29, 568.6]],
+        "shown": true,
+        "body": "1.9 Sec10 Body10."
+      },
+      {
+        "header": "Sec11",
+        "footer": "Watch  11",
+        "hr": [["Sec11", 215.02, 41.67, 9]],
+        "fr": [
+          ["Watch ", 65.2, 568.6, 3.72],
+          ["11", 377.14, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[75.9, 368.14, 561.29, 568.6]],
+        "shown": true,
+        "body": "1.10 Sec11 Body11."
+      },
+      {
+        "header": "Sec12",
+        "footer": "12 Watch ",
+        "hr": [["Sec12", 200.84, 41.67, 9]],
+        "fr": [
+          ["12", 51.02, 568.6, 9],
+          ["Watch ", 68.39, 568.6, 3.72]
+        ],
+        "hi": [],
+        "fi": [[79.1, 371.34, 561.29, 568.6]],
+        "shown": true,
+        "body": "1.11 Sec12 Body12."
+      }
+    ],
+    "room facing roman": [
+      {
+        "header": "",
+        "footer": "i",
+        "hr": [],
+        "fr": [["i", 383.07, 568.6, 9]],
+        "hi": [],
+        "fi": [[338.68, 374.07, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 0 lorem ipsum dol"
+      },
+      {
+        "header": "",
+        "footer": "ii",
+        "hr": [],
+        "fr": [["ii", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [[64.9, 100.29, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 15 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "iii",
+        "hr": [],
+        "fr": [["iii", 378.19, 568.6, 9]],
+        "hi": [],
+        "fi": [[333.81, 369.19, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 30 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "iv",
+        "hr": [],
+        "fr": [["iv", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [[66.94, 102.32, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 45 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "v",
+        "hr": [],
+        "fr": [["v", 381.04, 568.6, 9]],
+        "hi": [],
+        "fi": [[336.65, 372.04, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 60 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "vi",
+        "hr": [],
+        "fr": [["vi", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [[66.94, 102.32, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 75 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "vii",
+        "hr": [],
+        "fr": [["vii", 376.16, 568.6, 9]],
+        "hi": [],
+        "fi": [[331.77, 367.16, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 90 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "viii",
+        "hr": [],
+        "fr": [["viii", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [[71.81, 107.2, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 105 lorem ipsum d"
+      },
+      {
+        "header": "",
+        "footer": "ix",
+        "hr": [],
+        "fr": [["ix", 378.66, 568.6, 9]],
+        "hi": [],
+        "fi": [[334.27, 369.66, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 120 lorem ipsum d"
+      },
+      {
+        "header": "",
+        "footer": "x",
+        "hr": [],
+        "fr": [["x", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [[64.43, 99.82, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 135 lorem ipsum d"
+      },
+      {
+        "header": "",
+        "footer": "xi",
+        "hr": [],
+        "fr": [["xi", 378.66, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": ""
+      },
+      {
+        "header": "",
+        "footer": "1",
+        "hr": [],
+        "fr": [["1", 51.02, 568.6, 9]],
+        "hi": [],
+        "fi": [[64.21, 99.6, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour Text."
+      }
+    ],
+    "template facing header-off": [
+      {
+        "header": "MU HEADER BAR",
+        "footer": "Watch ◆  1",
+        "hr": [["MU HEADER BAR", 65.2, 41.67, 10]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "MU HEADER BAR",
+        "footer": "2 Watch ◆ ",
+        "hr": [["MU HEADER BAR", 51.02, 41.67, 10]],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "MU HEADER BAR",
+        "footer": "Watch ◆  3",
+        "hr": [["MU HEADER BAR", 65.2, 41.67, 10]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "MU HEADER BAR",
+        "footer": "4 Watch ◆ ",
+        "hr": [["MU HEADER BAR", 51.02, 41.67, 10]],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      }
+    ],
+    "template facing footer-off": [
+      {
+        "header": "",
+        "footer": "TemplateFooter",
+        "hr": [],
+        "fr": [["TemplateFooter", 65.2, 569.26, 10]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "TemplateFooter",
+        "hr": [["Sec2", 202.94, 41.67, 9]],
+        "fr": [["TemplateFooter", 51.02, 569.26, 10]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "TemplateFooter",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [["TemplateFooter", 65.2, 569.26, 10]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "TemplateFooter",
+        "hr": [["Sec4", 202.94, 41.67, 9]],
+        "fr": [["TemplateFooter", 51.02, 569.26, 10]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      }
+    ],
+    "template facing both-on": [
+      {
+        "header": "",
+        "footer": "Watch ◆  1",
+        "hr": [],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["1", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 202.94, 41.67, 9]],
+        "fr": [
+          ["2", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "Watch ◆  3",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["Watch ◆ ", 311.62, 568.6, 9],
+          ["3", 381.33, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[345.79, 372.33, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 202.94, 41.67, 9]],
+        "fr": [
+          ["4", 51.02, 568.6, 9],
+          ["Watch ◆ ", 64.21, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[98.37, 124.91, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      }
+    ],
+    "template facing both-off": [
+      {
+        "header": "MU HEADER BAR",
+        "footer": "TemplateFooter",
+        "hr": [["MU HEADER BAR", 65.2, 41.67, 10]],
+        "fr": [["TemplateFooter", 65.2, 569.26, 10]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "MU HEADER BAR",
+        "footer": "TemplateFooter",
+        "hr": [["MU HEADER BAR", 51.02, 41.67, 10]],
+        "fr": [["TemplateFooter", 51.02, 569.26, 10]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "MU HEADER BAR",
+        "footer": "TemplateFooter",
+        "hr": [["MU HEADER BAR", 65.2, 41.67, 10]],
+        "fr": [["TemplateFooter", 65.2, 569.26, 10]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "MU HEADER BAR",
+        "footer": "TemplateFooter",
+        "hr": [["MU HEADER BAR", 51.02, 41.67, 10]],
+        "fr": [["TemplateFooter", 51.02, 569.26, 10]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      }
+    ],
+    "chapter single geometry default": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["5", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 217.11, 41.67, 9]],
+        "fr": [
+          ["6", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single geometry top16-bottom16": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 586.46, 9],
+          ["Watch ◆ ", 236.45, 586.46, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 568.76, 586.46]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 217.11, 31.75, 9]],
+        "fr": [
+          ["2", 223.26, 586.46, 9],
+          ["Watch ◆ ", 236.45, 586.46, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 568.76, 586.46]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 217.11, 31.75, 9]],
+        "fr": [
+          ["3", 223.26, 586.46, 9],
+          ["Watch ◆ ", 236.45, 586.46, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 568.76, 586.46]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 217.11, 31.75, 9]],
+        "fr": [
+          ["4", 223.26, 586.46, 9],
+          ["Watch ◆ ", 236.45, 586.46, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 568.76, 586.46]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec5", 217.11, 31.75, 9]],
+        "fr": [
+          ["5", 223.26, 586.46, 9],
+          ["Watch ◆ ", 236.45, 586.46, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 568.76, 586.46]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 217.11, 31.75, 9]],
+        "fr": [
+          ["6", 223.26, 586.46, 9],
+          ["Watch ◆ ", 236.45, 586.46, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 568.76, 586.46]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single geometry top26": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 217.11, 51.59, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 217.11, 51.59, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 217.11, 51.59, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec5", 217.11, 51.59, 9]],
+        "fr": [
+          ["5", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 217.11, 51.59, 9]],
+        "fr": [
+          ["6", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single geometry no-bleed-top13": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 214.76, 551.59, 9],
+          ["Watch ◆ ", 227.94, 551.59, 9]
+        ],
+        "hi": [],
+        "fi": [[262.11, 288.65, 533.9, 551.59]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 208.61, 25.8, 9]],
+        "fr": [
+          ["2", 214.76, 551.59, 9],
+          ["Watch ◆ ", 227.94, 551.59, 9]
+        ],
+        "hi": [],
+        "fi": [[262.11, 288.65, 533.9, 551.59]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 208.61, 25.8, 9]],
+        "fr": [
+          ["3", 214.76, 551.59, 9],
+          ["Watch ◆ ", 227.94, 551.59, 9]
+        ],
+        "hi": [],
+        "fi": [[262.11, 288.65, 533.9, 551.59]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 208.61, 25.8, 9]],
+        "fr": [
+          ["4", 214.76, 551.59, 9],
+          ["Watch ◆ ", 227.94, 551.59, 9]
+        ],
+        "hi": [],
+        "fi": [[262.11, 288.65, 533.9, 551.59]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec5", 208.61, 25.8, 9]],
+        "fr": [
+          ["5", 214.76, 551.59, 9],
+          ["Watch ◆ ", 227.94, 551.59, 9]
+        ],
+        "hi": [],
+        "fi": [[262.11, 288.65, 533.9, 551.59]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 208.61, 25.8, 9]],
+        "fr": [
+          ["6", 214.76, 551.59, 9],
+          ["Watch ◆ ", 227.94, 551.59, 9]
+        ],
+        "hi": [],
+        "fi": [[262.11, 288.65, 533.9, 551.59]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single geometry bleed5-slug4": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 240.27, 602.61, 9],
+          ["Watch ◆ ", 253.45, 602.61, 9]
+        ],
+        "hi": [],
+        "fi": [[287.62, 314.16, 584.92, 602.61]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 234.12, 41.67, 9]],
+        "fr": [
+          ["2", 240.27, 602.61, 9],
+          ["Watch ◆ ", 253.45, 602.61, 9]
+        ],
+        "hi": [],
+        "fi": [[287.62, 314.16, 584.92, 602.61]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 234.12, 41.67, 9]],
+        "fr": [
+          ["3", 240.27, 602.61, 9],
+          ["Watch ◆ ", 253.45, 602.61, 9]
+        ],
+        "hi": [],
+        "fi": [[287.62, 314.16, 584.92, 602.61]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 234.12, 41.67, 9]],
+        "fr": [
+          ["4", 240.27, 602.61, 9],
+          ["Watch ◆ ", 253.45, 602.61, 9]
+        ],
+        "hi": [],
+        "fi": [[287.62, 314.16, 584.92, 602.61]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec5", 234.12, 41.67, 9]],
+        "fr": [
+          ["5", 240.27, 602.61, 9],
+          ["Watch ◆ ", 253.45, 602.61, 9]
+        ],
+        "hi": [],
+        "fi": [[287.62, 314.16, 584.92, 602.61]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 234.12, 41.67, 9]],
+        "fr": [
+          ["6", 240.27, 602.61, 9],
+          ["Watch ◆ ", 253.45, 602.61, 9]
+        ],
+        "hi": [],
+        "fi": [[287.62, 314.16, 584.92, 602.61]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single geometry margins-28-12": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 238.85, 568.6, 9],
+          ["Watch ◆ ", 252.04, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[286.2, 312.74, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 232.7, 41.67, 9]],
+        "fr": [
+          ["2", 238.85, 568.6, 9],
+          ["Watch ◆ ", 252.04, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[286.2, 312.74, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 232.7, 41.67, 9]],
+        "fr": [
+          ["3", 238.85, 568.6, 9],
+          ["Watch ◆ ", 252.04, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[286.2, 312.74, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 232.7, 41.67, 9]],
+        "fr": [
+          ["4", 238.85, 568.6, 9],
+          ["Watch ◆ ", 252.04, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[286.2, 312.74, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec5", 232.7, 41.67, 9]],
+        "fr": [
+          ["5", 238.85, 568.6, 9],
+          ["Watch ◆ ", 252.04, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[286.2, 312.74, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 232.7, 41.67, 9]],
+        "fr": [
+          ["6", 238.85, 568.6, 9],
+          ["Watch ◆ ", 252.04, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[286.2, 312.74, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single geometry body12": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 222.84, 569.78, 10.8],
+          ["Watch ◆ ", 238.67, 569.78, 10.8]
+        ],
+        "hi": [],
+        "fi": [[279.66, 311.51, 548.55, 569.78]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 215.46, 41.67, 10.8]],
+        "fr": [
+          ["2", 222.84, 569.78, 10.8],
+          ["Watch ◆ ", 238.67, 569.78, 10.8]
+        ],
+        "hi": [],
+        "fi": [[279.66, 311.51, 548.55, 569.78]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 215.46, 41.67, 10.8]],
+        "fr": [
+          ["3", 222.84, 569.78, 10.8],
+          ["Watch ◆ ", 238.67, 569.78, 10.8]
+        ],
+        "hi": [],
+        "fi": [[279.66, 311.51, 548.55, 569.78]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 215.46, 41.67, 10.8]],
+        "fr": [
+          ["4", 222.84, 569.78, 10.8],
+          ["Watch ◆ ", 238.67, 569.78, 10.8]
+        ],
+        "hi": [],
+        "fi": [[279.66, 311.51, 548.55, 569.78]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec5", 215.46, 41.67, 10.8]],
+        "fr": [
+          ["5", 222.84, 569.78, 10.8],
+          ["Watch ◆ ", 238.67, 569.78, 10.8]
+        ],
+        "hi": [],
+        "fi": [[279.66, 311.51, 548.55, 569.78]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 215.46, 41.67, 10.8]],
+        "fr": [
+          ["6", 222.84, 569.78, 10.8],
+          ["Watch ◆ ", 238.67, 569.78, 10.8]
+        ],
+        "hi": [],
+        "fi": [[279.66, 311.51, 548.55, 569.78]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single geometry body8": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 223.68, 567.41, 7.2],
+          ["Watch ◆ ", 234.23, 567.41, 7.2]
+        ],
+        "hi": [],
+        "fi": [[261.56, 282.79, 553.26, 567.41]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 218.76, 41.67, 7.2]],
+        "fr": [
+          ["2", 223.68, 567.41, 7.2],
+          ["Watch ◆ ", 234.23, 567.41, 7.2]
+        ],
+        "hi": [],
+        "fi": [[261.56, 282.79, 553.26, 567.41]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 218.76, 41.67, 7.2]],
+        "fr": [
+          ["3", 223.68, 567.41, 7.2],
+          ["Watch ◆ ", 234.23, 567.41, 7.2]
+        ],
+        "hi": [],
+        "fi": [[261.56, 282.79, 553.26, 567.41]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 218.76, 41.67, 7.2]],
+        "fr": [
+          ["4", 223.68, 567.41, 7.2],
+          ["Watch ◆ ", 234.23, 567.41, 7.2]
+        ],
+        "hi": [],
+        "fi": [[261.56, 282.79, 553.26, 567.41]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec5", 218.76, 41.67, 7.2]],
+        "fr": [
+          ["5", 223.68, 567.41, 7.2],
+          ["Watch ◆ ", 234.23, 567.41, 7.2]
+        ],
+        "hi": [],
+        "fi": [[261.56, 282.79, 553.26, 567.41]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 218.76, 41.67, 7.2]],
+        "fr": [
+          ["6", 223.68, 567.41, 7.2],
+          ["Watch ◆ ", 234.23, 567.41, 7.2]
+        ],
+        "hi": [],
+        "fi": [[261.56, 282.79, 553.26, 567.41]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single geometry mono": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 222.65, 569.52, 9],
+          ["Watch ◆ ", 237.06, 569.52, 9]
+        ],
+        "hi": [],
+        "fi": [[280.41, 309.7, 549.99, 569.52]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 214.52, 41.67, 9]],
+        "fr": [
+          ["2", 222.65, 569.52, 9],
+          ["Watch ◆ ", 237.06, 569.52, 9]
+        ],
+        "hi": [],
+        "fi": [[280.41, 309.7, 549.99, 569.52]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 214.52, 41.67, 9]],
+        "fr": [
+          ["3", 222.65, 569.52, 9],
+          ["Watch ◆ ", 237.06, 569.52, 9]
+        ],
+        "hi": [],
+        "fi": [[280.41, 309.7, 549.99, 569.52]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 214.52, 41.67, 9]],
+        "fr": [
+          ["4", 222.65, 569.52, 9],
+          ["Watch ◆ ", 237.06, 569.52, 9]
+        ],
+        "hi": [],
+        "fi": [[280.41, 309.7, 549.99, 569.52]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec5", 214.52, 41.67, 9]],
+        "fr": [
+          ["5", 222.65, 569.52, 9],
+          ["Watch ◆ ", 237.06, 569.52, 9]
+        ],
+        "hi": [],
+        "fi": [[280.41, 309.7, 549.99, 569.52]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 214.52, 41.67, 9]],
+        "fr": [
+          ["6", 222.65, 569.52, 9],
+          ["Watch ◆ ", 237.06, 569.52, 9]
+        ],
+        "hi": [],
+        "fi": [[280.41, 309.7, 549.99, 569.52]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single shorthand folios-off": [
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "",
+        "hr": [["Sec6", 217.11, 41.67, 9]],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single shorthand header-off": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "",
+        "footer": "2 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "",
+        "footer": "3 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "",
+        "footer": "4 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "",
+        "footer": "5 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["5", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "",
+        "footer": "6 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["6", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single shorthand level-1": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Harbour",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Harbour", 209.74, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Harbour",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Harbour", 209.74, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Harbour",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Harbour", 209.74, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Harbour",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Harbour", 209.74, 41.67, 9]],
+        "fr": [
+          ["5", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Harbour",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Harbour", 209.74, 41.67, 9]],
+        "fr": [
+          ["6", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single shorthand level-3": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Harbour",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Harbour", 209.74, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec2",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec3",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec4",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [
+          ["5", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec5",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["6", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single shorthand align-left": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ◆ ", 65.2, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[99.36, 125.9, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ◆ ", 65.2, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[99.36, 125.9, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ◆ ", 65.2, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[99.36, 125.9, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ◆ ", 65.2, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[99.36, 125.9, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["5", 223.26, 568.6, 9],
+          ["Watch ◆ ", 65.2, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[99.36, 125.9, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 217.11, 41.67, 9]],
+        "fr": [
+          ["6", 223.26, 568.6, 9],
+          ["Watch ◆ ", 65.2, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[99.36, 125.9, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single shorthand align-right": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ◆ ", 324.81, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[358.97, 385.51, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ◆ ", 324.81, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[358.97, 385.51, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ◆ ", 324.81, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[358.97, 385.51, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ◆ ", 324.81, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[358.97, 385.51, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["5", 223.26, 568.6, 9],
+          ["Watch ◆ ", 324.81, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[358.97, 385.51, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 217.11, 41.67, 9]],
+        "fr": [
+          ["6", 223.26, 568.6, 9],
+          ["Watch ◆ ", 324.81, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[358.97, 385.51, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single shorthand align-center": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["5", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 217.11, 41.67, 9]],
+        "fr": [
+          ["6", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single shorthand align-beside": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["5", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 217.11, 41.67, 9]],
+        "fr": [
+          ["6", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single shorthand lines-1": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 279.49, 562.68, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 279.49, 562.68, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 279.49, 562.68, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 279.49, 562.68, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["5", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 279.49, 562.68, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 217.11, 41.67, 9]],
+        "fr": [
+          ["6", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 279.49, 562.68, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single shorthand lines-3": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 311.38, 541.42, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 311.38, 541.42, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 311.38, 541.42, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 311.38, 541.42, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["5", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 311.38, 541.42, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 217.11, 41.67, 9]],
+        "fr": [
+          ["6", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 311.38, 541.42, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single shorthand row-top": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 562.68, 580.37]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 562.68, 580.37]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 562.68, 580.37]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 562.68, 580.37]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["5", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 562.68, 580.37]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 217.11, 41.67, 9]],
+        "fr": [
+          ["6", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 562.68, 580.37]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single shorthand row-center": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 556.79, 574.49]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 556.79, 574.49]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 556.79, 574.49]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 556.79, 574.49]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["5", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 556.79, 574.49]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 217.11, 41.67, 9]],
+        "fr": [
+          ["6", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 556.79, 574.49]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single shorthand right-top-3": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ◆ ", 307.15, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[341.31, 385.51, 562.68, 592.14]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ◆ ", 307.15, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[341.31, 385.51, 562.68, 592.14]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ◆ ", 307.15, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[341.31, 385.51, 562.68, 592.14]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ◆ ", 307.15, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[341.31, 385.51, 562.68, 592.14]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ◆ ",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["5", 223.26, 568.6, 9],
+          ["Watch ◆ ", 307.15, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[341.31, 385.51, 562.68, 592.14]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ◆ ",
+        "hr": [["Sec6", 217.11, 41.67, 9]],
+        "fr": [
+          ["6", 223.26, 568.6, 9],
+          ["Watch ◆ ", 307.15, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[341.31, 385.51, 562.68, 592.14]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single shorthand folios-off-header-off": [
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "",
+        "footer": "",
+        "hr": [],
+        "fr": [],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single no declaration": [
+      {
+        "header": "",
+        "footer": "1",
+        "hr": [],
+        "fr": [["1", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [["2", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [["3", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [["4", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [["5", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6",
+        "hr": [["Sec6", 217.11, 41.67, 9]],
+        "fr": [["6", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "chapter single text-only marginalia": [
+      {
+        "header": "",
+        "footer": "1 Watch",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["5", 223.26, 568.6, 9],
+          ["Watch", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch",
+        "hr": [["Sec6", 217.11, 41.67, 9]],
+        "fr": [
+          ["6", 223.26, 568.6, 9],
+          ["Watch", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      }
+    ],
+    "room single flag": [
+      {
+        "header": "",
+        "footer": "1 Watch ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 297.75, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 297.75, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 297.75, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 297.75, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["5", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 297.75, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ",
+        "hr": [["Sec6", 217.11, 41.67, 9]],
+        "fr": [
+          ["6", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 297.75, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      },
+      {
+        "header": "Sec7",
+        "footer": "7 Watch ",
+        "hr": [["Sec7", 217.11, 41.67, 9]],
+        "fr": [
+          ["7", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 297.75, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.6 Sec7 Body7."
+      },
+      {
+        "header": "Sec8",
+        "footer": "8 Watch ",
+        "hr": [["Sec8", 217.11, 41.67, 9]],
+        "fr": [
+          ["8", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 297.75, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.7 Sec8 Body8."
+      },
+      {
+        "header": "Sec9",
+        "footer": "9 Watch ",
+        "hr": [["Sec9", 217.11, 41.67, 9]],
+        "fr": [
+          ["9", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[262.37, 297.75, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.8 Sec9 Body9."
+      },
+      {
+        "header": "Sec10",
+        "footer": "10 Watch ",
+        "hr": [["Sec10", 215.02, 41.67, 9]],
+        "fr": [
+          ["10", 221.17, 568.6, 9],
+          ["Watch ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.46, 299.85, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.9 Sec10 Body10."
+      },
+      {
+        "header": "Sec11",
+        "footer": "11 Watch ",
+        "hr": [["Sec11", 215.02, 41.67, 9]],
+        "fr": [
+          ["11", 221.17, 568.6, 9],
+          ["Watch ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.46, 299.85, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.10 Sec11 Body11."
+      },
+      {
+        "header": "Sec12",
+        "footer": "12 Watch ",
+        "hr": [["Sec12", 215.02, 41.67, 9]],
+        "fr": [
+          ["12", 221.17, 568.6, 9],
+          ["Watch ", 238.54, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[264.46, 299.85, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.11 Sec12 Body12."
+      }
+    ],
+    "room single banner": [
+      {
+        "header": "",
+        "footer": "1 Watch ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 1.83]
+        ],
+        "hi": [],
+        "fi": [[241.71, 385.51, 565, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 1.83]
+        ],
+        "hi": [],
+        "fi": [[241.71, 385.51, 565, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 1.83]
+        ],
+        "hi": [],
+        "fi": [[241.71, 385.51, 565, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 1.83]
+        ],
+        "hi": [],
+        "fi": [[241.71, 385.51, 565, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      },
+      {
+        "header": "Sec5",
+        "footer": "5 Watch ",
+        "hr": [["Sec5", 217.11, 41.67, 9]],
+        "fr": [
+          ["5", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 1.83]
+        ],
+        "hi": [],
+        "fi": [[241.71, 385.51, 565, 568.6]],
+        "shown": true,
+        "body": "1.4 Sec5 Body5."
+      },
+      {
+        "header": "Sec6",
+        "footer": "6 Watch ",
+        "hr": [["Sec6", 217.11, 41.67, 9]],
+        "fr": [
+          ["6", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 1.83]
+        ],
+        "hi": [],
+        "fi": [[241.71, 385.51, 565, 568.6]],
+        "shown": true,
+        "body": "1.5 Sec6 Body6."
+      },
+      {
+        "header": "Sec7",
+        "footer": "7 Watch ",
+        "hr": [["Sec7", 217.11, 41.67, 9]],
+        "fr": [
+          ["7", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 1.83]
+        ],
+        "hi": [],
+        "fi": [[241.71, 385.51, 565, 568.6]],
+        "shown": true,
+        "body": "1.6 Sec7 Body7."
+      },
+      {
+        "header": "Sec8",
+        "footer": "8 Watch ",
+        "hr": [["Sec8", 217.11, 41.67, 9]],
+        "fr": [
+          ["8", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 1.83]
+        ],
+        "hi": [],
+        "fi": [[241.71, 385.51, 565, 568.6]],
+        "shown": true,
+        "body": "1.7 Sec8 Body8."
+      },
+      {
+        "header": "Sec9",
+        "footer": "9 Watch ",
+        "hr": [["Sec9", 217.11, 41.67, 9]],
+        "fr": [
+          ["9", 223.26, 568.6, 9],
+          ["Watch ", 236.45, 568.6, 1.83]
+        ],
+        "hi": [],
+        "fi": [[241.71, 385.51, 565, 568.6]],
+        "shown": true,
+        "body": "1.8 Sec9 Body9."
+      },
+      {
+        "header": "Sec10",
+        "footer": "10 Watch ",
+        "hr": [["Sec10", 215.02, 41.67, 9]],
+        "fr": [
+          ["10", 221.17, 568.6, 9],
+          ["Watch ", 238.54, 568.6, 1.8]
+        ],
+        "hi": [],
+        "fi": [[243.73, 385.51, 565.05, 568.6]],
+        "shown": true,
+        "body": "1.9 Sec10 Body10."
+      },
+      {
+        "header": "Sec11",
+        "footer": "11 Watch ",
+        "hr": [["Sec11", 215.02, 41.67, 9]],
+        "fr": [
+          ["11", 221.17, 568.6, 9],
+          ["Watch ", 238.54, 568.6, 1.8]
+        ],
+        "hi": [],
+        "fi": [[243.73, 385.51, 565.05, 568.6]],
+        "shown": true,
+        "body": "1.10 Sec11 Body11."
+      },
+      {
+        "header": "Sec12",
+        "footer": "12 Watch ",
+        "hr": [["Sec12", 215.02, 41.67, 9]],
+        "fr": [
+          ["12", 221.17, 568.6, 9],
+          ["Watch ", 238.54, 568.6, 1.8]
+        ],
+        "hi": [],
+        "fi": [[243.73, 385.51, 565.05, 568.6]],
+        "shown": true,
+        "body": "1.11 Sec12 Body12."
+      }
+    ],
+    "room single roman": [
+      {
+        "header": "",
+        "footer": "i",
+        "hr": [],
+        "fr": [["i", 224.13, 568.6, 9]],
+        "hi": [],
+        "fi": [[235.57, 270.96, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 0 lorem ipsum dol"
+      },
+      {
+        "header": "",
+        "footer": "ii",
+        "hr": [],
+        "fr": [["ii", 222.92, 568.6, 9]],
+        "hi": [],
+        "fi": [[236.79, 272.18, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 15 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "iii",
+        "hr": [],
+        "fr": [["iii", 221.7, 568.6, 9]],
+        "hi": [],
+        "fi": [[238.01, 273.4, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 30 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "iv",
+        "hr": [],
+        "fr": [["iv", 221.9, 568.6, 9]],
+        "hi": [],
+        "fi": [[237.81, 273.2, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 45 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "v",
+        "hr": [],
+        "fr": [["v", 223.12, 568.6, 9]],
+        "hi": [],
+        "fi": [[236.59, 271.98, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 60 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "vi",
+        "hr": [],
+        "fr": [["vi", 221.9, 568.6, 9]],
+        "hi": [],
+        "fi": [[237.81, 273.2, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 75 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "vii",
+        "hr": [],
+        "fr": [["vii", 220.68, 568.6, 9]],
+        "hi": [],
+        "fi": [[239.03, 274.42, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 90 lorem ipsum do"
+      },
+      {
+        "header": "",
+        "footer": "viii",
+        "hr": [],
+        "fr": [["viii", 219.46, 568.6, 9]],
+        "hi": [],
+        "fi": [[240.25, 275.64, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 105 lorem ipsum d"
+      },
+      {
+        "header": "",
+        "footer": "ix",
+        "hr": [],
+        "fr": [["ix", 221.93, 568.6, 9]],
+        "hi": [],
+        "fi": [[237.78, 273.17, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 120 lorem ipsum d"
+      },
+      {
+        "header": "",
+        "footer": "x",
+        "hr": [],
+        "fr": [["x", 223.15, 568.6, 9]],
+        "hi": [],
+        "fi": [[236.56, 271.95, 550.91, 568.6]],
+        "shown": true,
+        "body": "Filler 135 lorem ipsum d"
+      },
+      {
+        "header": "",
+        "footer": "1",
+        "hr": [],
+        "fr": [["1", 223.26, 568.6, 9]],
+        "hi": [],
+        "fi": [[236.45, 271.83, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour Text."
+      }
+    ],
+    "template single header-off": [
+      {
+        "header": "MU HEADER BAR",
+        "footer": "1 Watch ◆ ",
+        "hr": [["MU HEADER BAR", 65.2, 41.67, 10]],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "MU HEADER BAR",
+        "footer": "2 Watch ◆ ",
+        "hr": [["MU HEADER BAR", 65.2, 41.67, 10]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "MU HEADER BAR",
+        "footer": "3 Watch ◆ ",
+        "hr": [["MU HEADER BAR", 65.2, 41.67, 10]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "MU HEADER BAR",
+        "footer": "4 Watch ◆ ",
+        "hr": [["MU HEADER BAR", 65.2, 41.67, 10]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      }
+    ],
+    "template single footer-off": [
+      {
+        "header": "",
+        "footer": "TemplateFooter",
+        "hr": [],
+        "fr": [["TemplateFooter", 65.2, 569.26, 10]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "TemplateFooter",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [["TemplateFooter", 65.2, 569.26, 10]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "TemplateFooter",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [["TemplateFooter", 65.2, 569.26, 10]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "TemplateFooter",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [["TemplateFooter", 65.2, 569.26, 10]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      }
+    ],
+    "template single both-on": [
+      {
+        "header": "",
+        "footer": "1 Watch ◆ ",
+        "hr": [],
+        "fr": [
+          ["1", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "Sec2",
+        "footer": "2 Watch ◆ ",
+        "hr": [["Sec2", 217.11, 41.67, 9]],
+        "fr": [
+          ["2", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "Sec3",
+        "footer": "3 Watch ◆ ",
+        "hr": [["Sec3", 217.11, 41.67, 9]],
+        "fr": [
+          ["3", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "Sec4",
+        "footer": "4 Watch ◆ ",
+        "hr": [["Sec4", 217.11, 41.67, 9]],
+        "fr": [
+          ["4", 223.26, 568.6, 9],
+          ["Watch ◆ ", 236.45, 568.6, 9]
+        ],
+        "hi": [],
+        "fi": [[270.61, 297.15, 550.91, 568.6]],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      }
+    ],
+    "template single both-off": [
+      {
+        "header": "MU HEADER BAR",
+        "footer": "TemplateFooter",
+        "hr": [["MU HEADER BAR", 65.2, 41.67, 10]],
+        "fr": [["TemplateFooter", 65.2, 569.26, 10]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1 Harbour BodyHarbour."
+      },
+      {
+        "header": "MU HEADER BAR",
+        "footer": "TemplateFooter",
+        "hr": [["MU HEADER BAR", 65.2, 41.67, 10]],
+        "fr": [["TemplateFooter", 65.2, 569.26, 10]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.1 Sec2 Body2."
+      },
+      {
+        "header": "MU HEADER BAR",
+        "footer": "TemplateFooter",
+        "hr": [["MU HEADER BAR", 65.2, 41.67, 10]],
+        "fr": [["TemplateFooter", 65.2, 569.26, 10]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.2 Sec3 Body3."
+      },
+      {
+        "header": "MU HEADER BAR",
+        "footer": "TemplateFooter",
+        "hr": [["MU HEADER BAR", 65.2, 41.67, 10]],
+        "fr": [["TemplateFooter", 65.2, 569.26, 10]],
+        "hi": [],
+        "fi": [],
+        "shown": true,
+        "body": "1.3 Sec4 Body4."
+      }
+    ]
+  },
+  "labels": {
+    "roles facing roman=true fullImageHeader=false": [
+      "<o2t-back-end>",
+      "<o2t-back-start>",
+      "<o2t-break-after>",
+      "<o2t-break-before>",
+      "<o2t-chapter-end>",
+      "<o2t-chapter-start>",
+      "<o2t-entry-end>",
+      "<o2t-entry>",
+      "<o2t-image>",
+      "<o2t-marginalia-picture>",
+      "<o2t-marginalia-small>",
+      "<o2t-marginalia>",
+      "<o2t-pad-start>",
+      "<o2t-part-end>",
+      "<o2t-part-start>",
+      "<o2t-place>",
+      "<o2t-section-start>",
+      "<o2t-section>",
+      "<o2t-statblock>",
+      "<o2t-tail-end>",
+      "<o2t-tail>",
+      "<o2t-wrap>"
+    ],
+    "roles single roman=true fullImageHeader=false": [
+      "<o2t-back-end>",
+      "<o2t-back-start>",
+      "<o2t-break-after>",
+      "<o2t-break-before>",
+      "<o2t-chapter-end>",
+      "<o2t-chapter-start>",
+      "<o2t-entry-end>",
+      "<o2t-entry>",
+      "<o2t-image>",
+      "<o2t-marginalia-picture>",
+      "<o2t-marginalia-small>",
+      "<o2t-marginalia>",
+      "<o2t-pad-start>",
+      "<o2t-part-end>",
+      "<o2t-part-start>",
+      "<o2t-place>",
+      "<o2t-section-start>",
+      "<o2t-section>",
+      "<o2t-statblock>",
+      "<o2t-tail-end>",
+      "<o2t-tail>",
+      "<o2t-wrap>"
+    ],
+    "chapter facing geometry default": [
+      "<o2t-break-after>",
+      "<o2t-break-before>",
+      "<o2t-marginalia-picture>",
+      "<o2t-marginalia-small>",
+      "<o2t-marginalia>",
+      "<o2t-part-start>"
+    ],
+    "chapter single geometry default": [
+      "<o2t-break-after>",
+      "<o2t-break-before>",
+      "<o2t-marginalia-picture>",
+      "<o2t-marginalia-small>",
+      "<o2t-marginalia>",
+      "<o2t-part-start>"
+    ]
+  }
+}

@@ -1254,3 +1254,65 @@ fail with Normalise off. The entries chapter is #86. `typst-columns`,
 Tickets must mark the cases that wait for a later ticket (SCAR-044): the
 files above are the unit of assignment; the G3 ticket list names, per ticket,
 the files it turns green.
+
+## US-023 (#107) Configurable header and footer — AC-to-test map (G2, 2026-12-22)
+
+Written by a subagent, uncommitted, not yet checked by Jeeves. Plan:
+[test-plan.md, US-023](test-plan.md). Part files are under `parts/book/tests/`
+(`unit/`, `integration/`, `plugin/`), the root file under `tests/integration/`;
+all names are `rpgp-us-023-…`. Support: `support/rpgp-us-023.ts` (chain, role
+book, scenarios, readers), `support/rpgp-us-023-measures.ts` (pure measures),
+`support/rpgp-us-023-golden.json` (today's furniture of 72 scenarios and the
+Typst labels of four, generated from `b758d8d`, SCAR-027); `support/pdf.ts` got
+`headerRuns`, `headerImages`, `headerFills`, `footerFills` (tried in
+`unit/…-reader-measures`, SCAR-028). Red = fails at an assertion; control =
+green today and named so.
+
+| AC | Tests (plan case) |
+| --- | --- |
+| AC-1 keys, E1 | `unit/…-keys` (1 to 3: kept forms, `centre`/`center`, `none`, `[]`), `integration/…-slots-pdf` (11), `…-typst-text` (escaping of `text`) |
+| AC-2, AC-6 slots, order, gap, room, wrap | `integration/…-slots-pdf` (11 to 14: E2 at facing and single, nine geometries, 9 / 8 / 12 pt, room and wrap numbers of the story, footer wrap measured) |
+| AC-3 built-in reproduces today (controls) | `integration/…-builtin-pdf` (7, 9, 10, 30: 72 scenarios against the golden file, every role, facing and single, roman or not, single-page room, templates, `MARGINALIA_SMALL`), `unit/…-reader-measures` |
+| AC-3 written out, AC-4 conflicts | `integration/…-written-out-pdf` (8: slots written as the old keys equal today's output), `unit/…-keys` (`PAGE_FURNITURE_CONFLICT`, old keys), `tests/integration/…-routes` |
+| AC-4 counting | `integration/…-slots-pdf` (page labels follow the items, not `page.folios`) |
+| AC-5 style | `integration/…-pictures-pdf` (size, colour, `colour`, font on the built-in half, gap at 12 pt), `unit/…-keys` (refused values) |
+| AC-7 marginalia item | `integration/…-items-pdf` (15: explicit slots with and without a number, built-in coupling kept, oracle compile against the shorthands, `rowVerticalAlign`) |
+| AC-8 running header item | `integration/…-items-pdf` (16: every slot and level, hiding rules, "(continued)") |
+| AC-9 pictures | `integration/…-pictures-pdf` (17 to 20: height, place, header limits table at 16 / 21 / 26 mm and 21 mm no bleed, edges 0.003 / 0.04 pt, no room, default 2 lines at 17.4 / 17.6 mm, footer limits), `tests/integration/…-routes` (copied, missing, shrunk texts) |
+| AC-10 mirroring | `integration/…-mirror-pdf` (21) |
+| AC-11, AC-12 parts, overrides | `integration/…-parts-pdf` (22 to 24: eleven parts on facing and single, replace rule, E3, cover at the body baselines) |
+| AC-13 two roles | `integration/…-parts-pdf` (24 to 26: the examples of the story, separate halves, global slots reach body pages) |
+| AC-14 template | `integration/…-template-pdf` (25), controls in `…-builtin-pdf` (30) |
+| AC-15 errors | `unit/…-keys` (every message with its line, the first problem shown), `tests/integration/…-routes` (preview and publish refuse) |
+| AC-16 routes | `tests/integration/…-routes` (27: Publish Game, exported folder compiled again, Book preview and its count), `unit/…-typst-text` (one row drawing) |
+| AC-17 settings | `plugin/…-hints` (29: no new row, the second sentence of the hint, redraw with another preset, Defaults refuse the keys) |
+| AC-18 stability, markers | `integration/…-stability-pdf` (28), `unit/…-typst-text` (6: labels against the golden file, one marker per part) |
+| AC-19 documented | `unit/…-manual` (31, text half; the E1 to E5 examples from the manual and the real export are G4) |
+
+Run before the implementation (2026-12-22): 15 new files, 9 + 97 + … see the
+G2 section of `docs/state/30_scar_checks.md` for the counts. Controls
+(7, 9, 10, 30, reader and golden checks) are green; every red is an assertion.
+
+### US-023 (#107) G3 additions and the ticket assignment (2026-12-22)
+
+Written by a subagent, uncommitted, not yet checked by Jeeves. After the
+owner's G2 answers (G2-1 to G2-5, story AC-11 "Open pages" and AC-17):
+
+| Test (file) | What it checks | Red / control |
+| --- | --- | --- |
+| `integration/…-parts-pdf`, `G2-1` | the blank after the glossary is `addedBlank`'s (facing, one-page glossary, fixture pinned by its page texts) | red |
+| `…-parts-pdf`, `G2-2` (facing, single) | colophon, contents, back notes are not `chapterOpening` pages; they print their own override | red |
+| `…-parts-pdf`, `G2-3` (`fullImageHeader` off, on) | the full-image page is not an `entriesChapter` page | red |
+| `…-parts-pdf`, `G2-4` (facing, single); `EXPECT.entriesChapter` and `EXPECT.chapterOpening` | the page after the last entry is `entriesChapter`'s, not `chapterOpening`'s | red |
+| `…-parts-pdf`, "a page number only in a part override counts" | AC-4 × AC-12: `pageNumber` in part overrides alone counts as page numbers on (iii, iv, 1) | red |
+| `plugin/…-hints`, `G2-5` (four keys, `setDefaults`, the settings file) | the Defaults refuse `page.header`, `page.footer`, `page.parts`, `page.mirror` with `page.<key> can be set in a preset note only`; the old keys stay Defaults keys | red (control for the old keys) |
+| `unit/…-keys`, "AC-1, AC-17 (G2-5)" | replaces the G2 control "the Defaults ignore the new keys" (it pinned the opposite of G2-5) | red |
+| `integration/…-pictures-pdf`, "the path of a picture is classified like marginIcon" | AC-9 Missing, SCAR-033: eight path classes found or not as for `marginIcon`, `PAGE_PICTURE_MISSING` once, the text beside it printed | red |
+
+Support: `GLOSSARY_BLANK_SOURCE` in `support/rpgp-us-023.ts`, `MSG.presetOnly`
+in `support/rpgp-us-023-measures.ts`. After G3: 549 tests, 201 green
+(controls) and 349 red, every red an assertion. Per ticket (G3; the lists are
+in the ticket drafts): T1 107 (keys 98, Defaults 6, routes 3), T2 142
+(slots 41, pictures 39, written-out 22, items 14, typst-text 9, mirror 8,
+stability 7, routes 2), T3 63 (parts 51, template 8, typst-text 2, slots 1,
+stability 1), T4 37 (manual 27, hints 5, routes 5).

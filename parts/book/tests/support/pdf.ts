@@ -93,6 +93,17 @@ export interface PdfPage {
    * page edge, through every open `cm`, unlike `images`.
    */
   footerImages: PdfPaint[];
+  /**
+   * RPG Publisher US-023 (#107): the header's runs, read as `footerRuns`: the
+   * runs of every `/Header` artifact with their start and size as drawn
+   * (SCAR-028: tried on known pages in unit/rpgp-us-023-reader.test.ts).
+   */
+  headerRuns: (PdfRun & {size: number})[];
+  /** RPG Publisher US-023 (#107): the images drawn inside the header, as `footerImages`. */
+  headerImages: PdfPaint[];
+  /** RPG Publisher US-023 AC-5: the RGB fill colours of the header and of the footer, as `fills`. */
+  headerFills: string[];
+  footerFills: string[];
 }
 
 /** US-018: one drawn text run and its start (see `PdfPage.runs`). */
@@ -562,6 +573,18 @@ export function readPdfPages(bytes: Uint8Array): PdfPage[] {
           : drawnImages(stream, Number(box[2])).slice(
               drawnImages(upper, Number(box[2])).length,
             ),
+      headerRuns: parts.flatMap(([from, to]) =>
+        runsOf(upper.slice(0, to), fonts, Number(box[2])).slice(
+          runsOf(upper.slice(0, from), fonts, Number(box[2])).length,
+        ),
+      ),
+      headerFills: fillsOf(headerPart),
+      footerFills: fillsOf(footer),
+      headerImages: parts.flatMap(([from, to]) =>
+        drawnImages(upper.slice(0, to), Number(box[2])).slice(
+          drawnImages(upper.slice(0, from), Number(box[2])).length,
+        ),
+      ),
     };
   });
 }

@@ -32,6 +32,7 @@ plugin does exactly what the three did), then US-005 → US-006 (Publish Game).
 | US-020 | [Wide tables across a spread](US-020-wide-tables-across-a-spread.md) (#41) | Done (1.4.0, 2026-12-16, #71–#74, M14) |
 | US-021 | [Book decoration](US-021-book-decoration.md) (#49) | Done (1.4.0, 2026-12-16, #75–#81, M15); AC-8 (#99, 2026-12-20, M18), awaiting 1.4.3; AC-9 (#100, 2026-12-21, M21), awaiting 1.4.3; AC-10 (#101 first step, 2026-12-21, M22), awaiting 1.4.3; AC-11 (#106, 2026-12-22, M23), awaiting 1.4.3 |
 | US-022 | [Book matter from notes](US-022-book-matter-from-notes.md) (#47) | Done (1.4.0, 2026-12-17, #87–#94, M16); AC-11 repair implemented (#104, 2026-12-20); G4 complete (M19 passed); AC-12 implemented (#105, G4 complete, M20 passed) |
+| US-023 | [Configurable header and footer](US-023-configurable-header-and-footer.md) (#107) | G3: owner's answers to G1 and G2 in the story, tests written (G2), tickets drafted, 2026-12-22 |
 
 ## Terms (used in every story)
 
