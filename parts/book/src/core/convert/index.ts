@@ -1468,6 +1468,9 @@ export async function convert(
           placed: ctx.picturePlaced,
           marginalia: marginalia.size > 0,
           fullImageFolio: entryLayout?.fullImageHeader === true,
+          // US-021 AC-11: the lower limit of a row's picture is measured from
+          // the trim edge, which lies the bleed plus the slug inside the page.
+          trimMm: (input.settings.page.bleed ?? 0) + input.settings.page.slug,
         },
       ),
       // US-018 AC-3: the word follows ` (` inside a content block.

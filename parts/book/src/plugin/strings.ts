@@ -124,6 +124,7 @@ export const STRINGS = {
     runningHeaderLevel: 'Running header level',
     marginaliaPictureLines: 'Chapter picture height (lines)',
     marginaliaAlign: 'Chapter row position',
+    rowVerticalAlign: 'Row alignment beside a picture',
     pageNumbersInLinks: 'Page numbers in links',
     linkPageLevel: 'Link page level',
     linkPageWord: 'Link page word',
@@ -151,6 +152,7 @@ export const STRINGS = {
     runningHeaderLevel: '1 to 6',
     marginaliaPictureLines: '1 to 10, including fractions. Built-in: 2 lines.',
     marginaliaAlign: 'Built-in: beside the page number.',
+    rowVerticalAlign: "Built-in: bottom, the text at the picture's foot.",
     linkPageLevel: '1 to 6',
     linkPageWord: 'p.',
     smallestImageSize: '%, 10 to 100',
@@ -163,6 +165,11 @@ export const STRINGS = {
     left: 'Left',
     center: 'Centre',
     right: 'Right',
+  },
+  rowVerticalAlignOptions: {
+    top: 'Top',
+    center: 'Centre',
+    bottom: 'Bottom',
   },
   // The layout of the tab and the panel (layout.ts): sections, features.
   sections: {

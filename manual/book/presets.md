@@ -277,6 +277,7 @@ page:
   folios: true                   # page numbers
   marginaliaPictureLines: 2      # 1 to 10, fractions allowed
   marginaliaAlign: beside        # beside, left, center (or centre), right
+  rowVerticalAlign: bottom       # a picture beside the text: top, center (or centre), bottom
   runningHeader: true
   runningHeaderLevel: 2          # 1 to 6
   breakBefore:                   # none, page, right, left

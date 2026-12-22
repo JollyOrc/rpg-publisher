@@ -7,6 +7,7 @@ import type {
   BreakRule,
   ImagesSettings,
   MarginaliaAlign,
+  RowVerticalAlign,
   TocSettings,
 } from '../layout/page-setup';
 import type {FontsPresetFields} from '../fonts/types';
@@ -53,6 +54,8 @@ export interface PagePresetFields {
   marginaliaPictureLines?: number;
   /** US-021 AC-10: the position of the whole chapter marginalia row. */
   marginaliaAlign?: MarginaliaAlign;
+  /** US-021 AC-11: where a picture of the row stands against its text. */
+  rowVerticalAlign?: RowVerticalAlign;
   /** US-025 AC-1: the break rule per heading level; missing keys are unset. */
   breakBefore?: Partial<Record<BreakLevel, BreakRule>>;
 }
@@ -163,6 +166,7 @@ export interface BuiltinDefaults {
     runningHeaderLevel: number;
     marginaliaPictureLines: number;
     marginaliaAlign: MarginaliaAlign;
+    rowVerticalAlign: RowVerticalAlign;
   };
 }
 
@@ -188,5 +192,6 @@ export const BUILTIN_DEFAULTS: Readonly<BuiltinDefaults> = {
     runningHeaderLevel: 2,
     marginaliaPictureLines: 2,
     marginaliaAlign: 'beside',
+    rowVerticalAlign: 'bottom',
   },
 };

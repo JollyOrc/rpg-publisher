@@ -61,6 +61,7 @@ const PAGE: LayoutSection = {
       rows: [
         STRINGS.labels.marginaliaPictureLines,
         STRINGS.labels.marginaliaAlign,
+        STRINGS.labels.rowVerticalAlign,
       ],
     },
     {

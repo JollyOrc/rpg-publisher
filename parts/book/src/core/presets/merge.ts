@@ -65,6 +65,7 @@ const FURNITURE_KEYS = [
   'runningHeaderLevel',
   'marginaliaPictureLines',
   'marginaliaAlign',
+  'rowVerticalAlign',
   // US-025 AC-1: the break rules are no geometry either.
   'breakBefore',
   // RPG Publisher US-018 AC-4, D6: the gap is chosen by `effectiveSettings`.
@@ -133,6 +134,7 @@ export function resolveFields(
     runningHeaderLevel,
     marginaliaPictureLines,
     marginaliaAlign,
+    rowVerticalAlign,
     columnGap,
     ...geometry
   } = BUILTIN_DEFAULTS.page;
@@ -160,6 +162,10 @@ export function resolveFields(
       preset.page?.marginaliaAlign ??
       defaults.page?.marginaliaAlign ??
       marginaliaAlign,
+    rowVerticalAlign:
+      preset.page?.rowVerticalAlign ??
+      defaults.page?.rowVerticalAlign ??
+      rowVerticalAlign,
   };
   // US-025 AC-1: preset, else Defaults, else none, level by level.
   const breakBefore = Object.fromEntries(

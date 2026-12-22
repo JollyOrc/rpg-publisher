@@ -316,6 +316,9 @@ export async function convertNote(
           : data.defaults.page?.marginaliaPictureLines != null
             ? 'defaults'
             : 'built-in',
+      align:
+        effective.settings.pageFurniture.rowVerticalAlign ??
+        BUILTIN_DEFAULTS.page.rowVerticalAlign,
     },
     minDpi: effective.settings.images?.minDpi ?? MIN_DPI_BUILTIN,
     maxWordGap:

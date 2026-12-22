@@ -856,6 +856,7 @@ PDF checks of every criterion are in `integration/…-decoration-pdf.test.ts`.
 | AC-8 | `unit/…-margin-picture`, `integration/…-margin-picture-pdf`, `plugin/…-margin-picture-export`, `plugin/…-margin-picture-preview`, `tests/integration/us-021-margin-picture-publish` |
 | AC-9 | `unit/…-issue-100-marginalia-levels` and `…-levels-followup`, `integration/…-issue-100-marginalia-levels-pdf` and `…-pdf-followup`, `tests/integration/rpgp-issue-100-routes` and `…-routes-followup`, and in `parts/compile/tests/integration/` `…-issue-100-marginalia-levels-block` and `…-block-followup` (Book's suites are named `rpgp-issue-100-…`, the old rows that pinned level 1 are in `unit/…-marginalia` and Compile's `…-marginalia-block`) |
 | AC-10 | `unit/…-issue-101-marginalia-picture` (+ `-followup`), `integration/…-issue-101-marginalia-picture-pdf` (+ `-pdf-followup`), `…-picture-composed-pdf` and `…-picture-messages-followup`, `plugin/…-issue-101-rows` (+ `-rows-followup`) and `…-controller-followup`, `tests/integration/rpgp-issue-101-routes` (+ `-routes-followup`); changed existing: `integration/…-decoration-pdf`, `…-marginalia-fit-pdf`, `plugin/us-029-layout`, `us-029-settings-tab`, `unit/us-008-presets`, `us-019-folios-headers`, `tests/integration/us-012-settings` (snapshot) |
+| AC-11 | `unit/…-issue-106-row-vertical-align`, `integration/…-issue-106-row-vertical-align-pdf`, `…-row-limits-pdf` and `…-row-composed-pdf`, `plugin/…-issue-106-rows`, `tests/integration/rpgp-issue-106-routes`; changed existing: `unit/us-008-presets`, `us-019-folios-headers`, `plugin/us-029-layout`, `us-029-settings-tab`, `tests/integration/us-012-settings` (snapshot) |
 
 **AC-8 (#99, G2 written 2026-12-19, red until the code):** the callout margin
 picture is checked in five files. Source of truth: AC-8 of the story.
@@ -995,6 +996,67 @@ its three publishes: each at least 3.5 times the slowest busy time. One
 existing test (`us-019-folios-headers`, "has the rule and the helpers once")
 needed 66.7 s under that load against its own limit of 60 s: not a #101 test,
 reported in the G3 follow-up entry.
+
+**AC-11 (#106; G2 written 2026-12-21, red until the code):** the vertical
+alignment of a picture of the folio row (`page.rowVerticalAlign`: `top`,
+`center`, `bottom`; built-in `bottom`). Source of truth: AC-11 of the story
+(owner decisions 2026-12-21, D1 to D4). Numbers measured with Typst CLI 0.14.2
+(Libertinus Serif, A5 print, 10 pt body) at G0 and G2 (scratch
+`~/Documents/Scratch/rpg-publisher/issue-106/`): the picture's top and foot
+against the folio's baseline (`top`: 5.92 above, h − 5.92 below; `center`: half
+the cap height; 2 lines 17.694 pt, 3 lines 29.466 pt), cap height 0.658 em
+(5.9220 pt at 9 pt, 7.106 pt at 10.8 pt), E = Typst bottom margin − D − (bleed
++ slug) − 3 mm read from the PDF: 26.68 pt (25 mm with 3 mm bleed), 8.82 pt
+(16 mm), **35.18 pt (25 mm without bleed: AC-11's computed row, measured at G2,
+as computed)**, 25.49 pt (25 mm, 12 pt). Helpers: `tests/support/rpgp-issue-106.ts`
+(PDF side) and `…-106-measures.ts` (pure, readable from the root tests, builds
+on #101's), checked against AC-11's numbers in
+`unit/…-issue-106-row-vertical-align` (SCAR-028).
+
+| AC-11 part | Where | What is measured |
+| --- | --- | --- |
+| Helpers against the story | `unit/…-row-vertical-align` | D and E of the three geometries, `bottom`/`top`/`center` maxima (27.18 / 32.60 / 48.44; 19.53 / 14.74 / 23.56; 27.18 / 41.10 / 48.44), the lines that fit (2.8, 3.2, 2.1, 1.7, 2.4, 3.9), the reach of 2 and 3 lines, the story's message example (controls, green) |
+| The key | `unit/…-row-vertical-align` | `top`, `center`, `centre` read as `center`, `bottom`; `"middle"`, `"baseline"`, `1`, `true`, `""`, `"Top"`, `[]` refused with path, message and line; null unset; the Defaults |
+| The chain | `unit/…-row-vertical-align`, `unit/us-008-presets`, `unit/us-019-folios-headers` | built-in `bottom`; preset › Defaults › built-in; never reaches the page geometry (SCAR-001); `builtinValue`, `effectiveValue` |
+| Typst text | `unit/…-row-vertical-align` | marks as at 1.4.2, the value changes the preamble only, three values three texts, `centre` = `center`, nothing set = `bottom`, no declarations or folios off write the same text, names for the template check, one writer (SCAR-011, SCAR-017) |
+| The collection | `unit/…-row-vertical-align` | once per declaration, the fewest lines names the side, rounded down, the lower-side and no-room texts in the three source forms, AC-10's texts unchanged for a fact without a side (assumed interface: fact `{line, lines, side}`, setting `{lines, source, align}`) |
+| Row | `plugin/…-issue-106-rows`, `plugin/us-029-layout`, `plugin/us-029-settings-tab`, `tests/integration/us-012-settings` | label *Row alignment beside a picture*, path, dropdown Top / Centre / Bottom, after *Chapter row position*, empty with the hint, saved to the Defaults, a preset's value shown and not editable, Details table, settings index, preview source |
+| Where it stands | `integration/…-row-vertical-align-pdf` | 2 and 3 lines under each alignment, 300 × 200 and 200 × 300 px at 1 to 4 lines, 12 pt body, facing (right and left page) and single, the same distances on every page |
+| The text never moves | `integration/…-row-vertical-align-pdf` | every footer run, every body run, footer text, header, the picture's x and the page count equal to `bottom` at 2 and 3 lines under `top` and `center`; the 1-line picture identical under all three (SCAR-021) |
+| Limits | `integration/…-row-limits-pdf` | AC-11's table at 25 mm, 16 mm and 25 mm without bleed, 3, 4 (5 under `center`) lines and the default 2: height, reach, one message at the declaration's line, the side named; 12 pt; the edges (equal, 0.003 pt over, 0.04 pt over) under `top`, `center` lower and `center` upper; no room (6 mm) under `top` and `center`; a 40 : 1 banner scaled with the text; D and E measured in the PDF against the formulas |
+| Composed | `integration/…-row-composed-pdf` | AC-9 example under `top` and `center`, a row of text, ornament and two pictures (words on the baseline), two columns, blank pages, roman `viii`, unnumbered front matter, entries chapter with overflow page and a creature's picture page, a template footer, page numbers off, the running header at level 1 and 3 untouched |
+| Forms of the output (SCAR-046) | `integration/…-row-composed-pdf`, `tests/integration/rpgp-issue-106-routes` | compileBook, Book's export and the exported Typst compiled again; Book preview and Publish Game (A5 print 14 mm with bleed: lower side, preset named; A4 screen 22 mm: fits) with its exported folder compiled again, the preview's count after its compile |
+| G3 follow-up (2026-12-22) | `integration/…-row-limits-pdf`, `…-row-vertical-align-pdf`, `plugin/…-issue-106-rows`, `unit/…-row-vertical-align` | F1 bleed 5 mm, slug 4 mm alone and both (E measured 21.01 / 23.84 / 9.67 pt; limits under `top`, `center`, `bottom`); F2 the key × `marginaliaAlign` beside, left, center, right (runs and picture x equal to `bottom`, only y follows the rule); F3 DejaVu Sans Mono 8 pt (cap 5.4703 pt, D 26.730, E 27.128; heights, reach, messages at 25 and 16 mm); F4 Typst margin 9.06 / 9.07 / 9.08 mm under `top` (0.97 and 0.99 pt: no picture, 1.01 pt: drawn at 1.009 pt, 0.5 lines) and a 1-line picture with E below zero (`top`, `center` omit it, `bottom` prints); F5 `center`, 4 lines at 20.20 / 20.21 / 20.22 mm (lower, lower, upper by the 0.01 pt tolerance); F6 the 40 : 1 banner on single pages, `MARGINALIA_SMALL` unchanged by the key, a 4-line banner over its limit; F7 the reset icon the row draws (draw, change, use); F8 the helper check titled as a control; F9 the preamble compared from the first heading or mark on |
+| Controls | all | `bottom` set and built-in at the positions of 8bb6176 (golden numbers read from that build), text-only rows and a book without declarations unchanged, `bottom` at 16 mm and 6 mm gives AC-10's message (no trim edge), page numbers off prints and warns nothing |
+
+G4 (2026-12-22, code written; five measuring corrections, none weakening an
+AC-11 sentence): where a 3-line picture is cut under `bottom` (D) and fits or
+is cut elsewhere under `top` and `center`, the pictures differ in height, so in
+width (aspect kept), and the words of the row stand apart by that width
+(measured 3.43 pt at A5 print 25 mm). "The text never moves" is therefore
+compared in full (every run's x too) only where the pictures are equally high,
+otherwise by text, size, baseline and the folio's x
+(`…-row-vertical-align-pdf`, "the text never moves", and the routes control);
+the F2 cases (row position × alignment) use 2 lines, which are equally high
+under all three at 25 mm; the roman/unnumbered composed case reads the folio
+`1` of the page after an unnumbered front matter page (not `index + 1`); the
+refused-value preview test reads `result.error` (JSON escapes the quotes); the
+shared `exportBook` support hands `align` to `runExport` as `prepare-note.ts`
+does; `us-029-layout` counts 39 built-in paths.
+
+Changed existing tests (the new row and key): `us-008-presets` (both built-in
+objects gain `rowVerticalAlign: 'bottom'`), `us-019-folios-headers` (the
+`MARGINALIA` object), `us-029-layout` (the Page numbers rows, 43 default rows,
+the Details order), `us-029-settings-tab` (the gear's rows and the dropdown
+saved), root `us-012-settings` (index snapshot, a prediction to be confirmed at
+the code).
+
+Not tested here: "the page with the fewest lines names the side" of AC-11's
+Warning as a case where pages differ (pages of a book share their geometry, so
+the one limit is the same on every page; asked in the G2 report), the Typst
+helper text itself, a real export at 200 ppi (SCAR-025, G4), the desktop look
+of the row (G4), and the running header drawing the key (#107). An SVG picture
+is drawn as paths and cannot be read by `footerImages`: every picture is a PNG.
 
 **G3 assignment (2026-12-16):** each of the 23 cases belongs to one ticket.
 

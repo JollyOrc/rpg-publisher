@@ -301,7 +301,7 @@ allowed then shows its message as a notice.
 | Section | Row | Kind | Options on the page |
 | --- | --- | --- | --- |
 | Page | Page setup | page | Trim size, Trim width / height, the four margins, Bleed, Slug, Facing pages, Gutter, Column gap |
-| Page | Page numbers | switch, page | Chapter picture height (lines), Chapter row position |
+| Page | Page numbers | switch, page | Chapter picture height (lines), Chapter row position, Row alignment beside a picture |
 | Page | Running header | switch, page | Running header level |
 | Page | Page breaks | page | Break before H1 … H6 |
 | Text | Fonts | page | Font folder, default font, body, heading, caption and code fonts and sizes |
@@ -336,6 +336,7 @@ The built-in value of every setting:
 | Page numbers | on | Page numbers in the footer. | [Page layout](page-layout.md#page-numbers-and-running-header) |
 | Chapter picture height (lines) | 2 | Picture height in footer lines, from 1 to 10 with fractions. | [Page layout](page-layout.md#chapter-picture-height-and-row-position) |
 | Chapter row position | `beside` | Position of the whole chapter row. | [Page layout](page-layout.md#chapter-picture-height-and-row-position) |
+| Row alignment beside a picture | `bottom` | Where a picture stands against the text of its row: top, centre or bottom. The text never moves. | [Page layout](page-layout.md#row-alignment-beside-a-picture) |
 | Running header | on | The current chapter title at the top of the page. | [Page layout](page-layout.md#page-numbers-and-running-header) |
 | Running header level | 2 | Heading level shown in the header, 1 to 6. | [Page layout](page-layout.md#page-numbers-and-running-header) |
 | Page numbers in links | on | Prints `(p. 42)` after internal links. | [Page layout](page-layout.md#page-numbers-after-links) |

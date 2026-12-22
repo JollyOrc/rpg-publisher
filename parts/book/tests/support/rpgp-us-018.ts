@@ -81,7 +81,8 @@ export async function exportBook(
   more: Record<string, unknown> = {},
 ): Promise<Exported> {
   const result = await convertBook(source, options, {planFootnoteRepair: true});
-  const lines = bookSettings(options).pageFurniture?.marginaliaPictureLines;
+  const furniture = bookSettings(options).pageFurniture;
+  const lines = furniture?.marginaliaPictureLines;
   const extra = (options.extra ?? {}) as Record<string, unknown>;
   const at100 = await convertBook(
     source,
@@ -112,7 +113,17 @@ export async function exportBook(
       fixedImages: result.images,
       ...(lines === undefined
         ? {}
-        : {marginaliaPictureSetting: {lines, source: {preset: 'Book'}}}),
+        : {
+            // US-021 AC-11: as `prepare-note.ts` hands it over, with the
+            // row's alignment for the message of the lower side.
+            marginaliaPictureSetting: {
+              lines,
+              source: {preset: 'Book'},
+              ...(furniture?.rowVerticalAlign === undefined
+                ? {}
+                : {align: furniture.rowVerticalAlign}),
+            },
+          }),
       readAsset: async (from: string) => BOOK_IMAGES[from] as Uint8Array,
       template: null,
       exportDir: '/out',

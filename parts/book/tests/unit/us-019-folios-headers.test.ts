@@ -50,8 +50,15 @@ const ON: Furniture = {
   runningHeader: true,
   runningHeaderLevel: 2,
 };
-/** RPG Publisher US-021 AC-10 (#101): the two keys the settings add, built-in. */
-const MARGINALIA = {marginaliaPictureLines: 2, marginaliaAlign: 'beside'};
+/**
+ * RPG Publisher US-021 AC-10 (#101), AC-11 (#106): the keys the settings add,
+ * built-in (the picture's alignment is `bottom`).
+ */
+const MARGINALIA = {
+  marginaliaPictureLines: 2,
+  marginaliaAlign: 'beside',
+  rowVerticalAlign: 'bottom',
+};
 
 /** Converts `source` with the page furniture `furniture` (default: unset). */
 const convertWith = (

@@ -7,6 +7,7 @@ import {
   BREAK_LEVELS,
   BREAK_RULES,
   MARGINALIA_ALIGNS,
+  ROW_VERTICAL_ALIGNS,
 } from '../../core/layout/page-setup';
 import type {FieldPath} from '../../core/presets';
 import {STRINGS} from '../strings';
@@ -219,6 +220,15 @@ export const DEFAULT_ROWS: readonly FieldRow[] = [
     options: MARGINALIA_ALIGNS,
     optionLabels: STRINGS.marginaliaAlignOptions,
     hint: STRINGS.hints.marginaliaAlign,
+  },
+  // US-021 AC-11: after the row position, in the same gear.
+  {
+    label: STRINGS.labels.rowVerticalAlign,
+    path: ['page', 'rowVerticalAlign'],
+    kind: 'dropdown',
+    options: ROW_VERTICAL_ALIGNS,
+    optionLabels: STRINGS.rowVerticalAlignOptions,
+    hint: STRINGS.hints.rowVerticalAlign,
   },
   // US-025 AC-7: the break rule per heading level (after the link rows: the
   // US-018 and US-019 tests pin the rows that follow the furniture rows).

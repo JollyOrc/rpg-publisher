@@ -372,6 +372,8 @@ describe('US-029 AC-5 the modal of a feature row', () => {
     expect(rowsIn(modal.contentEl).map((s) => s.name)).toEqual([
       'Chapter picture height (lines)',
       'Chapter row position',
+      // RPG Publisher US-021 AC-11 (#106): after the row position.
+      'Row alignment beside a picture',
     ]);
     const height = rowIn(modal.contentEl, 'Chapter picture height (lines)');
     // Not set: the built-in 2 lines show as the hint, the field is empty.
@@ -390,6 +392,16 @@ describe('US-029 AC-5 the modal of a feature row', () => {
     expect(saved()).toMatchObject({
       marginaliaPictureLines: 3,
       marginaliaAlign: 'center',
+    });
+    // RPG Publisher US-021 AC-11 (#106): the alignment dropdown, saved too.
+    const vertical = rowIn(modal.contentEl, 'Row alignment beside a picture');
+    const choice = vertical.controls[0]!;
+    expect(choice.kind).toBe('dropdown');
+    expect(choice.options).toEqual(['', 'top', 'center', 'bottom']);
+    await (choice.changed as (v: string) => Promise<void>)('top');
+    expect(saved()).toMatchObject({
+      marginaliaAlign: 'center',
+      rowVerticalAlign: 'top',
     });
   });
 

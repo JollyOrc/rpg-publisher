@@ -118,6 +118,7 @@ page:
   folios: true                  # page numbers, built-in true
   marginaliaPictureLines: 2     # chapter picture height, 1 to 10 lines
   marginaliaAlign: beside       # beside, left, center or right
+  rowVerticalAlign: bottom      # a picture beside the text: top, center or bottom
   runningHeader: true      # chapter title at the top; built-in true
   runningHeaderLevel: 2    # 1 to 6; built-in 2
 ```
@@ -227,16 +228,59 @@ used. The export reports `MARGINALIA_IGNORED` with its line.
 ### Chapter picture height and row position
 
 Open the gear next to **Page numbers** to set **Chapter picture height
-(lines)** and **Chapter row position**. You can edit both with page numbers
-switched off. A preset can set `page.marginaliaPictureLines` and
-`page.marginaliaAlign`. Unset values come from the Defaults, then the built-ins.
+(lines)**, **Chapter row position** and **Row alignment beside a picture**.
+You can edit all three with page numbers switched off. A preset can set
+`page.marginaliaPictureLines`, `page.marginaliaAlign` and
+`page.rowVerticalAlign`. Unset values come from the Defaults, then the
+built-ins.
 
 The height accepts 1 to 10 lines, including fractions such as `1.5`. One
 line is the height of a capital in the footer font. Each additional line
 adds a capital height and the space between lines. The picture keeps its
-proportions. If it reaches above the bottom of the text area, Book shrinks
-it to fit and reports `MARGINALIA_PICTURE_SHRUNK`. With less than 1 pt of
-room, Book prints the rest of the row and reports that the picture was omitted.
+proportions. A picture has two limits, and the one it reaches first shrinks
+it, with its proportions kept (see **Row alignment beside a picture** below
+for the second):
+
+- **Upper limit:** the picture's top may not rise above the bottom of the
+  text area. Book shrinks it to fit and reports `MARGINALIA_PICTURE_SHRUNK`
+  with the number of lines that fit between the page number and the text.
+- **Lower limit:** the picture's foot stays at least 3 mm inside the trim
+  edge, the edge of the page after cutting (the page edge less bleed and
+  slug). The message then says that the lines fit "above the trim edge", names
+  `page.rowVerticalAlign` and reminds you that 3 mm are kept clear for the cut.
+
+With less than 1 pt of room, Book prints the rest of the row and reports that
+the picture was omitted, naming the side that ran out. A larger bottom margin
+gives it room. The warning says how many lines fit before the row is scaled to
+fit its width (see above); a row that is both too wide and too tall can give
+both this warning and `MARGINALIA_SMALL`.
+
+#### Row alignment beside a picture
+
+When a picture is taller than the text of its row, **Row alignment beside a
+picture** (`page.rowVerticalAlign`) says where it stands against the text:
+
+| Value | The picture stands |
+| --- | --- |
+| `bottom` (built-in) | With its foot on the baseline of the page number, so it grows upwards |
+| `top` | With its top at the top of the capitals, so it hangs below the baseline |
+| `center` (`centre` also accepted) | With its middle at half the height of the capitals |
+
+**The text never moves.** The page number, the words and the ornaments of the
+row stay on the baseline of the page number whatever the setting; only the
+picture moves. Page breaks, the place of the row and the number of lines you
+asked for do not change. A picture one line high (the height of a capital)
+stands in the same place under all three values. A book that sets nothing
+prints as before (`bottom`). The setting applies to the footer; the running
+header has no pictures yet.
+
+Under `top` and `center` the picture reaches below the baseline, so the lower
+limit applies (the upper limit as well under `center`). With a 22 mm bottom
+margin and 3 mm bleed on A5 you can print a picture of about 3.2 lines under
+`top` and more than 4 under `center`, but only 2.8 lines under `bottom`; with
+a 13 mm margin and 3 mm bleed `top` allows 1.7 lines where `bottom` allows 2.1.
+Where both limits give the same height, within 0.01 pt, the message names the
+upper side.
 
 | Preset value | Facing pages | Single pages |
 | --- | --- | --- |

@@ -103,6 +103,11 @@ export interface BookFurniture {
   marginalia?: boolean;
   /** RPG Publisher US-021 AC-3: a creature's picture page keeps its folio. */
   fullImageFolio?: boolean;
+  /**
+   * RPG Publisher US-021 AC-11: the trim edge's distance from the page edge in
+   * mm, the bleed plus the slug (0 or absent without both).
+   */
+  trimMm?: number;
 }
 
 /** US-026: no book parts; the furniture text is as before. */
@@ -272,6 +277,8 @@ export function pageFurnitureRule(
         {blank: breaks, fullImage: book.fullImageFolio === true},
         furniture.marginaliaPictureLines,
         furniture.marginaliaAlign,
+        furniture.rowVerticalAlign,
+        book.trimMm,
       ),
     );
   if (!runningHeader) return [...helpers, line].join('\n');

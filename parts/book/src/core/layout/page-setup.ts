@@ -181,6 +181,10 @@ export const DEFAULT_IMAGES: Readonly<ImagesSettings> = Object.freeze({
 export const MARGINALIA_ALIGNS = ['beside', 'left', 'center', 'right'] as const;
 export type MarginaliaAlign = (typeof MARGINALIA_ALIGNS)[number];
 
+/** US-021 AC-11: how a picture of the folio row stands against the row's text. */
+export const ROW_VERTICAL_ALIGNS = ['top', 'center', 'bottom'] as const;
+export type RowVerticalAlign = (typeof ROW_VERTICAL_ALIGNS)[number];
+
 /** US-019 AC-1, US-021 AC-10: the page's folio, running header and marginalia. */
 export interface PageFurniture {
   folios: boolean;
@@ -188,6 +192,8 @@ export interface PageFurniture {
   runningHeaderLevel: number;
   marginaliaPictureLines?: number;
   marginaliaAlign?: MarginaliaAlign | 'centre';
+  /** US-021 AC-11: a taller picture of the row stands at its top, middle or foot. */
+  rowVerticalAlign?: RowVerticalAlign | 'centre';
 }
 
 /** Final page size and margins including bleed and slug. */

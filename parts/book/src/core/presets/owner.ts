@@ -70,6 +70,7 @@ const FURNITURE = [
   'runningHeaderLevel',
   'marginaliaPictureLines',
   'marginaliaAlign',
+  'rowVerticalAlign',
 ];
 
 /**

@@ -29,6 +29,7 @@ import {
   BREAK_RULES,
   IMAGE_PLACES,
   MARGINALIA_ALIGNS,
+  ROW_VERTICAL_ALIGNS,
   type ImageKind,
   type ImageKinds,
 } from '../layout/page-setup';
@@ -279,6 +280,20 @@ function readPage(value: unknown, problems: Problem[]): PagePresetFields {
         path: 'page.marginaliaAlign',
         message:
           'page.marginaliaAlign must be "beside", "left", "center" or "right"',
+      });
+    }
+  }
+  // US-021 AC-11: `centre` is stored as `center`.
+  const rowAlign = read(value, 'rowVerticalAlign');
+  if (rowAlign !== undefined) {
+    const position = rowAlign === 'centre' ? 'center' : rowAlign;
+    const valid = ROW_VERTICAL_ALIGNS.find((choice) => choice === position);
+    if (valid !== undefined) {
+      out.rowVerticalAlign = valid;
+    } else {
+      problems.push({
+        path: 'page.rowVerticalAlign',
+        message: 'page.rowVerticalAlign must be "top", "center" or "bottom"',
       });
     }
   }
