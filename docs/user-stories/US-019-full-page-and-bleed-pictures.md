@@ -3,7 +3,7 @@
 Related issue [#48](https://github.com/JollyOrc/rpg-publisher/issues/48).
 Origin: Obsidian2Typst #101 ("Image rules").
 
-Status: Done (2026-12-16, #64–#70 and M13), not released.
+Status: Done (2026-12-16, #64–#70 and M13), released in 1.4.0.
 The final local gate passed with 8,343 tests. Publish Game verified inherited
 page and bleed placements at A5 and A4. M13 passed on the owner's report.
 

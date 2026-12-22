@@ -1,6 +1,6 @@
 # US-010 — Book's views ready for pop-out windows
 
-**Status:** Done (2026-12-12; #29–#32; M6 passed with the workaround `Refresh`, #33; not released yet, the Scorecard re-read goes into #15 after the next release). The owner chose the scope on 2026-12-12:
+**Status:** Done (2026-12-12; #29–#32; M6 passed with the workaround `Refresh`, #33; released in 1.1.1; the Scorecard re-read goes into #15). The owner chose the scope on 2026-12-12:
 all 40 places, not only the 8 that matter in pop-out windows.
 
 **As** the author **I want** Book's reading-view blocks, progress list,

@@ -3,7 +3,7 @@
 Related issue [#40](https://github.com/JollyOrc/rpg-publisher/issues/40).
 Origin: Obsidian2Typst #100, story C.
 
-Status: Done (2026-12-15, not released). D1–D5 accepted as proposed, D6
+Status: Done (2026-12-15), released in 1.4.0. D1–D5 accepted as proposed, D6
 decided (owner, 2026-12-15). G2 tests written (2026-12-15). G3 tickets
 #58–#63 (2026-12-15), all closed. AC-8 amended for the preview (owner,
 2026-12-15, #63). Manual check M12 passed (2026-12-15).

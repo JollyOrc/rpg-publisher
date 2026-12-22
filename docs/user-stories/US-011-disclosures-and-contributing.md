@@ -1,6 +1,6 @@
 # US-011 — What the plugin does, said plainly; a contributing guide
 
-**Status:** Done (2026-12-12; #34; not released yet: the README reaches the community page and the Scorecard with the next release, read into #18 then).
+**Status:** Done (2026-12-12; #34; released in 1.2.0: the README reaches the community page and the Scorecard, read into #18).
 
 **As** someone deciding whether to install RPG Publisher **I want** the
 README to explain every behaviour the community directory's Scorecard
