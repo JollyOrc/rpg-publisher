@@ -13,6 +13,7 @@ import {
   createSettingsStore,
   type SettingsStorage,
 } from '../../src/plugin/settings/data';
+import {parsedFields} from '../support/book-rig';
 import {FakeApp, made, resetFake} from '../support/fake-obsidian';
 
 vi.mock('obsidian', async () => await import('../support/fake-obsidian'));
@@ -34,7 +35,7 @@ async function panel() {
   resetFake();
   const settings = createSettingsStore(new Storage());
   await settings.load();
-  const fields: {current: unknown} = {current: {page: {}}};
+  const fields: {current: unknown} = {current: parsedFields('page: {}')};
   const listeners: (() => void)[] = [];
   const presets = {
     entries: () => [],
@@ -86,6 +87,17 @@ async function panel() {
   };
 }
 
+/** The fields of a preset note with these `page:` lines, as the parser reads them (SCAR-023). */
+const preset = (...lines: string[]) => parsedFields('page:', ...lines);
+const FOOTER = preset('  footer:', '    right: [pageNumber]');
+const HEADER = preset('  header:', '    centre: [runningHeader]');
+const BOTH = preset(
+  '  footer:',
+  '    right: [pageNumber]',
+  '  header:',
+  '    centre: [runningHeader]',
+);
+
 beforeEach(() => resetFake());
 
 describe('US-023 AC-17 the hint in the style panel (SCAR-016)', () => {
@@ -94,31 +106,49 @@ describe('US-023 AC-17 the hint in the style panel (SCAR-016)', () => {
     expect(p.desc('Page numbers')).not.toContain('Not used');
     expect(p.desc('Running header')).not.toContain('Not used');
 
-    p.change({page: {footer: {right: ['pageNumber']}}});
+    p.change(FOOTER);
     expect(p.desc('Page numbers')).toContain(SENTENCE('footer'));
     expect(p.desc('Running header')).not.toContain('Not used');
 
-    p.change({
-      page: {
-        footer: {right: ['pageNumber']},
-        header: {centre: ['runningHeader']},
-      },
-    });
+    p.change(BOTH);
     expect(p.desc('Page numbers')).toContain(SENTENCE('footer'));
     expect(p.desc('Running header')).toContain(SENTENCE('header'));
 
-    p.change({page: {header: {centre: ['runningHeader']}}});
+    p.change(HEADER);
     expect(p.desc('Page numbers')).not.toContain('Not used');
     expect(p.desc('Running header')).toContain(SENTENCE('header'));
 
-    p.change({page: {}});
+    p.change(preset('  footer: {}'));
     expect(p.desc('Page numbers')).not.toContain('Not used');
     expect(p.desc('Running header')).not.toContain('Not used');
   });
 
+  it('AC-1, AC-17 (#112): style keys only do not make a half explicit: no sentence; a slot, `none` and `[]` do; `{}` does not', async () => {
+    const p = await panel();
+    const styleOnly = preset(
+      '  footer:',
+      '    size: 8',
+      '  header:',
+      '    color: "#445566"',
+    );
+    p.change(styleOnly);
+    expect(p.desc('Page numbers')).not.toContain('Not used');
+    expect(p.desc('Running header')).not.toContain('Not used');
+    for (const written of ['none', '{}']) {
+      p.change(preset(`  footer: ${written}`, `  header: ${written}`));
+      const on = written === 'none';
+      expect(p.desc('Page numbers').includes('Not used'), written).toBe(on);
+      expect(p.desc('Running header').includes('Not used'), written).toBe(on);
+    }
+    p.change(preset('  footer:', '    right: []', '    size: 8'));
+    expect(p.desc('Page numbers')).toContain(SENTENCE('footer'));
+    p.change(styleOnly);
+    expect(p.desc('Page numbers')).not.toContain('Not used');
+  });
+
   it('AC-17: the old hint stays first on the feature rows', async () => {
     const p = await panel();
-    p.change({page: {footer: {right: ['pageNumber']}}});
+    p.change(FOOTER);
     expect(p.desc('Page numbers')).toBe(
       `A page number at the foot of every body page. ${SENTENCE('footer')}`,
     );

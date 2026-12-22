@@ -29,6 +29,7 @@ import {
 } from './commit';
 import type {SettingsStore} from './data';
 import {
+  furnitureHalfExplicit,
   furnitureHalfOf,
   furnitureHint,
   type FeatureItem,
@@ -381,7 +382,7 @@ export function addDefaultRow(
   const hint = furnitureHint(
     owner ?? ownHint ?? row.hint ?? '',
     half,
-    half !== null && env.ownerNote(['page', half]) !== null,
+    half !== null && furnitureHalfExplicit(env.shown(['page', half])),
   );
   setting.setDesc(hint);
   if (owner !== null) setting.descEl.addClass('o2t-owned');

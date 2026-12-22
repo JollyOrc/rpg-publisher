@@ -4,7 +4,7 @@
 // mocks `obsidian` with tests/support/fake-obsidian.
 // RPG Publisher US-007 AC-12: the preset folder follows the new default (was Obsidian2Typst/presets).
 import {ownerNote, shownValue} from '../../src/core/presets/owner';
-import type {FieldPath} from '../../src/core/presets';
+import {parsePreset, type FieldPath} from '../../src/core/presets';
 import type {FontSet} from '../../src/plugin/fonts';
 import {type PrepareDeps} from '../../src/plugin/prepare-note';
 import {
@@ -76,6 +76,18 @@ export const RIG_NOTE = 'Sample/Rules.md';
 /** A preset note with the YAML lines `lines` (after `schemaVersion: 1`). */
 export const presetNote = (...lines: string[]): string =>
   ['---', 'schemaVersion: 1', ...lines, '---', ''].join('\n');
+
+/**
+ * The fields of the preset note with the YAML lines `lines`, as the real
+ * parser reads them (SCAR-023: never a hand-made shape). A note the parser
+ * refuses throws.
+ */
+export function parsedFields(...lines: string[]): Record<string, unknown> {
+  const result = parsePreset(presetNote(...lines));
+  if (!result.ok)
+    throw new Error(`the note is refused: ${result.error.message}`);
+  return result.fields as Record<string, unknown>;
+}
 
 /** The export and preview dependencies over one preset note and one note. */
 export async function previewRig(presetText: string, source: string) {

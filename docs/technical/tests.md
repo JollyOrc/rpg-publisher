@@ -1257,7 +1257,9 @@ the files it turns green.
 
 ## US-023 (#107) Configurable header and footer — AC-to-test map (G2, 2026-12-22)
 
-Written by a subagent, uncommitted, not yet checked by Jeeves. Plan:
+Status 2026-12-22: written at G2 and implemented by #108–#111 (closed; the
+tests are green, M24 passed by the owner); the one hint test group is amended
+by #112 (below). Plan:
 [test-plan.md, US-023](test-plan.md). Part files are under `parts/book/tests/`
 (`unit/`, `integration/`, `plugin/`), the root file under `tests/integration/`;
 all names are `rpgp-us-023-…`. Support: `support/rpgp-us-023.ts` (chain, role
@@ -1295,7 +1297,8 @@ G2 section of `docs/state/30_scar_checks.md` for the counts. Controls
 
 ### US-023 (#107) G3 additions and the ticket assignment (2026-12-22)
 
-Written by a subagent, uncommitted, not yet checked by Jeeves. After the
+Status 2026-12-22: all four tickets #108–#111 are done and closed; the "red"
+column below is the state at G3, not today's. After the
 owner's G2 answers (G2-1 to G2-5, story AC-11 "Open pages" and AC-17):
 
 | Test (file) | What it checks | Red / control |
@@ -1319,15 +1322,15 @@ stability 1), T4 37 (manual 27, hints 5, routes 5).
 
 ### US-023 (#107) T4 (#111): routes, hints, manual, M24 (G4, 2026-12-22)
 
-Written by a subagent, uncommitted, not yet checked by Jeeves. The 37 tests
-assigned to #111 turn green except one reported as wrong (below); new tests
-and one support fix:
+Status 2026-12-22: #111 is closed and checked; the one test reported as wrong
+(routes, A4) was rewritten by Jeeves, routes 10/10; the owner passed M24. The
+37 tests assigned to #111 turn green; new tests and one support fix:
 
 | Test (file) | What it checks | Red / control |
 | --- | --- | --- |
 | `tests/integration/…-routes` (5 + 5) | AC-16: Publish Game, the exported Typst folder compiled again and the preview show the same headers and footers; the preview's count is the export report's; A5 copies the one lantern once | green except A4 "no picture is copied" (reported: the A4 book's chapter row prints the same picture, so one copy is needed) |
-| `plugin/…-hints` (20) | AC-17: the second sentence on *Page numbers*, *Chapter row position*, *Running header*; goes with the keys | green; `support/book-rig.ts` `rowsRig` now looks a row up among the rows its own call drew (two rigs in one test) |
-| `plugin/…-panel-hint` (2, new) | the sentence in the real style panel: comes and goes when the preset note changes, no closing | control |
+| `plugin/…-hints` (20, 31 since #112) | AC-17: the second sentence on *Page numbers*, *Chapter row position*, *Running header*; goes with the keys | green (amended by #112, below); `support/book-rig.ts` `rowsRig` now looks a row up among the rows its own call drew (two rigs in one test) |
+| `plugin/…-panel-hint` (2, 3 since #112) | the sentence in the real style panel: comes and goes when the preset note changes, no closing | control |
 | `unit/…-manual` (27) | AC-19: the manual names every key, part, message and the hint sentence | green |
 | `unit/…-manual-examples` (12, new) | AC-19: every `page:` example of the manual is a valid preset note; the five messages of the table are the real ones | control |
 | `unit/…-identical` (6, new) | AC-9, AC-16: one picture reached by two paths (Compile's copy beside the compiled note and the vault path) is found by its bytes and copied once; nothing is read for a note at the vault root | control |
@@ -1335,3 +1338,20 @@ and one support fix:
 Manual check: M24 (`manual-checks/M24.md`). The Book part's index
 (`parts/book/docs/technical/manual-checks.md`) has an M24 of its own, so it
 gets no row for this one.
+
+### US-023 (#112) the hint follows an explicit half (G4, 2026-12-22)
+
+The G5 review found that the second hint sentence also showed for a half
+that only sets style keys, which AC-1 says is not explicit; the tests fed
+the hint a shape the parser never makes (SCAR-023). Now the fields of every
+hint test are what `parsePreset` makes of the note text
+(`parsedFields` in `support/book-rig.ts`).
+
+| Test (file) | What it checks | Red / control |
+| --- | --- | --- |
+| `plugin/…-hints`, "the hint follows an explicit half" (8 cases, each over both halves: 3 rows) | style keys only, `{}` → no sentence; a slot, `none`, `[]`, the whole half `none`, a slot with style keys → the sentence, old hint first | red for style only (2 cases) |
+| `plugin/…-hints`, "the cases above checked every row" | 8 cases × 3 rows were checked (SCAR-023) | red with them |
+| `plugin/…-hints`, "the parser makes the shapes" | `size: 8` → `{slots: {}, style}`; `{}` → no key; `none` → `{slots: {right: []}}` | control |
+| `plugin/…-hints`, "with only style keys in the footer the old key still rules" | `folios: true` + `footer: {size: 8}` prints the number at 8 pt (PDF), and the hint has no sentence | red at the hint |
+| `plugin/…-panel-hint`, "style keys only do not make a half explicit" | the real panel: style only, `{}`, `none`, `[]` + style, back to style only | red |
+| the old `…-hints` and `…-panel-hint` tests | same intent, fields parsed from note text instead of `{footer: {right: ['pageNumber']}}` | green before and after |

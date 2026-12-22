@@ -3,7 +3,9 @@
 // toggle field, the rows behind the gear) and plain rows (today's row as it
 // is). No Obsidian import: the screens draw it, the details table reads its
 // order (AC-9), the tests read it.
+import {isExplicit} from '../../core/presets/furniture';
 import {ownerNote} from '../../core/presets/owner';
+import type {FurnitureHalf} from '../../core/layout/page-setup';
 import {DEFAULT_ROWS, FONT_ROWS} from './row-data';
 import {STRINGS} from '../strings';
 
@@ -256,9 +258,23 @@ export function furnitureHalfOf(
 }
 
 /**
+ * RPG Publisher US-023 | AC-1, AC-17 (#112): whether the active preset's
+ * `page.header` or `page.footer` is *explicit*: `value` is what the preset
+ * note holds at that key (the row host's `shown` of `['page', half]`: the
+ * parser's `{slots, style?}`, or nothing), and the answer is the one the
+ * drawing takes, `isExplicit` of the furniture model (at least one slot
+ * written; `none` and `[]` count; style keys only, or no key, do not). Pure.
+ */
+export function furnitureHalfExplicit(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null || !('slots' in value))
+    return false;
+  return isExplicit(value as FurnitureHalf);
+}
+
+/**
  * RPG Publisher US-023 | AC-17 (SCAR-016): the hint of a row for the preset
- * that is active now. `explicit` tells whether that preset sets the half the
- * row is a shorthand of (`page.header`, `page.footer`); then the old hint is
+ * that is active now. `explicit` tells whether that preset's half the row is
+ * a shorthand of (`page.header`, `page.footer`) is explicit (AC-1); then the old hint is
  * followed by a space and the second sentence, otherwise it is returned as it
  * is. Called on every draw, so a change of preset or of its keys shows at
  * the next draw and nothing is kept between two draws.

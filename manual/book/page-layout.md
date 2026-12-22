@@ -441,12 +441,16 @@ This prints the page number at the right edge and reports `page.footer (line
 Without the `footer` key the same preset prints no page number and reports
 nothing.
 
-In the style panel, the rows that no longer apply say so. While the active
-preset sets `page.footer`, the hints of **Page numbers** and **Chapter row
+In the style panel, the rows that no longer apply say so. The hint shows only
+when the active preset writes at least one slot of that half (`left`, `centre`
+or `right`; a slot set to `none` or `[]` counts as written). While the preset
+writes a slot of `page.footer`, the hints of **Page numbers** and **Chapter row
 position** end with `Not used while this preset sets page.footer.`; while it
-sets `page.header`, the hint of **Running header** ends with `Not used while
-this preset sets page.header.` The sentence goes when you choose another preset
-or remove the key. The rows themselves stay as they are.
+writes a slot of `page.header`, the hint of **Running header** ends with `Not
+used while this preset sets page.header.` A footer or header that only sets
+`font`, `size` or `color` writes no slot: the old rows still work, so their
+hints stay as they are. The sentence goes when you choose another preset or
+remove the slots. The rows themselves stay as they are.
 
 ### Parts of the book
 

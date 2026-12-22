@@ -16,7 +16,8 @@ import {
   loadPluginData,
 } from '../../src/plugin/settings/data';
 import {DEFAULT_ROWS} from '../../src/plugin/settings/rows';
-import {rowsRig} from '../support/book-rig';
+import {parsedFields, rowsRig} from '../support/book-rig';
+import {slotBookCompiled} from '../support/rpgp-us-023';
 import {resetFake, type FakeSetting} from '../support/fake-obsidian';
 import {MSG} from '../support/rpgp-us-023-measures';
 
@@ -32,9 +33,16 @@ const ROWS = [
   'Chapter row position',
   'Row alignment beside a picture',
 ];
-const FOOTER = {page: {footer: {right: ['pageNumber']}}};
-const HEADER = {page: {header: {centre: ['runningHeader']}}};
-const BOTH = {page: {...FOOTER.page, ...HEADER.page}};
+/** The preset notes' `page:` lines, read by the real parser (SCAR-023). */
+const preset = (...lines: string[]) => parsedFields('page:', ...lines);
+const FOOTER = preset('  footer:', '    right: [pageNumber]');
+const HEADER = preset('  header:', '    centre: [runningHeader]');
+const BOTH = preset(
+  '  footer:',
+  '    right: [pageNumber]',
+  '  header:',
+  '    centre: [runningHeader]',
+);
 const sentence = (half: string): string =>
   `Not used while this preset sets page.${half}.`;
 
@@ -145,9 +153,9 @@ describe('RPG Publisher US-023 AC-17 the rows', () => {
     ['Running header', HEADER, 'header'],
   ] as const)(
     'AC-17: the hint of “%s” gets the second sentence while the active preset sets page.%s, and has the old hint first',
-    async (label, preset, half) => {
-      const plain = await rowsRig({page: {}});
-      const explicit = await rowsRig(structuredClone(preset));
+    async (label, fields, half) => {
+      const plain = await rowsRig(parsedFields());
+      const explicit = await rowsRig(structuredClone(fields));
       const before = rowOf(plain.row, label).desc;
       expect(rowOf(explicit.row, label).desc).toBe(
         `${before} ${sentence(half)}`,
@@ -164,9 +172,9 @@ describe('RPG Publisher US-023 AC-17 the rows', () => {
     ['Row alignment beside a picture', BOTH],
   ] as const)(
     'AC-17 control: the hint of “%s” has no second sentence for a preset that sets the other half or no row of it',
-    async (label, preset) => {
-      const plain = await rowsRig({page: {}});
-      const other = await rowsRig(structuredClone(preset));
+    async (label, fields) => {
+      const plain = await rowsRig(parsedFields());
+      const other = await rowsRig(structuredClone(fields));
       expect(rowOf(other.row, label).desc).toBe(rowOf(plain.row, label).desc);
       expect(rowOf(other.row, label).desc ?? '').not.toContain(
         'Not used while',
@@ -179,7 +187,7 @@ describe('RPG Publisher US-023 AC-17 the rows', () => {
     expect(rowOf(withFooter.row, 'Page numbers').desc).toContain(
       sentence('footer'),
     );
-    const removed = await rowsRig({page: {}});
+    const removed = await rowsRig(parsedFields());
     expect(rowOf(removed.row, 'Page numbers').desc ?? '').not.toContain(
       'Not used',
     );
@@ -193,7 +201,7 @@ describe('RPG Publisher US-023 AC-17 the rows', () => {
   });
 
   it('AC-17: the rows keep their gears and controls with the sentence (a toggle and a reset icon where today’s have them)', async () => {
-    const plain = await rowsRig({page: {}});
+    const plain = await rowsRig(parsedFields());
     const explicit = await rowsRig(structuredClone(BOTH));
     for (const label of ROWS) {
       const a = rowOf(plain.row, label);
@@ -208,4 +216,80 @@ describe('RPG Publisher US-023 AC-17 the rows', () => {
       sentence('footer'),
     );
   });
+});
+
+// #112 (G5 review of US-023): the sentence follows "explicit" as AC-1 defines
+// it: the note has the half with at least one slot written (`none` and `[]`
+// count); style keys only, or `{}`, do not. Every field below is what
+// `parsePreset` makes of the note text (SCAR-023), never a hand-made shape.
+const HALVES = [
+  {half: 'footer', rows: ['Page numbers', 'Chapter row position']},
+  {half: 'header', rows: ['Running header']},
+] as const;
+/** The `page:` lines of a half: what is written, and whether AC-1 calls it explicit. */
+const WRITTEN: readonly [string, readonly string[], boolean][] = [
+  ['only style keys', ['    size: 8', '    color: "#445566"'], false],
+  ['only the font key', ['    font: heading'], false],
+  ['an empty group `{}`', [' {}'], false],
+  ['a slot with an item', ['    left: [pageNumber]'], true],
+  ['a slot `none`', ['    right: none'], true],
+  ['a slot `[]`', ['    centre: []'], true],
+  ['the whole half `none`', [' none'], true],
+  ['a slot and style keys', ['    right: [pageNumber]', '    size: 8'], true],
+];
+
+describe('RPG Publisher US-023 AC-1, AC-17 (#112) the hint follows an explicit half', () => {
+  let checked = 0;
+  it.each(WRITTEN)(
+    'AC-17: %s: the second sentence is there only when AC-1 says explicit (footer rows, header row)',
+    async (_name, lines, explicit) => {
+      const plain = await rowsRig(parsedFields());
+      for (const {half, rows} of HALVES) {
+        const [first, ...rest] = lines;
+        // `lines` hold the group's lines; ` {}` / ` none` continue the key line.
+        const note = first?.startsWith('    ')
+          ? [`  ${half}:`, ...lines]
+          : [`  ${half}:${first}`, ...rest];
+        const fields = parsedFields('page:', ...note);
+        const rig = await rowsRig(fields);
+        for (const label of rows) {
+          const desc = rowOf(rig.row, label).desc ?? '';
+          const before = rowOf(plain.row, label).desc ?? '';
+          expect(desc, `${half}: ${label}`).toBe(
+            explicit ? `${before} ${sentence(half)}` : before,
+          );
+          checked += 1;
+        }
+      }
+    },
+  );
+
+  it('AC-17 (SCAR-023): the cases above checked every row of both halves each time', () => {
+    expect(checked).toBe(WRITTEN.length * 3);
+  });
+
+  it('AC-17: the parser makes the shapes this test relies on (style only has no slot; `none` and `[]` have a slot)', () => {
+    const page = (lines: string[]) =>
+      (parsedFields('page:', ...lines).page ?? {}) as Record<string, unknown>;
+    expect(page(['  footer:', '    size: 8'])).toEqual({
+      footer: {slots: {}, style: {size: 8}},
+    });
+    expect(page(['  footer: {}'])).toEqual({});
+    expect(page(['  footer:', '    right: none'])).toEqual({
+      footer: {slots: {right: []}},
+    });
+  });
+
+  it('AC-1, AC-4, AC-17: with only style keys in the footer the old key still rules: `folios: true` prints the number at the written size, and the Page numbers hint has no second sentence', async () => {
+    const body = 'folios: true\nfooter:\n  size: 8';
+    const {pages} = await slotBookCompiled(body, {n: 3});
+    expect(
+      pages[1]!.footerRuns.map((r) => [r.text.trim(), r.size]),
+      'the page number is printed at 8 pt',
+    ).toContainEqual(['2', 8]);
+    const rig = await rowsRig(
+      parsedFields('page:', '  folios: true', '  footer:', '    size: 8'),
+    );
+    expect(rowOf(rig.row, 'Page numbers').desc ?? '').not.toContain('Not used');
+  }, 60_000);
 });
