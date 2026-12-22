@@ -1,6 +1,6 @@
 # US-021 — Book decoration
 
-Status: Done (2026-12-16, #75–#81 and M15), released in 1.4.0 · [#49](https://github.com/JollyOrc/rpg-publisher/issues/49) · Amended 2026-12-19: AC-8 ([#99](https://github.com/JollyOrc/rpg-publisher/issues/99)), done 2026-12-20 (M18), awaiting 1.4.3 · Amended 2026-12-21: AC-9 ([#100](https://github.com/JollyOrc/rpg-publisher/issues/100)), done 2026-12-21 (M21), awaiting 1.4.3 · Amended 2026-12-21: AC-10 ([#101](https://github.com/JollyOrc/rpg-publisher/issues/101), first step), done 2026-12-21 (M22), awaiting 1.4.3 · Amended 2026-12-21: AC-11 ([#106](https://github.com/JollyOrc/rpg-publisher/issues/106)), done 2026-12-22 (M23), awaiting 1.4.3
+Status: Done (2026-12-16, #75–#81 and M15), released in 1.4.0 · [#49](https://github.com/JollyOrc/rpg-publisher/issues/49) · Amended 2026-12-19: AC-8 ([#99](https://github.com/JollyOrc/rpg-publisher/issues/99)), done 2026-12-20 (M18), released in 1.5.0 · Amended 2026-12-21: AC-9 ([#100](https://github.com/JollyOrc/rpg-publisher/issues/100)), done 2026-12-21 (M21), released in 1.5.0 · Amended 2026-12-21: AC-10 ([#101](https://github.com/JollyOrc/rpg-publisher/issues/101), first step), done 2026-12-21 (M22), released in 1.5.0 · Amended 2026-12-21: AC-11 ([#106](https://github.com/JollyOrc/rpg-publisher/issues/106)), done 2026-12-22 (M23), released in 1.5.0
 
 As a game author, I want my Book preset to give headings, chapter openings and callouts a consistent decorative style, and I want each chapter to supply its own marginalia beside the page number.
 
