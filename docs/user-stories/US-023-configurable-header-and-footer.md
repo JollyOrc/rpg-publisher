@@ -1,6 +1,6 @@
 # US-023 — Configurable header and footer
 
-Status: G1 written, 2026-12-22; the owner's answers to the 16 open points (G1) and to the seven questions of G2 are in ("yes to all", 2026-12-22); tickets: G3 · [#107](https://github.com/JollyOrc/rpg-publisher/issues/107), the rest of [#101](https://github.com/JollyOrc/rpg-publisher/issues/101) · Related: [#99](https://github.com/JollyOrc/rpg-publisher/issues/99), [#100](https://github.com/JollyOrc/rpg-publisher/issues/100), [#106](https://github.com/JollyOrc/rpg-publisher/issues/106), US-019, US-021 (AC-3, AC-9, AC-10, AC-11), US-026, US-032, US-033, US-004, US-012 · Released with the eight local commits of 2026-12-22 together, when the story is finished (owner, D2).
+Status: Done (2026-12-22, not released; #108–#112, M24; G5 review 2026-12-22) · [#107](https://github.com/JollyOrc/rpg-publisher/issues/107), the rest of [#101](https://github.com/JollyOrc/rpg-publisher/issues/101) · Related: [#99](https://github.com/JollyOrc/rpg-publisher/issues/99), [#100](https://github.com/JollyOrc/rpg-publisher/issues/100), [#106](https://github.com/JollyOrc/rpg-publisher/issues/106), US-019, US-021 (AC-3, AC-9, AC-10, AC-11), US-026, US-032, US-033, US-004, US-012 · Awaiting release, together with the eight local commits of 2026-12-22 (owner, D2).
 
 Numbering: Obsidian2Typst's own story `parts/book/docs/user-stories/US-023-templates-that-style-the-document.md` has the same number. Where this story means that one it says "the part's US-023"; the root tests are named `rpgp-us-023-…` (SCAR-011).
 
