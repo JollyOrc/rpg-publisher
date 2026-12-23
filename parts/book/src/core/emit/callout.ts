@@ -21,6 +21,9 @@ import {typstString} from './typst-string';
  * US-016 AC-11: the helper the body calls. Measured with Typst 0.14.2: every
  * composed shape compiles; `breakable` lets the box cross pages (AC-14) and
  * `sticky` keeps the title with the first body line (sweep in the tests).
+ * US-016 AC-14b (#116): when that first thing is a picture the fit rule
+ * handles, its probe is `sticky` too (`stickFirstFitProbe`, `emit/image.ts`),
+ * so the title goes with the picture and not with the empty probe.
  */
 export const CALLOUT_HELPER = [
   '#let callout(style, title: none, body) = {',

@@ -21,3 +21,14 @@ see the example in context.
   content and report a warning with the source line.
 - **AC-4.** Book and Publish Game apply the selected preset. Recompiling the
   exported Typst with its assets preserves the PDF placement.
+- **AC-5 (amendment 2026-12-22, RPG Publisher #116, D3: the title of a box
+  stays with its first picture).** A box that sets `keepWithPrevious` keeps
+  its introductory paragraph, its title and its first picture on one page;
+  measured 2026-12-22 (A5, `minScale: 60`, 4 layouts × 31 positions: single
+  and facing pages, with and without `keep`): the three are never apart. A
+  box **without** the setting has the same title-with-picture rule by US-016
+  AC-14b of the Book part. The two rules do not compete: the pair rule moves
+  the paragraph with the box, the title rule moves the title with its
+  picture; where both apply, the pair moves as one. The last check of the
+  keep passes (Book US-053 AC-20) leaves a pair alone: its break writes no
+  pre record, so it is never called unneeded (read, a G2 case).

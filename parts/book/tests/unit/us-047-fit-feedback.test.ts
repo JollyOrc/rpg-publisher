@@ -64,12 +64,14 @@ describe('US-047 AC-1, AC-2 flow pictures: the needed scale', () => {
     ]);
   });
 
-  it('US-047 AC-1 (SCAR-019): minScale 10, 50, 99 are printed as given', () => {
+  it('US-047 AC-1 (SCAR-019): minScale 10, 50, 99 are printed as given while the needed scale is under it', () => {
+    // Amended 2026-12-23 (RPG Publisher #116, US-047 AC-20): the row
+    // [10, 10] (need = min) moved to the AC-20 block below, where its
+    // sentence is left out.
     for (const [need, min] of [
       [10, 50],
       [31, 50],
       [98, 99],
-      [10, 10],
     ] as const) {
       const [w] = fitDecisionWarnings([
         {d: 'move', line: 3, name: 'map.png', need, min},
@@ -112,6 +114,98 @@ describe('US-047 AC-1, AC-2 flow pictures: the needed scale', () => {
     expect(one({need: '52', min: 70})).toBe(MOVED);
     expect(one({need: 52})).toBe(MOVED);
     expect(one({need: 52, min: 'x'})).toBe(MOVED);
+  });
+});
+
+describe('US-047 AC-20 (RPG Publisher #116, owner D2): the needed scale is printed only when it is under the min that applies', () => {
+  const move = (need: number, min: number, extra: object = {}): string =>
+    fitDecisionWarnings([
+      {d: 'move', line: 12, name: 'grid.png', need, min, ...extra},
+    ])[0]?.message ?? '';
+  const float = (need: number, min: number, extra: object = {}): string =>
+    fitDecisionWarnings([
+      {d: 'float', line: 12, name: 'grid.png', need, min, ...extra},
+    ])[0]?.message ?? '';
+  const MOVED_G =
+    'Image "grid.png" did not fit after its text; moved to the next page, the space before it stays empty';
+  const FLOATED_G =
+    'Image "grid.png" did not fit after its text; placed at the top of the next page';
+
+  it('AC-20 example 1: need 183 with minScale 60 — the first sentence alone, unchanged in its words', () => {
+    expect(move(183, 60)).toBe(MOVED_G);
+  });
+
+  it('AC-20 examples 2 to 5: need 100, 99 and 60 with minScale 60 are left out (the boundary is in); 59 stays with its sentence', () => {
+    expect(move(100, 60)).toBe(MOVED_G);
+    expect(move(99, 60)).toBe(MOVED_G);
+    expect(move(60, 60)).toBe(MOVED_G);
+    expect(move(59, 60)).toBe(
+      `${MOVED_G}. It needs 59 % to fit there; minScale for this run is 60 %.`,
+    );
+  });
+
+  it('AC-20 example 6: need 75 with minScale 80 is under the min and stays', () => {
+    expect(move(75, 80)).toBe(
+      `${MOVED_G}. It needs 75 % to fit there; minScale for this run is 80 %.`,
+    );
+  });
+
+  it('AC-20 example 7 (SCAR-017, the same pattern): IMAGE_FLOATED with need 183 ends after its first sentence; need 59 with min 60 keeps its sentence', () => {
+    expect(float(183, 60)).toBe(FLOATED_G);
+    expect(float(60, 60)).toBe(FLOATED_G);
+    expect(float(59, 60)).toBe(
+      `${FLOATED_G}. It needs 59 % to fit there; minScale for this run is 60 %.`,
+    );
+  });
+
+  it('AC-20 example 8: a record with `minOf: "picture"` follows the same rule; the picture’s own floor goes with the sentence', () => {
+    const own = {minOf: 'picture'};
+    expect(move(183, 40, own)).toBe(MOVED_G);
+    expect(move(40, 40, own)).toBe(MOVED_G);
+    expect(move(39, 40, own)).toBe(
+      `${MOVED_G}. It needs 39 % to fit there; minScale for this picture is 40 %.`,
+    );
+  });
+
+  it('AC-20 (SCAR-019): minScale 10, 99 and 100 at their boundaries — the old row [10, 10] now leaves the sentence out; 98 with 99 stays', () => {
+    expect(move(10, 10)).toBe(MOVED_G);
+    expect(move(11, 10)).toBe(MOVED_G);
+    expect(move(98, 99)).toBe(
+      `${MOVED_G}. It needs 98 % to fit there; minScale for this run is 99 %.`,
+    );
+    expect(move(99, 99)).toBe(MOVED_G);
+    expect(move(100, 99)).toBe(MOVED_G);
+  });
+
+  it('AC-20 (control): a need under 10 still gives the “any allowed scale” sentence — it is always under the min', () => {
+    expect(move(9, 10)).toBe(`${MOVED_G}. ${NO_SCALE}`);
+    expect(float(0, 70)).toBe(`${FLOATED_G}. ${NO_SCALE}`);
+  });
+
+  it('AC-20 (control): a record without `need` gives today’s text (AC-13)', () => {
+    expect(
+      fitDecisionWarnings([{d: 'move', line: 12, name: 'grid.png', min: 60}])[0]
+        ?.message,
+    ).toBe(MOVED_G);
+  });
+
+  it('AC-20 (control, owner Q6): ENTRY_OVERFLOW is not changed — its sentence stays when the needed scale is at or above the min', () => {
+    const out = texts(
+      entryWarnings(
+        [P('Reed Cat', 'page-landscape', 6)],
+        [
+          E('Reed Cat', 8, {
+            overflowLines: 15,
+            runOn: 'image',
+            need: 80,
+            min: 70,
+          }),
+        ],
+      ),
+    );
+    expect(out.join(' ')).toContain(
+      'It needs 80 % to fit; minScale for this run is 70 %.',
+    );
   });
 });
 

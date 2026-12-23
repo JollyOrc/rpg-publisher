@@ -57,7 +57,7 @@ Measured at #100 G0 (Typst 0.14.2, scratch `Gits/scratch/us100-g0/`): `block(bre
 
 - **AC-8 (unmatched markers).** A `%% keep %%` with no `%% /keep %%` before the note's end keeps to the note's end and warns `KEEP_UNCLOSED` at the opener's line. A `%% /keep %%` with no open region is not read, not printed, and warns `KEEP_UNCLOSED` at its line. *(Stray-closer half is Jeeves's addition — open for the owner.)*
 
-- **AC-9 (preview parity).** The preview shows the same keep behaviour and the same warnings as the export (source of truth = export typ, as US-048 AC-13/15).
+- **AC-9 (preview parity).** The preview shows the same keep behaviour and the same warnings as the export (source of truth = export typ, as US-048 AC-13/15). *Amended 2026-12-23 (#116):* superseded by US-053 AC-16 — the preview makes one compile without keep passes, so it shows only the conversion's own keep warnings and its pages may differ from the export's.
 
 - **AC-10 (nothing else changes).** A note without keep markers converts byte-identically to 0.25.0. Internal keeps are unchanged: entry statblocks stay `breakable: false`, lists ≤ 10 items stay in one block (`LIST_KEEP_ITEMS`), longer lists keep the three-part shape. `%%` comments that are not keep markers are dropped exactly as today (`commentDropped`).
 

@@ -697,6 +697,61 @@ describe('US-047 AC-4 the needed scale in a settled export', () => {
   });
 });
 
+// US-047 AC-20 (amendment 2026-12-22, RPG Publisher #116, owner D2): the
+// pinned decision of an earlier layout meets the needed scale of the exported
+// one. The sentence “It needs N %” goes only with N under the min; the
+// IMAGE_FIT_UNSETTLED row of the same picture is unchanged.
+describe('US-047 AC-20 the needed scale in a pinned export', () => {
+  const withNeed = (n: number, d: string, need: number, want = d) => ({
+    ...dec(n, d, 1, want, 1),
+    need,
+    min: 60,
+  });
+
+  it('AC-20: a pinned move whose exported layout says need 183 (min 60) gives IMAGE_MOVED without the sentence; IMAGE_FIT_UNSETTLED is unchanged', async () => {
+    const host = new FakeHost();
+    const pinned = [
+      {settled: false, fitDecisions: [dec(1, 'move')]},
+      {settled: false, fitDecisions: [dec(1, 'move')]},
+    ];
+    const {compiler} = scripted([
+      ...pinned,
+      {settled: true, fitDecisions: [withNeed(1, 'move', 183, 'full')]},
+      {settled: false, fitDecisions: [withNeed(1, 'move', 183, 'full')]},
+    ]);
+    await runExport(options(host, compiler));
+    const rows = report(host).split('\n');
+    const moved = rows.filter(
+      (l) => l.includes('IMAGE_MOVED') && l.includes('Image "img1.png"'),
+    );
+    expect(moved).toHaveLength(1);
+    expect(moved[0]).not.toContain('It needs');
+    expect(moved[0]).not.toContain('minScale for this run');
+    const unsettled = rows.filter((l) =>
+      l.startsWith('| IMAGE_FIT_UNSETTLED | Image '),
+    );
+    expect(unsettled).toHaveLength(1);
+    expect(unsettled[0]).not.toContain('It needs');
+  });
+
+  it('AC-20 (control): need 45 with min 60 in the same export keeps its sentence', async () => {
+    const host = new FakeHost();
+    const pinned = [
+      {settled: false, fitDecisions: [dec(1, 'move')]},
+      {settled: false, fitDecisions: [dec(1, 'move')]},
+    ];
+    const {compiler} = scripted([
+      ...pinned,
+      {settled: true, fitDecisions: [withNeed(1, 'move', 45, 'full')]},
+      {settled: false, fitDecisions: [withNeed(1, 'move', 45, 'full')]},
+    ]);
+    await runExport(options(host, compiler));
+    expect(report(host)).toContain(
+      'It needs 45 % to fit there; minScale for this run is 60 %.',
+    );
+  });
+});
+
 describe('#46: diagnostic locations across image-fit compiles', () => {
   it('sends the separately converted line map to the fallback compile', async () => {
     const host = new FakeHost();

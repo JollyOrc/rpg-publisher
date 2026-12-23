@@ -3,6 +3,7 @@
 **Status:** Done (M39 + book run passed 2026-12-03; released 0.21.0)
 **Introduced:** 0.21.0
 **Implemented:** 0.21.0 (#208–#211)
+**Amended:** 2026-12-22 AC-20 (RPG Publisher #116: no "needs N %" when the picture fits at its allowed scale; G1 written, owner's answers 2026-12-22)
 **Supersedes:** — (amends the warning texts of US-028 AC-5 and US-032 AC-5;
 extends US-031 AC-7a growth to the run-on page)
 
@@ -238,6 +239,22 @@ by AC-5's number.
   drawn) gets `textLines` and the AC-7 text, not today's plain
   `about N lines over` with no `runOn`/`need`.
 
+### Amendment of 2026-12-22 (RPG Publisher #116, owner D2) — a warning never names a scale at which the picture fits
+
+Found in a real book export: `IMAGE_MOVED … did not fit after its text; moved to the next page, the space before it stays empty. It needs 183 % to fit there; minScale for this run is 60 %.` The sentence says the picture did not fit and, in the same breath, that it fits at 183 %. Cause (read in `fit-flow`, `emit/image.ts`, lines `use`, `d` and `need`; not yet reproduced with invented data, SCAR-024; the real book showed the sentence above): in a pinned compile (US-028 AC-15 to AC-20) the decision `d` that gives the warning is the **pinned** one from an earlier layout, while `need` is read afresh from the layout that is exported, where the picture has moved to a place with room. Two records of two layouts in one sentence.
+
+- **AC-20 (the sentence is left out when the picture fits; owner D2).** `IMAGE_FLOATED` and `IMAGE_MOVED` carry the second sentence of AC-1 (and the `does not fit at any allowed scale` sentence of AC-2) only when the needed scale `N` is **under the record's `min`** (the run's `images.minScale`, or the picture's own floor when `minOf` is `"picture"`; owner 2026-12-22: N ≥ minScale, which includes every N ≥ 100). For `N` at or above `min` the message is its first sentence alone, unchanged in its words and **without a full stop at its end** (as AC-1 and AC-13 write it: the full stop belongs to the joint `. ` of the second sentence; owner 2026-12-23): the sentence is left out, not replaced (owner 2026-12-22, option A). One function writes both texts (`fitDecisionWarnings`), so Book export, Book preview and Publish Game (their reports `export-warnings.md` and the release report) show the same text. `ENTRY_OVERFLOW` (AC-5 to AC-7) is not changed (owner 2026-12-22: its record is fresh, not pinned, so N ≥ min is not expected there; read in the code, not measured). Examples (`images.minScale: 60`, picture `grid.png`, line 12):
+  - `need` 183: before `Image "grid.png" did not fit after its text; moved to the next page, the space before it stays empty. It needs 183 % to fit there; minScale for this run is 60 %.` After: `Image "grid.png" did not fit after its text; moved to the next page, the space before it stays empty`
+  - `need` 100: the same as 183 (the boundary is in: a picture that fits at 100 % fits).
+  - `need` 99 with `minScale` 60: left out as well (99 ≥ 60): `Image "grid.png" did not fit after its text; moved to the next page, the space before it stays empty`
+  - `need` 60 with `minScale` 60: left out (the boundary is in).
+  - `need` 59 with `minScale` 60: unchanged: `… It needs 59 % to fit there; minScale for this run is 60 %.`
+  - `need` 75 with `minScale` 80: unchanged: `… It needs 75 % to fit there; minScale for this run is 80 %.`
+  - `IMAGE_FLOATED`, `need` 183 (SCAR-017, the same pattern): `Image "grid.png" did not fit after its text; placed at the top of the next page`
+  - A record with `minOf: "picture"` (US-048 AC-6): the same rule; the sentence `minScale for this picture is 40 %` goes with the rest.
+  - A record without `need` (an older engine): today's text, as AC-13 says.
+  The manual (`manual/book/warnings.md`, `manual/book/images-and-cover.md`), `docs/technical/warning-codes.md` and the AC-16 text are changed with it: the needed scale is printed only when it is below the minScale that applies. Users of today's texts (SCAR-027), changed with their tests at the code step: `tests/unit/us-047-fit-feedback.test.ts:56,61,78,92`, `tests/unit/us-048-per-picture-minscale.test.ts:181,195`, `tests/plugin/us-028-fit-warnings.test.ts:183`, `tests/plugin/us-028-settle-export.test.ts:656`, `tests/integration/us-047-flow-need-pdf.test.ts:91`, `tests/integration/us-048-ac14-pdf.test.ts:145`. Each keeps a case with `need` under `min` (text as before) and gets cases at `need` = `min`, between `min` and 100, 100 and 183 (SCAR-019: `minScale` 60 and 99, as AC-1 lists settings).
+
 ---
 
 ## Notes
@@ -298,4 +315,5 @@ by AC-5's number.
 - #208 — flow pictures: the needed scale in `IMAGE_FLOATED` / `IMAGE_MOVED` (AC-1 to AC-4, AC-13).
 - #209 — entries: `ENTRY_OVERFLOW` names the run-on illustration, the columns or the text alone (AC-5 to AC-8, AC-13).
 - #210 — entries: the illustration alone on its run-on page grows, capped by `minDpi`; docs (AC-9 to AC-14, AC-16). Depends on #209.
+- RPG Publisher #116 — AC-20 (the amendment of 2026-12-22); tickets at G3.
 - #211 — the amendment of 2026-12-03: the run-on fallback tries down to `minScale` (5 % steps, drawn space), `scale` = drawn, AC-7 from the drawn text end (AC-17 to AC-19, AC-13).

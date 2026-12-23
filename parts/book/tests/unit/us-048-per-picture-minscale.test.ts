@@ -199,6 +199,30 @@ describe('US-048 AC-6: the warning names the picture’s effective min', () => {
   });
 });
 
+describe('US-048 AC-6 with US-047 AC-20 (RPG Publisher #116): the picture’s own floor goes with the sentence', () => {
+  const FLOATED =
+    'Image "map.png" did not fit after its text; placed at the top of the next page';
+  const one = (need: number, min: number): string =>
+    fitDecisionWarnings([
+      {d: 'float', line: 12, name: 'map.png', need, min, minOf: 'picture'},
+    ])[0]?.message ?? '';
+
+  it('a need at or above the picture’s own min leaves the whole second sentence out, “minScale for this picture is 40 %” with it', () => {
+    expect(one(40, 40)).toBe(FLOATED);
+    expect(one(183, 40)).toBe(FLOATED);
+  });
+
+  it('(control) a need under the picture’s own min keeps the sentence with that floor', () => {
+    expect(one(39, 40)).toBe(
+      `${FLOATED}. It needs 39 % to fit there; minScale for this picture is 40 %.`,
+    );
+  });
+
+  it('the run’s min of the same note does not decide for a picture with its own floor: need 50 is under the run’s 70 but above the picture’s 40', () => {
+    expect(one(50, 40)).toBe(FLOATED);
+  });
+});
+
 describe('US-048 AC-7 (#214): fitKindWarnings reads the undefined kinds from the records', () => {
   it('a record whose kind did not supply the min warns once per picture, listing the defined kinds', () => {
     expect(

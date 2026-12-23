@@ -155,6 +155,41 @@ export interface ImageFit {
 const fitProbe = (label: string): string =>
   `#block(height: 0pt, below: 0pt, width: 100%)[] <${label}>`;
 
+/**
+ * The start of a body that opens with a fit probe, as `fitProbe` writes it: an
+ * optional source-line mark (private-use sentinels around digits,
+ * `convert/line-map.ts`), the probe's head, and the start of its label.
+ */
+const LEADING_FIT_PROBE =
+  /^((?:[\uE000-\uF8FF]\d+[\uE000-\uF8FF])*#block\(height: 0pt, below: 0pt, width: 100%)(\)\[\] <o2t-fit-)/;
+
+/**
+ * US-016 | AC-14b (#116, D3): `text`, the rendered body of a callout that has
+ * a title, with its first picture written as a sticky chain when the body
+ * opens with a fit probe: the probe gets `sticky: true` and the call gets
+ * `stick: true`. The title is `sticky` (`emit/callout.ts`) but bound to the
+ * empty probe, not to the picture, so it stayed behind when the fit rule moved
+ * the picture; with a sticky probe the chain title → probe → picture moves
+ * together. Measured 2026-12-23 (Typst 0.14.2, the AC-14b tests): the sticky
+ * probe alone fixes every stranded title but also takes away the shrink
+ * below a title (the first layout pass, with no probe position yet, sets the
+ * picture full size, the chain does not fit, and moves; the shrink is never
+ * tried). `stick: true` seeds that first pass with the picture at its floor
+ * (`min`), so the chain fits when any allowed size fits and the later passes
+ * read the real room as before. Not written after a titleless box, a text, a
+ * nested box or a list (the body then starts with something else): those stay
+ * as they were. The label and the rest of the call are unchanged (SCAR-039:
+ * the helper and the worker read the label only).
+ */
+export function stickFirstFitProbe(text: string): string {
+  return text
+    .replace(LEADING_FIT_PROBE, '$1, sticky: true$2')
+    .replace(
+      /^(.*sticky: true\)\[\] <o2t-fit-\d+>\n)#fit-flow\(/,
+      '$1#fit-flow(stick: true, ',
+    );
+}
+
 export {FIT_DECISION_LABEL, IMAGE_FACT_LABEL};
 
 /**
@@ -201,9 +236,15 @@ export {FIT_DECISION_LABEL, IMAGE_FACT_LABEL};
  * none) and `minOf` (`"picture"` when the min came from the picture's own
  * `min N%` or kind, `"run"` when it is the preset's) — the call's `kind` and
  * `minof` arguments; the settle loop reads neither.
+ * US-016 AC-14b (#116): with `stick: true` (the first picture of a titled
+ * callout, `stickFirstFitProbe`), a pass that has no probe position yet and no
+ * hint sets the picture at its floor (`d: "shrink"`, `r: min`) instead of the
+ * wanted size, so the sticky chain title → probe → picture is not moved to
+ * the next page by a size the later passes would never keep; every other
+ * pass decides as above.
  */
 export const FIT_FLOW_HELPER = [
-  '#let fit-flow(path, at, line, name, min: 0.7, sides: true, floats: true, reserve: 0pt, caption: none, width: auto, height: auto, kind: none, minof: "run") = {',
+  '#let fit-flow(path, at, line, name, min: 0.7, sides: true, floats: true, reserve: 0pt, caption: none, width: auto, height: auto, kind: none, minof: "run", stick: false) = {',
   '  let body = context {',
   '    let key = str(at)',
   '    let hint = o2t-fit-hints.at(key, default: none)',
@@ -233,6 +274,9 @@ export const FIT_FLOW_HELPER = [
   '      let use = hint != none and (o2t-fit-pinned or not known)',
   '      let d = if use { hint.d } else { want }',
   '      let r = if use { hint.r } else { wr }',
+  '      let seeded = stick and not known and hint == none',
+  '      let d = if seeded { "shrink" } else { d }',
+  '      let r = if seeded { min } else { r }',
   '      let need = calc.max(0, calc.floor(100 * (room - cap(w)) / h))',
   `      [#metadata((d: d, line: line, name: name, key: key, r: r, want: want, wr: wr, need: need, min: int(calc.round(min * 100)), kind: kind, minOf: minof)) <${FIT_DECISION_LABEL}>]`,
   `      [#metadata((file: path, widthMm: (if d == "shrink" { w * r } else { w }).to-absolute() / 1mm)) <${IMAGE_FACT_LABEL}>]`,
@@ -262,7 +306,8 @@ export const FIT_HINT_LINES =
  * give none. A value of another shape (not an object, or without a whole
  * `line` and a text `name`) is ignored: a foreign label or an older engine
  * never makes a warning up. The name is shown as the note writes it (decision 9). * US-047 AC-1, AC-2 (#208): a record with a whole `need` and `min` adds the
- * second sentence (`needSentence`).
+ * second sentence (`needSentence`), only at a need under the record's min
+ * (US-047 AC-20, #116).
  */
 export function fitDecisionWarnings(
   values: readonly unknown[],
@@ -305,6 +350,10 @@ export function fitDecisionWarnings(
 function needSentence(value: object): string {
   const {need, min, minOf} = value as Record<string, unknown>;
   if (!Number.isInteger(need) || !Number.isInteger(min)) return '';
+  // US-047 AC-20 (#116): at a need that reaches the floor the picture fits at
+  // an allowed scale, so a warning never says it did not fit while naming a
+  // scale at which it does; the sentence is left out, not replaced.
+  if ((need as number) >= (min as number)) return '';
   if ((need as number) < 10) {
     return '. It does not fit there at any allowed scale (10–100 %).';
   }

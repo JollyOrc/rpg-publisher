@@ -1,6 +1,7 @@
 # US-016 — Callouts become styled boxes, with built-in and user-defined styles
 
 **Status:** Done (2026-10-19)
+**Amended:** 2026-12-22 AC-14b (RPG Publisher #116, owner D3: the title stays with its first picture; G1 written, owner's answers 2026-12-22)
 **Introduced:** v0.2.0 (planned; a new feature bumps the minor version)
 **Implemented:** —
 **Supersedes:** —
@@ -282,6 +283,25 @@ Notation as in US-001: `⏎` is a line break, `md :` the note, `typ:` the output
   line of the body (`sticky: true`). Measured: a callout of 120 short paragraphs
   on A5 compiles to 3 pages. The end-to-end test checks that the title is never
   the last line on a page in a case built to put it there.
+
+- **AC-14b (the title stays with its first picture; amendment 2026-12-22, RPG Publisher #116, owner D3).** The title line of AC-14 is kept with the first thing of the body also when that is a picture the fit rule handles (US-028: `images.minScale` under 100). Before, a picture directly after the title could be pushed to the next page and leave the title alone at the foot of its page. Measured 2026-12-22 (A5 print preset, invented text `Lantern Drill`, a generated 800 × 800 px picture shown at `![[grid.png|300]]`, `Pre 0 …` filler paragraphs of two lines before the box, Typst 0.14.2, the export function with the real compile): 31 box positions (0–30 filler paragraphs) in each of seven layouts:
+
+  | layout | title alone at the foot (before) | after |
+  |---|---|---|
+  | unkept box, single pages, `minScale: 60` | 8 of 31 (10–13 and 26–29 paragraphs: e.g. 10 → title page 1, picture page 2) | title and picture on page 2 |
+  | unkept box, facing pages, `minScale: 60` | 8 of 31 (same positions) | together |
+  | kept box (`keep: true`), facing pages, `minScale: 60` | 4 of 31 (26–29: title page 2 left, picture page 3 right, one spread) | together on page 3 |
+  | kept box, single pages, `minScale: 60` | 0 of 31 (the unbreakable wrapper moves the whole box) | unchanged |
+  | the three layouts with `minScale: 100` (fit off) | 0 of 31 | unchanged |
+
+  Same measurement for a box whose **title is followed by text, then the picture**: 0 of 31 in all seven layouts: the title stays with its text (AC-14 as it stands) and only the picture may move on alone, with `IMAGE_MOVED` as today. A box **without a title line** (`title.text: ""`, AC-3) has nothing to keep: its picture moves alone as today (no stranding to measure). Cause, read in the exported `.typ`, not yet proved by changing it (SCAR-024): with fit on, the picture is written as `#block(height: 0pt, below: 0pt, width: 100%)[] <o2t-fit-N>` and then `#fit-flow(…)`; the title's `sticky` binds to the empty anchor block, not to the picture. The rule:
+  - **Title, then a picture:** title and picture stand on one page. If the picture does not fit below the title at the page foot, the title moves with it. Kept or unkept, facing or single pages (a kept region on facing pages may run over its spread; the title still goes with its picture inside it).
+  - **Title, text, then a picture:** unchanged (the title goes with the text).
+  - **Picture first, no title:** unchanged.
+  - **A callout in a callout, a quote or a list item** (the same helper): the same rule (not measured; a G2 case).
+  - **Title and picture taller than the text area together:** no promise; the picture is fitted as today and the title stays on its page (owner 2026-12-22: no shrinking to make room for the title).
+  - **keepWithPrevious pairs** (RPG Publisher US-017): already together (measured 2026-12-22, 4 layouts × 31 positions: paragraph, title and picture always on one page, including at the positions above); the rule gives a box without the pair what the pair already has.
+  The picture's fit decision and warnings are read from the exported layout (US-028 AC-15 to AC-20); the title's move adds no warning code and the layout settles within the loop of US-028 AC-15 (SCAR-021, a G2 case with `IMAGE_FIT_UNSETTLED` checked for none). In the written `.typ` the change is one more line or a changed line of the callout/fit helper, never a change of the user's note (SCAR-046: PDF and `.typ` agree; Book export, preview and Publish Game use the same helper).
 
 - **AC-15 (composed export, content; SCAR-015):** A test note with the composed
   cases of AC-6, one alias, one unknown type, one user style with font and icon,

@@ -148,6 +148,82 @@ describe('US-028 AC-5 the export reports the fit warnings', () => {
   });
 });
 
+// US-047 AC-20 (amendment 2026-12-22, RPG Publisher #116, owner D2): the report
+// of the export (Book export; Publish Game writes the same report through the
+// same `runExport`) names a needed scale only when it is under the min that
+// applies. The preview shows a count and no text (controller.ts): its count
+// does not change, a control below.
+describe('US-047 AC-20 the report leaves the needed scale out when the picture fits at its allowed scale', () => {
+  const G_MOVED =
+    'Image "grid.png" did not fit after its text; moved to the next page, the space before it stays empty';
+  const G_FLOATED =
+    'Image "grid.png" did not fit after its text; placed at the top of the next page';
+  const rows = (host: FakeHost): string[] =>
+    report(host)
+      .split('\n')
+      .filter((l) => /^\| IMAGE_(MOVED|FLOATED) \| Image /.test(l));
+
+  it('AC-20: need 183 with minScale 60 — IMAGE_MOVED and IMAGE_FLOATED end after their first sentence in the report', async () => {
+    const host = new FakeHost();
+    await runExport(
+      options(
+        host,
+        compilerWith([
+          {d: 'move', line: 12, name: 'grid.png', need: 183, min: 60},
+          {d: 'float', line: 20, name: 'grid.png', need: 100, min: 60},
+        ]),
+      ),
+    );
+    expect(rows(host)).toEqual([
+      // No full stop at the end: the text of a record without `need`
+      // (AC-13). The story's examples print one; asked at G2.
+      `| IMAGE_MOVED | ${G_MOVED} | 12 |`,
+      `| IMAGE_FLOATED | ${G_FLOATED} | 20 |`,
+    ]);
+    expect(report(host)).not.toContain('It needs');
+  });
+
+  it('AC-20 (control): need 59 with minScale 60 and need 31 under a picture’s own floor 40 keep their sentences in the report', async () => {
+    const host = new FakeHost();
+    await runExport(
+      options(
+        host,
+        compilerWith([
+          {d: 'move', line: 12, name: 'grid.png', need: 59, min: 60},
+          {
+            d: 'float',
+            line: 20,
+            name: 'grid.png',
+            need: 31,
+            min: 40,
+            minOf: 'picture',
+          },
+        ]),
+      ),
+    );
+    const text = report(host);
+    expect(text).toContain(
+      `${G_MOVED}. It needs 59 % to fit there; minScale for this run is 60 %.`,
+    );
+    expect(text).toContain(
+      `${G_FLOATED}. It needs 31 % to fit there; minScale for this picture is 40 %.`,
+    );
+  });
+
+  it('AC-20 (control): the number of warnings is the same with and without the sentence (the warning stays, only its second sentence goes)', async () => {
+    const host = new FakeHost();
+    await runExport(
+      options(
+        host,
+        compilerWith([
+          {d: 'move', line: 12, name: 'grid.png', need: 183, min: 60},
+        ]),
+      ),
+    );
+    expect(host.notices.join(' ')).toMatch(/1 warning/);
+  });
+});
+
 describe('US-048 AC-6/AC-7 (#214) the per-picture warnings reach the export and the preview', () => {
   // A record whose own min applied (minOf picture) and one naming an
   // undefined kind.

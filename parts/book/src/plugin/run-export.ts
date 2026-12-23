@@ -20,6 +20,8 @@ import {
   withKeepDropped,
   withKeepBreakBefore,
   keepPass,
+  keepLastCheckLines,
+  keepNewlyCrossing,
   keepTooLongWarning,
   keepNotSettledWarning,
   keepRecompileFailedWarning,
@@ -317,13 +319,16 @@ export async function runExport(
       // that then crosses again gets it back for good. Passes repeat until
       // nothing changes, at most KEEP_PASS_LIMIT re-compiles; what still
       // newly crosses then warns KEEP_NOT_SETTLED, an unneeded break left in
-      // place gives no warning (owner, 2026-12-08). A failed re-compile keeps
-      // the previous result and warns KEEP_RECOMPILE_FAILED (rule 8). Each
-      // pass is written from the settled source, whose keep lines are still
-      // the empty placeholders; the written .typ is the last pass (AC-16).
+      // place gives no warning from the passes (owner, 2026-12-08); the last
+      // check below takes it out (US-053 AC-20, #116). A failed re-compile
+      // keeps the previous result and warns KEEP_RECOMPILE_FAILED (rule 8).
+      // Each pass is written from the settled source, whose keep lines are
+      // still the empty placeholders; the written .typ is the last pass
+      // (AC-16).
       const facingPages = options.facingPages === true;
       const keepWarnings: Warning[] = [];
       const base = doneSource;
+      let passesFailed = false;
       let keep: KeepPassState = {
         breaks: [],
         dropped: [],
@@ -361,6 +366,7 @@ export async function runExport(
         if (cancelled()) return {cancelled: true};
         if (!recompiled.ok) {
           keepWarnings.push(keepRecompileFailedWarning(recompiled.error));
+          passesFailed = true;
           break;
         }
         result = recompiled;
@@ -373,6 +379,8 @@ export async function runExport(
       // for the export; the last one of the budget prints what still
       // overflows unbalanced (COLUMNS_UNBALANCED). A failed re-compile keeps
       // the previous result. Written from the keep passes' source.
+      let currentLineMap =
+        done.fallback === undefined ? options.lineMap : done.fallback.lineMap;
       const columnBase = doneSource;
       const columnLimit = options.columnCompileLimit ?? COLUMN_COMPILE_LIMIT;
       let columns: ColumnState = {slack: {}, off: []};
@@ -421,6 +429,70 @@ export async function runExport(
         ) {
           result = candidate;
           doneSource = repair.source;
+          currentLineMap = repair.lineMap;
+        }
+      }
+      // US-053 AC-20 to AC-22 (#116): the last check. The passes take out a
+      // break only when it is unpinned and reached; a pin read against a
+      // layout that later changed leaves an unneeded break standing (an empty
+      // page). On facing pages, after the passes, the column balancing and
+      // the footnote repair: every standing break that the fit test calls
+      // unneeded (`keepLastCheckLines`, pinned or not) comes out together and
+      // the book is compiled once more; a removed break whose region then
+      // crosses goes back, with one more compile (at most two compiles, one
+      // check, no loop; not counted against KEEP_PASS_LIMIT). If a compile of
+      // the check has a region newly crossing or too long that the put-back
+      // does not settle, or fails (KEEP_RECOMPILE_FAILED, rule 8), the layout
+      // from before the check stands and no other warning is added. `result`
+      // and `doneSource` always name the compile that stands, so the written
+      // .typ and the PDF are one layout. Skipped after a failed re-compile of
+      // the passes.
+      const unneeded =
+        facingPages && !passesFailed
+          ? keepLastCheckLines(result.keepSpans ?? [], keep.breaks)
+          : [];
+      if (unneeded.length > 0) {
+        const before = result.keepSpans ?? [];
+        const rest = keep.breaks.filter((line) => !unneeded.includes(line));
+        progress?.step({kind: 'compile', n: 0, limit: 0});
+        const sourceOut = withKeepBreakBefore(doneSource, rest);
+        const checked = await compileBook(sourceOut, currentLineMap);
+        if (cancelled()) return {cancelled: true};
+        if (!checked.ok) {
+          keepWarnings.push(keepRecompileFailedWarning(checked.error));
+        } else {
+          const newly = keepNewlyCrossing(
+            before,
+            checked.keepSpans ?? [],
+            keep.dropped,
+            facingPages,
+          );
+          const back = newly.filter((line) => unneeded.includes(line));
+          if (newly.length === 0) {
+            result = checked;
+            doneSource = sourceOut;
+          } else if (back.length === newly.length) {
+            progress?.step({kind: 'compile', n: 0, limit: 0});
+            const sourceBack = withKeepBreakBefore(
+              doneSource,
+              [...rest, ...back].sort((a, b) => a - b),
+            );
+            const settled = await compileBook(sourceBack, currentLineMap);
+            if (cancelled()) return {cancelled: true};
+            if (!settled.ok) {
+              keepWarnings.push(keepRecompileFailedWarning(settled.error));
+            } else if (
+              keepNewlyCrossing(
+                before,
+                settled.keepSpans ?? [],
+                keep.dropped,
+                facingPages,
+              ).length === 0
+            ) {
+              result = settled;
+              doneSource = sourceBack;
+            }
+          }
         }
       }
       keepWarnings.push(

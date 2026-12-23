@@ -99,9 +99,12 @@ headings or footnotes, or to missing images.
 listed in the report and counted in the preview, but they never stop an
 export, even in strict mode.
 
-Both say how small the image would have had to be to stay after its text:
+Both say how small the image would have had to be to stay after its text,
+when that is under the floor that applies:
 `It needs 52 % to fit there; minScale for this run is 70 %.` Below 10 %
 they say `It does not fit there at any allowed scale (10–100 %).` When the
+image would fit at the floor or above it (for example at 100 % or more),
+the message is its first sentence alone: it names no scale. When the
 picture has its own floor (see below), the sentence names that floor instead:
 `minScale for this picture is 40 %.` The number holds for that image in this
 run's layout: when you lower `images.minScale` to it, this image stays, but

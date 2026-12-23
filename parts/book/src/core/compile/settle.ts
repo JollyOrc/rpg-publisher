@@ -426,17 +426,25 @@ export function keepTooLongWarning(line: number): Warning {
 }
 
 /**
+ * The keep-break-before line as it stands in a text: the placeholder, or the
+ * list a keep pass wrote into it (`()`, `(30,)`, `(21, 30)`).
+ */
+const KEEP_BREAK_BEFORE_ANY = /#let o2t-keep-break-before = \([^)]*\)/;
+
+/**
  * US-052 AC-4 (#228): `typ` with its keep-break-before line replaced by
  * `lines` (the regions forced to start on a new spread). A text without the
- * line is returned as it is.
+ * line is returned as it is. US-053 AC-20 (#116): the line may already hold a
+ * list (the last check works on the source the passes wrote), which is
+ * replaced the same way; `lines` may be empty.
  */
 export function withKeepBreakBefore(
   typ: string,
   lines: readonly number[],
 ): string {
-  if (!typ.includes(KEEP_BREAK_BEFORE_LINE)) return typ;
+  if (!KEEP_BREAK_BEFORE_ANY.test(typ)) return typ;
   return typ.replace(
-    KEEP_BREAK_BEFORE_LINE,
+    KEEP_BREAK_BEFORE_ANY,
     () => `#let o2t-keep-break-before = ${typstLineArray(lines)}`,
   );
 }
@@ -450,9 +458,7 @@ function crossesOf(span: KeepSpan, facingPages: boolean): boolean {
   const of = (page: number): number =>
     facingPages ? Math.floor(page / 2) : page;
   return (
-    of(span.end) !== of(span.start) ||
-    span.over === true ||
-    columnCrossed(span)
+    of(span.end) !== of(span.start) || span.over === true || columnCrossed(span)
   );
 }
 
@@ -505,6 +511,79 @@ export function keepBreakUnneeded(span: KeepSpan): boolean {
   const y0 = pre.y + 1.2 * pre.em;
   const room = pre.bottom - y0 + (pre.page % 2 === 0 ? area : 0);
   return h + 1.2 * pre.em <= room;
+}
+
+/** The spans of a compile that have whole `line`, `start` and `end`. */
+function validSpans(spans: readonly unknown[]): KeepSpan[] {
+  return spans
+    .map((x) => x as Partial<KeepSpan>)
+    .filter(
+      (r): r is KeepSpan =>
+        typeof r.line === 'number' &&
+        typeof r.start === 'number' &&
+        typeof r.end === 'number',
+    );
+}
+
+/**
+ * US-053 AC-20 items 1, 6 (#116): the last check's decision. The lines in
+ * `breaks` (the forced breaks standing in the compile that `spans` came from)
+ * whose region the fit test (`keepBreakUnneeded`, AC-7b) calls unneeded —
+ * pinned or not, which the passes' own removal leaves alone. A region
+ * without a pre record (a pair, a column region, facing pages off) is never
+ * unneeded. Pure: reports nothing (the caller warns); lines in ascending
+ * order.
+ */
+export function keepLastCheckLines(
+  spans: readonly unknown[],
+  breaks: readonly number[],
+): number[] {
+  const standing = new Set(breaks);
+  return validSpans(spans)
+    .filter((span) => standing.has(span.line) && keepBreakUnneeded(span))
+    .map((span) => span.line)
+    .sort((a, b) => a - b);
+}
+
+/**
+ * US-053 AC-20 item 4 (#116): the lines of regions that cross in the compile
+ * that `spans` came from, by the rule of AC-7 (a spread on facing pages for a
+ * region of the text, a page for a pair or a column region; `over`; a column
+ * crossed), without the regions whose keep rule is dropped.
+ */
+export function keepCrossingLines(
+  spans: readonly unknown[],
+  dropped: readonly number[],
+  facingPages: boolean,
+): number[] {
+  const off = new Set(dropped);
+  return validSpans(spans)
+    .filter((span) => !off.has(span.line))
+    .filter((span) =>
+      crossesOf(
+        span,
+        facingPages && span.previous !== true && span.column !== true,
+      ),
+    )
+    .map((span) => span.line)
+    .sort((a, b) => a - b);
+}
+
+/**
+ * US-053 AC-20 item 4 (#116): the regions crossing in `after` that did not
+ * cross in `before` (both: the spans of a compile). A region that crossed
+ * before the check is not the check's doing and does not count.
+ */
+export function keepNewlyCrossing(
+  before: readonly unknown[],
+  after: readonly unknown[],
+  dropped: readonly number[],
+  facingPages: boolean,
+): number[] {
+  const was = new Set(keepCrossingLines(before, dropped, facingPages));
+  return keepCrossingLines(after, dropped, facingPages).filter(
+    (line) => !was.has(line),
+  );
 }
 
 /** US-053 AC-7, AC-7b: the keep passes' state between compiles. */

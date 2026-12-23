@@ -26,7 +26,7 @@ plugin does exactly what the three did), then US-005 → US-006 (Publish Game).
 | US-014 | Report Typst variable-font warnings (#45) | Done (1.3.0, 2026-12-14) |
 | US-015 | Resolve wiki block links in compiled Markdown (#42) | Done (1.3.0, 2026-12-14) |
 | US-016 | Keep sized images within their containers (#43) | Done (1.3.0, 2026-12-14) |
-| US-017 | Keep a preceding paragraph with its callout (#44) | Done (1.3.0, 2026-12-14) |
+| US-017 | Keep a preceding paragraph with its callout (#44) | Done (1.3.0, 2026-12-14); AC-5 (title with its first picture, #116) written 2026-12-22, not yet approved |
 | US-018 | Two-column sections (#40) | Done (1.4.0, 2026-12-15, #58–#63, M12) |
 | US-019 | Full-page and full-bleed pictures (#48) | Done (1.4.0, 2026-12-16, #64–#70, M13) |
 | US-020 | [Wide tables across a spread](US-020-wide-tables-across-a-spread.md) (#41) | Done (1.4.0, 2026-12-16, #71–#74, M14) |

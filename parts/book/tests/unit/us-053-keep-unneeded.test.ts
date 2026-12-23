@@ -195,7 +195,7 @@ describe('US-053 AC-7b one pass (keepPass)', () => {
     expect(r.state.pinned).toEqual([9]);
   });
 
-  it('US-053 AC-7b pinning: a pinned break is never taken out, even when the fit test says unneeded', () => {
+  it('US-053 AC-7b pinning: the pass never takes out a pinned break, even when the fit test says unneeded (the last check, US-053 AC-20, is separate and runs after the passes)', () => {
     const r = keepPass(
       [unneeded(9)],
       state({breaks: [9], removed: [9], pinned: [9]}),

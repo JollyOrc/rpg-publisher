@@ -89,6 +89,8 @@ export interface BookOptions {
   images?: Record<string, Uint8Array>;
   /** Files beside the `.typ` (a `template.typ`, US-023). */
   files?: Record<string, Uint8Array>;
+  /** US-053 AC-11: the exported note's own `typst-keep: true` (RPG Publisher #116). */
+  noteKeep?: boolean;
 }
 
 /** The settings for `options`. */
@@ -131,6 +133,7 @@ export async function convertBook(
       notePath: NOTE_PATH,
       settings: bookSettings(options),
       assets: index,
+      ...(options.noteKeep === true ? {noteKeep: true} : {}),
     },
     {planFootnoteRepair},
   );

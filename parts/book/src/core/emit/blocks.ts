@@ -88,7 +88,7 @@ import {
   type BreakOptions,
 } from './breaks';
 import type {BreakRule, ImageKinds} from '../layout/page-setup';
-import type {PlaceEnv} from './image';
+import {stickFirstFitProbe, type PlaceEnv} from './image';
 import {ptLength} from './length';
 import {KEEP_PRE_LABEL} from './fit-label';
 import {rawBlock} from './raw';
@@ -138,6 +138,12 @@ interface BlockEnv {
   unlistNested: boolean;
   /** US-028: the image fit; undefined when the rule is off or in a footnote. */
   fit: BlockFit | undefined;
+  /**
+   * US-016 AC-14b (#116): set for the box of a pair (`keepWithPrevious`,
+   * RPG Publisher US-017), which already keeps its title, picture and
+   * paragraph together; its first picture is not written as a sticky chain.
+   */
+  noTitleStick?: boolean;
   /** RPG Publisher US-019: the placing of pictures; undefined where a placement has no effect. */
   place: BlockPlace | undefined;
   /** US-030: the statblocks of the entry headings; undefined without any. */
@@ -1001,7 +1007,10 @@ function renderPieces(
       // the pair has been dropped. The box body is emitted exactly once.
       if (keep.keepCallout && previous !== undefined && callout !== undefined) {
         const paragraph = renderBlocks([previous], ctx, true, held);
-        const box = renderBlocks([callout], ctx, true, held);
+        const box = renderBlocks([callout], ctx, true, {
+          ...held,
+          noTitleStick: true,
+        });
         const fallback = keepText(
           '#box-body',
           callout.line,
@@ -1035,7 +1044,14 @@ ${together}
           kind: 'other',
         };
       }
-      const inner = renderBlocks(keep.blocks, ctx, true, held, undefined, true);
+      const inner = renderBlocks(
+        keep.blocks,
+        ctx,
+        true,
+        keep.withPrevious === true ? {...held, noTitleStick: true} : held,
+        undefined,
+        true,
+      );
       return {
         text: keepText(
           inner,
@@ -1362,7 +1378,9 @@ ${together}
             // RPG Publisher US-021 AC-9 (#100): a run-in term's mark opens its
             // paragraph, so that it stands on the page where the term starts
             // however long the paragraph runs.
-            role?.kind === 'term' && role.runIn !== null && chapterMark !== undefined
+            role?.kind === 'term' &&
+            role.runIn !== null &&
+            chapterMark !== undefined
               ? `${chapterMark}\n${marked(env, block.line, line)}`
               : withMark(marked(env, block.line, line)),
             ...(inlineMark === null ? [] : [inlineMark]),
@@ -1412,10 +1430,16 @@ ${together}
             true,
             within(env, {pt: choice.reserve, em: 0}),
           );
+          // US-016 AC-14b (#116): a title followed directly by a fit-flow
+          // picture stays on that picture's page (`stickFirstFitProbe`).
+          const body =
+            title === null || env.noTitleStick === true
+              ? inner
+              : stickFirstFitProbe(inner);
           const text = emitCallout(
             choice.name,
             title,
-            inner === '' ? '' : indent(inner, 2),
+            body === '' ? '' : indent(body, 2),
           );
           return {text: marked(env, block.line, text), kind: 'other'};
         }

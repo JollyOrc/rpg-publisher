@@ -298,30 +298,39 @@ describe('US-053 AC-7b a break that is no longer needed is taken out', () => {
     expect(host.text.get('/out/run1/Rules.typ')).toBe(sources[2]);
   });
 
-  it('US-053 AC-7b pinning: a taken-out break whose region crosses again comes back and stays; 4 compiles, no warning', async () => {
+  it('US-053 AC-7b pinning: a taken-out break whose region crosses again comes back and stays through the passes; the last check (US-053 AC-20) then tests it: the region crosses without it, so it goes back: 6 compiles, no warning', async () => {
     const host = new FakeHost();
     const unneeded9 = placed(9, 6, TOP, 6, 200, {page: 4, y: 300});
+    const without9 = placed(9, 5, 400, 6, 100, {page: 5, y: 400});
     const {compiler, sources} = scripted([
       {keepSpans: [placed(5, 3, 300, 4, 200), placed(9, 5, 400, 6, 100)]},
       {keepSpans: [placed(5, 4, TOP, 5, 150, {page: 3, y: 300}), unneeded9]},
       // the fit test was wrong: without its break region 9 crosses 5 → 6
       {
-        keepSpans: [
-          placed(5, 4, TOP, 5, 150, {page: 3, y: 300}),
-          placed(9, 5, 400, 6, 100, {page: 5, y: 400}),
-        ],
+        keepSpans: [placed(5, 4, TOP, 5, 150, {page: 3, y: 300}), without9],
       },
       // break back: the records again say "unneeded" — it stays all the same
       {keepSpans: [placed(5, 4, TOP, 5, 150, {page: 3, y: 300}), unneeded9]},
+      // last check (US-053 AC-20): the break stood unneeded → compile without
+      // it. Its source is the one of compile 3 (same break list), so a real
+      // compile gives the records of compile 3 again: region 9 crosses.
+      {
+        keepSpans: [placed(5, 4, TOP, 5, 150, {page: 3, y: 300}), without9],
+      },
+      // … and the break goes back (AC-20 item 4): compile 4's layout again
+      {keepSpans: [placed(5, 4, TOP, 5, 150, {page: 3, y: 300}), unneeded9]},
     ]);
     await runExport(options(host, compiler, true));
-    expect(sources).toHaveLength(4);
+    expect(sources).toHaveLength(6);
     expect(sources[2]).toContain('#let o2t-keep-break-before = (5,)');
     expect(sources[3]).toContain('#let o2t-keep-break-before = (5, 9)');
+    expect(sources[4]).toContain('#let o2t-keep-break-before = (5,)');
+    expect(sources[5]).toContain('#let o2t-keep-break-before = (5, 9)');
+    expect(host.text.get('/out/run1/Rules.typ')).toBe(sources[5]);
     expect(report(host)).not.toContain('KEEP_');
   });
 
-  it('US-053 AC-7b: an unneeded break still in place after the last pass stays without a warning; KEEP_NOT_SETTLED names only the newly crossing regions', async () => {
+  it('US-053 AC-7b: an unneeded break still in place after the last pass is taken out by the last check (US-053 AC-20, a 12th compile) without a warning; KEEP_NOT_SETTLED names only the newly crossing regions', async () => {
     const host = new FakeHost();
     // Region 5's break is needed in passes 1–9 and unneeded only in the
     // records of the last compile (the 11th; limit 10 since the AC-7b
@@ -343,10 +352,9 @@ describe('US-053 AC-7b a break that is no longer needed is taken out', () => {
     }));
     const {compiler, sources} = scripted(script);
     await runExport(options(host, compiler, true));
-    expect(sources).toHaveLength(11);
-    expect(sources[sources.length - 1]).toMatch(
-      /#let o2t-keep-break-before = \(5, /,
-    );
+    expect(sources).toHaveLength(12);
+    expect(sources[10]).toMatch(/#let o2t-keep-break-before = \(5, /);
+    expect(sources[11]).not.toMatch(/o2t-keep-break-before = \([^)]*\b5\b/);
     const rep = report(host);
     expect(rep).toContain('KEEP_NOT_SETTLED');
     expect(rep).not.toMatch(/\| KEEP_[A-Z_]+ \|[^\n]*\| 5 \|/);

@@ -1355,3 +1355,9 @@ hint test are what `parsePreset` makes of the note text
 | `plugin/…-hints`, "with only style keys in the footer the old key still rules" | `folios: true` + `footer: {size: 8}` prints the number at 8 pt (PDF), and the hint has no sentence | red at the hint |
 | `plugin/…-panel-hint`, "style keys only do not make a half explicit" | the real panel: style only, `{}`, `none`, `[]` + style, back to style only | red |
 | the old `…-hints` and `…-panel-hint` tests | same intent, fields parsed from note text instead of `{footer: {right: ['pageNumber']}}` | green before and after |
+
+## #116 (G2 2026-12-23, green at G4) — last check through Publish Game
+
+AC-to-test map for the Book part is in `parts/book/docs/technical/tests.md` ("#116 — last check…"). Root test `tests/integration/rpgp-issue-116-routes.test.ts` (4): US-053 AC-20..22 through Publish Game — release PDF has no empty body page (red), written break list shorter than the measured five (red, proxy), written `.typ` recompiled with the Typst CLI gives the same pages (SCAR-046; red), control that the release exists. Green since #116 G4 (2026-12-23): the Publish Game book was replaced (D3 cured the G2 input): passes only 16 pages with page 15 empty and four breaks (8, 64, 172, 204); with the check 14 pages and three breaks; the proxy now reads "fewer than four breaks stand and not 204". Manual check [M25](manual-checks/M25.md) (invented vault, owner) is prepared, not run.
+
+G3 (2026-12-23): the preview is no route of US-053 AC-21 (AC-16 amended: one compile without keep passes), so no root preview test is planned.

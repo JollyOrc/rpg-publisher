@@ -522,9 +522,15 @@ describe('RPG Publisher #44: keep the preceding paragraph with a callout', () =>
     'keeps the baseline layout with keepWithPrevious set to %s',
     async (enabled) => {
       const run = await exportBook(source(5), preset(70, enabled));
+      // US-016 AC-14b (#116, owner D3): without the pair the paragraph still
+      // stays behind on page 0 (the baseline of this test), but the box's
+      // title now goes with its picture to page 1. Until #116 this expected
+      // `title: 0`, the title alone at the foot of page 0, which AC-14b calls a
+      // defect (changed at G4 of #116: the layout of this very input measured
+      // `title: 1` once the title is bound to its picture).
       expect(locate(run.pages)).toEqual({
         paragraph: 0,
-        title: 0,
+        title: 1,
         images: [{page: 1, height: expect.closeTo(200, 1)}],
       });
     },
