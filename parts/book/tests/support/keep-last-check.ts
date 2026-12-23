@@ -29,7 +29,13 @@ import {
   type RunExportOptions,
 } from '../../src/plugin/run-export';
 import {DEFAULT_WARNING_SETTINGS} from '../../src/plugin/warning-flow';
-import {BOOK_FONTS, BOOK_IMAGES, convertBook, type BookOptions} from './book';
+import {
+  BOOK_FONTS,
+  BOOK_IMAGES,
+  bookSettings,
+  convertBook,
+  type BookOptions,
+} from './book';
 import {LoopbackWorker} from './fake-worker';
 import {png} from './images';
 import {readPdfPages, type PdfPage} from './pdf';
@@ -140,8 +146,20 @@ export interface ExportOptions extends BookOptions {
 /**
  * Converts `source` as a book (facing pages on unless `options` say so) and
  * exports it through `runExport` with the real compiler: the fit loop, the
- * keep passes and every later step run as in the plugin; Book's export and
- * Publish Game's export call this same function.
+ * keep passes, the column balancing, the footnote repair and every later step
+ * run as in the plugin; Book's export and Publish Game's export call this same
+ * function.
+ *
+ * RPG Publisher #117 (owner D3, 2026-12-23): the run is handed what the
+ * plugin hands it (`prepare-note.ts` converts with `planFootnoteRepair: true`;
+ * `runPrepared` in `export-command.ts` passes `footnoteRepair`, `fixedImages`,
+ * the marginalia setting, `facingPages` and the `fallback`, the note converted
+ * again with `images.minScale: 100`). Before #117 this harness converted
+ * without the repair plan and passed neither the repair nor the fallback, so
+ * every keep test ran an export without the footnote repair (the repair never
+ * fired) and without the image-fit fallback. The fallback is converted only
+ * when the run asks for it, as the plugin does. `lineMap` is not passed, as in
+ * the other harnesses (it only maps Typst's messages back to the note).
  */
 export async function exportBook(
   source: string,
@@ -149,11 +167,17 @@ export async function exportBook(
 ): Promise<Exported> {
   const facing = options.facingPages ?? true;
   const images = {...BOOK_IMAGES, [GRID]: GRID_BYTES, ...options.images};
-  const result = await convertBook(source, {
+  const bookOptions: BookOptions = {
     ...options,
     facingPages: facing,
     images: {[GRID]: GRID_BYTES, ...options.images},
+  };
+  const result = await convertBook(source, bookOptions, {
+    planFootnoteRepair: true,
   });
+  const furniture = bookSettings(bookOptions).pageFurniture;
+  const lines = furniture?.marginaliaPictureLines;
+  const extra = (options.extra ?? {}) as Record<string, unknown>;
   const inner = createTypstCompiler({
     createWorker: () => new LoopbackWorker(),
     compilerWasm: async () => wasm,
@@ -165,8 +189,21 @@ export async function exportBook(
       noteName: 'Rules',
       source: {path: 'Sample/Rules.md', inVault: true},
       typ: result.typ,
+      footnoteRepair: result.footnoteRepair,
       warnings: result.warnings as Warning[],
       uses: result.assets,
+      fixedImages: result.images,
+      ...(lines === undefined
+        ? {}
+        : {
+            marginaliaPictureSetting: {
+              lines,
+              source: {preset: 'Book'},
+              ...(furniture?.rowVerticalAlign === undefined
+                ? {}
+                : {align: furniture.rowVerticalAlign}),
+            },
+          }),
       readAsset: async (from: string) =>
         (images as Record<string, Uint8Array>)[from],
       template: null,
@@ -177,6 +214,27 @@ export async function exportBook(
       fonts: [...BOOK_FONTS],
       lock: createExportLock(),
       facingPages: facing,
+      fallback: async () => {
+        const at100 = await convertBook(
+          source,
+          {
+            ...bookOptions,
+            extra: {
+              ...extra,
+              images: {
+                ...((extra.images ?? {}) as Record<string, unknown>),
+                minScale: 100,
+              },
+            },
+          },
+          {planFootnoteRepair: true},
+        );
+        return {
+          typ: at100.typ,
+          footnoteRepair: at100.footnoteRepair,
+          images: at100.images,
+        };
+      },
     } as RunExportOptions);
   } finally {
     inner.dispose();

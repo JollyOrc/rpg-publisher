@@ -22,8 +22,11 @@ import {
   keepPass,
   keepLastCheckLines,
   keepNewlyCrossing,
+  keepLateCrossers,
+  keepCheckSplit,
   keepTooLongWarning,
   keepNotSettledWarning,
+  keepCheckNotSettledWarning,
   keepRecompileFailedWarning,
   KEEP_PASS_LIMIT,
   COLUMN_COMPILE_LIMIT,
@@ -372,6 +375,10 @@ export async function runExport(
         result = recompiled;
         doneSource = next;
       }
+      // US-053 AC-23 (#117): the last compile of the passes, kept before the
+      // column balancing and the footnote repair overwrite `result`; the last
+      // check compares the layout it writes with it.
+      const passesSpans = result.keepSpans ?? [];
       // RPG Publisher US-018 AC-5, D4 (#62): balancing the column stretches,
       // decided by `columnStep` (core, SCAR-031). The helper balances every
       // segment in the compile itself; a segment whose text runs past its
@@ -432,68 +439,113 @@ export async function runExport(
           currentLineMap = repair.lineMap;
         }
       }
-      // US-053 AC-20 to AC-22 (#116): the last check. The passes take out a
-      // break only when it is unpinned and reached; a pin read against a
+      // US-053 AC-20 to AC-23 (#116, #117): the last check. The passes take
+      // out a break only when it is unpinned and reached; a pin read against a
       // layout that later changed leaves an unneeded break standing (an empty
-      // page). On facing pages, after the passes, the column balancing and
-      // the footnote repair: every standing break that the fit test calls
-      // unneeded (`keepLastCheckLines`, pinned or not) comes out together and
-      // the book is compiled once more; a removed break whose region then
-      // crosses goes back, with one more compile (at most two compiles, one
-      // check, no loop; not counted against KEEP_PASS_LIMIT). If a compile of
-      // the check has a region newly crossing or too long that the put-back
-      // does not settle, or fails (KEEP_RECOMPILE_FAILED, rule 8), the layout
-      // from before the check stands and no other warning is added. `result`
-      // and `doneSource` always name the compile that stands, so the written
-      // .typ and the PDF are one layout. Skipped after a failed re-compile of
-      // the passes.
-      const unneeded =
-        facingPages && !passesFailed
-          ? keepLastCheckLines(result.keepSpans ?? [], keep.breaks)
-          : [];
-      if (unneeded.length > 0) {
+      // page); the column balancing and the footnote repair can push a region
+      // across a spread after the passes ended. On facing pages, after the
+      // passes, the column balancing and the footnote repair, in one compile:
+      // every standing break that the fit test calls unneeded
+      // (`keepLastCheckLines`, pinned or not) comes out and every late
+      // crosser (`keepLateCrossers`: crosses now, not in the passes' last
+      // compile, no break, not dropped) gets its break. In that compile
+      // `keepCheckSplit` says which removed breaks go back and which regions
+      // the added breaks pushed across; if any, one more compile with those
+      // (at most two compiles, one check, no loop; not counted against
+      // KEEP_PASS_LIMIT). Without a late crosser a region pushed across by
+      // the removal is not put right: the layout from before stands (AC-20
+      // item 4). A failing compile keeps the layout from before the check and
+      // warns KEEP_RECOMPILE_FAILED (rule 8). Every region of the layout that
+      // stands that crosses and did not cross in the passes' last compile
+      // warns KEEP_NOT_SETTLED (`keepNotSettledWarning`'s code, the check's
+      // text), a region whose break stood included. `result` and `doneSource`
+      // always name the compile that stands, so the written .typ and the PDF
+      // are one layout. Skipped after a failed re-compile of the passes.
+      const checking = facingPages && !passesFailed;
+      const unneeded = checking
+        ? keepLastCheckLines(result.keepSpans ?? [], keep.breaks)
+        : [];
+      const late = checking
+        ? keepLateCrossers(
+            passesSpans,
+            result.keepSpans ?? [],
+            keep.breaks,
+            keep.dropped,
+            facingPages,
+          )
+        : [];
+      const warnNotSettled = (layout: readonly unknown[]) => {
+        for (const line of keepNewlyCrossing(
+          passesSpans,
+          layout,
+          keep.dropped,
+          facingPages,
+        )) {
+          keepWarnings.push(keepCheckNotSettledWarning(line));
+        }
+      };
+      if (unneeded.length > 0 || late.length > 0) {
         const before = result.keepSpans ?? [];
-        const rest = keep.breaks.filter((line) => !unneeded.includes(line));
+        const first = [
+          ...keep.breaks.filter((line) => !unneeded.includes(line)),
+          ...late,
+        ].sort((a, b) => a - b);
         progress?.step({kind: 'compile', n: 0, limit: 0});
-        const sourceOut = withKeepBreakBefore(doneSource, rest);
+        const sourceOut = withKeepBreakBefore(doneSource, first);
         const checked = await compileBook(sourceOut, currentLineMap);
         if (cancelled()) return {cancelled: true};
         if (!checked.ok) {
           keepWarnings.push(keepRecompileFailedWarning(checked.error));
+          warnNotSettled(before);
         } else {
-          const newly = keepNewlyCrossing(
-            before,
+          const split = keepCheckSplit(
+            passesSpans,
             checked.keepSpans ?? [],
+            first,
+            unneeded,
             keep.dropped,
             facingPages,
           );
-          const back = newly.filter((line) => unneeded.includes(line));
-          if (newly.length === 0) {
+          const more =
+            late.length === 0
+              ? split.back
+              : [...split.back, ...split.pushed].sort((a, b) => a - b);
+          if (late.length === 0 && split.pushed.length > 0) {
+            warnNotSettled(before);
+          } else if (more.length === 0) {
             result = checked;
             doneSource = sourceOut;
-          } else if (back.length === newly.length) {
+            warnNotSettled(checked.keepSpans ?? []);
+          } else {
             progress?.step({kind: 'compile', n: 0, limit: 0});
-            const sourceBack = withKeepBreakBefore(
+            const sourceMore = withKeepBreakBefore(
               doneSource,
-              [...rest, ...back].sort((a, b) => a - b),
+              [...first, ...more].sort((a, b) => a - b),
             );
-            const settled = await compileBook(sourceBack, currentLineMap);
+            const settled = await compileBook(sourceMore, currentLineMap);
             if (cancelled()) return {cancelled: true};
             if (!settled.ok) {
               keepWarnings.push(keepRecompileFailedWarning(settled.error));
+              warnNotSettled(before);
             } else if (
+              late.length === 0 &&
               keepNewlyCrossing(
                 before,
                 settled.keepSpans ?? [],
                 keep.dropped,
                 facingPages,
-              ).length === 0
+              ).length > 0
             ) {
+              warnNotSettled(before);
+            } else {
               result = settled;
-              doneSource = sourceBack;
+              doneSource = sourceMore;
+              warnNotSettled(settled.keepSpans ?? []);
             }
           }
         }
+      } else if (checking) {
+        warnNotSettled(result.keepSpans ?? []);
       }
       keepWarnings.push(
         ...columnsUnbalancedWarnings(

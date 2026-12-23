@@ -585,6 +585,76 @@ export function keepNewlyCrossing(
   );
 }
 
+/**
+ * US-053 AC-23 (#117): the late crossers of the layout the export is about to
+ * write — the regions that the column balancing (US-018) or the footnote
+ * repair (US-022 AC-11) pushed across after the keep passes had ended. A
+ * region is one when it crosses in `after` (by the rule of its kind,
+ * `keepCrossingLines`: a spread for a region of the text, a page for a pair,
+ * a page or its column for a column region) and
+ * - did not cross in `before`, the passes' last compile (a region that did
+ *   has its break or warned there: not the check's business),
+ * - has no forced break in `breaks`, and
+ * - is not in `dropped` (its keep rule is dropped, `KEEP_TOO_LONG`).
+ * Without facing pages there are none (the check does not run there, AC-23
+ * item 6, owner Q1: #119). A record that is not whole is never one. Pure:
+ * reports nothing and changes no input (SCAR-038); lines in ascending order.
+ */
+export function keepLateCrossers(
+  before: readonly unknown[],
+  after: readonly unknown[],
+  breaks: readonly number[],
+  dropped: readonly number[],
+  facingPages: boolean,
+): number[] {
+  if (!facingPages) return [];
+  const standing = new Set(breaks);
+  return keepNewlyCrossing(before, after, dropped, facingPages).filter(
+    (line) => !standing.has(line),
+  );
+}
+
+/** US-053 AC-23 items 2, 3: what the check does with each region crossing in its first compile. */
+export interface KeepCheckSplit {
+  /** Unneeded breaks the check took out whose region crosses without them: they go back. */
+  back: number[];
+  /** Regions with no break in the compile that the added breaks pushed across: they get one. */
+  pushed: number[];
+  /** Regions that cross although their break stands in the compile: they warn. */
+  rest: number[];
+}
+
+/**
+ * US-053 AC-23 items 2, 3, AC-20 item 4 (#117): the regions that cross in the
+ * check's first compile (`checked`) and did not cross in the passes' last
+ * compile (`passes`) — `keepNewlyCrossing`, so a dropped region and a region
+ * that crossed in `passes` are in none — split by what the check does:
+ * `back` (the lines in `unneeded`), `pushed` (not in `first`, the forced
+ * breaks of that compile, and not in `unneeded`) and `rest` (the others: their
+ * break stands in `first`, whether it stood before or the check added it).
+ * Without facing pages all three are empty. Pure, ascending order in each,
+ * inputs unchanged.
+ */
+export function keepCheckSplit(
+  passes: readonly unknown[],
+  checked: readonly unknown[],
+  first: readonly number[],
+  unneeded: readonly number[],
+  dropped: readonly number[],
+  facingPages: boolean,
+): KeepCheckSplit {
+  if (!facingPages) return {back: [], pushed: [], rest: []};
+  const newly = keepNewlyCrossing(passes, checked, dropped, facingPages);
+  const standing = new Set(first);
+  const out = new Set(unneeded);
+  const back = newly.filter((line) => out.has(line));
+  const pushed = newly.filter((line) => !standing.has(line) && !out.has(line));
+  const rest = newly.filter(
+    (line) => !back.includes(line) && !pushed.includes(line),
+  );
+  return {back, pushed, rest};
+}
+
 /** US-053 AC-7, AC-7b: the keep passes' state between compiles. */
 export interface KeepPassState {
   /** Regions with a forced break before them. */
@@ -706,6 +776,20 @@ export function keepNotSettledWarning(line: number): Warning {
   return {
     code: 'KEEP_NOT_SETTLED',
     message: `The keep-together region from line ${line} could not be placed within ${KEEP_PASS_LIMIT} passes; it may be split`,
+    line,
+  };
+}
+
+/**
+ * US-053 AC-23 item 3 (#117, owner G3 question 2): a region that the column
+ * balancing or the footnote repair moved across a spread and that the last
+ * check could not put right. Same code as the passes' warning, its own text:
+ * the passes' "within 10 passes" is not what happened here.
+ */
+export function keepCheckNotSettledWarning(line: number): Warning {
+  return {
+    code: 'KEEP_NOT_SETTLED',
+    message: `The keep-together region from line ${line} was moved by the column balancing or the footnote repair and could not be kept on one spread; it may be split`,
     line,
   };
 }
