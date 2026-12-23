@@ -52,6 +52,8 @@ export const columnsGapLine = (gap: number): string =>
  * when its natural width is more than a column (measured against the column
  * width of the place it stands in), else stays in its column. Stretches are
  * unbalanced here: Typst fills the left column first (#62 balances).
+ * Book US-009 AC-15 (#118): the page's text area (`top`, `bottom`) is read
+ * through `o2t-margin` (`emit/margin.ts`), defined before this helper.
  */
 const columnsStart = (flagged: boolean): string => `${COLUMNS_SLACK_LINE}
 ${COLUMNS_OFF_LINE}
@@ -60,9 +62,8 @@ ${COLUMNS_OFF_LINE}
     let gap = o2t-columns-gap
     let w = (size.width - gap) / 2
     let ln = measure(block(width: w)[X \\ X]).height - measure(block(width: w)[X]).height
-    let mg = page.margin
-    let top = mg.top.length
-    let bottom = page.height - mg.bottom.length
+    let top = o2t-margin("top")
+    let bottom = page.height - o2t-margin("bottom")
     let pos = here().position()
     let off = o2t-columns-off == auto or o2t-columns-off.contains(key)
     let h1 = measure(block(width: w, body)).height

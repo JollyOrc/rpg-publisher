@@ -69,7 +69,12 @@ export function emitTable(
 
 export const SPREAD_OVERFLOW_LABEL = 'o2t-spread-overflow';
 
-/** US-020: share the measured row heights and keep both halves on one pair. */
+/**
+ * US-020: share the measured row heights and keep both halves on one pair.
+ * Book US-009 AC-15 (#118): the page's text height is read through
+ * `o2t-margin`; the helper is written after it (preamble rule `spread-tables`,
+ * order 31.5), only when the body holds a spread table.
+ */
 export const SPREAD_TABLE_HELPER = `#let o2t-spread-layout(data) = {
   let split = calc.ceil(data.aligns.len() / 2)
   let left-widths = (data.width / split,) * split
@@ -89,7 +94,7 @@ export const SPREAD_TABLE_HELPER = `#let o2t-spread-layout(data) = {
   }
   let left = half(left-widths, 0, split)
   let right = half(right-widths, split, data.aligns.len())
-  let available = page.height - page.margin.top.length - page.margin.bottom.length
+  let available = page.height - o2t-margin("top") - o2t-margin("bottom")
   (fits: heights.sum() <= available + 0.01pt, left: left, right: right)
 }
 #let o2t-spread-pair(pair) = {

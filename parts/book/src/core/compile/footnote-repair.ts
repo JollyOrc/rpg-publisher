@@ -3,17 +3,21 @@ import {footnoteEarlyWarnings} from '../emit/footnote';
 import {headingPlacements} from '../emit/stranded-heading';
 
 const OPEN = ['#context {', 'let body = ['];
+/**
+ * RPG Publisher US-022 AC-11/12 (#94, #104), Book US-009 AC-15 (#118): the
+ * lines that close a repaired block: the block is kept whole when it and the
+ * first footnote entry fit the text area, else left as it was. The text area is
+ * read through `o2t-margin` (`emit/margin.ts`); the helper is already in the
+ * first compile whenever the body has a footnote call (preamble predicate
+ * `needsMargin`). Assumes the page's width and height are set (else the body
+ * is returned).
+ */
 function close(firstNote: number): string[] {
   return [
     ']',
-    'let margin(side, axis, span) = {',
-    '  let m = page.margin',
-    '  let v = if type(m) == dictionary { m.at(side, default: m.at(if side == "left" { "inside" } else if side == "right" { "outside" } else { side }, default: m.at(axis, default: m.at("rest", default: auto)))) } else { m }',
-    '  if type(v) == length { v } else if type(v) == relative { v.length + v.ratio * span } else { calc.min(page.width, page.height) * 2.5 / 21 }',
-    '}',
     'if page.width == auto or page.height == auto { return body }',
-    'let width = page.width - margin("left", "x", page.width) - margin("right", "x", page.width)',
-    'let height = page.height - margin("top", "y", page.height) - margin("bottom", "y", page.height)',
+    'let width = page.width - o2t-margin("left") - o2t-margin("right")',
+    'let height = page.height - o2t-margin("top") - o2t-margin("bottom")',
     'let kept = block(breakable: false, body)',
     'let entries = query(footnote.entry)',
     `let entry = entries.at(${firstNote}, default: none)`,

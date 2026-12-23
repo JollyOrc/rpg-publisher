@@ -4,6 +4,7 @@
 **Introduced:** v0.1.0
 **Implemented:** v0.1.0 (2026-10-18)
 **Supersedes:** —
+**Amended:** 2026-12-23 AC-15 (RPG Publisher #118: equal margins on single pages export like any others; G1 written, owner's decisions 2026-12-23)
 
 ---
 
@@ -175,6 +176,57 @@ screen.
   of the Defaults (US-008 AC-12) whatever the field shows; the field is only a
   help for the Defaults.
 
+- **AC-15 (equal margins on single pages; RPG Publisher #118, amended
+  2026-12-23):** Every part of the book that reads the page margins works the
+  same whatever the four values are, on single and on facing pages: the image
+  fit (US-028), `page` and `bleed` pictures (RPG Publisher US-019),
+  `%% columns %%` sections (RPG Publisher US-018), header and footer picture
+  rows (RPG Publisher US-023), the spread-table check (RPG Publisher US-020),
+  keep-together (US-053) and the footnote repair. One shared Typst helper
+  reads a margin side, and every one of them uses it (owner's decision D1,
+  2026-12-23).
+
+  Why: Book writes single-page margins with `left`/`right` (AC-4). When all
+  four are equal, Typst 0.14.2 gives `page.margin` back as **one length**
+  (`0% + 56.69pt` for 20 mm), not as named sides; with `inside`/`outside`
+  (facing pages) it keeps the names even when all four are equal (measured
+  2026-12-23 with the Typst CLI). A reader that asks for `top` or `inside`
+  stopped the export.
+
+  Example (the built-in `A4 digital` preset of AC-6: A4, margins 20/20/20/20,
+  single pages, bleed 0; invented note text):
+  - A section `## Gear %% columns %%` with ten paragraphs.
+    Before: no PDF, `❌ Export failed: Typst error at Rules.typ:…: relative
+    length does not contain field "top"`. After: the PDF is written, the
+    section is set in two columns, the left column starts 20 mm from the left
+    page edge and the right column 107.5 mm (text width 170 mm, column gap
+    5 mm), tolerance ±0.5 mm.
+  - A picture `![[grid.png|page]]`. Before: no PDF (same error). After: the
+    picture stands on a page of its own, as in the reference below.
+  - With `images.minScale: 60`, a 400 px picture after enough text that it
+    does not fit at full size. Before: no PDF, ``type relative length has no
+    method `at` ``. After: the picture gets the same decision and size as
+    in the reference below (the same row in the export report).
+  - Plain text, and `images.minScale: 100` without columns or page pictures:
+    exported before and after, unchanged.
+
+  Reference: the same note on single pages with the bottom margin 0.01 mm
+  larger (20.01 mm). Typst keeps the named sides there (measured), so that
+  route never failed, and the text area differs by 0.01 mm. The examples use
+  inputs whose lines are not within 0.01 mm of a page foot; the result then
+  matches the reference in the page of every heading, paragraph and picture
+  and in the picture sizes.
+
+  Composed cases: all three of the above in one book; A5 single pages with
+  margins 15/15/15/15 and bleed 3 (bleed adds the same to every side, so the
+  four stay equal); a header picture and a footer picture on single pages with
+  equal margins (exported, the picture room as in the reference).
+  Controls that must not change: facing pages with 20/20/20/20, and single
+  pages with 20/21/20/20 give the same pages and text as before the change.
+
+  The PDF and the written `.typ` (recompiled with the Typst CLI 0.14.2) give
+  the same pages; the same holds for Book export, the preview and Publish Game.
+
 ---
 
 ## Notes
@@ -187,6 +239,15 @@ screen.
   is accepted by printers as a simplification (approved by the user
   2026-10-16); separate spine bleed is not planned.
 - A size such as 6×9 in is entered as `Custom` 152.4 × 228.6.
+- Equal margins (AC-15, RPG Publisher #118): the readers of the margins that
+  failed shipped in 1.4.0 (columns #62, page pictures #65); the image-fit
+  helper is older. Measured on 96 invented exports (single and facing pages,
+  three margin sets, bleed 0 and 3, `minScale` 60 and 100) and the built-in
+  `A4 digital` preset; facing pages never failed. Measured at G2
+  (2026-12-23): the preview fails the same way in all four parts, and a
+  header/footer picture row on single pages with equal margins fails too
+  (`emit/furniture-slots.ts`); on the reference the columns start at 20 and
+  107.5 mm, as computed. Fix ships with #116 in 1.5.1 (owner, D2).
 
 ---
 
@@ -194,3 +255,4 @@ screen.
 
 - [TICKET-002](../tickets/TICKET-002-page-setup-core.md) — page setup core (AC-1 to AC-4, AC-6 to AC-10)
 - [TICKET-036](../tickets/TICKET-036-page-setup-pdf-cover-slug-and-settings.md) — facing pages in the PDF (AC-5), cover with a slug (AC-11), trim size dropdown and gutter field (AC-12, AC-13)
+- [RPG Publisher #118](https://github.com/JollyOrc/rpg-publisher/issues/118) — equal margins on single pages (AC-15)

@@ -301,26 +301,25 @@ export const KEEP_DROPPED_LINE = '#let o2t-keep-dropped = ()';
  */
 export const KEEP_BREAK_BEFORE_LINE = '#let o2t-keep-break-before = ()';
 /**
- * US-053 AC-7: true (in context) when the current position is below the
- * page's bottom margin — the end of an unbreakable region taller than the
- * page, which Typst lets run over the page foot on one page. Read by the end
- * record (`over`). The margin is the page's set bottom margin (a relative
- * length's ratio of the page height; `auto` = Typst's default, 2.5 / 21 of
- * the shorter side). Also defines `o2t-keep-pos` (AC-7b).
+ * US-053 AC-7, Book US-009 AC-15 (#118): true (in context) when the current
+ * position is below the page's bottom margin — the end of an unbreakable
+ * region taller than the page, which Typst lets run over the page foot on one
+ * page. Read by the end record (`over`). The margin is the page's bottom
+ * margin as the shared `o2t-margin` reads it (`emit/margin.ts`: one length or
+ * a dictionary, a relative length's ratio, `auto`), so the helper must be
+ * written before this definition (preamble rule `margin`, order 31). Also
+ * defines `o2t-keep-pos` (AC-7b), which keeps its name and output. Since
+ * #118 the private `o2t-keep-len` and `o2t-keep-side` are gone; the ratio of a
+ * relative margin is taken of the page's width on the horizontal sides (it was
+ * of the height on every side; Book writes millimetres only).
  */
 export const KEEP_OVER_DEF = [
-  // US-053 AC-7b (#235): a margin side as a length. In context Typst gives
-  // a set margin as a relative length (`0% + 59.53pt`, measured 2026-12-08
-  // with 0.14.2), so the `length` test alone read every set margin as
-  // `auto` (0.27.0–0.27.1); a ratio is taken of the page height.
-  '#let o2t-keep-len(v) = if type(v) == length { v } else if type(v) == relative { v.length + v.ratio * page.height } else { calc.min(page.width, page.height) * 2.5 / 21 }',
-  '#let o2t-keep-side(s) = { let m = page.margin; if type(m) == dictionary { m.at(s, default: m.at("y", default: m.at("rest", default: auto))) } else { m } }',
   '#let o2t-keep-over() = {',
-  '  here().position().y > page.height - o2t-keep-len(o2t-keep-side("bottom")) + 0.5pt',
+  '  here().position().y > page.height - o2t-margin("bottom") + 0.5pt',
   '}',
   // US-053 AC-7b (#235): where a record stands (page, y in pt from the page
   // top), the text size, and the page's text area. Read by the pre record.
-  '#let o2t-keep-pos() = (page: here().page(), y: here().position().y / 1pt, em: text.size.to-absolute() / 1pt, top: o2t-keep-len(o2t-keep-side("top")) / 1pt, bottom: (page.height - o2t-keep-len(o2t-keep-side("bottom"))) / 1pt)',
+  '#let o2t-keep-pos() = (page: here().page(), y: here().position().y / 1pt, em: text.size.to-absolute() / 1pt, top: o2t-margin("top") / 1pt, bottom: (page.height - o2t-margin("bottom")) / 1pt)',
 ].join('\n');
 
 /**

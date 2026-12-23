@@ -10,7 +10,11 @@ import {
   renderPreamble,
   type PreambleRule,
 } from '../../src/core/convert/preamble';
-import {FIT_IMAGE_HELPER, FOOTNOTE_PAGE_RULE} from '../../src/core/emit';
+import {
+  FIT_IMAGE_HELPER,
+  FOOTNOTE_PAGE_RULE,
+  MARGIN_HELPER,
+} from '../../src/core/emit';
 import {
   A5_PRINT,
   COMPOSED_FILES,
@@ -32,9 +36,14 @@ const PREAMBLE = [HEADER, PAGE, HIGHLIGHT, NUMBERING, RESTART];
 
 // US-022 AC-11 (#94): the composed example has footnotes, so its footnote rule
 // is the per-page one; the notes of its other uses stay on the old line.
+// Book US-009 AC-15 (#118): the footnote repair reads the page margins, so a
+// book with a footnote call also writes `o2t-margin` right after the page rule
+// (the ticket expected the composed example to stay as it was; it holds
+// footnotes, so it does not).
 const COMPOSED_PREAMBLE = [
   HEADER,
   PAGE,
+  MARGIN_HELPER,
   HIGHLIGHT,
   NUMBERING,
   FOOTNOTE_PAGE_RULE,
@@ -174,6 +183,10 @@ describe('US-015 AC-2 skeleton and fixed order', () => {
     ).toEqual([
       ['template-import', 20],
       ['page', 30],
+      // Book US-009 AC-15 (#118): the shared margin reader, then the spread
+      // table helper that calls it.
+      ['margin', 31],
+      ['spread-tables', 31.5],
       ['text-and-fonts', 40],
       // RPG Publisher US-019 (#66): before the furniture, which asks it.
       ['place', 43],

@@ -35,6 +35,7 @@ export {
   type PlaceEnv,
 } from './image';
 export {headingDecorationRule} from './decoration';
+export {MARGIN_HELPER} from './margin';
 export {DROP_CAP_HELPER} from './drop-cap';
 export {
   marginaliaMark,

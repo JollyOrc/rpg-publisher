@@ -78,12 +78,14 @@ export const SIZED_IMAGE_HELPER = [
  * the compile, `EmitContext.fixedImage`). Header and footer read where
  * the float fell and change no layout (SCAR-021). Measured 2026-12-15
  * with the bundled Typst 0.14.2 (G1).
+ * Book US-009 AC-15 (#118): the text height is read through `o2t-margin`
+ * (`emit/margin.ts`), defined before this helper (preamble rule `margin`).
  */
 export function placeHelper(slugMm: number): string {
   return [
     `#let o2t-placed-on(p) = query(<${PLACE_LABEL}>).filter(m => m.location().page() == p)`,
     '#let o2t-place(kind, path, line: 0, caption: none) = context {',
-    '  let th = page.height - page.margin.top.length - page.margin.bottom.length',
+    '  let th = page.height - o2t-margin("top") - o2t-margin("bottom")',
     '  place(top, float: true, clearance: 0pt, block(width: 100%, height: th, {',
     `    [#metadata((kind: kind, path: path, line: line)) <${PLACE_LABEL}>]`,
     '    if kind == "bleed" {',
@@ -242,6 +244,10 @@ export {FIT_DECISION_LABEL, IMAGE_FACT_LABEL};
  * wanted size, so the sticky chain title → probe → picture is not moved to
  * the next page by a size the later passes would never keep; every other
  * pass decides as above.
+ * Book US-009 AC-15 (#118): the text width and height and the room below the
+ * picture's position come from `o2t-margin` (`emit/margin.ts`), the one reader
+ * of the page margins, which the preamble defines before this helper (rule
+ * `margin`, order 31); no helper reads the margins on its own any more.
  */
 export const FIT_FLOW_HELPER = [
   '#let fit-flow(path, at, line, name, min: 0.7, sides: true, floats: true, reserve: 0pt, caption: none, width: auto, height: auto, kind: none, minof: "run", stick: false) = {',
@@ -250,10 +256,8 @@ export const FIT_FLOW_HELPER = [
   '    let hint = o2t-fit-hints.at(key, default: none)',
   '    let known = query(at).len() > 0',
   '    let pos = if known { locate(at).position() } else { (page: 1, x: 0pt, y: 0pt) }',
-  '    let mg = page.margin',
-  '    let side(k, alt) = mg.at(k, default: mg.at(alt, default: 0pt))',
-  '    let tw = page.width - side("inside", "left").length - side("outside", "right").length',
-  '    let th = page.height - mg.top.length - mg.bottom.length',
+  '    let tw = page.width - o2t-margin("inside") - o2t-margin("outside")',
+  '    let th = page.height - o2t-margin("top") - o2t-margin("bottom")',
   '    let decide(cw) = {',
   '      let m = measure(image(path))',
   '      let w0 = if width == auto { m.width } else { width }',
@@ -266,7 +270,7 @@ export const FIT_FLOW_HELPER = [
   '      let s = calc.min(1, (th - cap(w)) / h)',
   '      w = w * s',
   '      h = h * s',
-  '      let room = page.height - mg.bottom.length - pos.y - 0.5pt - reserve.to-absolute()',
+  '      let room = page.height - o2t-margin("bottom") - pos.y - 0.5pt - reserve.to-absolute()',
   '      let own = query(label(str(at) + "-f")).filter(e => e.location().page() == pos.page).len() > 0',
   '      if own { room = room + h + cap(w) + 1em.to-absolute() }',
   '      let want = if h + cap(w) <= room { "full" } else if h * min + cap(w * min) <= room { "shrink" } else if floats and (not sides or calc.even(pos.page)) { "float" } else { "move" }',

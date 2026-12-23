@@ -237,6 +237,10 @@ function titleHelper(
  * its region (0.7 × the margin from the page edge), the footer's the top of its
  * region plus the cap height; text is placed top-aligned in a footer (its
  * lines go down) and bottom-aligned in a header (its lines go up).
+ * Book US-009 AC-15 (#118): the margin the picture room is measured from
+ * (`margin`) is read through `o2t-margin` (`emit/margin.ts`); the preamble
+ * writes that helper when `SlotsFurniture.margin` is true, which is exactly
+ * when this function writes the picture block (`flex`).
  */
 function slotRowHelper(
   rowAlign: string,
@@ -259,7 +263,7 @@ ${pictureBlock}  let width = size.width
   let leading = par.leading.to-absolute()
 ${
   flex
-    ? `  let margin = (if header { page.margin.top } else { page.margin.bottom }).length.to-absolute()
+    ? `  let margin = if header { o2t-margin("top") } else { o2t-margin("bottom") }
   // The room above the baseline (up) and below it (down) that a picture may use.
   let up = if header { size.height - trim - 3mm } else { margin - size.height + cap }
   let down = if header { margin - size.height } else { margin - up - trim - 3mm }
@@ -473,6 +477,8 @@ export function slotsFurnitureRule(
 export interface SlotsFurniture {
   rule: string | null;
   halves: readonly FurnitureHalfName[];
+  /** #118: true when the rule reads the margins (the picture room of a row with a picture or marginalia). */
+  margin: boolean;
 }
 
 /**
@@ -509,7 +515,7 @@ export function slotsFurniture(
   const halves = (['header', 'footer'] as const).filter((name) =>
     resolvedOf(name).some((r) => hasItems(r.slots)),
   );
-  if (halves.length === 0) return {rule: null, halves: []};
+  if (halves.length === 0) return {rule: null, halves: [], margin: false};
   const items = (kind: FurnitureItem['kind']): boolean =>
     halves.some((name) => resolvedOf(name).some((r) => hasKind(r.slots, kind)));
   const title = items('runningHeader');
@@ -616,5 +622,6 @@ export function slotsFurniture(
   return {
     rule: [...helpers, `#set page(${parts.join(', ')})`].join('\n'),
     halves,
+    margin: marginalia || items('picture'),
   };
 }

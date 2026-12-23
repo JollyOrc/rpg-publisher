@@ -12,6 +12,7 @@ import {
   FIT_FLOW_HELPER,
   FIT_HINT_LINES,
   FIT_IMAGE_HELPER,
+  MARGIN_HELPER,
   placeHelper,
   SIZED_IMAGE_HELPER,
   FOOTNOTE_PAGE_RULE,
@@ -20,6 +21,7 @@ import {
   headingDecorationRule,
   headingNumberingRule,
 } from '../emit';
+import {SPREAD_TABLE_HELPER} from '../emit/table';
 import {emitPageSetup} from '../layout/page-setup';
 import type {ConvertSettings} from './types';
 
@@ -73,6 +75,31 @@ export interface PreambleContext {
   usesDropCap?: boolean;
   /** RPG Publisher US-022 AC-11 (#94): true when the body holds a footnote call. */
   usesFootnotes?: boolean;
+  /** US-020: true when the body holds a spread table (its helper reads the margins). */
+  spreadTables?: boolean;
+  /** RPG Publisher US-023 AC-9: true when a header or footer row has a picture or marginalia (its picture room reads the margin). */
+  furnitureMargin?: boolean;
+}
+
+/**
+ * Book US-009 | AC-15 (#118): true when a reader of the page margins is
+ * written, so that the shared `o2t-margin` helper is too, and only then (a book
+ * without a reader keeps its text). One predicate for every reader: a picture
+ * on a page of its own, the image fit, columns, keep-together, the footnote
+ * repair, the spread table check and the picture room of the header and footer
+ * rows. A new reader of the page margins adds its condition here; the
+ * structure test of #118 fails when one is missing.
+ */
+export function needsMargin(context: PreambleContext): boolean {
+  return (
+    context.usesPlace === true ||
+    context.usesFitFlow === true ||
+    (context.columns !== undefined && context.columns !== null) ||
+    context.keeps === true ||
+    context.usesFootnotes === true ||
+    context.spreadTables === true ||
+    context.furnitureMargin === true
+  );
 }
 
 /** One rule of the preamble; `render` returns null when it writes nothing. */
@@ -100,6 +127,22 @@ export const PREAMBLE_RULES: readonly PreambleRule[] = [
     id: 'page',
     order: 30,
     render: ({settings}) => emitPageSetup(settings.page),
+  },
+  {
+    // Book US-009 AC-15 (#118): right after the page rule, before every
+    // reader of the margins and after the template import, so that the
+    // plugin's definition wins over a template's.
+    id: 'margin',
+    order: 31,
+    render: (context) => (needsMargin(context) ? MARGIN_HELPER : null),
+  },
+  {
+    // US-020: the spread table helper reads the margins through `o2t-margin`,
+    // so it stands after it (it was written before the registry, #118).
+    id: 'spread-tables',
+    order: 31.5,
+    render: ({spreadTables}) =>
+      spreadTables === true ? SPREAD_TABLE_HELPER : null,
   },
   {
     // US-010 AC-2: after the page rules, before the highlight rule.

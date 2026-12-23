@@ -23,17 +23,18 @@ const HEADER =
 describe('US-015 AC-8 line map', () => {
   it('US-015 AC-8: returns the line map of the composed example', async () => {
     const {lineMap} = await run(COMPOSED_NOTE);
-    // US-034 AC-2 (#132): the fit-image helper is two lines longer.
+    // US-034 AC-2 (#132): the fit-image helper is two lines longer. Book
+    // US-009 AC-15 (#118): the example has footnotes, so `o2t-margin` (8 lines) stands after the page rule.
     expect(lineMap).toEqual([
-      {typLine: 15, sourceLine: 1},
-      {typLine: 17, sourceLine: 3},
-      {typLine: 19, sourceLine: 5},
-      {typLine: 21, sourceLine: 7},
-      {typLine: 22, sourceLine: 8},
-      {typLine: 24, sourceLine: 10},
-      {typLine: 26, sourceLine: 12},
-      {typLine: 29, sourceLine: 12},
-      {typLine: 30, sourceLine: 14},
+      {typLine: 23, sourceLine: 1},
+      {typLine: 25, sourceLine: 3},
+      {typLine: 27, sourceLine: 5},
+      {typLine: 29, sourceLine: 7},
+      {typLine: 30, sourceLine: 8},
+      {typLine: 32, sourceLine: 10},
+      {typLine: 34, sourceLine: 12},
+      {typLine: 37, sourceLine: 12},
+      {typLine: 38, sourceLine: 14},
     ]);
   });
 
@@ -41,7 +42,7 @@ describe('US-015 AC-8 line map', () => {
     const note = COMPOSED_NOTE.replace('![Map](assets/map.png)\n\n', '');
     const {lineMap} = await run(note);
     expect(lineMap.map((e) => e.typLine)).toEqual([
-      7, 9, 11, 13, 14, 16, 19, 20,
+      15, 17, 19, 21, 22, 24, 27, 28,
     ]);
     expect(lineMap.map((e) => e.sourceLine)).toEqual([
       1, 3, 5, 7, 8, 10, 10, 12,
@@ -79,24 +80,24 @@ describe('US-015 AC-8 line map', () => {
   it('US-015 AC-8: has one entry for a heading, a quote and its paragraph, items, code, rule and paragraph, at the first line of the block, after a frontmatter', async () => {
     const {typ, lineMap} = await run(MIXED);
     expect(lineMap).toEqual([
-      {typLine: 7, sourceLine: 5},
-      {typLine: 9, sourceLine: 7},
-      {typLine: 10, sourceLine: 7},
-      {typLine: 14, sourceLine: 10},
-      {typLine: 15, sourceLine: 11},
-      {typLine: 16, sourceLine: 12},
-      {typLine: 18, sourceLine: 14},
-      {typLine: 22, sourceLine: 18},
-      {typLine: 24, sourceLine: 20},
-      {typLine: 26, sourceLine: 24},
-      {typLine: 27, sourceLine: 25},
+      {typLine: 15, sourceLine: 5},
+      {typLine: 17, sourceLine: 7},
+      {typLine: 18, sourceLine: 7},
+      {typLine: 22, sourceLine: 10},
+      {typLine: 23, sourceLine: 11},
+      {typLine: 24, sourceLine: 12},
+      {typLine: 26, sourceLine: 14},
+      {typLine: 30, sourceLine: 18},
+      {typLine: 32, sourceLine: 20},
+      {typLine: 34, sourceLine: 24},
+      {typLine: 35, sourceLine: 25},
     ]);
     const lines = typ.split('\n');
-    expect(lines[6]).toBe('= H <h-h>');
-    expect(lines[8]).toBe('#quote(block: true)[');
-    expect(lines[17]).toBe('```js');
-    expect(lines[21]).toBe('#line(length: 100%)');
-    expect(lines[25]).toBe('2. one');
+    expect(lines[14]).toBe('= H <h-h>');
+    expect(lines[16]).toBe('#quote(block: true)[');
+    expect(lines[25]).toBe('```js');
+    expect(lines[29]).toBe('#line(length: 100%)');
+    expect(lines[33]).toBe('2. one');
   });
 
   it('US-015 AC-8: has an entry for the table and for every row, header row first', async () => {

@@ -16,7 +16,7 @@
  * `o2t-marginalia`, `o2t-marginalia-image`, `o2t-folio-row`, `o2t-furniture-title`,
  * `o2t-roles`, `o2t-in`, `o2t-in-tail`, `o2t-in-glossary`, `o2t-bare`, `o2t-header-slots`,
  * `o2t-footer-slots`, `o2t-full-off` (RPG Publisher US-023: which parts a page belongs to),
- * `o2t-drop-cap`, `o2t-cap-atoms`, `o2t-callout-icon` of RPG Publisher US-021). The
+ * `o2t-drop-cap`, `o2t-cap-atoms`, `o2t-callout-icon` of RPG Publisher US-021; `o2t-margin` of Book US-009 AC-15, #118: the one reader of the page margins). The
  * preamble comes
  * after the template import, so these replace a template's definition of the
  * same name; `templateWarnings` reports it. A text check in the US-016 tests
@@ -53,11 +53,9 @@ export const PLUGIN_NAMES: readonly string[] = Object.freeze([
   'o2t-fit-decision',
   'o2t-keep-start',
   'o2t-keep-end',
-  'o2t-keep-len',
   'o2t-keep-over',
   'o2t-keep-pos',
   'o2t-keep-pre',
-  'o2t-keep-side',
   'o2t-fit-hints',
   'o2t-fit-pinned',
   'o2t-fitted',
@@ -69,6 +67,7 @@ export const PLUGIN_NAMES: readonly string[] = Object.freeze([
   'o2t-in',
   'o2t-in-glossary',
   'o2t-in-tail',
+  'o2t-margin',
   'o2t-marginalia',
   'o2t-marginalia-image',
   'o2t-marginalia-small',

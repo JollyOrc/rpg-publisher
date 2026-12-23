@@ -3,7 +3,6 @@ import {footnoteLocations} from '../emit/footnote';
 // US-015: the conversion pipeline. One note in, the Typst text, the assets to
 // copy, the warnings and the line map out. Pure: no Obsidian, Node, or I/O
 // imports; the vault is only read through the injected `AssetIndex`.
-import {SPREAD_TABLE_HELPER} from '../emit/table';
 import {columnsHelper} from '../emit/columns';
 import {planSpreadTables, scanSpreadTables} from '../markers/spread';
 import {HEX_COLOUR} from '../values';
@@ -1687,7 +1686,6 @@ export async function convert(
     overriddenParts(furniture, havePages).includes('cover');
   const preamble = [
     header,
-    ...(spreadPlan.tables.size === 0 ? [] : [SPREAD_TABLE_HELPER]),
     ...renderPreamble(PREAMBLE_RULES, {
       noteName: input.noteName,
       settings: input.settings,
@@ -1697,6 +1695,8 @@ export async function convert(
       usesPlace: ctx.picturePlaced,
       usesDropCap: ctx.dropCapPlaced,
       usesFootnotes: hasFootnotes(body),
+      spreadTables: spreadPlan.tables.size > 0,
+      furnitureMargin: furnitureOut?.margin === true,
       cover:
         coverPages === null
           ? null
