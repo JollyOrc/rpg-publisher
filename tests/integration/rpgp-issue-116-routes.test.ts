@@ -11,7 +11,7 @@
 // until #116 is implemented (G2, 2026-12-23). Invented text only (SCAR-035);
 // the one publish has its own temporary folder (SCAR-047) and a limit from
 // the measured time (SCAR-030).
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
 import {
   mkdtempSync,
   readFileSync,
@@ -126,6 +126,12 @@ const breaksOf = (typ: string): number[] => {
     .map(Number);
 };
 
+/** The Typst CLI of the machine; GitHub's runners have none, and the tests that need it are skipped there. */
+const HAS_CLI =
+  spawnSync('typst', ['--version'], {encoding: 'utf8'})
+    .stdout?.trim()
+    .startsWith('typst 0.14.') === true;
+
 /** The exported folder compiled again by the Typst CLI (SCAR-046). */
 async function cliPages(): Promise<PdfPage[]> {
   const dir = mkdtempSync(join(tmpdir(), 'rpgp-116-'));
@@ -136,7 +142,7 @@ async function cliPages(): Promise<PdfPage[]> {
       writeFileSync(join(dir, path), data);
     }
     execFileSync(
-      '/usr/local/bin/typst',
+      'typst',
       [
         'compile',
         '--font-path',
@@ -174,7 +180,7 @@ describe('US-053 AC-20..22 (#116) through Publish Game', () => {
     expect(breaksOf(release.typ).length).toBeLessThan(4);
   });
 
-  it(
+  it.skipIf(!HAS_CLI)(
     'AC-21 / SCAR-046: the exported folder compiled again gives the same pages and the same text',
     async () => {
       const again = await cliPages();

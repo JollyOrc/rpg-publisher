@@ -23,7 +23,7 @@
 // result fail with an AssertionError. The tests named "(control)" pass today.
 // Invented text only (SCAR-035); each publish has its own temporary folder
 // (SCAR-047) and a limit from the measured time (SCAR-030: about 3 s a publish).
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
 import {
   mkdirSync,
   mkdtempSync,
@@ -146,6 +146,12 @@ async function publishBook({source, plain, callouts}: Vault): Promise<Release> {
   }
 }
 
+/** The Typst CLI of the machine; GitHub's runners have none, and the tests that need it are skipped there. */
+const HAS_CLI =
+  spawnSync('typst', ['--version'], {encoding: 'utf8'})
+    .stdout?.trim()
+    .startsWith('typst 0.14.') === true;
+
 /** The exported folder compiled again by the Typst CLI (SCAR-046). */
 async function cliPages(release: Release): Promise<PdfPage[]> {
   const dir = mkdtempSync(join(tmpdir(), 'rpgp-117-'));
@@ -156,7 +162,7 @@ async function cliPages(release: Release): Promise<PdfPage[]> {
       writeFileSync(join(dir, path), data);
     }
     execFileSync(
-      '/usr/local/bin/typst',
+      'typst',
       [
         'compile',
         '--font-path',
@@ -212,7 +218,7 @@ describe.each(BOOKS)(
       expect(release.pages.length).toBe(book.pagesCured);
     });
 
-    it(
+    it.skipIf(!HAS_CLI)(
       'AC-23 items 7, 8 / SCAR-046: the exported folder compiled again gives the same pages and the same text, and every kept region stands on one spread there too',
       async () => {
         const again = await cliPages(release);
@@ -269,7 +275,7 @@ describe.each(SPECS)(
       expect(splitSpec(release.pages, c.spec)).toEqual([]);
     });
 
-    it(
+    it.skipIf(!HAS_CLI)(
       'AC-23 items 7, 8 / SCAR-046: the exported folder compiled again gives the same pages and the same text, and every kept region stands on one spread there too',
       async () => {
         const again = await cliPages(release);

@@ -27,7 +27,7 @@
 // named "(control)" pass today. Invented text only (SCAR-035); each publish has
 // its own temporary folder (SCAR-047) and a limit from the measured time
 // (SCAR-030: about 3 s a publish).
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
 import {
   mkdirSync,
   mkdtempSync,
@@ -158,6 +158,12 @@ async function publishBook(book: SingleBook): Promise<Release> {
   }
 }
 
+/** The Typst CLI of the machine; GitHub's runners have none, and the tests that need it are skipped there. */
+const HAS_CLI =
+  spawnSync('typst', ['--version'], {encoding: 'utf8'})
+    .stdout?.trim()
+    .startsWith('typst 0.14.') === true;
+
 /** The exported folder compiled again by the Typst CLI (SCAR-046). */
 async function cliPages(release: Release): Promise<PdfPage[]> {
   const dir = mkdtempSync(join(tmpdir(), 'rpgp-119-'));
@@ -168,7 +174,7 @@ async function cliPages(release: Release): Promise<PdfPage[]> {
       writeFileSync(join(dir, path), data);
     }
     execFileSync(
-      '/usr/local/bin/typst',
+      'typst',
       [
         'compile',
         '--font-path',
@@ -262,7 +268,7 @@ describe.each(PAIR_BOOKS)(
       },
     );
 
-    it(
+    it.skipIf(!HAS_CLI)(
       `${same ? '(control) ' : ''}AC-24 items 5, 7 / SCAR-046: the exported folder compiled again gives the same pages and the same text, and the pairs stand as in the PDF there too`,
       async () => {
         const again = await cliPages(release);

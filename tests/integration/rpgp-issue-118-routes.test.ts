@@ -58,7 +58,7 @@ const PRESET = 'A4 Lantern Screen';
 const FIT = 14;
 const LABELS = allThreeLabels(FIT);
 const HAS_CLI =
-  spawnSync('/usr/local/bin/typst', ['--version'], {encoding: 'utf8'})
+  spawnSync('typst', ['--version'], {encoding: 'utf8'})
     .stdout?.trim()
     .startsWith('typst 0.14.') === true;
 
@@ -155,7 +155,7 @@ function cliPages(release: Release): PdfPage[] {
       writeFileSync(join(dir, path), data);
     }
     execFileSync(
-      '/usr/local/bin/typst',
+      'typst',
       [
         'compile',
         '--font-path',
