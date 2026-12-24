@@ -338,6 +338,40 @@ export const STRINGS = {
     gapScanFailed: (text: string): string =>
       `The word-gap scan could not read the PDF (${text}); no line was checked`,
   },
+  nativeTypst: {
+    absoluteExecutable:
+      'Choose an absolute local path to the Typst executable, without parent traversal',
+    windowsExecutable:
+      'Choose a local Typst .exe file with a valid Windows path',
+    notFile: 'The path is not a file',
+    versionExit: (code: number): string =>
+      `Version check exited with status ${code}`,
+    wrongVersion: (expected: string, actual: string): string =>
+      `Expected Typst ${expected}; got ${actual || 'no version output'}`,
+    versionError: (path: string, detail: string): string =>
+      `Native Typst version check for “${path}”: ${detail}`,
+    invalidInput: (path: string): string =>
+      `Invalid native Typst input path: ${path}`,
+    outsideInput: (path: string): string =>
+      `Native Typst input path is outside the job or uses a symlink: ${path}`,
+    metadataArray: 'Invalid Typst metadata JSON: expected an array',
+    metadataRecord: 'Invalid Typst metadata JSON: invalid record',
+    failure: (version: string, stage: string, detail: string): string =>
+      `Native Typst ${version} ${stage}: ${detail}`,
+    stage: {offline: 'offline setup', pdf: 'PDF output', query: 'layout query'},
+    exit: (code: number): string => `Exited with status ${code}`,
+    regularPdf: 'Expected a regular PDF file',
+    missingPdf: (detail: string): string =>
+      `Missing or unreadable PDF: ${detail}`,
+    malformedPdf: 'Malformed PDF',
+    cancelled: 'Native Typst was cancelled',
+    bundledFonts: 'Book font inventory uses bundled Typst',
+    timeout: (ms: number): string => `Native Typst timed out after ${ms} ms`,
+    outputLimit: 'Native Typst produced too much diagnostic or query output',
+    terminated: (signal: string | null): string =>
+      `Native Typst terminated with ${signal ?? 'no exit status'}`,
+    bindFailed: 'Could not bind the Native Typst offline endpoint',
+  },
   vault: {
     noNote: (path: string): string => `No such note: ${path}`,
     noFile: (path: string): string => `No such file: ${path}`,

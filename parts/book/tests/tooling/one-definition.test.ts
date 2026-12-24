@@ -61,10 +61,18 @@ describe('#200 MM_PER_INCH', () => {
   });
 });
 
-describe('#200 worker-core reads the recorded lists in one place', () => {
-  it('parses query output once', () => {
-    const core = read(join('src', 'plugin', 'compiler', 'worker-core.ts'));
-    expect(core.match(/JSON\.parse\(/g)).toHaveLength(1);
+describe('#200 and #121 share layout fact normalisation', () => {
+  it('normalises labelled values in one place for the worker and native adapters', () => {
+    const compiler = join('src', 'plugin', 'compiler');
+    const facts = read(join(compiler, 'layout-facts.ts'));
+    expect(facts.match(/JSON\.parse\(/g)).toHaveLength(1);
+    for (const adapter of ['worker-core.ts', 'native-book.ts']) {
+      const source = read(join(compiler, adapter));
+      expect(source).toContain(
+        "import {readLayoutFacts} from './layout-facts'",
+      );
+      expect(source).toMatch(/(?:await|return) readLayoutFacts\(/);
+    }
   });
 });
 
