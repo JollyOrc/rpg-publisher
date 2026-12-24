@@ -254,6 +254,10 @@ function slotRowHelper(
   let trim = ${trimMm}mm
 `
     : '';
+  // AC-6 *Beside the centre* (#114): the hanging row ends 1 em before what the right slot prints; written only for a book with marginalia, like the picture block.
+  const hangLimit = uses.marginalia
+    ? ' - (if b.w > 0pt { b.w + gap } else { 0pt })'
+    : '';
   return `#let o2t-folio-row(half, slots, facing, mirror, big, first) = layout(size => {
   let p = here().page()
   let header = half == "header"
@@ -403,7 +407,7 @@ ${
     if not first { place(anchor, dx: (width - m.w) / 2, m.body) }
     place(anchor, dx: width - b.w, b.body)
     if hang-piece != none and hang-piece.w > 0pt {
-      let room = calc.max((width - m.w) / 2 - gap, 0pt)
+      let room = calc.max((width - m.w) / 2 - gap${hangLimit}, 0pt)
       let s = calc.clamp(room / hang-piece.w, 0, 1)
       place(anchor, dx: (width + m.w) / 2 + gap, box(width: hang-piece.w * s, box(width: 0pt, height: cap) + shown(hang-piece, s)))
     }

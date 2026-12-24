@@ -214,9 +214,11 @@ export const FURNITURE_PARTS = [
 export type FurniturePart = (typeof FURNITURE_PARTS)[number];
 
 /**
- * RPG Publisher US-023 AC-2: one item of a slot. `hanging` is set only on the
- * marginalia of the built-in's single-page footer (AC-12): the row hangs
- * beside the page number and takes no width; a preset never writes it.
+ * RPG Publisher US-023 AC-2: one item of a slot. `hanging` (AC-6 *Beside the
+ * centre*): the row hangs on the right of the centre slot's other items and
+ * takes no width. It is set on the marginalia of the built-in's single-page
+ * footer (AC-12) and by `marginalia: {beside: true}` in a preset (#114), in the
+ * centre slot only and once.
  */
 export type FurnitureItem =
   | {kind: 'pageNumber'}

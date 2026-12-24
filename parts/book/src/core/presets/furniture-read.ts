@@ -41,6 +41,12 @@ export const FURNITURE_MESSAGES = {
     `${path} must be a picture (png, jpg, jpeg, gif, webp, svg) written as a vault path`,
   badLines: (path: string): string => `${path} must be a number from 1 to 10`,
   badText: (path: string): string => `${path} must be text`,
+  /** #114: `marginalia: {beside: …}`. */
+  besideSlot: (path: string): string =>
+    `${path} can be used in the centre slot only`,
+  besideTwice: (path: string): string =>
+    `${path} is written twice in this slot; write it once`,
+  badBeside: (path: string): string => `${path} must be true or false`,
   mirror: 'page.mirror must be true or false',
   twice: (path: string, other: string): string =>
     `${path} is written twice (also as ${other}); write it once`,
@@ -89,15 +95,44 @@ function isLines(value: unknown): value is number {
 }
 
 /**
+ * RPG Publisher US-023 | AC-6, AC-15 (#114): reads the `beside` of a marginalia
+ * item at `path`: whether the row hangs beside the centre. Not written, empty
+ * and `false` are no. Refused (null): a value that is not true or false, a side
+ * slot, and a second one in the slot (`before`: the items read so far).
+ */
+function readBeside(
+  value: unknown,
+  path: string,
+  slot: FurnitureSlot,
+  before: readonly FurnitureItem[],
+  problems: Problem[],
+): boolean | null {
+  if (value === undefined || value === null || value === false) return false;
+  const refuse = (message: string): null => {
+    problems.push({path, message});
+    return null;
+  };
+  if (value !== true) return refuse(FURNITURE_MESSAGES.badBeside(path));
+  if (slot !== 'centre') return refuse(FURNITURE_MESSAGES.besideSlot(path));
+  if (before.some((item) => item.kind === 'marginalia' && item.hanging))
+    return refuse(FURNITURE_MESSAGES.besideTwice(path));
+  return true;
+}
+
+/**
  * RPG Publisher US-023 | AC-2, AC-15: reads one item of a slot at `path`
  * (`page.footer.right[2]`): one of the three bare words, or a group with one
  * key among `text`, `picture` and `marginalia`. A group with two of them, with
  * another key, or any other value is not an item; a problem inside a group
- * names the key's own path. Returns null when refused.
+ * names the key's own path. `slot` holds the item and `before` the items read
+ * from it so far: `beside` (#114) is for the centre slot, once. Returns null
+ * when refused.
  */
 function readItem(
   value: unknown,
   path: string,
+  slot: FurnitureSlot,
+  before: readonly FurnitureItem[],
   problems: Problem[],
 ): FurnitureItem | null {
   const notItem = (): null => {
@@ -125,12 +160,22 @@ function readItem(
   if (key === 'marginalia') {
     if (inner === null || inner === undefined) return {kind: 'marginalia'};
     if (!isGroup(inner)) return notItem();
-    const extra = Object.keys(inner).filter((k) => k !== 'lines');
-    if (extra.length > 0) return notItem();
-    if (!Object.hasOwn(inner, 'lines') || inner['lines'] === null)
-      return {kind: 'marginalia'};
-    if (isLines(inner['lines']))
-      return {kind: 'marginalia', lines: inner['lines']};
+    if (Object.keys(inner).some((k) => k !== 'lines' && k !== 'beside'))
+      return notItem();
+    const hanging = readBeside(
+      inner['beside'],
+      `${path}.marginalia.beside`,
+      slot,
+      before,
+      problems,
+    );
+    if (hanging === null) return null;
+    const item: FurnitureItem = hanging
+      ? {kind: 'marginalia', hanging: true}
+      : {kind: 'marginalia'};
+    const lines = inner['lines'];
+    if (lines === undefined || lines === null) return item;
+    if (isLines(lines)) return {...item, lines};
     problems.push({
       path: `${path}.marginalia.lines`,
       message: FURNITURE_MESSAGES.badLines(`${path}.marginalia.lines`),
@@ -202,7 +247,7 @@ function readSlots(
     } else if (Array.isArray(value)) {
       const items: FurnitureItem[] = [];
       value.forEach((raw: unknown, i) => {
-        const item = readItem(raw, `${at}[${i + 1}]`, problems);
+        const item = readItem(raw, `${at}[${i + 1}]`, name, items, problems);
         if (item !== null) items.push(item);
       });
       out[name] = items;

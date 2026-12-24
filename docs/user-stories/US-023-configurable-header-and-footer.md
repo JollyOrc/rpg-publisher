@@ -2,7 +2,7 @@
 
 Status: Done (2026-12-22, #108–#112, M24; G5 review 2026-12-22), released in 1.5.0 · [#107](https://github.com/JollyOrc/rpg-publisher/issues/107), the rest of [#101](https://github.com/JollyOrc/rpg-publisher/issues/101) · Related: [#99](https://github.com/JollyOrc/rpg-publisher/issues/99), [#100](https://github.com/JollyOrc/rpg-publisher/issues/100), [#106](https://github.com/JollyOrc/rpg-publisher/issues/106), US-019, US-021 (AC-3, AC-9, AC-10, AC-11), US-026, US-032, US-033, US-004, US-012 · Released in 1.5.0 together with the eight earlier local commits (owner, D2).
 
-Amended: 2026-12-24 AC-9 *Copied once* (#115; owner's decisions 2026-12-24; done 2026-12-24, no manual test; ships in 1.5.1).
+Amended: 2026-12-24 AC-9 *Copied once* (#115; owner's decisions 2026-12-24; done 2026-12-24, no manual test; ships in 1.5.1). 2026-12-24 AC-6 *Beside the centre*, with AC-2, AC-3 and AC-15 (#114; owner's decisions 2026-12-24; done 2026-12-24, no manual test; ships in 1.5.1).
 
 Numbering: Obsidian2Typst's own story `parts/book/docs/user-stories/US-023-templates-that-style-the-document.md` has the same number. Where this story means that one it says "the part's US-023"; the root tests are named `rpgp-us-023-…` (SCAR-011).
 
@@ -31,7 +31,7 @@ D1 a new story. D3 the slots are set in preset-note keys only; the settings tab 
    | `picture: {path: "Layout/Icons/lantern.png", lines: 2}` | a vault picture, `lines` from 1 to 10 (fractions allowed, `1.5`), **default 2**; the height is the #99 line rule at the header's or footer's own size (AC-9). The path is classified like `marginIcon` (US-021 AC-8): a value ending in `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp` or `.svg`, in any case; any other value is refused (AC-15). |
    | `pageNumber` | the page number as the folio prints it today: arabic, roman in the roman front matter, nothing on a page whose numbering is none (US-026 AC-3, AC-4). |
    | `runningHeader` | the running header of today, with all its logic (AC-8). |
-   | `marginalia` or `marginalia: {lines: 3}` | the chapter marginalia of the page (AC-7), pictures `lines` high (default: the effective `page.marginaliaPictureLines`, built-in 2). |
+   | `marginalia` or `marginalia: {lines: 3}` | the chapter marginalia of the page (AC-7), pictures `lines` high (default: the effective `page.marginaliaPictureLines`, built-in 2). With `beside: true` (centre slot only) the row hangs beside the centre: AC-6 *Beside the centre* (#114). |
    - Any item may stand in any slot of the header and of the footer, any number of times (a footer `right: [pageNumber, pageNumber]` prints it twice). The bare words are exact: `pagenumber` is not an item (AC-15).
    - A list item is either one of the three bare words or a group with **one** key among `text`, `picture`, `marginalia`; a group with two of them, or with another key, is refused (AC-15).
 
@@ -53,7 +53,7 @@ D1 a new story. D3 the slots are set in preset-note keys only; the settings tab 
    | † Full-image creature page | none (with `entries.fullImageHeader`: the running header) | none (with it: folio, no marginalia) |
    | † Placed picture's page | none | none |
 
-   - **Written out.** The built-in on **facing** pages with `page.marginaliaAlign: beside`, written as slots, is `page.header.centre: [runningHeader]` and `page.footer.right: [marginalia, pageNumber]` (with `page.mirror` on). That preset prints the same pages as the built-in on every row of the table (a G2 test compares the two PDFs). On single pages the built-in is **not** what that text gives: there the number is centred and the marginalia row hangs beside it; the slots cannot say that (open point 11), and a single-page book written as slots puts the number where it says (AC-10's example).
+   - **Written out.** The built-in on **facing** pages with `page.marginaliaAlign: beside`, written as slots, is `page.header.centre: [runningHeader]` and `page.footer.right: [marginalia, pageNumber]` (with `page.mirror` on). That preset prints the same pages as the built-in on every row of the table (a G2 test compares the two PDFs). On single pages the built-in is **not** what that text gives: there the number is centred and the marginalia row hangs beside it; a single-page book written as slots puts the number where it says (AC-10's example). Since #114 the single-page built-in can be written out too: `page.footer.centre: [pageNumber, {marginalia: {beside: true}}]` (AC-6 *Beside the centre*).
    - **The single-page room.** In the built-in the marginalia row is a hanging item: it takes no width in the footer, and its room is measured from the text width, not from the slot it hangs on. On A5 (text width 320.31 pt) beside the number `12` (8.37 pt at 9 pt) the room is 302.9 pt on facing pages and 147.0 pt on single pages (US-021 AC-10, measured at #101 G2); the G0 probe of 2026-12-21 had a row hanging in a centre slot measure the slot and shrink, and that must not come back. A test reads the row's width and position on a single page: a 2 : 1 picture 35.4 × 17.7 pt stands at its AC-10 position, unscaled.
    - **Settings that shape the built-in** keep their meaning exactly: `page.folios`, `page.runningHeader`, `page.runningHeaderLevel`, `page.marginaliaPictureLines`, `page.marginaliaAlign` (four values, US-021 AC-10), `page.rowVerticalAlign` (AC-11), and the existing warnings with their texts (`MARGINALIA_SMALL`, `MARGINALIA_PICTURE_SHRUNK` in its footer texts, `MARGINALIA_IGNORED`).
 
@@ -70,6 +70,24 @@ D1 a new story. D3 the slots are set in preset-note keys only; the settings tab 
    - The items of a slot stand on **one baseline** in the written order, **1 em** apart (the gap of today's marginalia beside the folio: 9 pt at the built-in size). The left slot starts at the left text edge, the right slot ends at the right text edge, the centre slot is centred on the text area and never moves. The baseline of a header is the running header's today, of a footer the folio's today (AC-9).
    - **Room.** With the text width W and the gap g: where the centre has content its width is c and the left and the right slot each have (W − c)/2 − g; where the centre is empty a side has W − (the other side's width) − g, or W when the other side is empty too; the centre has W − 2 × (the wider side) − 2g. In the built-in (centre only in the header, one slot in the footer) the room is W, as today.
    - **Overflow.** Text (static text, running header, page number) never shrinks; a text wider than its room **wraps** in the room, as the running header does today (measured at G1, A5 print, top 21 mm: a title wider than the text width gives two lines at 29.90 and 41.67 pt from the page top, 11.77 pt apart, the last on the header baseline). A slot with a picture or the marginalia item keeps its text rows unwrapped: the marginalia row and each picture are scaled to the room left in the slot (aspect kept, about the baseline), as US-021 AC-3 does for the row; a marginalia row shrunk below 6 pt warns `MARGINALIA_SMALL` as today (naming the slot when the slot is explicit), a static picture shrunk to fit warns `MARGINALIA_PICTURE_SHRUNK` (AC-9). Wrapped lines of the footer (measured at G2, A5 print, bottom 25 mm, 9 pt): the first line stands on the footer baseline (568.60 pt from the page top) and the further lines **below** it, 11.77 pt apart, the opposite of the header, whose last line is on the baseline and whose lines go up.
+   - **Beside the centre (#114; owner, 2026-12-24).** `marginalia: {beside: true}` in the `centre` slot of a header or a footer, globally or in a part, is the hanging row of the single-page built-in (AC-3):
+     1. **Place.** The row starts 1 em to the right of the centre's other items, takes no width and never moves them. Its place in the list does not matter. It is on the right on every page: `page.mirror` does not change it. It can be combined with `lines`.
+     2. **Room.** The row has the room from there to the right text edge. Where the right slot prints something, the row ends 1 em before it. Too long a row is scaled as in *Overflow*, with `MARGINALIA_SMALL` below 6 pt. The left slot does not change its room. Words in the right slot keep their size; if they fill the whole side, no room is left and the row is not visible (the warning says 0.0 pt).
+     3. **Written out.** On single pages `page.footer.centre: [pageNumber, {marginalia: {beside: true}}]` prints the same pages as the built-in with `page.marginaliaAlign: beside` or `center`, wherever the page has a number. On a page without one the row still prints, as every marginalia item in a slot does (AC-7); the built-in prints none there.
+     4. **Refused.** In a `left` or `right` slot, twice in one slot, and with a value that is not `true` or `false` (AC-15). `beside: false` is the same as not writing it.
+     5. **The built-in too.** Rule 2 also holds for the built-in's own hanging row when a part writes the right slot. In 1.5.0 a long row printed over those words. No other page of a preset without `beside` changes.
+     - Examples (A5 print, single pages, page 12, footer 9 pt, x from the page's left edge; measured at G0 and G1 with the rules simulated). *Short*: *Watch* with a 2 : 1 picture. *Long*: *Watch by the Lantern Coast Guild of Keepers and Wardens*. Footer centre `[pageNumber, {marginalia: {beside: true}}]`:
+
+       | Row | Also written | Number at | Row at | Row size |
+       |---|---|---|---|---|
+       | short | nothing | 221.2 | 238.5 | 9 pt, as the built-in |
+       | short | `right: [{text: "Lantern Coast"}]` (at 333.6) | 221.2 | 238.5 | 9 pt |
+       | long | nothing | 221.2 | 238.5 | 6.09 pt, as the built-in |
+       | long | `left: [{text: "Lantern Coast"}]` | 221.2 | 238.5 | 6.09 pt |
+       | long | `right: [{text: "Lantern Coast"}]` (at 333.6) | 221.2 | 238.5 | 3.57 pt, `MARGINALIA_SMALL` |
+       | long, built-in footer, page 1 | `page.parts.chapterOpening.footer.right: [{text: "Lantern Coast"}]` | 223.3 | 236.5 | 3.65 pt, `MARGINALIA_SMALL` (1.5.0: 6.18 pt, over the words) |
+
+       The warning of the fifth row: `The chapter marginalia are printed at 3.5 pt to fit in page.footer.centre (under 6 pt); shorten them`.
    - Example (A5 print, W = 320.31 pt, header 9 pt, 3 mm bleed, top 21 mm; widths measured at G1 in Typst 0.14.2, Libertinus Serif): `left: [{text: "Lantern Coast"}]` 51.90 pt, `centre: [runningHeader]` with the title *Harbour Watch* 57.14 pt, `right: [{picture: {path: "Layout/Icons/lantern.png"}}]` a 300 × 200 px picture at the default 2 lines 17.69 × 26.54 pt. The sides have (320.31 − 57.14)/2 − 9 = 122.59 pt, the centre 320.31 − 2 × 51.90 − 18 = 198.51 pt. A title of 200.24 pt (*Harbour Watch by the Lantern Coast Guild of Keepers*) is 1.73 pt too wide for that centre and wraps onto two lines; in the built-in header (centre only, room 320.31 pt) it stands on one. These numbers are computed from measured widths; the positions are measured at G2.
 
 7. **Page number and marginalia items (D12).**
@@ -171,6 +189,7 @@ D1 a new story. D3 the slots are set in preset-note keys only; the settings tab 
     - a bad path: `page.footer.left[1].picture.path must be a picture (png, jpg, jpeg, gif, webp, svg) written as a vault path` for `"rune.bmp"`, `"Layout/Icons"`, `""` and a value that is not text (a missing `path` too);
     - a size out of range: `page.footer.left[1].picture.lines must be a number from 1 to 10` (and `….marginalia.lines …` for the marginalia item): `0`, `0.5`, `11`, `10.01`, `.nan`, `.inf`, `"big"`, `true` and a quoted `"2"` are refused; `1`, `1.5` and `10` are accepted;
     - `text` that is not text: `page.footer.left[1].text must be text`;
+    - `beside` (#114) in a side slot: `page.footer.right[1].marginalia.beside can be used in the centre slot only`; a second one in the same slot: `page.footer.centre[3].marginalia.beside is written twice in this slot; write it once`; another value (`"yes"`, `1`): `page.footer.centre[2].marginalia.beside must be true or false`;
     - `page.mirror must be true or false`; `page.header.font must be "body", "heading", "caption" or "code"`; `page.header.size must be a number of pt greater than 0 and at most 200`; `page.header.color must be a colour written #rrggbb`.
     - In the Defaults (the settings file, `setDefaults`) `page.header`, `page.footer`, `page.parts` and `page.mirror` are refused (AC-17, G2-5): `page.footer can be set in a preset note only` (the key's own path, as above). Like any refused Defaults value (US-008 AC-4) the whole `page` group of the new Defaults is refused and the previous Defaults stay. The owner reads this text too (open point 12).
     - A missing or non-image picture **file** is not a problem of the preset; it is the warning of AC-9.
@@ -185,7 +204,7 @@ D1 a new story. D3 the slots are set in preset-note keys only; the settings tab 
 
 ## Not in this story
 
-Separators as a setting (D6); a style per slot, item or part (D5); a slot editor in the settings tab (D3); items such as the book title, the preset's name or the date (the `text` item is static); the `beside` arrangement of the built-in on single pages written as slots (open point 11); a different font for the page number than for the rest of its half; a back cover (unsupported, `cover.back` is ignored).
+Separators as a setting (D6); a style per slot, item or part (D5); a slot editor in the settings tab (D3); items such as the book title, the preset's name or the date (the `text` item is static); a different font for the page number than for the rest of its half; a back cover (unsupported, `cover.back` is ignored).
 
 ## Examples
 

@@ -320,7 +320,7 @@ There are five kinds of item:
 | `picture: {path: "Layout/Icons/lantern.png", lines: 2}` | A picture from your vault. `lines` is its height, from 1 to 10, fractions allowed; built-in 2. |
 | `pageNumber` | The page number, as the book prints it today (roman in the front matter, none where numbering is off). |
 | `runningHeader` | The running title, with all its rules (see above). |
-| `marginalia` | The chapter text and pictures of the page (see [Chapter text beside the page number](#chapter-text-beside-the-page-number)). `marginalia: {lines: 3}` sets the picture height. |
+| `marginalia` | The chapter text and pictures of the page (see [Chapter text beside the page number](#chapter-text-beside-the-page-number)). `marginalia: {lines: 3}` sets the picture height; `marginalia: {beside: true}` hangs the row beside the centre (see [The chapter row beside the centre](#the-chapter-row-beside-the-centre)). |
 
 Any item can stand in any slot of the header or the footer, any number of
 times. Write the five words exactly: `pagenumber` is not an item.
@@ -357,8 +357,38 @@ that style.
 The built-in on facing pages, written out in slots, is
 `header: {centre: [runningHeader]}` and `footer: {right: [marginalia,
 pageNumber]}`; it prints the same pages as a preset with no such keys. On
-single pages the built-in is different (the number is in the middle and the
-chapter row hangs beside it), and slots cannot say that.
+single pages the built-in is different: the number is in the middle and the
+chapter row hangs beside it. The next section shows how to write that.
+
+### The chapter row beside the centre
+
+`marginalia: {beside: true}` hangs the chapter row to the right of whatever
+else stands in the centre slot. The number (or your words) stays exactly in
+the middle. This is the built-in footer of single pages, with words of your
+own at the left:
+
+```yaml
+page:
+  footer:
+    left:
+      - text: "Lantern Coast"
+    centre:
+      - pageNumber
+      - marginalia:
+          beside: true
+```
+
+- It works in the centre slot only, once, in the header, the footer and the
+  parts. The row is on the right on every page, also on left-hand pages.
+- `lines` can be added: `marginalia: {beside: true, lines: 3}`.
+- The row has the room up to the right edge of the text. If the right slot
+  prints something, the row ends before it. A row that is too long is printed
+  smaller; below 6 pt the export reports `MARGINALIA_SMALL`. If the right slot
+  leaves no room at all, the row is not visible and the message says 0.0 pt.
+  Shorten the row, or put your words in the left slot, which does not take
+  room from it.
+- On a page without a number the row is still printed. The built-in prints
+  none there.
 
 ### Style: font, size and colour
 

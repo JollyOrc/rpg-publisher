@@ -273,6 +273,9 @@ page:
 
 - `page.header` and `page.footer` hold slots, each a list of items
   (`pageNumber`, `runningHeader`, `marginalia`, `text`, `picture`) or `none`.
+  `marginalia: {beside: true}`, in the centre slot only, hangs the chapter row
+  beside the centre (see
+  [Page layout](page-layout.md#the-chapter-row-beside-the-centre)).
 - `page.parts` names one of the eleven parts: `cover`, `colophon`, `contents`,
   `chapterOpening`, `addedBlank`, `padding`, `glossary`, `entriesChapter`,
   `backNotes`, `placedPicture`, `fullImagePage`.
@@ -293,7 +296,11 @@ The other messages are of the same kind: `page.footer.left must be a list of
 items or none`, `page.header must be a group of slots or none`,
 `page.parts.cover must be none or a group with header and footer`,
 `page.parts.cover.top is not a half: use header or footer`,
-`page.footer.left[1].text must be text`, `page.mirror must be true or false`,
+`page.footer.left[1].text must be text`,
+`page.footer.right[1].marginalia.beside can be used in the centre slot only`,
+`page.footer.centre[3].marginalia.beside is written twice in this slot; write
+it once`, `page.footer.centre[2].marginalia.beside must be true or false`,
+`page.mirror must be true or false`,
 `page.header.font must be "body", "heading", "caption" or "code"`,
 `page.header.size must be a number of pt greater than 0 and at most 200` and
 `page.header.color must be a colour written #rrggbb`. A picture file that is
