@@ -36,6 +36,7 @@ export function createVaultFiles(app: App): ExportCommandDeps['vault'] {
     files: () => app.vault.getFiles().map((f) => f.path),
     readHead: async (path, length = 16) =>
       (await bytes(path)).subarray(0, length),
+    sizeOf: (path) => app.vault.getFileByPath(path)?.stat.size,
     readBytes: bytes,
     async readText(path) {
       const found = app.vault.getFileByPath(path);

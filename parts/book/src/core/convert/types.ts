@@ -34,6 +34,11 @@ export interface AssetIndex {
    * is needed); may reject. A file shorter than `length` gives all it has.
    */
   readHead(path: string, length?: number): Promise<Uint8Array>;
+  /**
+   * RPG Publisher #115: the size of one file in bytes, without reading it;
+   * undefined when it is not known (then the file is read to compare it).
+   */
+  sizeOf?(path: string): number | undefined;
 }
 
 /** US-015 AC-3: what the pipeline needs from the settings. */

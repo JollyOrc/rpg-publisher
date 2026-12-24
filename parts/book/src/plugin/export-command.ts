@@ -82,6 +82,8 @@ export interface ExportCommandDeps {
     files: () => string[];
     /** The first `length` bytes (default 16) of a file (US-015 `AssetIndex.readHead`). */
     readHead: (path: string, length?: number) => Promise<Uint8Array>;
+    /** The size of a file in bytes, not read (RPG Publisher #115, `AssetIndex.sizeOf`). */
+    sizeOf?: (path: string) => number | undefined;
     readBytes: (path: string) => Promise<Uint8Array>;
     /** The text of a file, or null when it does not exist. */
     readText(path: string): Promise<string | null>;

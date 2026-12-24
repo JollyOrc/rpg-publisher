@@ -9,6 +9,8 @@ export interface IdenticalIndex {
   readonly files: readonly string[];
   /** The first `length` bytes of one file; may reject. */
   readHead(path: string, length?: number): Promise<Uint8Array>;
+  /** The size of one file in bytes, without reading it; undefined if unknown. */
+  sizeOf?(path: string): number | undefined;
 }
 
 const extensionOf = (path: string): string => {
@@ -30,8 +32,13 @@ const same = (a: Uint8Array, b: Uint8Array): boolean =>
  * compiled note, so a header picture written as a vault path and the same
  * picture in a chapter marginalia reach the book by two paths; with this map
  * the resolver copies one file and the Typst names it once. A note at the vault
- * root has no outside files, so nothing is read. A read that fails is no match;
- * a file is read at most once. Same input, same map (rule 7).
+ * root has no outside files, so nothing is read. A read that fails is no match.
+ * Same input, same map (rule 7).
+ *
+ * RPG Publisher #115: sizes are compared before bytes, so a file is read only
+ * when its size is the picture's, or one of the two sizes is unknown; the
+ * picture itself only when there is such a file. The files are read one after
+ * the other and none is kept: at most the picture and one other are held.
  */
 export async function findIdenticalFiles(
   index: IdenticalIndex,
@@ -54,20 +61,19 @@ export async function findIdenticalFiles(
     .sort((a, b) =>
       nameKey(a) < nameKey(b) ? -1 : nameKey(a) > nameKey(b) ? 1 : 0,
     );
-  const read = new Map<string, Promise<Uint8Array | null>>();
-  const bytes = (path: string): Promise<Uint8Array | null> => {
-    let known = read.get(path);
-    if (known === undefined) {
-      known = index.readHead(path, Number.MAX_SAFE_INTEGER).catch(() => null);
-      read.set(path, known);
-    }
-    return known;
-  };
+  const bytes = (path: string): Promise<Uint8Array | null> =>
+    index.readHead(path, Number.MAX_SAFE_INTEGER).catch(() => null);
   for (const path of outside) {
+    const size = index.sizeOf?.(path);
+    const candidates = inside.filter((other) => {
+      if (extensionOf(other) !== extensionOf(path)) return false;
+      const theirs = index.sizeOf?.(other);
+      return size === undefined || theirs === undefined || theirs === size;
+    });
+    if (candidates.length === 0) continue;
     const own = await bytes(path);
     if (own === null || own.length === 0) continue;
-    for (const other of inside) {
-      if (extensionOf(other) !== extensionOf(path)) continue;
+    for (const other of candidates) {
       const theirs = await bytes(other);
       if (theirs !== null && same(own, theirs)) {
         result.set(path, other);

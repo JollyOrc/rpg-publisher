@@ -140,3 +140,154 @@ describe('US-023 AC-9, AC-16 the same picture by two paths', () => {
     ]);
   });
 });
+
+/**
+ * RPG Publisher #115, US-023 AC-9 *Copied once*: a vault that knows its file
+ * sizes. `unknown` paths have none; `open` is the largest number of reads that
+ * ran at the same time.
+ */
+const sized = (files: Record<string, number[]>, unknown: string[] = []) => {
+  const reads: string[] = [];
+  const state = {open: 0, most: 0};
+  return {
+    reads,
+    state,
+    index: {
+      files: Object.keys(files),
+      sizeOf: (path: string) =>
+        unknown.includes(path) ? undefined : files[path]?.length,
+      readHead: async (path: string, length = 16) => {
+        reads.push(path);
+        state.most = Math.max(state.most, ++state.open);
+        await Promise.resolve();
+        state.open--;
+        return bytes(...files[path]!).subarray(0, length);
+      },
+    },
+  };
+};
+
+const LAMP = 'Layout/lamp.png';
+const NOTE = 'Compiled/Book.md';
+/** 91 pictures below `Compiled/`, none of the lamp's size. */
+const FOLDER = Object.fromEntries(
+  Array.from({length: 91}, (_, i) => [
+    `Compiled/assets/p${String(i).padStart(2, '0')}.png`,
+    [...PNG, ...Array<number>(i + 1).fill(i)],
+  ]),
+);
+
+describe('US-023 AC-9 Copied once: sizes before bytes (#115)', () => {
+  it('91 files of other sizes: nothing is read, no match', async () => {
+    const {index, reads} = sized({[LAMP]: PNG, ...FOLDER});
+    expect((await findIdenticalFiles(index, NOTE, [LAMP])).size).toBe(0);
+    expect(reads).toEqual([]);
+  });
+
+  it('the same with the copy among them: the two files are read', async () => {
+    const copy = 'Compiled/assets/zz lamp.png';
+    const {index, reads} = sized({[LAMP]: PNG, ...FOLDER, [copy]: PNG});
+    expect([...(await findIdenticalFiles(index, NOTE, [LAMP]))]).toEqual([
+      [LAMP, copy],
+    ]);
+    expect(reads).toEqual([LAMP, copy]);
+  });
+
+  it('the same size with other bytes is read and is no match', async () => {
+    const coast = 'Compiled/assets/coast.png';
+    const {index, reads} = sized({[LAMP]: PNG, ...FOLDER, [coast]: OTHER});
+    expect((await findIdenticalFiles(index, NOTE, [LAMP])).size).toBe(0);
+    expect(reads).toEqual([LAMP, coast]);
+  });
+
+  it('coast.png (other bytes) before lamp.png (the same): three reads, one after the other', async () => {
+    const {index, reads, state} = sized({
+      [LAMP]: PNG,
+      'Compiled/assets/coast.png': OTHER,
+      'Compiled/assets/lamp.png': PNG,
+    });
+    expect([...(await findIdenticalFiles(index, NOTE, [LAMP]))]).toEqual([
+      [LAMP, 'Compiled/assets/lamp.png'],
+    ]);
+    expect(reads).toEqual([
+      LAMP,
+      'Compiled/assets/coast.png',
+      'Compiled/assets/lamp.png',
+    ]);
+    expect(state.most).toBe(1);
+  });
+
+  it('a file of unknown size is read; so is every file when the picture’s own size is unknown', async () => {
+    const copy = 'Compiled/assets/lamp.png';
+    const one = sized({[LAMP]: PNG, ...FOLDER, [copy]: PNG}, [copy]);
+    expect((await findIdenticalFiles(one.index, NOTE, [LAMP])).get(LAMP)).toBe(
+      copy,
+    );
+    expect(one.reads).toEqual([LAMP, copy]);
+    const own = sized({[LAMP]: PNG, ...FOLDER}, [LAMP]);
+    expect((await findIdenticalFiles(own.index, NOTE, [LAMP])).size).toBe(0);
+    expect(own.reads).toHaveLength(92);
+  });
+
+  it('a same-size file with another extension is not read; an empty picture matches nothing', async () => {
+    const ext = sized({[LAMP]: PNG, 'Compiled/assets/lamp.jpg': PNG});
+    expect((await findIdenticalFiles(ext.index, NOTE, [LAMP])).size).toBe(0);
+    expect(ext.reads).toEqual([]);
+    const empty = sized({[LAMP]: [], 'Compiled/assets/lamp.png': []});
+    expect((await findIdenticalFiles(empty.index, NOTE, [LAMP])).size).toBe(0);
+  });
+
+  it('two slot pictures each find their own copy', async () => {
+    const {index} = sized({
+      'Layout/a.png': PNG,
+      'Layout/b.png': OTHER,
+      'Compiled/assets/x.png': OTHER,
+      'Compiled/assets/y.png': PNG,
+    });
+    expect([
+      ...(await findIdenticalFiles(index, NOTE, [
+        'Layout/a.png',
+        'Layout/b.png',
+      ])),
+    ]).toEqual([
+      ['Layout/a.png', 'Compiled/assets/y.png'],
+      ['Layout/b.png', 'Compiled/assets/x.png'],
+    ]);
+  });
+
+  it('a note at the vault root: nothing is read', async () => {
+    const {index, reads} = sized({[LAMP]: PNG, 'assets/lamp.png': PNG});
+    expect((await findIdenticalFiles(index, 'Book.md', [LAMP])).size).toBe(0);
+    expect(reads).toEqual([]);
+  });
+
+  it('sizes known or not, the map is the same (generated vaults)', async () => {
+    let state = 115;
+    const next = (n: number): number => {
+      state = (state + 0x6d2b79f5) | 0;
+      let t = Math.imul(state ^ (state >>> 15), 1 | state);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return Math.floor((((t ^ (t >>> 14)) >>> 0) / 4294967296) * n);
+    };
+    const picture = () => Array.from({length: next(4)}, () => next(2));
+    let matches = 0;
+    const seen = new Set<string>();
+    for (let round = 0; round < 2000; round++) {
+      const files: Record<string, number[]> = {
+        'Layout/a.png': picture(),
+        'Layout/b.jpg': picture(),
+      };
+      for (let i = 0; i < 6; i++)
+        files[`Compiled/assets/${i}.${next(3) === 0 ? 'jpg' : 'png'}`] =
+          picture();
+      seen.add(JSON.stringify(files));
+      const wanted = ['Layout/a.png', 'Layout/b.jpg'];
+      const plain = await findIdenticalFiles(vault(files).index, NOTE, wanted);
+      const known = await findIdenticalFiles(sized(files).index, NOTE, wanted);
+      expect([...known]).toEqual([...plain]);
+      matches += plain.size;
+    }
+    expect(seen.size).toBeGreaterThan(1900);
+    expect(matches).toBeGreaterThan(500);
+  });
+});

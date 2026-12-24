@@ -2,6 +2,8 @@
 
 Status: Done (2026-12-22, #108–#112, M24; G5 review 2026-12-22), released in 1.5.0 · [#107](https://github.com/JollyOrc/rpg-publisher/issues/107), the rest of [#101](https://github.com/JollyOrc/rpg-publisher/issues/101) · Related: [#99](https://github.com/JollyOrc/rpg-publisher/issues/99), [#100](https://github.com/JollyOrc/rpg-publisher/issues/100), [#106](https://github.com/JollyOrc/rpg-publisher/issues/106), US-019, US-021 (AC-3, AC-9, AC-10, AC-11), US-026, US-032, US-033, US-004, US-012 · Released in 1.5.0 together with the eight earlier local commits (owner, D2).
 
+Amended: 2026-12-24 AC-9 *Copied once* (#115; owner's decisions 2026-12-24; done 2026-12-24, no manual test; ships in 1.5.1).
+
 Numbering: Obsidian2Typst's own story `parts/book/docs/user-stories/US-023-templates-that-style-the-document.md` has the same number. Where this story means that one it says "the part's US-023"; the root tests are named `rpgp-us-023-…` (SCAR-011).
 
 As a game author, I want to say what stands in the left, centre and right of the header and of the footer, in the whole book and on special pages, so that a cover, a chapter opening or an entries chapter can have its own furniture, without losing what my book prints today.
@@ -99,6 +101,22 @@ D1 a new story. D3 the slots are set in preset-note keys only; the settings tab 
      - no room (the limit under 1 pt): `… but no room is left …; it is not printed (a larger top margin gives it room)` (`bottom margin` in a footer); the rest of the slot is printed. Where pages differ the page with the fewest lines names the side; at the same lines the text side.
    - **Missing.** A path that is not found, is outside the vault or is not a picture gives `PAGE_PICTURE_MISSING`, once per path and export: `Header picture "Layout/Icons/lantern.png" (page.header.right[1]) was not found; it is not printed` (or `is not an image`); the rest of the slot is printed. The path goes through the same asset resolver and has the same outcomes as `marginIcon` (US-021 AC-8; SCAR-033: it is never joined as text).
    - **Carried.** The picture is copied into the export like `icon` and the marginalia images: Book preview and export, the exported Typst folder (compiled again it draws the picture) and Publish Game.
+   - **Copied once (amended 2026-12-24, #115).** A slot picture that lies outside the folder of the exported note is not copied a second time when that folder, or a folder below it, already holds a file with the same extension and the same bytes (Compile's copy for a chapter row): the first such file by name is used for both.
+     1. **Sizes first.** The file sizes the vault knows are compared before anything is read. A file of another size is not read; nor is a slot picture of which no file with its extension has the size. Where a size is not known the file is read, as before.
+     2. **Memory.** A file that is no match is let go before the next one is read: at most the slot picture and one other file are held.
+     3. **Same result.** Which file is found, the copied files and the pages stay as in 1.5.0; a file that cannot be read is no match.
+     4. **Not covered (owner, 2026-12-24).** A note at the vault root, and a slot picture inside the note's own folder: both files are copied, the pages are the same. The manual says so.
+     - Examples: `Compiled/Book.md`, slot picture `Layout/lamp.png` (200,000 bytes).
+
+       | PNG files below `Compiled/` | Files read | Copied |
+       |---|---|---|
+       | 91 files of other sizes (130 MB) | 0 (before: 92) | `assets/_external/lamp.png` |
+       | the same and `assets/lamp.png`, the same bytes | 2 (before: up to 93) | `assets/lamp.png` |
+       | the same and `assets/coast.png`, 200,000 other bytes | 2 | `assets/_external/lamp.png` |
+       | `assets/coast.png` (200,000 other bytes) and `assets/lamp.png` (the same bytes) | 3 | `assets/lamp.png` |
+       | note `Book.md` at the root, `assets/lamp.png` with the same bytes | 0 | `Layout/lamp.png` and `assets/lamp.png` |
+
+       "Files read" counts this search only; the picture check of every used file (its first bytes) is not part of it.
    - Example: footer `left: [{picture: {path: "Layout/Icons/lantern.png", lines: 3}}]` on A5 print, 25 mm bottom (D = 27.18 pt): printed 27.18 pt high = 2.8 lines (US-021 AC-10's number) with the warning; header `right: [{picture: {path: "Layout/Icons/lantern.png"}}]`, top 21 mm, `bottom`: 17.69 pt high, its foot on the baseline 41.67 pt from the page top, its top 23.98 pt from the page top, which is 6.97 pt below the 17.01 pt line (trim edge + 3 mm); a 300 × 200 px picture is 26.54 × 17.69 pt.
 
 10. **Mirroring (D9).** `page.mirror`: built-in `true`, read only with `page.facingPages` on; single pages are never mirrored (US-021 AC-10).

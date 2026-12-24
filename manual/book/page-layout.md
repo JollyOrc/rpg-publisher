@@ -394,7 +394,9 @@ The path is a path in your vault and the file must be a picture (`png`, `jpg`,
 `jpeg`, `gif`, `webp` or `svg`). A picture that is not found is not printed
 and the rest of the slot is; the export reports `PAGE_PICTURE_MISSING` once
 for that path. A picture used both in a header and in a chapter row is copied
-into the export once.
+into the export once. If the exported note lies at the top of the vault, or the
+picture lies in the note's own folder, the export folder holds two copies; the
+pages are the same.
 
 ### Facing pages: mirroring
 

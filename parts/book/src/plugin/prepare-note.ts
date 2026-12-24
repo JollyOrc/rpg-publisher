@@ -278,7 +278,11 @@ export async function convertNote(
         templateHook:
           templateText !== null && definesTemplateHook(templateText),
       },
-      assets: {files: deps.vault.files(), readHead: deps.vault.readHead},
+      assets: {
+        files: deps.vault.files(),
+        readHead: deps.vault.readHead,
+        sizeOf: deps.vault.sizeOf,
+      },
       fonts: fontSet?.catalog,
     },
     {planFootnoteRepair: true},
