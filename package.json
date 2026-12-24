@@ -15,6 +15,7 @@
     "test:compile:integration": "cd parts/compile/plugin && vitest run tests/integration tests/sanity",
     "test:book": "cd parts/book && vitest run tests/unit tests/plugin tests/tooling",
     "test:book:integration": "cd parts/book && vitest run tests/integration",
+    "test:book:native": "cd parts/book && vitest run tests/plugin/US-024-native-book.test.ts tests/plugin/US-024-book-routes.test.ts tests/plugin/US-024-book-settings.test.ts tests/integration/US-024-native-typst-parity.test.ts tests/integration/US-024-composed-routes.test.ts tests/integration/US-024-bundled-version.test.ts",
     "test:cards": "cd parts/cards && vitest run tests/unit tests/plugin tests/tooling",
     "test:cards:integration": "cd parts/cards && vitest run tests/integration",
     "typecheck:parts": "cd parts/compile/plugin && tsc --noEmit && cd ../../book && tsc --noEmit && cd ../cards && tsc --noEmit -p tsconfig.build.json && tsc --noEmit",

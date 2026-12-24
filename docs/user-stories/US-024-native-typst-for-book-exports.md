@@ -1,6 +1,6 @@
 # US-024 — Native Typst for Book exports
 
-**Status** · G1 drafted 2026-12-24. [Bug #120](https://github.com/JollyOrc/rpg-publisher/issues/120)
+**Status** · Built for Macs with Apple silicon, checked with M30 on 2026-12-24, not released. Windows, Linux and Intel Macs deferred. [Bug #120](https://github.com/JollyOrc/rpg-publisher/issues/120)
 
 **As** a Book author exporting a large illustrated document, **I want** to use an installed native Typst compiler, **so that** the Book PDF can exceed the memory ceiling of the bundled WebAssembly compiler.
 
@@ -51,7 +51,7 @@ RPG Publisher never installs or updates Typst. Both `compile` and `query` use pr
 
 ### AC-6 · Validate and release
 
-One Community plugin release ships `main.js`, `manifest.json` and `styles.css`. Document installation through the official Typst distribution and selecting the executable for each platform. Publish only verified OS and architecture combinations. The acceptance run covers the two Book routes, both engines, a known PDF and its final Typst source, diagnostics, paths with spaces and Unicode, the offline miss, and live cancellation where offered. Record the OS, architecture, Typst version, reader and result. Run the existing release gate with native Typst absent as well as the separate native platform jobs.
+One Community plugin release ships `main.js`, `manifest.json` and `styles.css`. Document installation through the official Typst distribution and selecting the executable for each platform. Publish only verified OS and architecture combinations. The first release offers Native on macOS / Apple Silicon only; Windows, Linux and Intel Macs stay on Bundled until M30 has run there (decision by Christian, 2026-12-24). Each offered combination has a mandatory job in the release workflow at the released commit; the release does not start if one is missing, skipped or failed. The acceptance run covers the two Book routes, both engines, a known PDF and its final Typst source, diagnostics, paths with spaces and Unicode, the offline miss, and live cancellation where offered. Record the OS, architecture, Typst version, reader and result. Run the existing release gate with native Typst absent as well as the separate native platform jobs.
 
 The [#120](https://github.com/JollyOrc/rpg-publisher/issues/120) real-document check uses the private, verified failed-build snapshot on the affected Mac and runs through the actual Obsidian Book export. Record PDF size, pages, bookmarks, wall time, process peak memory if available, layout warnings and affected diagram placement. Evidence from the snapshot stays local. Only measurements go in the public issue.
 
@@ -59,8 +59,8 @@ The [#120](https://github.com/JollyOrc/rpg-publisher/issues/120) real-document c
 
 - The exact failed source and staged assets reproduced the bundled WebAssembly trap headlessly. Native Typst completed the existing Book runner with the same original artwork in 173 seconds and a peak process RSS of 4.21 GiB. Layout warnings remained. The result establishes feasibility on Apple Silicon and leaves the Obsidian entry-point check open.
 - In the G1 synthetic process probe, Node 26.15.0 on Apple Silicon launched a copy of native Typst 0.14.2 from an absolute Unicode path with spaces. Compile and query of the local synthetic document completed, short diagnostics preserved `Invalid page.typ:1:13`, and the running compile exited on SIGTERM in 0.153 seconds. An existing output was preserved. This exercised the native process contract outside Obsidian.
-- In the G0 loopback probe on the same platform, stock 0.14.2 compile and query attempted to fetch an uncached computed package import only through the configured rejecting proxy. Nothing was forwarded or cached. Windows and Linux remain unverified. The full literal/computed cases, bypass tests and desktop replay are open verification work.
-- Obsidian desktop verification has not run. The installed app is not a standalone Node runner. The real failure already reproduced in the headless harness, so the G1 evidence supports writing tests and does not establish a desktop fix.
+- In the G0 loopback probe on the same platform, stock 0.14.2 compile and query attempted to fetch an uncached computed package import only through the configured rejecting proxy. Nothing was forwarded or cached. Windows and Linux remain unverified. The literal, computed and bypass cases are automated since #121; the desktop replay is in M30.
+- Obsidian desktop verification had not run at G1. It ran on 2026-12-24 on macOS / Apple Silicon; the results are in [M30](../technical/manual-checks/M30.md).
 - Single-process reuse of a compiled document to reduce time spent on repeated layout queries is a follow-up. This story sets no compile time or peak memory target.
 
 ## References

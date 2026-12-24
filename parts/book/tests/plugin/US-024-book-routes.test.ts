@@ -309,7 +309,7 @@ describe('US-024 AC-1 · the machine-local choice', () => {
   });
 
   it('keeps Native unavailable where the build has no evidence, without a process', async () => {
-    expect(nativeBookAvailable('darwin', 'arm64')).toBe(false);
+    expect(nativeBookAvailable('darwin', 'x64')).toBe(false);
     expect(nativeBookAvailable('win32', 'x64')).toBe(false);
     const r = await rig({available: false});
     r.ports.settings.select(executable);

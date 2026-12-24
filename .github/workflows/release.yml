@@ -1,5 +1,6 @@
-# Tagged releases run the Linux quality gate and build, attest the three
-# shipped files, and create a draft for the owner to publish.
+# Tagged releases run the Linux quality gate and build, check Native Typst on
+# every computer type that offers it (US-024 AC-6), attest the three shipped
+# files, and create a draft for the owner to publish.
 # A manual run verifies the build without making attestations or a draft.
 name: Release
 
@@ -72,9 +73,61 @@ jobs:
             styles.css
           if-no-files-found: error
 
+  # US-024 AC-6: one row per cell of VERIFIED_COMMUNITY_CELLS. No row may be
+  # skipped or allowed to fail. If GitHub finds no free Mac, re-run this job;
+  # the release goes on from there.
+  native:
+    name: Native Typst (${{ matrix.cell }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cell: darwin-arm64
+            os: macos-latest
+            archive: typst-aarch64-apple-darwin
+            sha256: 470aa49a2298d20b65c119a10e4ff8808550453e0cb4d85625b89caf0cedf048
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      TYPST_VERSION: 0.14.2
+      CELL: ${{ matrix.cell }}
+      ARCHIVE: ${{ matrix.archive }}
+      ARCHIVE_SHA256: ${{ matrix.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: The computer is the one the row names
+        shell: bash
+        run: |
+          git rev-parse HEAD
+          sw_vers || uname -a
+          test "$(node -p 'process.platform + "-" + process.arch')" = "$CELL"
+      - name: Official Typst, checked by checksum
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o "$ARCHIVE.tar.xz" \
+            "https://github.com/typst/typst/releases/download/v$TYPST_VERSION/$ARCHIVE.tar.xz"
+          echo "$ARCHIVE_SHA256  $ARCHIVE.tar.xz" | shasum -a 256 -c
+          tar -xf "$ARCHIVE.tar.xz"
+          "./$ARCHIVE/typst" --version
+          echo "$RUNNER_TEMP/$ARCHIVE" >> "$GITHUB_PATH"
+      - name: Install from the committed lockfile
+        run: npm ci
+      - name: Native Typst suites
+        env:
+          RPGP_REQUIRE_NATIVE_TYPST: '1'
+        run: npm run test:book:native
+
   release:
     name: Check, attest, draft
-    needs: build
+    needs: [build, native]
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     permissions:

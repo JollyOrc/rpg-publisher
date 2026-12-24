@@ -1416,7 +1416,7 @@ Written red first (15 of 23 new checks failed with false `ASSET_INVALID`, no ico
 | AC-3 · Shared Book flow | Direct Book runner in the plugin test and real Publish Game Book runner in `parts/book/tests/integration/US-024-native-typst-parity.test.ts`. Independently validate text, embedded PNG, both bookmark destinations, two pages, spread mode and the written Typst and asset. Existing keep, column, image fit, footnote and encounter-sheet suites cover the layout runner. | M30 validates the actual Obsidian routing, composed content, both modes, sheet and unaffected preview/Cards. |
 | AC-4 · Isolation and diagnostics | Staged root, source, fonts and assets, rejected targets, failed stages, timeout, source line mapping, cancel/exit order, cleanup and native version report in the plugin test. | M30 verifies cancellation in the live app and checks preservation of the prior PDF. |
 | AC-5 · Offline | Unit checks for scoped package directories and proxy environment. The real CLI control exercises local compile/query and literal/computed missing package imports against a loopback proxy that refuses without forwarding. | M30 adds platform checks with actual Native routing. |
-| AC-6 · Validate and release | Native-only integration tests find Typst through PATH. Set `RPGP_REQUIRE_NATIVE_TYPST=1` in the future native platform validation jobs so an absent or different compiler is a failure. The ordinary Book tests run without native Typst. | M30 must run before advertising an OS/architecture. Existing release gate owns the unchanged three-file package check. |
+| AC-6 · Validate and release | Native-only integration tests find Typst through PATH. The `native` job of `release.yml` runs `npm run test:book:native` with `RPGP_REQUIRE_NATIVE_TYPST=1`, so an absent or different compiler is a failure. The ordinary Book tests run without native Typst. | M30 must run before advertising an OS/architecture. Existing release gate owns the unchanged three-file package check. |
 
 The native process helpers and Book runner use a separate temporary directory per test. The tests keep their future backend contract collectable through G2 and G3. Until the implementation exists, dependent tests stop at the missing entry point. The real CLI controls can pass independently.
 
@@ -1438,6 +1438,14 @@ Source seams: `compiler/book-engine.ts` (settings object and `selectBookCompiler
 | Composed vault Coast Watch → Signal Tower through the real direct route (`exportNoteAt`) and the real Publish Game Book route (`exportBookForPublish`), bundled and native (pinned Typst), single-page and facing presets: sentence of the embedded chapter, captioned map drawn, bookmark depths and destination pages, footnote mark/note order, kept block on one page, two balanced columns without overlap, viewer preference, encounter-sheet PDF and its headings, report names the engine, no owned directory left; the written Typst of each engine recompiled in pinned Typst gives the same page texts; native and bundled agree on page count, page texts and written Typst | `parts/book/tests/integration/US-024-composed-routes.test.ts` (16 with Typst 0.14.2, 8 without) |
 | The bundled version read at run time (worker asks through its own source): real wasm for success, Typst error, no-session compile, PDF and facts unchanged, a book file at the version path, book source untouched, and the check that the bundled `sys.version` equals `NATIVE_TYPST_VERSION` (message says what to revalidate); scripted wrong/missing answer and crash; injected version | `parts/book/tests/integration/US-024-bundled-version.test.ts` (10) |
 | Community build has no validation override; the candidate differs by one line | `tests/integration/us-009-build.test.ts` |
+
+#### US-024 T3 · #123 release for macOS / Apple Silicon
+
+| Check | File |
+|---|---|
+| Native offered on `darwin-arm64` and nowhere else; the `native` job covers exactly the offered cells, proves its own computer, installs the official Typst by checksum, cannot be skipped or allowed to fail, and is needed by the release; every named test file exists; manual page, links, setting names, checksum and README disclosure | `tests/unit/us-024-native-release.test.ts` (10) |
+| The built `main.js` opens that one cell; a candidate is made only for a cell without evidence | `tests/integration/us-009-build.test.ts` |
+| Live Obsidian on macOS / Apple Silicon | [M30](manual-checks/M30.md), results |
 | The generator of the M30 vault | `parts/book/tests/tooling/us-024-coast-watch-vault.test.ts` |
 
 The text checks of `us-012-panel-behavior` and `us-012-request` now read `book-routes.ts` and `run-export.ts`, where the export hooks and `compileFonts` call moved (SCAR-017).

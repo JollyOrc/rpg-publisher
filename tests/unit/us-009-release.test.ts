@@ -193,12 +193,13 @@ describe('US-009 AC-4: the release workflow', () => {
     );
   });
 
-  it('runs the full release gate on Linux without a cross-platform dependency', () => {
+  // The byte comparison stays out of the release; #123 adds the native job.
+  it('runs the full release gate on Linux, with the native check beside it', () => {
     const {jobs} = workflow();
-    expect(Object.keys(jobs).sort()).toEqual(['build', 'release']);
+    expect(Object.keys(jobs).sort()).toEqual(['build', 'native', 'release']);
     expect(jobs.build?.['runs-on']).toBe('ubuntu-latest');
     expect(jobs.build?.strategy).toBeUndefined();
-    expect(jobs.release?.needs).toBe('build');
+    expect(jobs.release?.needs).toEqual(['build', 'native']);
     expect(jobs.release?.['runs-on']).toBe('ubuntu-latest');
   });
 

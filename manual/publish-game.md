@@ -88,6 +88,10 @@ each card entry, each extra, the release files, the zip, the report. **Cancel**
 stops after the current item. At the end one notice sums up, for example
 `✅ Published Lantern Coast 1.2.0: 6 files, 8 warnings. Report in Out/.`
 
+The books are made with the compiler chosen under **Book export compiler**; see
+[Native Typst for large books](book/native-typst.md). The cards always use the
+bundled one.
+
 Only one publish runs at a time, and not while a book export or card run is
 running.
 

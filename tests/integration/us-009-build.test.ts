@@ -102,10 +102,11 @@ describe(
       expect(buildInFreshProcess(b)).toBe(buildInFreshProcess(a));
     });
 
-    it('US-024 AC-6 (#122): the Community build carries no Native validation override', () => {
-      expect(js).toContain('var VERIFIED_COMMUNITY_CELLS = [];');
+    it('US-024 AC-6 (#122, #123): the Community build opens the verified cell and carries no validation override', () => {
+      expect(js).toContain('var VERIFIED_COMMUNITY_CELLS = ["darwin-arm64"];');
       expect(js).not.toContain('RPGP_INTERNAL_NATIVE_CELL');
-      expect(js).not.toContain('darwin-arm64');
+      for (const cell of ['darwin-x64', 'win32-', 'linux-x64', 'linux-arm64'])
+        expect(js, cell).not.toContain(`"${cell}`);
       // The one entry point of the release and the workflows never ask for a cell.
       const entry = readFileSync(join(root, 'esbuild.config.mjs'), 'utf8');
       expect(entry).not.toMatch(/internalNativeCell|internal-candidate/);
@@ -123,7 +124,7 @@ describe(
       await buildPlugin({
         outfile,
         logLevel: 'silent',
-        internalNativeCell: 'darwin-arm64',
+        internalNativeCell: 'win32-x64',
       });
       const candidate = readFileSync(outfile, 'utf8').split('\n');
       const community = js.split('\n');
@@ -132,7 +133,18 @@ describe(
         .map((line, at) => [line, community[at]] as const)
         .filter(([a, b]) => a !== b);
       expect(changed).toHaveLength(1);
-      expect(changed[0]![0]).toContain('"darwin-arm64" === cell');
+      expect(changed[0]![0]).toContain('"win32-x64" === cell');
     }, 120_000);
+
+    it('US-024 AC-6 (#123): a candidate is made for an open cell only', async () => {
+      for (const internalNativeCell of ['darwin-arm64', 'plan9-x64', ''])
+        await expect(
+          buildPlugin({
+            outfile: join(tmp, 'refused', 'main.js'),
+            logLevel: 'silent',
+            internalNativeCell,
+          }),
+        ).rejects.toThrow(/validation cell/);
+    });
   },
 );

@@ -41,6 +41,7 @@ npm test && npm run test:integration                 # red by design until #5 / 
 npm run test:compile && npm run test:compile:integration
 npm run test:book && npm run test:book:integration
 npm run test:cards && npm run test:cards:integration
+RPGP_REQUIRE_NATIVE_TYPST=1 npm run test:book:native  # needs Typst 0.14.2 on PATH
 ```
 
 No known baseline failure: Obsidian2Typst's `us-000-test-build-version`
@@ -63,12 +64,14 @@ from the tagged commit; nothing is built or uploaded by hand.
    read `git show --stat` before anything else.
 5. The tag `X.Y.Z` (no `v`) and its push, and the push of the commit: only on
    the owner's word.
-6. The release workflow runs the gate and build on Linux, checks and attests
+6. The release workflow runs the gate and build on Linux and the Native Typst
+   suites on a Mac with Apple silicon (US-024 AC-6), checks and attests
    `main.js`, `manifest.json`, and `styles.css`, then creates a **draft**
    with those files and the notes. A red run makes no release; fix, and tag
-   only a new version. Cross-platform build comparison runs separately when
-   dependencies, build tooling or bundled assets change, and can also run
-   on demand.
+   only a new version. If the Mac job is red with "not acquired by Runner",
+   GitHub had no free Mac: re-run the failed job, the tag stays.
+   Cross-platform build comparison runs separately when dependencies, build
+   tooling or bundled assets change, and can also run on demand.
 7. The owner reads the draft and publishes it on GitHub.
 8. Download the published `main.js` and compare its SHA-256 with a local
    build of the tag; `gh attestation verify <file> --repo JollyOrc/rpg-publisher`

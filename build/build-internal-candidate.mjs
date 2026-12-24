@@ -1,10 +1,10 @@
 // US-024 (#122) AC-6: the internal Native validation candidate. It is the
 // ordinary plugin build plus one compile-time constant that opens Native Typst
-// for the named OS and architecture cells only. Nothing here runs in the
+// for one named OS and architecture that has no evidence yet. Nothing here runs in the
 // Community release (`esbuild.config.mjs` never passes a cell), and the
 // release check compares the shipped `main.js` with a build made without one.
 // Usage: node build/build-internal-candidate.mjs <output folder> <cell>
-// e.g. `node build/build-internal-candidate.mjs /tmp/candidate darwin-arm64`.
+// e.g. `node build/build-internal-candidate.mjs /tmp/candidate win32-x64`.
 import {createHash} from 'node:crypto';
 import {copyFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';

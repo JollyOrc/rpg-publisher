@@ -18,7 +18,9 @@ to do, and how the tests verify this.
   starting note, with chapters, headings and maps tidied for print.
 - **Book**: turn a note into a print-ready PDF with presets for page size,
   fonts, colours, statblocks and detail boxes, with a live preview. Built on
-  the [Typst](https://typst.app) typesetting engine, which is bundled.
+  the [Typst](https://typst.app) typesetting engine, which is bundled. For very
+  large books, a Mac with Apple silicon can use
+  [its own Typst](manual/book/native-typst.md) instead.
 - **Cards**: make sheets of game cards (spells, skills, creatures) from your
   notes or from a deck note.
 - **Publish Game**: one note describes a release (its version, which book
@@ -60,6 +62,16 @@ keys and presets stay as they are. Details:
   the plugin's only network call. The Typst compiler has download code of
   its own; it is never used, because the plugin hands it the files it
   carries.
+- **External program.** On a Mac with Apple silicon you can let Book exports
+  use a Typst program that you installed yourself
+  ([Native Typst](manual/book/native-typst.md)). This is off by default. The
+  plugin runs only the file you chose, and only to check its version and to
+  make a book. It never installs or updates Typst. The program works on
+  copies of the book's text, pictures and fonts in a temporary folder, which
+  is removed afterwards. Requests by Typst to download packages are
+  refused on your computer. That is a setting for Typst, not a sandbox: a
+  program that is not Typst could do anything your user account can, so
+  choose only the official file.
 - **No telemetry, no ads, no account, no payment.** *Copy debug info* in the
   settings copies versions and settings to your clipboard; nothing is sent.
   The plugin only writes to the clipboard and never reads it.

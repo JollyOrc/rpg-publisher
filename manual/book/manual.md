@@ -27,7 +27,9 @@ Enable **RPG Publisher** under **Settings → Community plugins** in
 Obsidian 1.13.0 or later on desktop. See the [main manual](../manual.md)
 for installation and migration.
 
-The Typst compiler and fonts are bundled and work offline.
+The Typst compiler and fonts are bundled and work offline. For very large
+books, a Mac with Apple silicon can use an installed Typst instead: see
+[Native Typst for large books](native-typst.md).
 
 On its first start the plugin creates the folder `RPG Publisher/presets` with
 two presets, `A5 print` and `A4 digital`. If the folder already exists, nothing
@@ -244,6 +246,8 @@ Open **Settings → RPG Publisher → Book**. Choose **Presets**, **Page**,
 **Text**, **Book** or **Export**. Open a feature’s page for its options.
 For example, **Page → Running header** contains both the switch and
 the heading level. Search for **Top margin (mm)** to open Page setup.
+**Book export compiler** is described in
+[Native Typst for large books](native-typst.md).
 The [main settings page](../manual.md#finding-settings) includes version
 and diagnostic information.
 
@@ -418,6 +422,7 @@ Details and the exact rules are in [Markdown support](markdown-support.md).
 | [Detail rows](details.md) | A row of icon badges under a heading from `o2t-details` blocks and the preset's `details` group, in the PDF and in Obsidian, and `api.renderDetails`. |
 | [Encounter rows](encounters.md) | Prefilled encounter rows from `o2t-encounter` blocks: a row per creature with its attributes, boxes, track and attacks, for printing. |
 | [Book structure](book-structure.md) | Page breaks before headings, colophon and back notes, front matter and roman folios, signatures, the table of contents. |
+| [Native Typst for large books](native-typst.md) | Using an installed Typst when a book is too large for the bundled one: which computers, installing, choosing, what can go wrong. |
 | [Typst templates](templates.md) | Your own `.typ` file to style the whole document. |
 | [The style panel](preview-panel.md) | The preview, its rows and the page range. |
 | [Warnings and strict mode](warnings.md) | The warning report, strict mode, and a list of every warning. |

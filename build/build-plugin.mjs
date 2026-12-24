@@ -215,6 +215,19 @@ export function writeStyles(outfile) {
   );
 }
 
+/**
+ * US-024 AC-6: the cells still without evidence, for which a validation
+ * candidate can be made. A verified cell needs none: the Community build
+ * offers it.
+ */
+const OPEN_NATIVE_CELLS = [
+  'darwin-x64',
+  'win32-x64',
+  'win32-arm64',
+  'linux-x64',
+  'linux-arm64',
+];
+
 /** Builds main.js (and styles.css beside it); throws on a licence that is not allowed. */
 export async function buildPlugin({
   outfile,
@@ -223,7 +236,7 @@ export async function buildPlugin({
 }) {
   if (
     internalNativeCell !== undefined &&
-    internalNativeCell !== 'darwin-arm64'
+    !OPEN_NATIVE_CELLS.includes(internalNativeCell)
   ) {
     throw new Error('Unsupported internal Native validation cell');
   }
