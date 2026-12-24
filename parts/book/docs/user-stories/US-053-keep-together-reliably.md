@@ -5,16 +5,16 @@
 **Implemented:** 0.27.0 (#229–#233, release commit `425a615`, tag `0.27.0`)
 **Amended:** 2026-12-08 AC-7b (#235: unneeded breaks removed; release 0.27.2)
 **Amended:** 2026-12-17 AC-19 (RPG Publisher #96: a kept heading is in the contents)
-**Amended:** 2026-12-22 AC-7b (Pinning, End), AC-20 to AC-22 (RPG Publisher #116: a last check takes out every unneeded keep break; G1 written, owner's answers 2026-12-22)
+**Amended:** 2026-12-22 AC-7b (Pinning, End), AC-20 to AC-22 (RPG Publisher #116: a last check takes out every unneeded keep break; owner's answers 2026-12-22; released in 1.5.1)
 **Amended:** 2026-12-23 AC-16, AC-21 (RPG Publisher #116, G3: the preview runs no keep passes; `typst-keep` is tested on its own; owner's answers 2026-12-23)
 **Amended:** 2026-12-23 AC-20, AC-23 (RPG Publisher #117: the last check also gives a break to a region that the column balancing or the footnote repair made cross; G1 written, owner's decisions 2026-12-23; items 3 and 5 after the owner's G2 answers; items 3, 5, 7 after his G3 answers)
 **Amended:** 2026-12-24 AC-20 item 6, AC-23 items 3 and 6, AC-24 (RPG Publisher #119: the check also runs on single pages for pairs and column regions; one neutral `KEEP_NOT_SETTLED` text; G1 written, owner's decisions 2026-12-24)
 **Amended:** 2026-12-24 AC-7b (End), AC-20 items 4, 7 and 8, AC-23 item 4 (RPG Publisher #116, reopened: a region that the removal of an unneeded break pushes across gets its own break; an empty page that stays is reported; owner's decisions 2026-12-24)
 **Amended:** 2026-12-24 AC-25 (RPG Publisher #119, found at G4: the last check never leaves a column stretch running over the text after it; owner's decision 2026-12-24)
-**Implemented:** 2026-12-23 AC-23 (RPG Publisher #117, G4: `keepLateCrossers`, `keepCheckSplit`, `keepCheckNotSettledWarning` in `core/compile/settle.ts`, the check in `plugin/run-export.ts`; M27 passed; ships in 1.5.1)
-**Implemented:** 2026-12-24 AC-20 items 4 and 8 as amended (RPG Publisher #116 reopened: `keepPageEmptyWarnings` in `core/compile/settle.ts`, the check in `plugin/run-export.ts`; ships in 1.5.1)
-**Implemented:** 2026-12-24 AC-24 (RPG Publisher #119, G4: `keepCheckBreakLines` new, `keepNewlyCrossing`, `keepLateCrossers`, `keepCheckSplit` and the text of `keepCheckNotSettledWarning` in `core/compile/settle.ts`, the check in `plugin/run-export.ts` runs on single pages for pairs and column regions; one neutral `KEEP_NOT_SETTLED` text; M28 passed; ships in 1.5.1)
-**Implemented:** 2026-12-24 AC-25 (RPG Publisher #119, G4: `columnSegmentsFit` new in `core/compile/columns.ts`; the two accept points of the check in `plugin/run-export.ts` test the layout they would accept with it; the layout from before stands otherwise; M28 passed; ships in 1.5.1)
+**Implemented:** 2026-12-23 AC-23 (RPG Publisher #117, G4: `keepLateCrossers`, `keepCheckSplit`, `keepCheckNotSettledWarning` in `core/compile/settle.ts`, the check in `plugin/run-export.ts`; M27 passed; released in 1.5.1)
+**Implemented:** 2026-12-24 AC-20 items 4 and 8 as amended (RPG Publisher #116 reopened: `keepPageEmptyWarnings` in `core/compile/settle.ts`, the check in `plugin/run-export.ts`; released in 1.5.1)
+**Implemented:** 2026-12-24 AC-24 (RPG Publisher #119, G4: `keepCheckBreakLines` new, `keepNewlyCrossing`, `keepLateCrossers`, `keepCheckSplit` and the text of `keepCheckNotSettledWarning` in `core/compile/settle.ts`, the check in `plugin/run-export.ts` runs on single pages for pairs and column regions; one neutral `KEEP_NOT_SETTLED` text; M28 passed; released in 1.5.1)
+**Implemented:** 2026-12-24 AC-25 (RPG Publisher #119, G4: `columnSegmentsFit` new in `core/compile/columns.ts`; the two accept points of the check in `plugin/run-export.ts` test the layout they would accept with it; the layout from before stands otherwise; M28 passed; released in 1.5.1)
 **Amends:** US-052 (keep-together; AC-2, AC-4, AC-5, AC-6, AC-7 corrected — see "What changes in US-052")
 **Extends:** US-051 (the `o2t-break` block pattern), US-016 (callout styles in presets)
 **Partner:** Obsidian Vault Compiler US-9.9 writes the `o2t-keep` block of every note with `typst-keep: true` into the compiled note. VC 0.29.0 needs O2T 0.27.0: O2T 0.26.0 prints the block as an empty code block (measured 2026-12-08).
@@ -265,7 +265,7 @@ Found in a real book export (Publish Game 1.5.0, A5 preset with facing pages, `c
 - #233 — reading-view lines, whole-story checks, manual (AC-15, AC-17, AC-18)
 - #235 — a break that is no longer needed is taken out (AC-7b, amendment 2026-12-08)
 - RPG Publisher #116 — a last check takes out every unneeded break (AC-20 to AC-22); tickets at G3
-- RPG Publisher #117 — the last check also gives a break to a region the later passes made cross (AC-23); ships in 1.5.1 (owner 2026-12-23: 1.5.1 includes it)
-- RPG Publisher #119 — the same for pairs and column regions on single pages (AC-24; neutral text of AC-23 item 3); ships in 1.5.1
+- RPG Publisher #117 — the last check also gives a break to a region the later passes made cross (AC-23); released in 1.5.1 (owner 2026-12-23: 1.5.1 includes it)
+- RPG Publisher #119 — the same for pairs and column regions on single pages (AC-24; neutral text of AC-23 item 3); released in 1.5.1
 
 Order: #229 → #230 → #231; #232 alongside; #233 last. Partner tickets: Vault Compiler #156 → #157 → #158.

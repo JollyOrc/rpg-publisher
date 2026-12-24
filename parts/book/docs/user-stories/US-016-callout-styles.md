@@ -1,7 +1,7 @@
 # US-016 — Callouts become styled boxes, with built-in and user-defined styles
 
 **Status:** Done (2026-10-19)
-**Amended:** 2026-12-22 AC-14b (RPG Publisher #116, owner D3: the title stays with its first picture; G1 written, owner's answers 2026-12-22)
+**Amended:** 2026-12-22 AC-14b (RPG Publisher #116, owner D3: the title stays with its first picture; owner's answers 2026-12-22; released in 1.5.1)
 **Introduced:** v0.2.0 (planned; a new feature bumps the minor version)
 **Implemented:** —
 **Supersedes:** —

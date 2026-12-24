@@ -4,7 +4,7 @@
 **Introduced:** v0.1.0
 **Implemented:** v0.1.0 (2026-10-18)
 **Supersedes:** —
-**Amended:** 2026-12-23 AC-15 (RPG Publisher #118: equal margins on single pages export like any others; G1 written, owner's decisions 2026-12-23)
+**Amended:** 2026-12-23 AC-15 (RPG Publisher #118: equal margins on single pages export like any others; owner's decisions 2026-12-23; released in 1.5.1)
 
 ---
 
@@ -247,7 +247,7 @@ screen.
   (2026-12-23): the preview fails the same way in all four parts, and a
   header/footer picture row on single pages with equal margins fails too
   (`emit/furniture-slots.ts`); on the reference the columns start at 20 and
-  107.5 mm, as computed. Fix ships with #116 in 1.5.1 (owner, D2).
+  107.5 mm, as computed. Fix released with #116 in 1.5.1 (owner, D2).
 
 ---
 

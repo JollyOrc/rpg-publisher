@@ -1,7 +1,7 @@
 # US-005 — The game note: what a release contains
 
 **Status:** Done (release 1.0.0, 2026-12-11; G1 2026-12-10) — D6, D7, D9, D10 decided 2026-12-10
-**Amended:** 2026-12-24 AC-5 (#113: the refusal of an empty or inherited `vault-folder` names the setting; owner's decisions 2026-12-24; done 2026-12-24, M29 not run; ships in 1.5.1)
+**Amended:** 2026-12-24 AC-5 (#113: the refusal of an empty or inherited `vault-folder` names the setting; owner's decisions 2026-12-24; done 2026-12-24, M29 not run; released in 1.5.1)
 
 **As** the author **I want** to describe a release once, in a note, **so
 that** Publish Game (US-006) produces the same set of files every time and I

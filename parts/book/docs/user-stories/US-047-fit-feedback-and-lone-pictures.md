@@ -3,7 +3,7 @@
 **Status:** Done (M39 + book run passed 2026-12-03; released 0.21.0)
 **Introduced:** 0.21.0
 **Implemented:** 0.21.0 (#208–#211)
-**Amended:** 2026-12-22 AC-20 (RPG Publisher #116: no "needs N %" when the picture fits at its allowed scale; G1 written, owner's answers 2026-12-22)
+**Amended:** 2026-12-22 AC-20 (RPG Publisher #116: no "needs N %" when the picture fits at its allowed scale; owner's answers 2026-12-22; released in 1.5.1)
 **Supersedes:** — (amends the warning texts of US-028 AC-5 and US-032 AC-5;
 extends US-031 AC-7a growth to the run-on page)
 

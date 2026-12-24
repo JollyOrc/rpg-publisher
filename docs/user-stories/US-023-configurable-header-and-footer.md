@@ -2,7 +2,7 @@
 
 Status: Done (2026-12-22, #108–#112, M24; G5 review 2026-12-22), released in 1.5.0 · [#107](https://github.com/JollyOrc/rpg-publisher/issues/107), the rest of [#101](https://github.com/JollyOrc/rpg-publisher/issues/101) · Related: [#99](https://github.com/JollyOrc/rpg-publisher/issues/99), [#100](https://github.com/JollyOrc/rpg-publisher/issues/100), [#106](https://github.com/JollyOrc/rpg-publisher/issues/106), US-019, US-021 (AC-3, AC-9, AC-10, AC-11), US-026, US-032, US-033, US-004, US-012 · Released in 1.5.0 together with the eight earlier local commits (owner, D2).
 
-Amended: 2026-12-24 AC-9 *Copied once* (#115; owner's decisions 2026-12-24; done 2026-12-24, no manual test; ships in 1.5.1). 2026-12-24 AC-6 *Beside the centre*, with AC-2, AC-3 and AC-15 (#114; owner's decisions 2026-12-24; done 2026-12-24, no manual test; ships in 1.5.1).
+Amended: 2026-12-24 AC-9 *Copied once* (#115; owner's decisions 2026-12-24; done 2026-12-24, no manual test; released in 1.5.1). 2026-12-24 AC-6 *Beside the centre*, with AC-2, AC-3 and AC-15 (#114; owner's decisions 2026-12-24; done 2026-12-24, no manual test; released in 1.5.1).
 
 Numbering: Obsidian2Typst's own story `parts/book/docs/user-stories/US-023-templates-that-style-the-document.md` has the same number. Where this story means that one it says "the part's US-023"; the root tests are named `rpgp-us-023-…` (SCAR-011).
 
