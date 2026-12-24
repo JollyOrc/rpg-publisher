@@ -350,15 +350,29 @@ describe('US-012 AC-8 closing the panel', () => {
 
 describe('US-012 AC-9, AC-8 the wiring in main.ts (text check)', () => {
   it('US-012 AC-9: the export announces its start before the run and its end in a finally', async () => {
+    // US-024 (#122): both Book routes give the run these two hooks; the run
+    // announces the start once it holds the lock, before any engine check,
+    // and the end in its finally, after the child is gone.
     const {readFileSync} = await import('node:fs');
     const main = readFileSync('src/plugin/main.ts', 'utf8');
-    const start = main.indexOf('this.preview.exportStarted()');
-    const run = main.indexOf('await runExport(');
-    const end = main.indexOf('this.preview.exportFinished()');
+    const routes = readFileSync('src/plugin/book-routes.ts', 'utf8');
+    const run = readFileSync('src/plugin/run-export.ts', 'utf8');
+    expect(main).toContain('exportStarted: () => this.preview.exportStarted()');
+    expect(main).toContain(
+      'exportFinished: () => this.preview.exportFinished()',
+    );
+    expect(routes.match(/started: \(\) => deps\.preview\.exportStarted\(\)/g))
+      .toHaveLength(2);
+    expect(
+      routes.match(/finished: \(\) => deps\.preview\.exportFinished\(\)/g),
+    ).toHaveLength(2);
+    const start = run.indexOf('options.started?.()');
+    const prepare = run.indexOf('options.prepareEngine(');
+    const end = run.indexOf('options.finished?.()');
     expect(start).toBeGreaterThan(0);
-    expect(run).toBeGreaterThan(start);
-    expect(main.slice(run, end)).toContain('finally');
-    expect(end).toBeGreaterThan(run);
+    expect(prepare).toBeGreaterThan(start);
+    expect(end).toBeGreaterThan(prepare);
+    expect(run.slice(prepare, end)).toContain('finally');
   });
 
   it('US-012 AC-8: the plugin disposes the controller on unload and gives the renderer document a release', async () => {

@@ -4,10 +4,13 @@
 import type {Warning} from '../core/emit';
 import {
   buildReport,
+  escapeCell,
   finishedNotice,
   strictNotice,
   warningsNotePath,
 } from '../core/report';
+import type {TypstCompiler} from './compiler';
+import {STRINGS} from './strings';
 import {GOTO_ACTION, parseGoto} from '../../../../src/core/merge/goto-link';
 
 /** The settings of US-006 (the screen that edits them is US-008). */
@@ -57,6 +60,11 @@ export interface FinishExportOptions {
   >;
   /** US-042 AC-11: the PDF's file name, named by the finished notice. */
   pdfName: string;
+  /** US-024 AC-4: report metadata does not change warning counts or line links. */
+  diagnostic?: () =>
+    | {identity: NonNullable<TypstCompiler['identity']>; failure?: string}
+    | undefined;
+  cancelled?: () => boolean;
 }
 
 /**
@@ -75,7 +83,10 @@ export async function finishExport(
   }
   const output = await options.writeOutput();
   // US-042 AC-9 (P4): after a cancel nothing more is written.
-  if (output !== undefined && 'cancelled' in output) {
+  if (
+    options.cancelled?.() ||
+    (output !== undefined && 'cancelled' in output)
+  ) {
     return {aborted: false, cancelled: true};
   }
   // US-028 AC-5 (decision 8): the compile's warnings after the strict check,
@@ -85,11 +96,33 @@ export async function finishExport(
       ? [...warnings, ...output.warnings].sort((a, b) => a.line - b.line)
       : warnings;
   const reportPath = `${options.exportDir.replace(/\/+$/, '')}/export-warnings.md`;
-  await host.writeExportFile(reportPath, buildReport(all));
+  const diagnostic = options.diagnostic?.();
+  const messages = STRINGS.nativeTypst;
+  const suffix =
+    diagnostic === undefined
+      ? ''
+      : [
+          '',
+          `- ${messages.reportEngine}: ${messages.diagnosticEngine(
+            diagnostic.identity.engine === 'native'
+              ? messages.native
+              : messages.bundled,
+            diagnostic.identity.version,
+          )}`,
+          ...(diagnostic.failure === undefined
+            ? []
+            : [
+                `- ${messages.reportFailure}: ${escapeCell(diagnostic.failure).replace(/[<>*_`]/g, '\\$&')}`,
+              ]),
+          '',
+        ].join('\n');
+  await host.writeExportFile(reportPath, buildReport(all) + suffix);
+  if (options.cancelled?.()) return {aborted: false, cancelled: true};
   await host.writeVaultFile(
     notePath,
-    buildReport(all, {linkFile: source.inVault ? source.path : null}),
+    buildReport(all, {linkFile: source.inVault ? source.path : null}) + suffix,
   );
+  if (options.cancelled?.()) return {aborted: false, cancelled: true};
   if (output !== undefined && 'failed' in output)
     return {aborted: false, failed: true};
   // US-042 AC-11: the finished notice, with or without warnings.

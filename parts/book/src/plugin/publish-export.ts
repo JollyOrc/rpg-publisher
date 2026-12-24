@@ -146,6 +146,10 @@ export function publishExportRun(options: {
   compiler: RunExportOptions['compiler'];
   bundledFonts: () => Promise<Uint8Array[]>;
   lock: ExportLock;
+  prepareEngine?: RunExportOptions['prepareEngine'];
+  lifetime?: AbortSignal;
+  started?: () => void;
+  finished?: () => void;
 }): PublishExportDeps['run'] {
   return async (request, notice) => {
     const dir = request.exportDir.replace(/\/+$/, '');
@@ -180,6 +184,10 @@ export function publishExportRun(options: {
       compiler: options.compiler,
       fonts: compileFonts(await options.bundledFonts(), request.fonts),
       lock: options.lock,
+      prepareEngine: options.prepareEngine,
+      lifetime: options.lifetime,
+      started: options.started,
+      finished: options.finished,
     });
   };
 }

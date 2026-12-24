@@ -3,7 +3,7 @@
 // folders, never into the repository's main.js.
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
+import {mkdtempSync, readFileSync, readdirSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
@@ -101,5 +101,38 @@ describe(
       const b = mkdtempSync(join(tmp, 'b-'));
       expect(buildInFreshProcess(b)).toBe(buildInFreshProcess(a));
     });
+
+    it('US-024 AC-6 (#122): the Community build carries no Native validation override', () => {
+      expect(js).toContain('var VERIFIED_COMMUNITY_CELLS = [];');
+      expect(js).not.toContain('RPGP_INTERNAL_NATIVE_CELL');
+      expect(js).not.toContain('darwin-arm64');
+      // The one entry point of the release and the workflows never ask for a cell.
+      const entry = readFileSync(join(root, 'esbuild.config.mjs'), 'utf8');
+      expect(entry).not.toMatch(/internalNativeCell|internal-candidate/);
+      for (const name of readdirSync(join(root, '.github/workflows'))) {
+        const text = readFileSync(
+          join(root, '.github/workflows', name),
+          'utf8',
+        );
+        expect(text, name).not.toMatch(/internal-candidate|internalNativeCell/);
+      }
+    });
+
+    it('US-024 AC-6 (#122): the internal candidate differs from the Community build by its cell alone', async () => {
+      const outfile = join(tmp, 'candidate', 'main.js');
+      await buildPlugin({
+        outfile,
+        logLevel: 'silent',
+        internalNativeCell: 'darwin-arm64',
+      });
+      const candidate = readFileSync(outfile, 'utf8').split('\n');
+      const community = js.split('\n');
+      expect(candidate.length).toBe(community.length);
+      const changed = candidate
+        .map((line, at) => [line, community[at]] as const)
+        .filter(([a, b]) => a !== b);
+      expect(changed).toHaveLength(1);
+      expect(changed[0]![0]).toContain('"darwin-arm64" === cell');
+    }, 120_000);
   },
 );

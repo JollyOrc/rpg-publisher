@@ -41,6 +41,11 @@ interface CompileMessage {
   file: string;
   source: string;
   files: {path: string; buf: ArrayBuffer}[];
+  /**
+   * US-024 AC-4 (#122): ask the compiler for its own version after this
+   * compile (a Book export asks; the preview and Cards do not).
+   */
+  engineVersion?: boolean;
 }
 
 /** US-034 AC-7, AC-11: scans an exported PDF for wide word gaps (no init needed). */
@@ -57,6 +62,17 @@ interface FontInfoMessage {
   type: 'font-info';
   id: string;
   fonts: ArrayBuffer[];
+}
+
+/** The part of the typst.ts compiler `askVersion` uses. */
+interface VersionCompiler {
+  runWithWorld<T>(
+    options: {mainFilePath: string},
+    cb: (world: {
+      compile(options?: {diagnostics: 'unix'}): Promise<unknown>;
+      query(options: {selector: string; field?: string}): Promise<unknown>;
+    }) => Promise<T>,
+  ): Promise<T>;
 }
 
 /** One diagnostic of the compiler (`range` is `line:column-line:column`, from 0). */
@@ -103,6 +119,15 @@ const wasmRef = (bytes: Uint8Array): WebAssemblyModuleRef => ({
   module_or_path: bytes,
 });
 
+/**
+ * US-024 AC-4 (#122): the compiler's own small source for its version. The
+ * path lies in a folder a vault file cannot take (`staged` names are checked
+ * against it, too), and the book's source is never read or changed.
+ */
+export const ENGINE_VERSION_FILE = '/.o2t-engine/version.typ';
+export const ENGINE_VERSION_LABEL = 'o2t-engine-version';
+const ENGINE_VERSION_SOURCE = `#metadata(str(sys.version)) <${ENGINE_VERSION_LABEL}>`;
+
 /** The worker logic: `handle` takes the messages of the plugin, one at a time. */
 export function createWorkerCore(post: Post): {
   handle(message: unknown): Promise<void>;
@@ -127,6 +152,43 @@ export function createWorkerCore(post: Post): {
     snippet.setRendererInitOptions({getModule: () => new Uint8Array(0)});
     typst = snippet;
     post({type: 'ready', id: message.id});
+  };
+
+  /**
+   * US-024 AC-4 (#122): `sys.version` of this compiler, asked through its own
+   * source on the same compiler; undefined when not asked, when a book file
+   * uses the path, or when anything fails (never an error, never a warning).
+   */
+  const askVersion = async (
+    message: CompileMessage,
+    compiler: Awaited<ReturnType<TypstSnippet['getCompiler']>>,
+  ): Promise<{engineVersion?: string}> => {
+    if (message.engineVersion !== true || typst === null) return {};
+    const taken =
+      `/${message.file}` === ENGINE_VERSION_FILE ||
+      message.files.some(({path}) => `/${path}` === ENGINE_VERSION_FILE);
+    if (taken) return {};
+    try {
+      await typst.addSource(ENGINE_VERSION_FILE, ENGINE_VERSION_SOURCE);
+      const value = await (compiler as unknown as VersionCompiler).runWithWorld(
+        {mainFilePath: ENGINE_VERSION_FILE},
+        async (world) => {
+          await world.compile({diagnostics: 'unix'});
+          return world.query({
+            selector: `<${ENGINE_VERSION_LABEL}>`,
+            field: 'value',
+          });
+        },
+      );
+      const list: unknown =
+        typeof value === 'string' ? JSON.parse(value) : value;
+      const version: unknown = Array.isArray(list) ? list[0] : undefined;
+      return typeof version === 'string' && /^\d+\.\d+\.\d+$/.test(version)
+        ? {engineVersion: version}
+        : {};
+    } catch {
+      return {};
+    }
   };
 
   const compile = async (message: CompileMessage): Promise<void> => {
@@ -169,6 +231,7 @@ export function createWorkerCore(post: Post): {
         id: message.id,
         message: lines.join('\n'),
         ...(range === null ? {} : {mainErrorLine: Number(range[1]) + 1}),
+        ...(await askVersion(message, compiler)),
       });
       return;
     }
@@ -197,12 +260,23 @@ export function createWorkerCore(post: Post): {
       message.source.includes(`<${FOOTNOTE_EARLY_LABEL}>`),
       message.source.includes(`<${MARGINALIA_PICTURE_LABEL}>`),
     );
+    const version = await askVersion(message, compiler);
     if (vector) {
-      post({type: 'vector-compiled', id: message.id, vector: buffer, ...fit}, [
-        buffer,
-      ]);
+      post(
+        {
+          type: 'vector-compiled',
+          id: message.id,
+          vector: buffer,
+          ...fit,
+          ...version,
+        },
+        [buffer],
+      );
     } else {
-      post({type: 'compiled', id: message.id, pdf: buffer, ...fit}, [buffer]);
+      post(
+        {type: 'compiled', id: message.id, pdf: buffer, ...fit, ...version},
+        [buffer],
+      );
     }
   };
 

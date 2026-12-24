@@ -339,6 +339,24 @@ export const STRINGS = {
       `The word-gap scan could not read the PDF (${text}); no line was checked`,
   },
   nativeTypst: {
+    engine: 'Book export compiler',
+    bundled: 'Bundled Typst',
+    native: 'Native Typst',
+    unavailable: 'Native Typst is unavailable in this build on this platform',
+    localOnly:
+      'The compiler choice is saved only for this vault on this machine.',
+    executable: 'Native Typst executable',
+    choose: 'Choose executable',
+    chooseTitle: 'Choose the Typst executable',
+    noPicker: 'The desktop file picker is unavailable',
+    unset: 'No executable selected',
+    test: 'Test',
+    testing: 'Checking the selected executable…',
+    verified: (version: string): string => `Typst ${version} verified`,
+    diagnosticEngine: (engine: string, version?: string): string =>
+      version === undefined ? engine : `${engine} ${version}`,
+    reportEngine: 'Book compiler',
+    reportFailure: 'Compiler diagnostic',
     absoluteExecutable:
       'Choose an absolute local path to the Typst executable, without parent traversal',
     windowsExecutable:

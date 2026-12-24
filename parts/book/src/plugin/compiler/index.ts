@@ -61,6 +61,8 @@ export interface CompileSession {
 
 /** Compiles a request to a PDF. */
 export interface TypstCompiler {
+  /** US-024 AC-4: informational label for an explicitly selected engine. */
+  identity?: {engine: 'bundled' | 'native'; version?: string};
   compile(request: CompileRequest): Promise<CompileResult>;
   /**
    * US-028 AC-19: a compile session for one export. Optional: a compiler
@@ -142,6 +144,7 @@ interface WorkerAnswer {
   marginaliaPicture?: unknown;
   footnoteEarly?: unknown;
   columnBalance?: unknown;
+  engineVersion?: unknown;
 }
 
 /** #46: append the Markdown location for a marked line in the main file. */
@@ -219,7 +222,18 @@ function layoutFacts(message: WorkerAnswer) {
     ...(Array.isArray(message.columnBalance)
       ? {columnBalance: message.columnBalance as unknown[]}
       : {}),
+    // US-024 AC-4 (#122): the compiler's own version, when it answered.
+    ...engineVersionOf(message),
   };
+}
+
+/** US-024 AC-4 (#122): the version a worker answered with, if any. */
+function engineVersionOf(answer: WorkerAnswer): {engineVersion?: string} {
+  const {engineVersion} = answer;
+  return typeof engineVersion === 'string' &&
+    /^\d+\.\d+\.\d+$/.test(engineVersion)
+    ? {engineVersion}
+    : {};
 }
 
 /**
@@ -230,9 +244,11 @@ const compileMessage = (
   request: CompileRequest,
   id: string,
   type: 'compile' | 'compile-vector',
+  engineVersion = false,
 ) => ({
   type,
   id,
+  ...(engineVersion ? {engineVersion: true} : {}),
   file: request.file,
   source: request.source,
   files: Object.entries(request.files).map(([path, bytes]) => ({
@@ -320,6 +336,7 @@ export function createTypstCompiler(
               ok: false,
               kind: 'typst',
               error: compileError(message, request),
+              ...engineVersionOf(message),
             });
           } else if (message.type === 'failed') {
             finish(failure(message.message ?? STRINGS.compiler.unknownError));
@@ -402,6 +419,7 @@ export function createTypstCompiler(
               ok: false as const,
               kind: 'typst' as const,
               error: compileError(answer, request),
+              ...engineVersionOf(answer),
             },
             retry: false,
           };
@@ -440,7 +458,7 @@ export function createTypstCompiler(
       const id = `session-${++counter}`;
       return outcome(
         await exchange(id, () =>
-          current.postMessage(compileMessage(request, id, 'compile')),
+          current.postMessage(compileMessage(request, id, 'compile', true)),
         ),
       );
     };

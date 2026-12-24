@@ -129,8 +129,20 @@ export type CompileResult =
       marginaliaPicture?: unknown[];
       /** RPG Publisher #103 (US-022 AC-11): footnote texts before their marks. */
       footnoteEarly?: unknown[];
+      /**
+       * US-024 AC-4 (#122): the version the bundled compiler reports about
+       * itself (`sys.version`), asked after a Book compile; absent when it was
+       * not asked or the answer failed. Informational only.
+       */
+      engineVersion?: string;
     }
-  | {ok: false; kind: 'typst' | 'worker'; error: string};
+  | {
+      ok: false;
+      kind: 'typst' | 'worker';
+      error: string;
+      /** As on success: the bundled compiler's version, when it answered. */
+      engineVersion?: string;
+    };
 
 /** The names of the files an export writes for one note. */
 export interface ExportNames {

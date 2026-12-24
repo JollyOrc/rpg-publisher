@@ -50,3 +50,17 @@ export async function chooseExportFolder(
   const chosen = result.filePaths[0];
   return result.canceled || chosen === undefined ? null : chosen;
 }
+
+/** US-024 AC-1: open the desktop executable picker. Cancel leaves the choice alone. */
+export async function chooseTypstExecutable(
+  initial: string,
+): Promise<string | null> {
+  const dialog = findDialog();
+  if (dialog === null) throw new Error(STRINGS.nativeTypst.noPicker);
+  const result = await dialog.showOpenDialog({
+    title: STRINGS.nativeTypst.chooseTitle,
+    ...(initial === '' ? {} : {defaultPath: initial}),
+    properties: ['openFile'],
+  });
+  return result.canceled ? null : (result.filePaths[0] ?? null);
+}

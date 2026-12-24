@@ -74,6 +74,7 @@ import {
 } from './details/processor';
 import {createFontSet} from './fonts';
 import {createExportHost} from './obsidian/export-host';
+import {bookEnginePorts} from './obsidian/book-engine';
 import {chooseExportFolder} from './obsidian/folder-dialog';
 import {stat} from 'node:fs/promises';
 import {isAbsolute, join} from 'node:path';
@@ -104,10 +105,14 @@ import {StylePanelView} from './preview/panel';
 import {createPageRenderer} from './preview/renderer';
 import {preparePreview} from './preview/request';
 import type {ExportRequest} from './export-command';
-import {createExportLock, runExport, type ExportResult} from './run-export';
+import {createExportLock, type ExportResult} from './run-export';
+import {
+  directBookRoute,
+  publishBookRoute,
+  type BookRouteDeps,
+} from './book-routes';
 import {
   exportBookForPublish,
-  publishExportRun,
   type PublishExportOutcome,
   type PublishExportRequest,
 } from './publish-export';
@@ -130,6 +135,13 @@ export default class Obsidian2TypstPlugin extends Plugin {
     createWorker: startWorker,
     compilerWasm: embeddedCompilerWasm,
   });
+
+  private readonly bookLifetime = new AbortController();
+  private readonly bookEngine = bookEnginePorts(
+    this.app,
+    this.compiler,
+    this.bookLifetime.signal,
+  );
 
   /** US-010: the bundled and vault fonts (kept per preset folder on demand). */
   readonly fontSet = createFontSet({
@@ -372,6 +384,7 @@ export default class Obsidian2TypstPlugin extends Plugin {
         fonts: this.fontSet,
         usePreset: (name) => this.actions.usePreset(name),
         openDetails: (name) => this.openDetails(name),
+        bookEngine: this.bookEngine,
       }),
     );
     this.registerView(
@@ -710,22 +723,29 @@ export default class Obsidian2TypstPlugin extends Plugin {
   private async runExportRequest(
     request: ExportRequest,
   ): Promise<ExportResult> {
-    this.preview.exportStarted();
-    try {
-      return await runExport({
-        ...request,
-        host: createExportHost(
-          this.app,
-          createDiskWriter(request.exportDir, inVault(this.app)),
-        ),
-        compiler: this.compiler,
-        fonts: compileFonts(await embeddedFonts(), request.fonts),
-        lock: this.exportLock,
-      });
-    } finally {
-      this.preview.exportFinished();
-    }
+    return this.directRoute(request);
   }
+
+  /** US-024 AC-3: the ports both Book routes share. */
+  private readonly routeDeps: BookRouteDeps = {
+    compiler: this.compiler,
+    lock: this.exportLock,
+    prepareEngine: this.bookEngine.prepare,
+    lifetime: this.bookLifetime.signal,
+    preview: {
+      exportStarted: () => this.preview.exportStarted(),
+      exportFinished: () => this.preview.exportFinished(),
+    },
+    bundledFonts: embeddedFonts,
+  };
+
+  /** US-024 AC-3: Export current note. */
+  private readonly directRoute = directBookRoute(this.routeDeps, (request) =>
+    createExportHost(
+      this.app,
+      createDiskWriter(request.exportDir, inVault(this.app)),
+    ),
+  );
 
   /** RPG Publisher #6 (its US-006 AC-11): true while an export runs. */
   isExporting(): boolean {
@@ -751,18 +771,7 @@ export default class Obsidian2TypstPlugin extends Plugin {
         presets: this.presets,
         fonts: this.fontSet,
         settings: this.pluginSettings,
-        run: async (r, notice) => {
-          this.preview.exportStarted();
-          try {
-            return await publishExportRun({
-              compiler: this.compiler,
-              bundledFonts: embeddedFonts,
-              lock: this.exportLock,
-            })(r, notice);
-          } finally {
-            this.preview.exportFinished();
-          }
-        },
+        run: publishBookRoute(this.routeDeps),
       },
       request,
     );
@@ -872,6 +881,7 @@ export default class Obsidian2TypstPlugin extends Plugin {
   }
 
   override onunload(): void {
+    this.bookLifetime.abort();
     this.preview.dispose();
     this.compiler.dispose();
     this.presets.dispose();

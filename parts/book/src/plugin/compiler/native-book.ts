@@ -26,6 +26,8 @@ import {
   type OfflineProxy,
 } from './native-process';
 
+export {createBookEngineSettings, selectBookCompiler} from './book-engine';
+
 export const NATIVE_TYPST_VERSION = '0.14.2';
 const VERSION_TIMEOUT_MS = 5000;
 const COMPILE_TIMEOUT_MS = 300_000;
@@ -428,6 +430,7 @@ export function createNativeBookCompiler(
 ): TypstCompiler {
   const service = new AbortController();
   return {
+    identity: {engine: 'native', version: options.version},
     compile: (request) => compileNativeBook(options, request, service.signal),
     session() {
       const session = new AbortController();

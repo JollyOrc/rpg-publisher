@@ -30,6 +30,7 @@ import {
 } from './rows';
 
 import {STRINGS} from '../strings';
+import type {bookEnginePorts} from '../obsidian/book-engine';
 import {ConfirmModal} from './rows';
 import {
   RESETTABLE_SECTIONS,
@@ -38,6 +39,8 @@ import {
 } from './section-reset';
 
 export interface SettingsTabDeps {
+  /** US-024 AC-1: the vault-scoped machine-local Book engine controls. */
+  bookEngine?: ReturnType<typeof bookEnginePorts>;
   settings: SettingsStore;
   presets: PresetStore;
   /** US-010 AC-6: the fonts for the family dropdowns. */
@@ -145,7 +148,7 @@ export class Obsidian2TypstSettingTab extends PluginSettingTab {
         custom ??= startTrim(env);
         addDefaultRow(row.settingEl, env, def, custom, desc);
       });
-    return TAB_LAYOUT.map((section) => {
+    const pages = TAB_LAYOUT.map((section): SettingGroupItem => {
       const items: SettingDefinitionItem[] = [];
       for (const item of section.items) {
         if (item.kind === 'presets') items.push(...this.presetRows());
@@ -207,6 +210,90 @@ export class Obsidian2TypstSettingTab extends PluginSettingTab {
         );
       return {type: 'page', name, items};
     });
+    if (this.deps.bookEngine !== undefined)
+      pages.push(this.compilerPage(this.deps.bookEngine));
+    return pages;
+  }
+
+  /** US-024 AC-1: local executable picker, explicit Test and a capability-gated engine choice. */
+  private compilerPage(
+    book: ReturnType<typeof bookEnginePorts>,
+  ): SettingGroupItem {
+    const {settings, available} = book;
+    const text = STRINGS.nativeTypst;
+    return {
+      type: 'page',
+      name: text.engine,
+      items: [
+        this.editor(text.engine, (row, env) => {
+          const config = settings.current();
+          const enabled =
+            available &&
+            (settings.checked()?.ok === true || config.mode === 'native');
+          row
+            .setDesc(available ? text.localOnly : text.unavailable)
+            .addDropdown((select) => {
+              select.addOption('bundled', text.bundled);
+              if (enabled || config.mode === 'native')
+                select.addOption('native', text.native);
+              select.setValue(config.mode).onChange((mode) => {
+                if (
+                  mode === 'bundled' ||
+                  (mode === 'native' && available && settings.checked()?.ok)
+                ) {
+                  settings.setMode(mode);
+                  env.redraw();
+                }
+              });
+            });
+        }),
+        this.editor(text.executable, (row, env) => {
+          const executable = settings.current().executable;
+          row.setDesc(executable || text.unset).addButton((button) =>
+            button
+              .setButtonText(text.choose)
+              .setDisabled(!available)
+              .onClick(async () => {
+                try {
+                  const picked = await book.choose();
+                  // A cancelled picker leaves the previous selection.
+                  if (picked === null) return;
+                  settings.select(picked);
+                  if (env.current?.() ?? true) env.redraw();
+                } catch (error) {
+                  if (env.current?.() ?? true)
+                    row.setDesc(
+                      error instanceof Error ? error.message : String(error),
+                    );
+                }
+              }),
+          );
+        }),
+        this.editor(text.test, (row, env) => {
+          const executable = settings.current().executable;
+          const checked = settings.checked();
+          row
+            .setDesc(
+              checked === null
+                ? STRINGS.empty
+                : checked.ok
+                  ? text.verified(checked.version)
+                  : checked.error,
+            )
+            .addButton((button) =>
+              button
+                .setButtonText(text.test)
+                .setDisabled(!available || executable === '')
+                .onClick(async () => {
+                  button.setDisabled(true);
+                  row.setDesc(text.testing);
+                  await settings.test();
+                  env.redraw();
+                }),
+            );
+        }),
+      ],
+    };
   }
   private presetRows(): SettingDefinitionItem[] {
     const {presets, settings} = this.deps;

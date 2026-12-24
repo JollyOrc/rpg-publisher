@@ -334,12 +334,13 @@ describe('US-012 AC-13 fonts, active preset and edge-case names at the new call 
   });
 
   it('US-012 AC-13: export and preview both build the font list with compileFonts (text check, SCAR-017)', () => {
-    // The export builds the list in main.ts, the preview inside the request
-    // builder (`preparePreview`); neither joins the lists by hand.
-    // US-039 AC-7: main.ts has a second call site, `typstDeps.fonts` for
+    // The export builds the list in the Book route (`book-routes.ts`, #122),
+    // the preview inside the request builder (`preparePreview`); neither joins
+    // the lists by hand. US-039 AC-7: main.ts keeps `typstDeps.fonts` for
     // `api.compileFonts` (also through `compileFonts`, never by hand).
     for (const [file, calls] of [
-      ['src/plugin/main.ts', 2],
+      ['src/plugin/main.ts', 1],
+      ['src/plugin/book-routes.ts', 1],
       ['src/plugin/preview/request.ts', 1],
     ] as const) {
       const source = readFileSync(file, 'utf8');

@@ -216,7 +216,17 @@ export function writeStyles(outfile) {
 }
 
 /** Builds main.js (and styles.css beside it); throws on a licence that is not allowed. */
-export async function buildPlugin({outfile, logLevel = 'info'}) {
+export async function buildPlugin({
+  outfile,
+  logLevel = 'info',
+  internalNativeCell,
+}) {
+  if (
+    internalNativeCell !== undefined &&
+    internalNativeCell !== 'darwin-arm64'
+  ) {
+    throw new Error('Unsupported internal Native validation cell');
+  }
   const result = await build({
     entryPoints: [join(root, 'src/plugin/main.ts')],
     outfile,
@@ -229,6 +239,12 @@ export async function buildPlugin({outfile, logLevel = 'info'}) {
     minify: false,
     logLevel,
     banner: {js: yamlBanner()},
+    define: {
+      RPGP_INTERNAL_NATIVE_CELL:
+        internalNativeCell === undefined
+          ? 'undefined'
+          : JSON.stringify(internalNativeCell),
+    },
     plugins: [embeddedModules],
     external: [
       'obsidian',

@@ -91,7 +91,8 @@ import {
   type StatblockFact,
 } from '../core/entries/report';
 import {ENTRY_BUILTINS} from '../core/markers';
-import type {TypstCompiler} from './compiler';
+import type {CompileSession, TypstCompiler} from './compiler';
+import type {BookCompilerChoice} from './compiler/book-engine';
 import {copyAssets} from './copy-assets';
 import {
   finishExport,
@@ -149,6 +150,12 @@ export interface RunExportOptions {
   compiler: TypstCompiler;
   fonts: readonly Uint8Array[];
   lock: ExportLock;
+  /** US-024 AC-3: engine selection starts under the Book lock and Cancel lifetime. */
+  prepareEngine?: (signal: AbortSignal) => Promise<BookCompilerChoice>;
+  /** US-024 AC-4: plugin lifetime and preview hooks for an accepted run. */
+  lifetime?: AbortSignal;
+  started?: () => void;
+  finished?: () => void;
   /**
    * US-028 AC-16: the same note converted with `images.minScale: 100`, for
    * when the image fit does not settle; null when it cannot be converted.
@@ -231,29 +238,69 @@ export async function runExport(
     host.notice(STRINGS.notices.busy);
     return {status: 'busy'};
   }
-  const {progress} = options;
-  // US-042 AC-9: a cancel ends the running compile at once.
-  const stopListening =
-    progress?.onCancel(() => options.compiler.dispose()) ?? (() => undefined);
-  const cancelled = (): boolean => progress?.cancelled === true;
-  // US-028 AC-19: one worker for the export's compiles; it starts at the
-  // first compile, so a run that ends before compiling starts none.
-  const session = options.compiler.session?.() ?? null;
-  const compile = (request: CompileRequest): Promise<CompileResult> =>
-    session === null
-      ? options.compiler.compile(request)
-      : session.compile(request);
+  const {progress, lifetime} = options;
+  const controller = new AbortController();
+  let selected = options.compiler;
+  let session: CompileSession | undefined;
+  let identity = selected.identity;
+  let failure: string | undefined;
+  // US-024 AC-4: cancel preflight as well as native children or bundled workers.
+  const stop = () => {
+    controller.abort();
+    selected.dispose();
+  };
+  const stopListening = progress?.onCancel(stop);
+  lifetime?.addEventListener('abort', stop, {once: true});
+  const cancelled = (): boolean =>
+    controller.signal.aborted ||
+    lifetime?.aborted === true ||
+    progress?.cancelled === true;
+  // US-024 AC-4 (#122): the bundled compiler's own answer about its version
+  // (asked by the worker after a Book compile, also after a Typst error).
+  let observed: string | undefined;
+  const compile = async (request: CompileRequest): Promise<CompileResult> => {
+    const result = await (session === undefined
+      ? selected.compile(request)
+      : session.compile(request));
+    if (result.engineVersion !== undefined) observed = result.engineVersion;
+    return result;
+  };
+  const reported = () =>
+    identity?.engine === 'bundled'
+      ? {engine: 'bundled' as const, version: observed}
+      : identity;
   try {
+    options.started?.();
     const names = exportNames(options.noteName);
     // US-042 AC-8: the conversion's warnings first.
     progress?.warnings(options.warnings);
     const dir = options.exportDir.replace(/\/+$/, '');
     let status: ExportResult['status'] = 'exported';
+    // Strict conversion warnings stop the run without preflighting either compiler.
+    if (
+      !(options.settings.strictMode && options.warnings.length > 0) &&
+      options.prepareEngine !== undefined &&
+      !cancelled()
+    ) {
+      const choice = await options.prepareEngine(controller.signal);
+      if (cancelled()) {
+        if (choice.ok) choice.compiler.dispose();
+        host.notice(CANCELLED_NOTICE);
+        return {status: 'cancelled'};
+      }
+      if (!choice.ok) {
+        host.notice(failedNotice(choice.error));
+        return {status: 'compiler-failed'};
+      }
+      selected = choice.compiler;
+      identity = {engine: choice.engine, version: choice.version};
+    }
 
     const writeOutput = async (): Promise<
       void | {failed: true} | {cancelled: true} | {warnings: Warning[]}
     > => {
       if (cancelled()) return {cancelled: true};
+      session = selected.session?.();
       await host.writeExportFile(
         `${dir}/${names.typ}`,
         withoutStrandedHeadingProbe(options.typ),
@@ -264,12 +311,14 @@ export async function runExport(
         {
           read: options.readAsset,
           write: async (path, data) => {
+            if (cancelled()) return;
             await host.writeExportBytes(path, data);
             files[path.slice(dir.length + 1)] = data;
           },
         },
         dir,
       );
+      if (cancelled()) return {cancelled: true};
       if (options.template !== null) {
         await host.writeExportFile(
           `${dir}/${names.template}`,
@@ -312,6 +361,7 @@ export async function runExport(
       let doneSource = done.source;
       if (!result.ok) {
         status = result.kind === 'typst' ? 'compile-error' : 'compiler-failed';
+        failure = result.error;
         host.notice(failedNotice(result.error));
         return {failed: true};
       }
@@ -676,12 +726,14 @@ export async function runExport(
       );
       // US-036 AC-5: the A4 encounter sheet, a second compile after the
       // book's with the same files and fonts; a failure never stops the book.
+      if (cancelled()) return {cancelled: true};
       if (options.sheetTyp !== undefined && options.sheetTyp !== null) {
         progress?.step({kind: 'sheet'});
         await host.writeExportFile(
           `${dir}/${names.sheetTyp}`,
           options.sheetTyp,
         );
+        if (cancelled()) return {cancelled: true};
         const sheet = await compile({
           file: names.sheetTyp,
           source: options.sheetTyp,
@@ -697,15 +749,16 @@ export async function runExport(
           warnings.push(sheetFailedWarning(sheet.error));
         }
       }
+      if (cancelled()) return {cancelled: true};
       // US-028 AC-19: the compiles are done; the worker goes before the scan.
       session?.end();
       // US-034 AC-7, AC-8, AC-11: the word-gap scan of the last compile's
       // PDF, in a worker; export only, never stops it (decision 1).
       const maxWordGap = options.maxWordGap ?? ENTRY_BUILTINS.maxWordGap;
-      if (maxWordGap > 0 && options.compiler.scanWordGaps !== undefined) {
+      if (maxWordGap > 0 && selected.scanWordGaps !== undefined) {
         progress?.step({kind: 'gaps'});
         warnings.push(
-          ...(await options.compiler.scanWordGaps(bookPdf, {
+          ...(await selected.scanWordGaps(bookPdf, {
             maxWordGap,
             entries: entryPages(
               (result.entryPlaces ?? []) as EntryPlaceFact[],
@@ -729,6 +782,11 @@ export async function runExport(
       host,
       writeOutput,
       pdfName: names.pdf,
+      cancelled,
+      diagnostic: () => {
+        const named = reported();
+        return named === undefined ? undefined : {identity: named, failure};
+      },
     });
     if (flow.cancelled === true) {
       host.notice(CANCELLED_NOTICE);
@@ -736,9 +794,19 @@ export async function runExport(
     }
     return {status: flow.aborted ? 'aborted' : status};
   } finally {
-    session?.end();
-    stopListening();
-    release();
+    try {
+      session?.end();
+      // US-024 AC-3: a native service belongs to this artefact alone.
+      if (selected !== options.compiler) selected.dispose();
+    } finally {
+      lifetime?.removeEventListener('abort', stop);
+      try {
+        stopListening?.();
+        options.finished?.();
+      } finally {
+        release();
+      }
+    }
   }
 }
 

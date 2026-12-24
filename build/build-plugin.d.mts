@@ -24,4 +24,6 @@ export function writeStyles(outfile: string): void;
 export function buildPlugin(options: {
   outfile: string;
   logLevel?: 'silent' | 'error' | 'warning' | 'info';
+  /** US-024 (#122): the OS-architecture cell of an internal Native candidate; never set for the Community build. */
+  internalNativeCell?: string;
 }): Promise<{report: unknown; size: number}>;
