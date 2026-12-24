@@ -736,6 +736,8 @@ export interface SpecCase {
    * nothing (`singleAdded` is empty), the same number of compiles. Measured with AC-25.
    */
   noFit?: true;
+  /** Body pages without text in the PDF, each reported by KEEP_PAGE_EMPTY (AC-20 item 8); none if left out. */
+  empty?: readonly number[];
 }
 
 export const SPEC_CASES: readonly SpecCase[] = [
@@ -786,6 +788,7 @@ export const SPEC_CASES: readonly SpecCase[] = [
     compilesSingle: 3,
     singleAdded: [],
     singleNotSettled: [],
+    empty: [11],
   },
   {
     name: "images.minScale 100 (column balancing)",

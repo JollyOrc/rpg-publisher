@@ -180,6 +180,8 @@ export interface CtxCase {
   pagesFinal: number;
   compilesSingle: number;
   pagesSingle: number;
+  /** Body pages without text in the PDF, each reported by KEEP_PAGE_EMPTY (AC-20 item 8); none if left out. */
+  empty?: readonly number[];
 }
 
 /**
@@ -516,6 +518,7 @@ export const CTX_CASES: readonly CtxCase[] = [
     pagesFinal: 12,
     compilesSingle: 3,
     pagesSingle: 10,
+    empty: [11],
   },
   {
     name: 'marker lines after a picture that the fit shrinks (column balancing; late crossers at line 170, 250)',
@@ -726,6 +729,7 @@ export const CTX_CASES: readonly CtxCase[] = [
     pagesFinal: 7,
     compilesSingle: 3,
     pagesSingle: 6,
+    empty: [5],
   },
 ];
 

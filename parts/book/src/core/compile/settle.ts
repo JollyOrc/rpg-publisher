@@ -680,7 +680,8 @@ export interface KeepCheckSplit {
  * check's first compile (`checked`) and did not cross in the passes' last
  * compile (`passes`) — `keepNewlyCrossing`, so a dropped region and a region
  * that crossed in `passes` are in none — split by what the check does:
- * `back` (the lines in `unneeded`), `pushed` (not in `first`, the forced
+ * `back` (the lines in `unneeded`), `pushed` (by an added break or, since #116
+ * was reopened, by a removed one: not in `first`, the forced
  * breaks of that compile, and not in `unneeded`) and `rest` (the others: their
  * break stands in `first`, whether it stood before or the check added it).
  * Without facing pages (AC-24, #119) `back` is empty (nothing is taken out
@@ -852,6 +853,34 @@ export function keepCheckNotSettledWarning(line: number): Warning {
     message: `The keep-together region from line ${line} was moved by the column balancing or the footnote repair and could not be kept together; it may be split`,
     line,
   };
+}
+
+/**
+ * US-053 AC-20 item 8 (#116, reopened): one `KEEP_PAGE_EMPTY` per forced break
+ * in `breaks` (the breaks standing in the compile that `spans` came from,
+ * facing pages) whose region starts two or more pages after its pre record:
+ * the right-hand page before the region holds no text. Needed and unneeded
+ * breaks alike; a region without a pre record (a pair, a column region) is
+ * never one. Pure; lines in ascending order.
+ */
+export function keepPageEmptyWarnings(
+  spans: readonly unknown[],
+  breaks: readonly number[],
+): Warning[] {
+  const standing = new Set(breaks);
+  return validSpans(spans)
+    .filter(
+      (span) =>
+        standing.has(span.line) &&
+        span.pre !== undefined &&
+        span.start >= span.pre.page + 2,
+    )
+    .sort((a, b) => a.line - b.line)
+    .map(({line, start}) => ({
+      code: 'KEEP_PAGE_EMPTY',
+      message: `The keep-together region from line ${line} starts on PDF page ${start}, the next left-hand page; page ${start - 1} before it holds no text`,
+      line,
+    }));
 }
 
 /** US-053 AC-7 (rule 8): a keep re-compile failed; the previous result is kept. */

@@ -23,6 +23,7 @@ export {
   KEEP_BREAK_BEFORE_LINE,
   keepTooLongLines,
   keepBreakUnneeded,
+  keepPageEmptyWarnings,
   keepLastCheckLines,
   keepCrossingLines,
   keepNewlyCrossing,

@@ -22,6 +22,8 @@ import {disposeBookCompiler} from '../support/book';
 import {
   cliPages,
   compileWritten,
+  emptyBodyPages,
+  emptyReported,
   exportBook,
   standingBreaks,
   textOf,
@@ -41,7 +43,8 @@ import {
 afterAll(() => disposeBookCompiler());
 
 const LIMIT = 300_000;
-const KEEP_WARNING = /\| KEEP_[A-Z_]+ \|/;
+/** A keep warning other than AC-20 item 8's empty page, which has its own test. */
+const KEEP_WARNING = /\| KEEP_(?!PAGE_EMPTY)[A-Z_]+ \|/;
 
 describe.each(SPEC_CASES)(
   'US-053 AC-23: $name',
@@ -82,6 +85,11 @@ describe.each(SPEC_CASES)(
       expect(run.pages.length).toBe(c.pagesFinal);
     });
 
+    it('AC-20 item 8 (2026-12-24): the pages reported as empty are the pages without text of the PDF, no more and no fewer', () => {
+      expect(emptyReported(run.report)).toEqual([...(c.empty ?? [])]);
+      expect(emptyBodyPages(run.pages)).toEqual([...(c.empty ?? [])]);
+    });
+
     if (c.notSettled.length === 0) {
       it('AC-23 (SCAR-015): in the PDF every kept region stands on one spread', () => {
         expect(splitSpec(run.pages, c.spec)).toEqual([]);
@@ -100,6 +108,9 @@ describe.each(SPEC_CASES)(
         ]);
         expect(counts(run.report)).toEqual({
           KEEP_NOT_SETTLED: c.notSettled.length,
+          ...(c.empty === undefined
+            ? {}
+            : {KEEP_PAGE_EMPTY: c.empty.length}),
         });
       });
       it('AC-23 item 3: the layout is written as it came (the unsettled region still crosses; no loop)', async () => {

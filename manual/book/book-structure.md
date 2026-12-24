@@ -141,8 +141,15 @@ Rules:
   left page too, with one more compile (two at most, once). A passage that
   still crosses then warns `KEEP_NOT_SETTLED` ("was moved by the column
   balancing or the footnote repair and could not be kept together"; "split"
-  includes a box that runs over the page foot). The move can leave the page
-  before it, rarely a whole right-hand page, empty.
+  includes a box that runs over the page foot).
+- The check also takes out moves that are no longer needed. If the text that
+  then moves up pushes another passage across a spread, that passage gets its
+  move instead.
+- A move can leave the right-hand page before the passage without text. The
+  export then warns `KEEP_PAGE_EMPTY` with the source line of the passage and
+  the number of the empty page (counted from the first page of the PDF, so it
+  can differ from the printed number). To fill the page, move a paragraph or
+  a picture, shorten the passage, or remove its `keep`.
 - The same check runs without facing pages, for a pair (a callout kept with
   the block before it, `keepWithPrevious`) and for a box kept inside a column
   section (a column region); a passage of the text is one block there that

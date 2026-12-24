@@ -329,3 +329,11 @@ export function cliPages(
 }
 
 export * from './keep-books';
+
+/** The pages that the report names as empty (`KEEP_PAGE_EMPTY`, US-053 AC-20 item 8). */
+export const emptyReported = (report: string): number[] =>
+  [
+    ...report.matchAll(
+      /^\| KEEP_PAGE_EMPTY \| [^|]*; page (\d+) before it holds no text \| \d+ \|$/gm,
+    ),
+  ].map((m) => Number(m[1]));

@@ -247,7 +247,7 @@ describe('US-053 AC-25 item 3: the removal of an unneeded break (AC-20) alone', 
     columns: 'fits',
   };
 
-  it('the compile that takes the unneeded break out does not fit: the layout from before stands with the break in it, nothing is warned (the check only took out a break), no further compile (6 compiles)', async () => {
+  it('the compile that takes the unneeded break out does not fit: the layout from before stands with the break in it, only its empty page is reported (AC-20 item 8), no further compile (6 compiles)', async () => {
     const host = new FakeHost();
     const {compiler, sources, wrong} = scripted([
       ...passesOf(balanced),
@@ -263,7 +263,8 @@ describe('US-053 AC-25 item 3: the removal of an unneeded break (AC-20) alone', 
     expect(written(host)).toBe(sources[4]);
     expect(pdf(host)).toEqual(PDF(5));
     expect(breaksOf(written(host) as string)).toEqual([21, 30]);
-    expect(report(host)).not.toMatch(/\| KEEP_[A-Z_]+ \|/);
+    expect(counts(report(host))).toEqual({KEEP_PAGE_EMPTY: 1});
+    expect(linesOf(report(host), 'KEEP_PAGE_EMPTY')).toEqual([21]);
   });
 
   it('(control) the same compile with a segment that fits is accepted: the break is out (6 compiles)', async () => {
@@ -283,7 +284,7 @@ describe('US-053 AC-25 item 3: the removal of an unneeded break (AC-20) alone', 
     expect(breaksOf(written(host) as string)).toEqual([30]);
   });
 
-  it('the compile that takes the break out and the one that puts it back (a second compile): the second does not fit, the layout from before stands, the region that crosses without its break warns (7 compiles)', async () => {
+  it('the compile that takes the break out and the one that puts it back (a second compile): the second does not fit, the layout from before stands, its empty page is reported (AC-20 item 8) (7 compiles)', async () => {
     const host = new FakeHost();
     const {compiler, sources, wrong} = scripted([
       ...passesOf(balanced),
@@ -303,7 +304,8 @@ describe('US-053 AC-25 item 3: the removal of an unneeded break (AC-20) alone', 
     expect(sources).toHaveLength(7);
     expect(written(host)).toBe(sources[4]);
     expect(breaksOf(written(host) as string)).toEqual([21, 30]);
-    expect(report(host)).not.toMatch(/\| KEEP_[A-Z_]+ \|/);
+    expect(counts(report(host))).toEqual({KEEP_PAGE_EMPTY: 1});
+    expect(linesOf(report(host), 'KEEP_PAGE_EMPTY')).toEqual([21]);
   });
 });
 

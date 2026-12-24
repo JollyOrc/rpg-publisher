@@ -366,7 +366,23 @@ describe('US-053 AC-23 items 1, 2, 4: a break taken out and a break added in one
     expect(report(host)).not.toMatch(/\| KEEP_[A-Z_]+ \|/);
   });
 
-  it('removed and added together, and the removed break’s region crosses without it: one more compile with exactly that break back and the late break (7 compiles)', async () => {
+  it('AC-20 item 8: the break of the late crosser, added in the first compile, leaves a page empty: reported at its line, not at the break taken out (6 compiles)', async () => {
+    const host = new FakeHost();
+    const {compiler, sources, wrong} = scripted([
+      ...passes,
+      {
+        breaks: [30],
+        spans: [withoutBreak21, rec(30, 52, TOP, 53, 150, {page: 50, y: 530})],
+      },
+    ]);
+    await runExport(options(host, compiler));
+    expect(wrong).toEqual([]);
+    expect(sources).toHaveLength(6);
+    expect(counts(report(host))).toEqual({KEEP_PAGE_EMPTY: 1});
+    expect(linesOf(report(host), 'KEEP_PAGE_EMPTY')).toEqual([30]);
+  });
+
+  it('removed and added together, and the removed break’s region crosses without it: one more compile with exactly that break back and the late break (7 compiles); the page it leaves empty is reported (AC-20 item 8)', async () => {
     const host = new FakeHost();
     const {compiler, sources, wrong} = scripted([
       ...passes,
@@ -381,7 +397,8 @@ describe('US-053 AC-23 items 1, 2, 4: a break taken out and a break added in one
     );
     expect(breaksOf(written(host) as string)).toEqual([21, 30]);
     expect(pdf(host)).toEqual(PDF(7));
-    expect(report(host)).not.toMatch(/\| KEEP_[A-Z_]+ \|/);
+    expect(counts(report(host))).toEqual({KEEP_PAGE_EMPTY: 1});
+    expect(linesOf(report(host), 'KEEP_PAGE_EMPTY')).toEqual([21]);
   });
 
   it('removed and added together, and a third region crosses in the first compile: it gets its break in the second (7 compiles)', async () => {
@@ -702,7 +719,7 @@ describe('US-053 AC-20 item 4, AC-23 items 3, 4 (G4, found by the mutation run):
     balanced,
   ];
 
-  it('AC-20 item 4 (no late crosser): the check takes an unneeded break out, the removal pushes another region across and nothing puts it right: the layout from before the check stands, no warning (6 compiles)', async () => {
+  it('AC-20 item 4 (no late crosser): the check takes an unneeded break out, the removal pushes another region across and its own break does not put it right: the layout from before the check stands, the empty page is reported (7 compiles)', async () => {
     const host = new FakeHost();
     const {compiler, sources, wrong} = scripted([
       ...passesOf({
@@ -711,14 +728,19 @@ describe('US-053 AC-20 item 4, AC-23 items 3, 4 (G4, found by the mutation run):
         columns: 'fits',
       }),
       {breaks: [30], spans: [withoutBreak21, placed(30, 51), cross(40, 61)]},
+      {
+        breaks: [30, 40],
+        spans: [withoutBreak21, placed(30, 51), tooLong(40, 61)],
+      },
     ]);
     await runExport(options(host, compiler));
     expect(wrong).toEqual([]);
-    expect(sources).toHaveLength(6);
+    expect(sources).toHaveLength(7);
     expect(written(host)).toBe(sources[4]);
     expect(pdf(host)).toEqual(PDF(5));
     expect(breaksOf(written(host) as string)).toEqual([21, 30]);
-    expect(report(host)).not.toMatch(/\| KEEP_[A-Z_]+ \|/);
+    expect(counts(report(host))).toEqual({KEEP_PAGE_EMPTY: 1});
+    expect(linesOf(report(host), 'KEEP_PAGE_EMPTY')).toEqual([21]);
   });
 
   it('AC-23 item 3 with AC-20 item 4: a region whose break stands crosses after the balancing, an unneeded break is taken out and goes back: the second compile is the result, the region warns once (7 compiles)', async () => {
@@ -739,7 +761,11 @@ describe('US-053 AC-20 item 4, AC-23 items 3, 4 (G4, found by the mutation run):
     expect(pdf(host)).toEqual(PDF(7));
     expect(breaksOf(written(host) as string)).toEqual([21, 30]);
     expect(linesOf(report(host), 'KEEP_NOT_SETTLED')).toEqual([30]);
-    expect(counts(report(host))).toEqual({KEEP_NOT_SETTLED: 1});
+    expect(counts(report(host))).toEqual({
+      KEEP_NOT_SETTLED: 1,
+      KEEP_PAGE_EMPTY: 1,
+    });
+    expect(linesOf(report(host), 'KEEP_PAGE_EMPTY')).toEqual([21]);
   });
 
   it('AC-23 item 3: a region whose keep rule is dropped (KEEP_TOO_LONG) and that crosses after the balancing, though not in the passes’ last compile, gives no KEEP_NOT_SETTLED (4 compiles)', async () => {

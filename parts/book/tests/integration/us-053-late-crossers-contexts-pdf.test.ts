@@ -30,6 +30,8 @@ import {disposeBookCompiler} from '../support/book';
 import {
   cliPages,
   compileWritten,
+  emptyBodyPages,
+  emptyReported,
   exportBook,
   standingBreaks,
   textOf,
@@ -50,7 +52,8 @@ import {
 afterAll(() => disposeBookCompiler());
 
 const LIMIT = 300_000;
-const KEEP_WARNING = /\| KEEP_[A-Z_]+ \|/;
+/** A keep warning other than AC-20 item 8's empty page, which has its own test. */
+const KEEP_WARNING = /\| KEEP_(?!PAGE_EMPTY)[A-Z_]+ \|/;
 
 describe.each(CTX_CASES)(
   'US-053 AC-23 ($goal): $name',
@@ -115,9 +118,14 @@ describe.each(CTX_CASES)(
       expect(splitCtx(run.pages, c.spec.units)).toEqual([]);
     });
 
-    it('(control) AC-23 item 3: nothing is warned', () => {
+    it('(control) AC-23 item 3: no region is warned as split or not settled', () => {
       expect(run.report).not.toMatch(KEEP_WARNING);
       expect(run.report).not.toContain('LAYOUT_NOT_SETTLED');
+    });
+
+    it('AC-20 item 8 (2026-12-24): the pages reported as empty are the pages without text of the PDF, no more and no fewer', () => {
+      expect(emptyReported(run.report)).toEqual([...(c.empty ?? [])]);
+      expect(emptyBodyPages(run.pages)).toEqual([...(c.empty ?? [])]);
     });
 
     it('AC-23: no region crosses in the layout that is written', async () => {

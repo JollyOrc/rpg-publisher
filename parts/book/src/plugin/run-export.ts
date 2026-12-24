@@ -21,6 +21,7 @@ import {
   withKeepBreakBefore,
   keepPass,
   keepLastCheckLines,
+  keepPageEmptyWarnings,
   keepNewlyCrossing,
   keepLateCrossers,
   keepCheckBreakLines,
@@ -455,11 +456,14 @@ export async function runExport(
       // pages every one, on single pages only a pair; a column region is one
       // unbreakable block that a break cannot move, so it gets none and, alone,
       // no compile). In that compile `keepCheckSplit` says which removed breaks
-      // go back and which regions the added breaks pushed across; if any, one
-      // more compile with those (at most two compiles, one check, no loop; not
-      // counted against KEEP_PASS_LIMIT). Without a break to give, a region
-      // pushed across by the removal is not put right: the layout from before
-      // stands (AC-20 item 4). A failing compile keeps the layout from before
+      // go back and which regions the added or the removed breaks pushed across;
+      // if any, one more compile with those (at most two compiles, one check, no
+      // loop; not counted against KEEP_PASS_LIMIT). Without a late crosser that
+      // compile is accepted only if nothing newly crosses in it; else the layout
+      // from before stands (AC-20 item 4; until #116 was reopened a region
+      // pushed across by a removal kept that layout at once). A page that a
+      // standing break leaves empty is reported (AC-20 item 8,
+      // `keepPageEmptyWarnings`). A failing compile keeps the layout from before
       // the check and warns KEEP_RECOMPILE_FAILED (rule 8). Every region of the
       // layout that stands that crosses and did not cross in the passes' last
       // compile warns KEEP_NOT_SETTLED (`keepNotSettledWarning`'s code, the
@@ -476,6 +480,8 @@ export async function runExport(
       // `doneSource` always name the compile that stands, so the written .typ and
       // the PDF are one layout. Skipped after a failed re-compile of the passes.
       const checking = !passesFailed;
+      // The breaks of the layout that stands.
+      let standing: readonly number[] = keep.breaks;
       const unneeded =
         checking && facingPages
           ? keepLastCheckLines(result.keepSpans ?? [], keep.breaks)
@@ -526,26 +532,20 @@ export async function runExport(
             keep.dropped,
             facingPages,
           );
-          const more =
-            lateBreaks.length === 0
-              ? split.back
-              : [...split.back, ...split.pushed].sort((a, b) => a - b);
-          if (lateBreaks.length === 0 && split.pushed.length > 0) {
-            warnNotSettled(before);
-          } else if (more.length === 0) {
+          const more = [...split.back, ...split.pushed];
+          if (more.length === 0) {
             if (columnSegmentsFit(checked.columnBalance ?? [])) {
               result = checked;
               doneSource = sourceOut;
+              standing = first;
               warnNotSettled(checked.keepSpans ?? []);
             } else {
               warnNotSettled(before);
             }
           } else {
             progress?.step({kind: 'compile', n: 0, limit: 0});
-            const sourceMore = withKeepBreakBefore(
-              doneSource,
-              [...first, ...more].sort((a, b) => a - b),
-            );
+            const second = [...first, ...more].sort((a, b) => a - b);
+            const sourceMore = withKeepBreakBefore(doneSource, second);
             const settled = await compileBook(sourceMore, currentLineMap);
             if (cancelled()) return {cancelled: true};
             if (!settled.ok) {
@@ -565,12 +565,18 @@ export async function runExport(
             } else {
               result = settled;
               doneSource = sourceMore;
+              standing = second;
               warnNotSettled(settled.keepSpans ?? []);
             }
           }
         }
       } else if (checking) {
         warnNotSettled(result.keepSpans ?? []);
+      }
+      if (checking && facingPages) {
+        keepWarnings.push(
+          ...keepPageEmptyWarnings(result.keepSpans ?? [], standing),
+        );
       }
       keepWarnings.push(
         ...columnsUnbalancedWarnings(

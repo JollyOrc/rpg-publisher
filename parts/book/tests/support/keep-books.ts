@@ -294,6 +294,20 @@ export const STALE_PIN_EXTRA = {
   images: {minScale: 60},
 };
 
+/**
+ * RPG Publisher #116 (reopened 2026-12-24): the stale-pin book with one more
+ * box. The passes end with the same unneeded break (line 214, page 15 empty);
+ * without it the text moves up and the box of line 241, which has no break,
+ * crosses a spread. Found by a search of 329 books made of the stale-pin book
+ * and one to four random boxes.
+ */
+export const STALE_PUSH_UNITS: readonly Unit[] = [
+  ...STALE_PIN_UNITS,
+  [12, 4, 376, false, 6],
+];
+/** The opener line of the box that the removal pushes across. */
+export const STALE_PUSH_LINE = 241;
+
 /** The opener line of the stale-pin book's region that keeps the stale break. */
 export const STALE_PIN_LINE = 214;
 

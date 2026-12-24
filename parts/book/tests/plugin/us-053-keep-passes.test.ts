@@ -298,7 +298,7 @@ describe('US-053 AC-7b a break that is no longer needed is taken out', () => {
     expect(host.text.get('/out/run1/Rules.typ')).toBe(sources[2]);
   });
 
-  it('US-053 AC-7b pinning: a taken-out break whose region crosses again comes back and stays through the passes; the last check (US-053 AC-20) then tests it: the region crosses without it, so it goes back: 6 compiles, no warning', async () => {
+  it('US-053 AC-7b pinning: a taken-out break whose region crosses again comes back and stays through the passes; the last check (US-053 AC-20) then tests it: the region crosses without it, so it goes back: 6 compiles; the page it leaves empty is reported (AC-20 item 8)', async () => {
     const host = new FakeHost();
     const unneeded9 = placed(9, 6, TOP, 6, 200, {page: 4, y: 300});
     const without9 = placed(9, 5, 400, 6, 100, {page: 5, y: 400});
@@ -327,10 +327,14 @@ describe('US-053 AC-7b a break that is no longer needed is taken out', () => {
     expect(sources[4]).toContain('#let o2t-keep-break-before = (5,)');
     expect(sources[5]).toContain('#let o2t-keep-break-before = (5, 9)');
     expect(host.text.get('/out/run1/Rules.typ')).toBe(sources[5]);
-    expect(report(host)).not.toContain('KEEP_');
+    expect(report(host)).toContain('| KEEP_PAGE_EMPTY | 1 |');
+    expect(report(host).match(/^\| KEEP_[A-Z_]+ \| [A-Z]/gm)).toHaveLength(1);
+    expect(report(host)).toContain(
+      'line 9 starts on PDF page 6, the next left-hand page; page 5 before it holds no text | 9 |',
+    );
   });
 
-  it('US-053 AC-7b: an unneeded break still in place after the last pass is taken out by the last check (US-053 AC-20, a 12th compile) without a warning; KEEP_NOT_SETTLED names only the newly crossing regions', async () => {
+  it('US-053 AC-7b: an unneeded break still in place after the last pass is taken out by the last check (US-053 AC-20, a 12th compile); the region that this pushes across gets its break (a 13th, item 4), but the next one crosses there: the layout of the passes stands, KEEP_NOT_SETTLED names only the newly crossing regions and the empty page is reported (item 8)', async () => {
     const host = new FakeHost();
     // Region 5's break is needed in passes 1–9 and unneeded only in the
     // records of the last compile (the 11th; limit 10 since the AC-7b
@@ -352,11 +356,16 @@ describe('US-053 AC-7b a break that is no longer needed is taken out', () => {
     }));
     const {compiler, sources} = scripted(script);
     await runExport(options(host, compiler, true));
-    expect(sources).toHaveLength(12);
+    expect(sources).toHaveLength(13);
     expect(sources[10]).toMatch(/#let o2t-keep-break-before = \(5, /);
     expect(sources[11]).not.toMatch(/o2t-keep-break-before = \([^)]*\b5\b/);
+    expect(sources[12]).not.toMatch(/o2t-keep-break-before = \([^)]*\b5\b/);
+    expect(sources[12]).toMatch(/o2t-keep-break-before = \([^)]*\b31\b/);
+    expect(host.text.get('/out/run1/Rules.typ')).toBe(sources[10]);
     const rep = report(host);
     expect(rep).toContain('KEEP_NOT_SETTLED');
-    expect(rep).not.toMatch(/\| KEEP_[A-Z_]+ \|[^\n]*\| 5 \|/);
+    expect(rep.match(/^\| KEEP_[A-Z_]+ \|[^\n]*\| 5 \|/gm)).toEqual([
+      '| KEEP_PAGE_EMPTY | The keep-together region from line 5 starts on PDF page 6, the next left-hand page; page 5 before it holds no text | 5 |',
+    ]);
   });
 });

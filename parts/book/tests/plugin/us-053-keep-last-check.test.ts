@@ -175,6 +175,13 @@ function options(
 
 const report = (host: FakeHost) =>
   host.text.get('/out/run1/export-warnings.md') ?? '';
+/** The KEEP rows of the report's detail table: code and message. */
+const keepRows = (host: FakeHost): string[] =>
+  [...report(host).matchAll(/^\| (KEEP_[A-Z_]+) \| ([A-Z][^|]*?) \|/gm)].map(
+    (m) => `${m[1]}: ${m[2]!.trim()}`,
+  );
+const emptyRow = (line: number, start: number): string =>
+  `KEEP_PAGE_EMPTY: The keep-together region from line ${line} starts on PDF page ${start}, the next left-hand page; page ${start - 1} before it holds no text`;
 const written = (host: FakeHost) => host.text.get('/out/run1/Rules.typ');
 const pdf = (host: FakeHost) => host.bytes.get('/out/run1/Rules.pdf');
 
@@ -299,10 +306,10 @@ describe('US-053 AC-20 item 4, AC-22 (put back): the region crosses without its 
     expect(sources[5]).toBe(withKeepBreakBefore(sources[3] as string, [21]));
     expect(written(host)).toBe(sources[5]);
     expect(pdf(host)).toEqual(PDF(6));
-    expect(report(host)).not.toMatch(/\| KEEP_[A-Z_]+ \|/);
+    expect(keepRows(host)).toEqual([emptyRow(21, 42)]);
   });
 
-  it('AC-20 item 4: when the compile with the break back has a region newly crossing, the layout from before the last check stands, every break as the passes left it, and no new warning', async () => {
+  it('AC-20 item 4: when the compile with the break back has a region newly crossing, the layout from before the last check stands, every break as the passes left it; only the empty page is reported (item 8)', async () => {
     const host = new FakeHost();
     const {compiler, sources, wrong} = scripted([
       ...pinnedPutBack,
@@ -318,7 +325,7 @@ describe('US-053 AC-20 item 4, AC-22 (put back): the region crosses without its 
     expect(sources).toHaveLength(6);
     expect(written(host)).toBe(sources[3]);
     expect(pdf(host)).toEqual(PDF(4));
-    expect(report(host)).not.toMatch(/\| KEEP_[A-Z_]+ \|/);
+    expect(keepRows(host)).toEqual([emptyRow(21, 42)]);
   });
 
   it('AC-20 item 4: when the compile with the break back has a region too long (crossing with its break), the layout from before stands', async () => {
@@ -332,7 +339,137 @@ describe('US-053 AC-20 item 4, AC-22 (put back): the region crosses without its 
     expect(wrong).toEqual([]);
     expect(sources).toHaveLength(6);
     expect(written(host)).toBe(sources[3]);
-    expect(report(host)).not.toMatch(/\| KEEP_[A-Z_]+ \|/);
+    expect(keepRows(host)).toEqual([emptyRow(21, 42)]);
+  });
+});
+
+describe('US-053 AC-20 items 4, 8 (#116 reopened): a removed break pushes another region across', () => {
+  /** Line 30, no break: fits while line 21 has its break, crosses (67 to 68) without it. */
+  const quiet30 = rec(30, 66, 300, 67, 200, {page: 66, y: 300});
+  const pushed30 = rec(30, 67, 430, 68, 150, {page: 67, y: 430});
+  const with30 = rec(30, 68, TOP, 68, 400, {page: 67, y: 430});
+  const passes: Answer[] = pinned21.map((a) =>
+    'ok' in a ? a : {...a, spans: [...a.spans, quiet30]},
+  );
+  const without: Answer = {breaks: [], spans: [withoutBreak21, pushed30]};
+
+  it('item 4: that region gets its own break in the check’s second compile, which is the result (6 compiles, no warning)', async () => {
+    const host = new FakeHost();
+    const {compiler, sources, wrong} = scripted([
+      ...passes,
+      without,
+      {breaks: [30], spans: [withoutBreak21, with30]},
+    ]);
+    await runExport(options(host, compiler));
+    expect(wrong).toEqual([]);
+    expect(sources).toHaveLength(6);
+    expect(written(host)).toBe(sources[5]);
+    expect(pdf(host)).toEqual(PDF(6));
+    expect(keepRows(host)).toEqual([]);
+  });
+
+  it('item 4: one break goes back and another is added in the same second compile', async () => {
+    const host = new FakeHost();
+    const back = rec(21, 43, 400, 44, 100);
+    const {compiler, sources, wrong} = scripted([
+      ...passes,
+      {breaks: [], spans: [back, pushed30]},
+      {breaks: [21, 30], spans: [withBreak21, with30]},
+    ]);
+    await runExport(options(host, compiler));
+    expect(wrong).toEqual([]);
+    expect(sources).toHaveLength(6);
+    expect(breaksOf(written(host) as string)).toEqual([21, 30]);
+    expect(keepRows(host)).toEqual([emptyRow(21, 46)]);
+  });
+
+  it('items 4, 8: the second compile pushes a third region across: the layout from before stands, no third compile, the empty page is reported', async () => {
+    const host = new FakeHost();
+    const {compiler, sources, wrong} = scripted([
+      ...passes,
+      without,
+      {
+        breaks: [30],
+        spans: [
+          withoutBreak21,
+          with30,
+          rec(40, 71, 430, 72, 150, {page: 71, y: 430}),
+        ],
+      },
+    ]);
+    await runExport(options(host, compiler));
+    expect(wrong).toEqual([]);
+    expect(sources).toHaveLength(6);
+    expect(written(host)).toBe(sources[3]);
+    expect(pdf(host)).toEqual(PDF(4));
+    expect(keepRows(host)).toEqual([emptyRow(21, 46)]);
+  });
+
+  it('items 5, 8: the second compile fails: the layout from before stands with its two warnings', async () => {
+    const host = new FakeHost();
+    const {compiler, sources} = scripted([
+      ...passes,
+      without,
+      {breaks: [30], ok: false, kind: 'typst', error: 'second failed'},
+    ]);
+    await runExport(options(host, compiler));
+    expect(written(host)).toBe(sources[3]);
+    expect(keepRows(host)).toHaveLength(2);
+    expect(keepRows(host)).toContain(emptyRow(21, 46));
+    expect(report(host)).toContain('second failed');
+  });
+
+  it('item 8: the break added in the second compile leaves a page empty itself: that page is reported, the filled one is not', async () => {
+    const host = new FakeHost();
+    const {compiler, sources, wrong} = scripted([
+      ...passes,
+      {
+        breaks: [],
+        spans: [withoutBreak21, rec(30, 66, 300, 68, 150, {page: 66, y: 300})],
+      },
+      {
+        breaks: [30],
+        spans: [withoutBreak21, rec(30, 68, TOP, 69, 383, {page: 66, y: 300})],
+      },
+    ]);
+    await runExport(options(host, compiler));
+    expect(wrong).toEqual([]);
+    expect(written(host)).toBe(sources[5]);
+    expect(keepRows(host)).toEqual([emptyRow(30, 68)]);
+  });
+
+  it('item 8: after a failed re-compile of the passes only KEEP_RECOMPILE_FAILED is warned, no empty page', async () => {
+    const host = new FakeHost();
+    const {compiler, sources} = scripted([
+      {breaks: [], spans: [crossing21, quiet30]},
+      {
+        breaks: [21],
+        spans: [rec(21, 46, TOP, 47, 237.5, {page: 44, y: 357.5}), pushed30],
+      },
+      {breaks: [21, 30], ok: false, kind: 'typst', error: 'pass failed'},
+    ]);
+    await runExport(options(host, compiler));
+    expect(written(host)).toBe(sources[1]);
+    expect(report(host)).toContain('pass failed');
+    expect(report(host)).not.toContain('KEEP_PAGE_EMPTY');
+  });
+
+  it('item 8: a needed break that leaves a page empty is reported too, one that starts on the very next page is not', async () => {
+    // A box of 640 pt after text ending on page 44 at y 357.5: needed (room 631).
+    for (const [region, rows] of [
+      [rec(21, 46, TOP, 47, 237.5, {page: 44, y: 357.5}), [emptyRow(21, 46)]],
+      [rec(21, 44, TOP, 44, 300, {page: 43, y: 400}), []],
+    ] as const) {
+      const host = new FakeHost();
+      const {compiler, sources, wrong} = scripted([
+        {breaks: [], spans: [crossing21]},
+        {breaks: [21], spans: [region]},
+      ]);
+      await runExport(options(host, compiler));
+      expect(wrong).toEqual([]);
+      expect(sources).toHaveLength(2);
+      expect(keepRows(host)).toEqual(rows);
+    }
   });
 });
 

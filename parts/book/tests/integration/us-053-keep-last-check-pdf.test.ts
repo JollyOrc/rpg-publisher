@@ -41,6 +41,8 @@ import {
   STALE_PIN_EXTRA,
   STALE_PIN_LINE,
   STALE_PIN_UNITS,
+  STALE_PUSH_LINE,
+  STALE_PUSH_UNITS,
   cliPages,
   columnRecord,
   compileWritten,
@@ -181,6 +183,66 @@ describe(
       }
       // The compiles of the image-fit loop only: one without a break list.
       expect(single.compiles.length).toBeLessThanOrEqual(4);
+    });
+  },
+);
+
+describe(
+  'US-053 AC-20 items 4, 8 (#116 reopened): removing the stale break pushes the next box across',
+  {timeout: 300_000},
+  () => {
+    let run: Exported;
+    beforeAll(async () => {
+      run = await exportBook(unitsBook(STALE_PUSH_UNITS), {
+        extra: STALE_PIN_EXTRA,
+      });
+    }, 300_000);
+
+    it('(control) the premise: with the passes’ breaks page 15 is empty; without the stale one alone the next box crosses', async () => {
+      const left = await compileWritten(
+        withBreaks(run.typ, PASSES_ONLY.breaks),
+        run.files,
+      );
+      expect(emptyBodyPages(left.pages)).toEqual([15]);
+      expect(crossing(left.spans)).toEqual([]);
+      const gone = await compileWritten(
+        withBreaks(
+          run.typ,
+          PASSES_ONLY.breaks.filter((l) => l !== STALE_PIN_LINE),
+        ),
+        run.files,
+      );
+      expect(crossing(gone.spans)).toEqual([STALE_PUSH_LINE]);
+    });
+
+    it('the pushed box gets its break: no page is empty, no box crosses, every box is in the PDF, no KEEP warning', async () => {
+      expect(standingBreaks(run.typ)).toEqual([
+        ...PASSES_ONLY.breaks.filter((l) => l !== STALE_PIN_LINE),
+        STALE_PUSH_LINE,
+      ]);
+      expect(emptyBodyPages(run.pages)).toEqual([]);
+      const written = await compileWritten(run.typ, run.files);
+      expect(textOf(written.pages)).toEqual(textOf(run.pages));
+      expect(crossing(written.spans)).toEqual([]);
+      const text = textOf(run.pages).join(' ');
+      for (const box of STALE_PUSH_UNITS)
+        expect(text, `Box ${box[0]}`).toContain(`Box ${box[0]}`);
+      expect(run.report).not.toMatch(/\| KEEP_[A-Z_]+ \|/);
+    });
+
+    it('item 8: a page that a needed break leaves empty is reported, and it is the page that is empty in the PDF', async () => {
+      const needed = await exportBook(
+        unitsBook([
+          ...STALE_PIN_UNITS,
+          [12, 4, 249, false, 2],
+          [13, 5, 306, true, 6],
+        ]),
+        {extra: STALE_PIN_EXTRA},
+      );
+      expect(emptyBodyPages(needed.pages)).toEqual([17]);
+      expect(needed.report).toContain(
+        '| KEEP_PAGE_EMPTY | The keep-together region from line 260 starts on PDF page 18, the next left-hand page; page 17 before it holds no text |',
+      );
     });
   },
 );
