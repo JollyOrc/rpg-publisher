@@ -48,9 +48,12 @@ describe.each(SPEC_CASES)(
   {timeout: LIMIT},
   (c: SpecCase) => {
     const {source, options} = specBook(c.spec);
-    const finalBreaks = [...c.passBreaks, ...c.late, ...c.pushed].sort(
-      (a, b) => a - b,
-    );
+    // AC-25: where the layout the check would accept does not fit, the
+    // layout from before the check stands: the passes' breaks only
+    const finalBreaks =
+      c.noFit === true
+        ? [...c.passBreaks]
+        : [...c.passBreaks, ...c.late, ...c.pushed].sort((a, b) => a - b);
     const checks = c.pushed.length > 0 ? 2 : 1;
     let run: Exported;
     let layout: Exported['compiles'][number];
@@ -103,9 +106,7 @@ describe.each(SPEC_CASES)(
         const written = await compileWritten(run.typ, run.files);
         expect(across(written.spans)).toEqual([...c.notSettled]);
         if (c.source !== 'pair') {
-          expect(splitSpec(run.pages, c.spec).length).toBe(
-            c.notSettled.length,
-          );
+          expect(splitSpec(run.pages, c.spec).length).toBe(c.notSettled.length);
         }
       });
     }
@@ -127,18 +128,23 @@ describe.each(SPEC_CASES)(
       },
     );
 
-    it('AC-23 item 6 (control): without facing pages there is no break and no extra compile', async () => {
+    it('AC-23 item 6, AC-24 (control): without facing pages a text region gets nothing; a pair gets its break (and a second compile), a pair that still crosses warns', async () => {
       const single = await exportBook(source, {...options, facingPages: false});
+      const passes = standingBreaks(
+        (single.compiles[laterIndex(single.compiles) - 1] ?? {source: ''})
+          .source,
+      );
       expect(standingBreaks(single.typ)).toEqual(
-        standingBreaks(
-          (single.compiles[laterIndex(single.compiles) - 1] ?? {source: ''})
-            .source,
-        ),
+        [...passes, ...c.singleAdded].sort((a, b) => a - b),
       );
       expect(single.compiles.length).toBe(c.compilesSingle);
       expect(single.pages.length).toBe(c.pagesSingle);
-      expect(single.report).not.toMatch(
-        /\| KEEP_(NOT_SETTLED|RECOMPILE_FAILED) \|/,
+      expect(linesOf(single.report, 'KEEP_NOT_SETTLED')).toEqual([
+        ...c.singleNotSettled,
+      ]);
+      expect(single.report).not.toMatch(/\| KEEP_RECOMPILE_FAILED \|/);
+      expect(counts(single.report).KEEP_NOT_SETTLED ?? 0).toBe(
+        c.singleNotSettled.length,
       );
     });
   },

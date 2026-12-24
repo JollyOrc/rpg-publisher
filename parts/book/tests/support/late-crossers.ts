@@ -723,8 +723,19 @@ export interface SpecCase {
   pagesFinal: number;
   /** Pages of the same book without facing pages. */
   pagesSingle: number;
-  /** Compiles of the export of the same book without facing pages. */
+  /** Compiles of the export of the same book without facing pages (AC-24: the check runs there too, for a pair). */
   compilesSingle: number;
+  /** Lines the check adds to the passes' breaks without facing pages (AC-24 items 2, 3: a pair's break; none for a text region). */
+  singleAdded: readonly number[];
+  /** Lines that warn KEEP_NOT_SETTLED without facing pages (AC-24 item 4). */
+  singleNotSettled: readonly number[];
+  /**
+   * AC-25 (2026-12-24): the layout the check would accept leaves a column stretch
+   * over the text after it, so the layout from before the check stands: the
+   * written breaks are the passes' (facing and single), the single pages add
+   * nothing (`singleAdded` is empty), the same number of compiles. Measured with AC-25.
+   */
+  noFit?: true;
 }
 
 export const SPEC_CASES: readonly SpecCase[] = [
@@ -741,6 +752,8 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesFinal: 10,
     pagesSingle: 10,
     compilesSingle: 3,
+    singleAdded: [],
+    singleNotSettled: [],
   },
   {
     name: "pushed on (footnote repair)",
@@ -755,6 +768,8 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesFinal: 6,
     pagesSingle: 6,
     compilesSingle: 2,
+    singleAdded: [],
+    singleNotSettled: [],
   },
   {
     name: "pushed twice: the third region stays across (column balancing)",
@@ -769,6 +784,8 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesFinal: 13,
     pagesSingle: 11,
     compilesSingle: 3,
+    singleAdded: [],
+    singleNotSettled: [],
   },
   {
     name: "images.minScale 100 (column balancing)",
@@ -783,6 +800,8 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesFinal: 9,
     pagesSingle: 9,
     compilesSingle: 2,
+    singleAdded: [],
+    singleNotSettled: [],
   },
   {
     name: "images.minScale 100 (footnote repair)",
@@ -797,6 +816,8 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesFinal: 8,
     pagesSingle: 8,
     compilesSingle: 2,
+    singleAdded: [],
+    singleNotSettled: [],
   },
   {
     name: "US Letter page (column balancing)",
@@ -811,6 +832,8 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesFinal: 6,
     pagesSingle: 6,
     compilesSingle: 6,
+    singleAdded: [],
+    singleNotSettled: [],
   },
   {
     name: "A6 page (column balancing)",
@@ -825,6 +848,8 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesFinal: 12,
     pagesSingle: 12,
     compilesSingle: 2,
+    singleAdded: [],
+    singleNotSettled: [],
   },
   {
     name: "kept callout (column balancing)",
@@ -839,6 +864,8 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesFinal: 7,
     pagesSingle: 7,
     compilesSingle: 2,
+    singleAdded: [],
+    singleNotSettled: [],
   },
   {
     name: "kept callout (footnote repair)",
@@ -853,6 +880,8 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesFinal: 6,
     pagesSingle: 6,
     compilesSingle: 2,
+    singleAdded: [],
+    singleNotSettled: [],
   },
   {
     name: "marker lines (column balancing)",
@@ -867,6 +896,8 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesFinal: 6,
     pagesSingle: 6,
     compilesSingle: 4,
+    singleAdded: [],
+    singleNotSettled: [],
   },
   {
     name: "marker lines (footnote repair)",
@@ -881,6 +912,8 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesFinal: 5,
     pagesSingle: 5,
     compilesSingle: 2,
+    singleAdded: [],
+    singleNotSettled: [],
   },
   {
     name: "o2t-keep block (column balancing)",
@@ -895,6 +928,8 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesFinal: 6,
     pagesSingle: 6,
     compilesSingle: 3,
+    singleAdded: [],
+    singleNotSettled: [],
   },
   {
     name: "o2t-keep block (footnote repair)",
@@ -909,6 +944,8 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesFinal: 6,
     pagesSingle: 6,
     compilesSingle: 2,
+    singleAdded: [],
+    singleNotSettled: [],
   },
   {
     name: "pair in a column section: late crosser with the pair across the columns",
@@ -922,7 +959,9 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesToday: 5,
     pagesFinal: 5,
     pagesSingle: 5,
-    compilesSingle: 2,
+    compilesSingle: 3,
+    singleAdded: [81],
+    singleNotSettled: [],
   },
   {
     name: "pair in a column section (second book)",
@@ -936,7 +975,9 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesToday: 6,
     pagesFinal: 6,
     pagesSingle: 6,
-    compilesSingle: 2,
+    compilesSingle: 3,
+    singleAdded: [81],
+    singleNotSettled: [],
   },
   {
     name: "pair that stays across with its break: KEEP_NOT_SETTLED",
@@ -950,7 +991,10 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesToday: 5,
     pagesFinal: 5,
     pagesSingle: 5,
-    compilesSingle: 5,
+    compilesSingle: 6,
+    singleAdded: [],
+    singleNotSettled: [63],
+    noFit: true,
   },
   {
     name: "one book of all four sources, two late crossers of two sources (column balancing)",
@@ -965,6 +1009,8 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesFinal: 8,
     pagesSingle: 8,
     compilesSingle: 3,
+    singleAdded: [],
+    singleNotSettled: [],
   },
   {
     name: "one book of all four sources, heading and marker late crossers (column balancing)",
@@ -979,6 +1025,8 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesFinal: 8,
     pagesSingle: 8,
     compilesSingle: 2,
+    singleAdded: [],
+    singleNotSettled: [],
   },
   {
     name: "one book of all four sources, heading and callout late crossers (footnote repair)",
@@ -993,6 +1041,8 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesFinal: 8,
     pagesSingle: 8,
     compilesSingle: 2,
+    singleAdded: [],
+    singleNotSettled: [],
   },
   {
     name: "one book with both later passes (column balancing, then footnote repair)",
@@ -1007,6 +1057,8 @@ export const SPEC_CASES: readonly SpecCase[] = [
     pagesFinal: 6,
     pagesSingle: 6,
     compilesSingle: 4,
+    singleAdded: [],
+    singleNotSettled: [],
   },
 ];
 

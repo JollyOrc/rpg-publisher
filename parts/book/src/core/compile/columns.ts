@@ -114,6 +114,18 @@ export function segmentFits(s: ColumnSegment): boolean {
 }
 
 /**
+ * US-053 AC-25 (#119): true when every balanced column segment of a compile
+ * stays inside its block (`segmentFits`, AC-5) — the test the last check puts
+ * to a layout before it accepts it. A segment printed unbalanced always fits;
+ * a compile without column records (or with records that are not whole, which
+ * `columnSegments` leaves out) has nothing to test and fits. Pure: reports
+ * nothing, changes no input (SCAR-038).
+ */
+export function columnSegmentsFit(records: readonly unknown[]): boolean {
+  return columnSegments(records).every(segmentFits);
+}
+
+/**
  * AC-5 (G1 repair): the slack for an overflowing segment's next compile:
  * the old one plus half its overrun and half a line, at least half a line.
  * The overrun is the end's distance below the text after it: on the same

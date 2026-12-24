@@ -185,7 +185,7 @@ describe('US-053 AC-23: the late crossers of a layout', () => {
     ).toEqual([21]);
   });
 
-  it('without facing pages there are none: the last check does not run there (AC-23 item 6, owner Q1), whatever the records say', async () => {
+  it('without facing pages only the pair is one: the text region’s record next to it is never one (AC-24 item 1, #119)', async () => {
     const late = await lateCrossers();
     expect(
       late(
@@ -198,7 +198,7 @@ describe('US-053 AC-23: the late crossers of a layout', () => {
         [],
         false,
       ),
-    ).toEqual([]);
+    ).toEqual([21]);
   });
 
   it('nothing to do: the same layout, or a region that moved onto its break, gives none', async () => {
@@ -325,7 +325,7 @@ describe('US-053 AC-23 items 2, 3 and AC-20 item 4: what the check does with the
     });
   });
 
-  it('without facing pages all three are empty, whatever the records say', async () => {
+  it('without facing pages the pair is pushed, nothing goes back or rests (AC-24 item 2, #119)', async () => {
     const split = await splitFn();
     expect(
       split(
@@ -336,7 +336,7 @@ describe('US-053 AC-23 items 2, 3 and AC-20 item 4: what the check does with the
         [],
         false,
       ),
-    ).toEqual({back: [], pushed: [], rest: []});
+    ).toEqual({back: [], pushed: [21], rest: []});
   });
 
   it('it changes none of its inputs', async () => {

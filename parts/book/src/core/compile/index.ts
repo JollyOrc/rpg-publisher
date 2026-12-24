@@ -27,6 +27,7 @@ export {
   keepCrossingLines,
   keepNewlyCrossing,
   keepLateCrossers,
+  keepCheckBreakLines,
   keepCheckSplit,
   keepPass,
   keepTooLongWarning,
@@ -47,6 +48,7 @@ export {
 export {
   COLUMN_COMPILE_LIMIT,
   columnSegments,
+  columnSegmentsFit,
   columnStep,
   columnsRecompileFailedWarning,
   columnsUnbalancedWarnings,

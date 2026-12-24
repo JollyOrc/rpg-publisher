@@ -140,9 +140,24 @@ Rules:
   spread that it did not cross before: that passage gets its move to the next
   left page too, with one more compile (two at most, once). A passage that
   still crosses then warns `KEEP_NOT_SETTLED` ("was moved by the column
-  balancing or the footnote repair and could not be kept on one spread"). The
-  move can leave the page before it, rarely a whole right-hand page, empty.
-  Single pages are not checked.
+  balancing or the footnote repair and could not be kept together"; "split"
+  includes a box that runs over the page foot). The move can leave the page
+  before it, rarely a whole right-hand page, empty.
+- The same check runs without facing pages, for a pair (a callout kept with
+  the block before it, `keepWithPrevious`) and for a box kept inside a column
+  section (a column region); a passage of the text is one block there that
+  moves whole and is not checked. A pair that the column balancing or the
+  footnote repair pushed across a page (or, in a column section, across its
+  column) gets its move to the next page, with one more compile (two at most,
+  once); one that its move pushes on gets the same move in that compile. A
+  box in a column section that runs over the page foot cannot be moved: it
+  warns `KEEP_NOT_SETTLED` and is left as it is. A pair in a column section
+  that its move does not put in one column warns too. The check never prints
+  text over text: if the moves would make a column section run over the text
+  after it, the layout from before the check stays (the pair stays split, is
+  warned with `KEEP_NOT_SETTLED`, and all text is readable). Each move can add a
+  page (rarely two): the page before a moved pair ends early, as for any other
+  move above.
 - A passage taller than one page (or one spread) cannot be kept: the export
   warns `KEEP_TOO_LONG` at its first line and the passage breaks normally.
 - Only marks at the top level of the note count. A marker or `o2t-keep` block

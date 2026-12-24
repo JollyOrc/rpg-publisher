@@ -278,7 +278,7 @@ describe('US-053 AC-23 item 3: a late crosser never ends the export silently', (
     expect(written(host)).toBe(sources[2]);
     expect(linesOf(report(host), 'KEEP_NOT_SETTLED')).toEqual([21]);
     expect(report(host)).toContain(
-      'The keep-together region from line 21 was moved by the column balancing or the footnote repair and could not be kept on one spread; it may be split',
+      'The keep-together region from line 21 was moved by the column balancing or the footnote repair and could not be kept together; it may be split',
     );
   });
 
@@ -504,7 +504,7 @@ describe('US-053 AC-23 item 3 (owner, G2 question 2): a region whose break alrea
     expect(linesOf(report(host), 'KEEP_NOT_SETTLED')).toEqual([21]);
     expect(counts(report(host))).toEqual({KEEP_NOT_SETTLED: 1});
     expect(report(host)).toContain(
-      'The keep-together region from line 21 was moved by the column balancing or the footnote repair and could not be kept on one spread; it may be split',
+      'The keep-together region from line 21 was moved by the column balancing or the footnote repair and could not be kept together; it may be split',
     );
   });
 
@@ -613,7 +613,7 @@ describe('US-053 AC-23 item 3 (owner, G2 question 2): a region whose break alrea
     expect(counts(report(host))).toEqual({KEEP_NOT_SETTLED: 2});
   });
 
-  it('(control) without facing pages nothing is checked or warned: a pair whose break stands and that crosses after the balancing gets no extra compile and no warning (3 compiles; single pages are #119, owner Q1)', async () => {
+  it('without facing pages a pair whose break stands and that crosses after the balancing gets no extra compile and one warning (3 compiles, the balanced compile written; AC-24 item 4, #119)', async () => {
     const host = new FakeHost();
     const {compiler, sources, wrong} = scripted([
       {breaks: [], spans: [pairRecord(21, 43, 400, 44, 100)]},
@@ -632,7 +632,8 @@ describe('US-053 AC-23 item 3 (owner, G2 question 2): a region whose break alrea
     expect(wrong).toEqual([]);
     expect(sources).toHaveLength(3);
     expect(written(host)).toBe(sources[2]);
-    expect(report(host)).not.toMatch(/\| KEEP_[A-Z_]+ \|/);
+    expect(linesOf(report(host), 'KEEP_NOT_SETTLED')).toEqual([21]);
+    expect(counts(report(host))).toEqual({KEEP_NOT_SETTLED: 1});
   });
 
   it('(control) after a failed re-compile of the passes the check is skipped, and so is the warning (3 compiles)', async () => {
@@ -649,8 +650,8 @@ describe('US-053 AC-23 item 3 (owner, G2 question 2): a region whose break alrea
   });
 });
 
-describe('US-053 AC-23 item 6: single pages are not touched', () => {
-  it('(control) without facing pages a pair that the balancing pushes across a page gets no break and no compile (2 compiles, break list empty): the check runs only on facing pages (owner Q1)', async () => {
+describe('US-053 AC-23 item 6, AC-24: single pages', () => {
+  it('without facing pages a pair that the balancing pushes across a page gets its break and one more compile (3 compiles, the written .typ lists 21, no keep warning; AC-24 item 2, #119)', async () => {
     const host = new FakeHost();
     const {compiler, sources, wrong} = scripted([
       {breaks: [], spans: [pairRecord(21, 44, 100, 44, 300)], columns: 'bad'},
@@ -659,11 +660,13 @@ describe('US-053 AC-23 item 6: single pages are not touched', () => {
         spans: [pairRecord(21, 43, 400, 44, 100)],
         columns: 'fits',
       },
+      {breaks: [21], spans: [pairRecord(21, 44, TOP, 44, 200)]},
     ]);
     await runExport(options(host, compiler, false));
     expect(wrong).toEqual([]);
-    expect(sources).toHaveLength(2);
-    expect(breaksOf(written(host) as string)).toEqual([]);
+    expect(sources).toHaveLength(3);
+    expect(written(host)).toBe(sources[2]);
+    expect(breaksOf(written(host) as string)).toEqual([21]);
     expect(report(host)).not.toMatch(/\| KEEP_[A-Z_]+ \|/);
   });
 

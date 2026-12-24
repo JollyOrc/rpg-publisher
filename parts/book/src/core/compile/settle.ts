@@ -555,6 +555,17 @@ export function keepCrossingLines(
   dropped: readonly number[],
   facingPages: boolean,
 ): number[] {
+  return crossingSpans(spans, dropped, facingPages)
+    .map((span) => span.line)
+    .sort((a, b) => a - b);
+}
+
+/** The spans of `keepCrossingLines`, as records. */
+function crossingSpans(
+  spans: readonly unknown[],
+  dropped: readonly number[],
+  facingPages: boolean,
+): KeepSpan[] {
   const off = new Set(dropped);
   return validSpans(spans)
     .filter((span) => !off.has(span.line))
@@ -563,15 +574,31 @@ export function keepCrossingLines(
         span,
         facingPages && span.previous !== true && span.column !== true,
       ),
-    )
-    .map((span) => span.line)
-    .sort((a, b) => a - b);
+    );
 }
 
 /**
- * US-053 AC-20 item 4 (#116): the regions crossing in `after` that did not
- * cross in `before` (both: the spans of a compile). A region that crossed
- * before the check is not the check's doing and does not count.
+ * US-053 AC-24 (#119): true when `span` is a kind that the check looks at
+ * without facing pages — a pair (US-017) or a column region (US-018 D2). A
+ * region of the text there is one unbreakable block that Typst moves whole
+ * (AC-23 item 6); with facing pages every kind counts.
+ */
+function checkedKind(span: KeepSpan, facingPages: boolean): boolean {
+  return facingPages || span.previous === true || span.column === true;
+}
+
+/**
+ * US-053 AC-20 item 4, AC-23, AC-24 (#116, #117, #119): the regions crossing
+ * in `after` that did not cross in `before` (both: the spans of a compile).
+ * Three filters, in this order: the region is not in `dropped` (its keep rule
+ * is dropped, `KEEP_TOO_LONG`); it crosses in `after` by the rule of its kind
+ * (`keepCrossingLines`); it did not cross in `before` (a region that crossed
+ * before the check is not the check's doing and does not count). Without
+ * facing pages only a pair (US-017) or a column region (US-018 D2) is looked
+ * at (`checkedKind`): `keepLateCrossers`, `keepCheckSplit` and the shell's
+ * warnings all read this one function, so a region of the text that a record
+ * shows crossing on single pages is never reported. Pure; lines ascending;
+ * inputs unchanged.
  */
 export function keepNewlyCrossing(
   before: readonly unknown[],
@@ -580,9 +607,11 @@ export function keepNewlyCrossing(
   facingPages: boolean,
 ): number[] {
   const was = new Set(keepCrossingLines(before, dropped, facingPages));
-  return keepCrossingLines(after, dropped, facingPages).filter(
-    (line) => !was.has(line),
-  );
+  return crossingSpans(after, dropped, facingPages)
+    .filter((span) => checkedKind(span, facingPages))
+    .map((span) => span.line)
+    .filter((line) => !was.has(line))
+    .sort((a, b) => a - b);
 }
 
 /**
@@ -596,8 +625,8 @@ export function keepNewlyCrossing(
  *   has its break or warned there: not the check's business),
  * - has no forced break in `breaks`, and
  * - is not in `dropped` (its keep rule is dropped, `KEEP_TOO_LONG`).
- * Without facing pages there are none (the check does not run there, AC-23
- * item 6, owner Q1: #119). A record that is not whole is never one. Pure:
+ * Without facing pages (AC-24, #119) only a pair or a column region can be
+ * one (`keepNewlyCrossing`). A record that is not whole is never one. Pure:
  * reports nothing and changes no input (SCAR-038); lines in ascending order.
  */
 export function keepLateCrossers(
@@ -607,11 +636,33 @@ export function keepLateCrossers(
   dropped: readonly number[],
   facingPages: boolean,
 ): number[] {
-  if (!facingPages) return [];
   const standing = new Set(breaks);
   return keepNewlyCrossing(before, after, dropped, facingPages).filter(
     (line) => !standing.has(line),
   );
+}
+
+/**
+ * US-053 AC-23 item 1, AC-24 items 2, 3 (#117, #119): which of the late
+ * crossers `late` get a forced break in the check's first compile. With
+ * facing pages every one; without, only a pair (`spans`, the records of the
+ * layout about to be written, say which line is one) — a column region gets
+ * none, a break cannot move an unbreakable block. Pure, ascending order,
+ * inputs unchanged.
+ */
+export function keepCheckBreakLines(
+  spans: readonly unknown[],
+  late: readonly number[],
+  facingPages: boolean,
+): number[] {
+  const pairs = new Set(
+    validSpans(spans)
+      .filter((span) => span.previous === true)
+      .map((span) => span.line),
+  );
+  return [...new Set(late)]
+    .filter((line) => facingPages || pairs.has(line))
+    .sort((a, b) => a - b);
 }
 
 /** US-053 AC-23 items 2, 3: what the check does with each region crossing in its first compile. */
@@ -632,8 +683,10 @@ export interface KeepCheckSplit {
  * `back` (the lines in `unneeded`), `pushed` (not in `first`, the forced
  * breaks of that compile, and not in `unneeded`) and `rest` (the others: their
  * break stands in `first`, whether it stood before or the check added it).
- * Without facing pages all three are empty. Pure, ascending order in each,
- * inputs unchanged.
+ * Without facing pages (AC-24, #119) `back` is empty (nothing is taken out
+ * there), `pushed` holds the pairs only and `rest` the other kinds (a column
+ * region has no break to be given). Pure, ascending order in each, inputs
+ * unchanged.
  */
 export function keepCheckSplit(
   passes: readonly unknown[],
@@ -643,12 +696,19 @@ export function keepCheckSplit(
   dropped: readonly number[],
   facingPages: boolean,
 ): KeepCheckSplit {
-  if (!facingPages) return {back: [], pushed: [], rest: []};
   const newly = keepNewlyCrossing(passes, checked, dropped, facingPages);
   const standing = new Set(first);
   const out = new Set(unneeded);
-  const back = newly.filter((line) => out.has(line));
-  const pushed = newly.filter((line) => !standing.has(line) && !out.has(line));
+  const pairs = new Set(
+    validSpans(checked)
+      .filter((span) => span.previous === true)
+      .map((span) => span.line),
+  );
+  const back = facingPages ? newly.filter((line) => out.has(line)) : [];
+  const pushed = newly.filter(
+    (line) =>
+      !standing.has(line) && !out.has(line) && (facingPages || pairs.has(line)),
+  );
   const rest = newly.filter(
     (line) => !back.includes(line) && !pushed.includes(line),
   );
@@ -789,7 +849,7 @@ export function keepNotSettledWarning(line: number): Warning {
 export function keepCheckNotSettledWarning(line: number): Warning {
   return {
     code: 'KEEP_NOT_SETTLED',
-    message: `The keep-together region from line ${line} was moved by the column balancing or the footnote repair and could not be kept on one spread; it may be split`,
+    message: `The keep-together region from line ${line} was moved by the column balancing or the footnote repair and could not be kept together; it may be split`,
     line,
   };
 }
