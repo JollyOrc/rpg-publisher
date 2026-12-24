@@ -814,7 +814,11 @@ export async function convert(
     new Set([
       ...referencedImageNames(root),
       // US-030 AC-13: the track icons of the preset (US-043: also for rows).
-      ...(reads.length === 0 && encounterScan.found.length === 0
+      // US-036 AC-5 (#124): also with the A4 file on, whatever the note has:
+      // the sheet resolves the same icons in every export.
+      ...(reads.length === 0 &&
+      encounterScan.found.length === 0 &&
+      input.settings.entries?.encounterSheetFile !== true
         ? []
         : (input.settings.entries?.statblock?.track ?? []).map((cell) =>
             nameKey(cell.icon.slice(cell.icon.lastIndexOf('/') + 1)),

@@ -589,6 +589,21 @@ export function readPdfPages(bytes: Uint8Array): PdfPage[] {
   });
 }
 
+/**
+ * #124: the pictures drawn on the first page of `bytes` (the `Do` operators of
+ * its content stream; Typst draws each SVG as one). Shown on a known sheet and
+ * on one without pictures in us-036-sheet-icons-pdf (SCAR-028).
+ */
+export function readPdfPictureCount(bytes: Uint8Array): number {
+  const file = openPdf(bytes);
+  const page = file.object(pageIds(file.text)[0] as number);
+  const contents = /\/Contents (\d+) 0 R/.exec(page);
+  if (contents === null) throw new Error('page has no content');
+  return contentTokens(file.stream(Number(contents[1]))).filter(
+    (t) => t.t === 'op' && t.v === 'Do',
+  ).length;
+}
+
 /** Points to millimetres, rounded to 0.1 mm. */
 export const mm = (points: number): number =>
   Math.round((points / 72) * 25.4 * 10) / 10;

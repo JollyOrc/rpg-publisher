@@ -21,7 +21,7 @@ export type BookResult =
   | {
       ok: true;
       pdf: string;
-      /** The encounter sheet, null when the book has no encounters. */
+      /** The encounter sheet, null when the preset has the A4 sheet off (US-036 AC-5). */
       sheet: string | null;
       pages: number;
       bytes: number;

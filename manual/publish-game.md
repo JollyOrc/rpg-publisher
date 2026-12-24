@@ -99,7 +99,7 @@ The release folder is `<publish-folder>/<title> <version>/`, for example
 | File | From |
 |---|---|
 | `Lantern Coast 1.2.0 - A5 Lantern Print.pdf` | the book with that preset |
-| `Lantern Coast 1.2.0 - A5 Lantern Print - Encounter Sheet.pdf` | its encounter sheet, if the book has encounters |
+| `Lantern Coast 1.2.0 - A5 Lantern Print - Encounter Sheet.pdf` | its encounter sheet, if the book's preset turns the A4 sheet on (also for a book without encounters) |
 | `Lantern Coast 1.2.0 - A4 Lantern Screen.pdf` | the second book |
 | `Lantern Coast 1.2.0 - Spell Deck cards.pdf` | the deck `[[Spell Deck]]` |
 | `Lantern Coast 1.2.0 - Creatures cards.pdf` | the folder `Cards/Creatures`, named `Creatures` |

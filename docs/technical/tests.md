@@ -1397,6 +1397,16 @@ US-023 AC-9 *Copied once*. `parts/book/tests/unit/rpgp-us-023-identical.test.ts`
 
 US-023 AC-6 *Beside the centre*, AC-2, AC-15, AC-19. `parts/book/tests/unit/rpgp-issue-114-beside.test.ts` (37): what is read in the header, the footer and the eleven parts, the three messages with their lines, the manual's example and messages. `parts/book/tests/integration/rpgp-issue-114-beside-pdf.test.ts` (44): the 29 single-page scenarios of the golden file written with `beside`, over `marginaliaAlign: left`, print the built-in; the place (facing pages, a header, a part, any order); the end of a long row against the right text edge, the words and a picture of the right slot; the warning down to 0.0 pt; the built-in's own row beside a part's words. 79 of the 81 were red before the code (the other two are controls). Each of nine broken variants of the code fails at least one test. No manual test (owner).
 
+## #124 (G2 and G4 2026-12-24) — the A4 sheet's icons in a book without a block (US-036 AC-5)
+
+Written red first (15 of 23 new checks failed with false `ASSET_INVALID`, no icons in the sheet PDF, strict mode stopping), green with the one-condition change in `parts/book/src/core/convert/index.ts`.
+
+| Case | Test |
+|---|---|
+| Plain note, a block only inside a quote (entry, encounter), a chapter without entries: A4 file on, no warning, all five icons in the sheet source and read once each; entry and encounter notes unchanged; one icon missing: one `ASSET_MISSING`, four printed; one broken: one `ASSET_INVALID`, four printed; A4 file off, or only the page in the book: no warning, no sheet, icons not read | `parts/book/tests/unit/us-036-sheet-icons.test.ts` (14) |
+| The finished sheet PDF through the plugin's compiler: 75 pictures (5 icons in the key and in each of 14 rows) for a plain note, a quoted block and an encounter note; 60 with one icon missing; the picture counter is first shown on a known sheet and on one made without icons (SCAR-028) | `parts/book/tests/integration/us-036-sheet-icons-pdf.test.ts` (5), reader `readPdfPictureCount` in `parts/book/tests/support/pdf.ts` |
+| Both real Book routes (`exportNoteAt` with `directBookRoute`; `exportBookForPublish` with `publishBookRoute`), bundled engine: plain note exported with the sheet's icons equal to an encounter note's, no `ASSET_` in the report; strict mode exports both files (before the fix it stopped: `aborted`, "3 warnings") | `parts/book/tests/integration/us-036-sheet-icons-routes.test.ts` (4) |
+
 ### US-024 · Native Typst for Book exports (#120)
 
 | Criterion | Automated check | Desktop and release check |

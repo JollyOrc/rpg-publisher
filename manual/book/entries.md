@@ -439,7 +439,8 @@ sheet.
   (5 on A5). On a wide page the rows stand two across.
 - **The A4 file:** `<note> - Encounter Sheet.pdf` and `.typ` in the export
   folder, one A4 page, two rows across, as many as fit (14 with three stats
-  and five track cells). A sheet that fails to compile gives
+  and five track cells). It is written whenever the switch is on, also for a
+  note without statblocks or encounters. A sheet that fails to compile gives
   `ENCOUNTER_SHEET_FAILED`; the book is written anyway.
 
 Boxes smaller than 2.0 mm are hard to mark; when the page is too narrow, the

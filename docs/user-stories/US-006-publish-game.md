@@ -88,7 +88,7 @@ HTML web export (the vault copies, linked from notes).
   | Artefact | Release name |
   |---|---|
   | book, preset `A5 Lantern Print` | `Lantern Coast 1.2.0 - A5 Lantern Print.pdf` |
-  | its encounter sheet, if the book has encounters | `Lantern Coast 1.2.0 - A5 Lantern Print - Encounter Sheet.pdf` |
+  | its encounter sheet, if the book's preset turns the A4 sheet on (also for a book without encounters, US-036 AC-5) | `Lantern Coast 1.2.0 - A5 Lantern Print - Encounter Sheet.pdf` |
   | book, preset `A4 Lantern Screen` | `Lantern Coast 1.2.0 - A4 Lantern Screen.pdf` |
   | cards, deck `[[Spell Deck]]` | `Lantern Coast 1.2.0 - Spell Deck cards.pdf` |
   | cards, folder `Cards/Creatures`, `name: Creatures` | `Lantern Coast 1.2.0 - Creatures cards.pdf` |

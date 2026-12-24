@@ -127,6 +127,16 @@ track Fine, Hurt, Down, Fading, Gone with SVG icons) with
   The sheet is a second compile in the export's worker, after the book's;
   a failed sheet compile gives `ENCOUNTER_SHEET_FAILED` and the book's
   files are written as usual. The preview never shows the A4 file.
+  Amended for #124: the file is written for every book while the switch is
+  on, with or without a statblock entry or an encounter block (a block only
+  inside a quote does not count), and its state icons are read and printed
+  in each of those exports. Example: with a track of five valid icons, a note
+  of plain text exports without a warning and its sheet shows all five icons
+  in the key and in every row; with one icon file missing the report has one
+  `ASSET_MISSING` for it and the other four are still printed; with one icon
+  file that is not an image it has one `ASSET_INVALID` for it, likewise. Strict
+  mode stops only on those real warnings. With the switch off the icons are
+  not read for a book without entries.
 
 - **AC-6 (the page in the book):** With `entries.encounterSheet: true`, each
   entries chapter (US-031 AC-1) gets one sheet page right after its quick
