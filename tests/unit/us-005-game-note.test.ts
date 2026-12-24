@@ -390,6 +390,38 @@ describe('US-005 AC-2: refusals, each naming its field', () => {
     expect(r.ok && r.game.vaultFolder).toBe('Export');
   });
 
+  it('AC-5: a fresh install shows two "not set" lines (#113)', () => {
+    expect(
+      errorsOf(
+        variant({
+          'publish-folder: /Users/x/Releases/Lantern Coast': null,
+          'vault-folder: Out': null,
+        }),
+        env({compileOutputFolder: ''}),
+      ),
+    ).toEqual([
+      'publish-folder: not set (game note or Settings → Publish)',
+      'vault-folder: not set (game note or Settings → Publish → Vault copy folder); the publish report is saved there',
+    ]);
+  });
+
+  it('AC-5: an inherited folder names its setting, judged against this vault (#113)', () => {
+    const text = variant({'vault-folder: Out': null});
+    expect(
+      errorsOf(text, env({compileOutputFolder: '/Users/x/Desktop/Out'})),
+    ).toEqual([
+      'vault-folder: the Compile output folder "/Users/x/Desktop/Out" is outside the vault; set a folder in the game note or Settings → Publish → Vault copy folder',
+    ]);
+    expect(
+      errorsOf(
+        text,
+        env({settings: {...env().settings, vaultFolder: `${VAULT}/Out`}}),
+      ),
+    ).toEqual([
+      `vault-folder: the setting Vault copy folder "${VAULT}/Out" is an absolute path; it must start from the vault root; set a folder in the game note or Settings → Publish → Vault copy folder`,
+    ]);
+  });
+
   it('broken frontmatter YAML is refused with the field "frontmatter"', () => {
     const errors = errorsOf('---\nrpg-publisher: game\nversion: [1\n---\n');
     expect(errors).toHaveLength(1);

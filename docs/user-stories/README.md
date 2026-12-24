@@ -14,7 +14,7 @@ plugin does exactly what the three did), then US-005 → US-006 (Publish Game).
 | US-002 | One Typst compiler for books, previews and cards | Done (1.0.0, 2026-12-11) |
 | US-003 | Settings carried over from the three plugins | Done (1.0.0, 2026-12-11) |
 | US-004 | One settings tab in four parts | Done (1.0.0, 2026-12-11) |
-| US-005 | The game note: what a release contains | Done (1.0.0, 2026-12-11) |
+| US-005 | The game note: what a release contains | Done (1.0.0, 2026-12-11); AC-5 (whose vault folder is refused, #113) done 2026-12-24, M29 not run |
 | US-006 | Publish Game: one run from the vault to a release folder | Done (1.0.0, 2026-12-11) |
 | US-007 | Ready for the community directory | Done (1.0.0, 2026-12-11) |
 | US-008 | Statblocks for other game systems | Done (1.1.0, 2026-12-12, #19–#24, M5) |

@@ -1,6 +1,7 @@
 // US-005 AC-2: the full path tables for publish-folder and vault-folder
 // (SCAR-033: normalise before checking, "inside" by whole segments; SCAR-019:
-// setting vs game-note value).
+// setting vs game-note value). AC-5 (#113): a refused vault folder names the
+// setting it comes from; the expected texts are the story's.
 import {describe, expect, it} from 'vitest';
 import {
   checkPublishFolder,
@@ -130,11 +131,13 @@ const INSIDE = 'vault-folder: must be a folder inside the vault';
 
 function vaultEnv(
   over: Partial<{
+    vaultPath: string;
     compileOutputFolder: string;
     platform: 'darwin' | 'win32';
   }> = {},
 ) {
   return {
+    vaultPath: VAULT,
     compileOutputFolder: 'Export',
     configDir: '.obsidian',
     platform: 'darwin' as const,
@@ -208,18 +211,159 @@ describe('US-005 AC-2: vault-folder defaults and overrides (SCAR-019)', () => {
     });
   });
 
-  it('a Compile output folder at the vault root is refused as the root', () => {
-    expect(
-      checkVaultFolder(undefined, '', vaultEnv({compileOutputFolder: ''})),
-    ).toEqual({
-      ok: false,
-      message: 'vault-folder: name a folder, not the vault root',
-    });
-  });
-
   it('Windows: Out\\Sub is Out/Sub', () => {
     expect(
       checkVaultFolder('Out\\Sub', '', vaultEnv({platform: 'win32'})),
     ).toEqual({ok: true, path: 'Out/Sub'});
+  });
+});
+
+const NOT_SET =
+  'vault-folder: not set (game note or Settings → Publish → Vault copy folder); the publish report is saved there';
+const inherited = (source: string, value: string, reason: string): string =>
+  `vault-folder: ${source} "${value}" ${reason}; set a folder in the game note or Settings → Publish → Vault copy folder`;
+const SETTING = 'the setting Vault copy folder';
+const COMPILE = 'the Compile output folder';
+
+describe('US-005 AC-5 item 1: nothing set (#113)', () => {
+  it.each([
+    [undefined, '', ''],
+    ['', '', ''],
+    ['  ', ' ', '  '],
+  ])('note %j, setting %j, Compile %j', (note, setting, compile) => {
+    expect(
+      checkVaultFolder(note, setting, vaultEnv({compileOutputFolder: compile})),
+    ).toEqual({ok: false, message: NOT_SET});
+  });
+});
+
+const ROOT = 'vault-folder: name a folder, not the vault root';
+const SLASHES = 'vault-folder: use / between folders';
+
+/**
+ * Every reason of the AC-5 table, in its order, on macOS; `own` is the AC-2
+ * text the same value gets in the game note.
+ */
+const REASONS: [value: string, reason: string, own: string][] = [
+  ['Out\\Sub', 'uses \\, not / between folders', SLASHES],
+  ['~\\Out', 'uses \\, not / between folders', SLASHES],
+  ['~', 'starts with ~', INSIDE],
+  ['~/Out', 'starts with ~', INSIDE],
+  ['~/../Out', 'starts with ~', INSIDE],
+  ['/', 'is the vault root', INSIDE],
+  ['.', 'is the vault root', ROOT],
+  ['./', 'is the vault root', ROOT],
+  ['/./', 'is the vault root', INSIDE],
+  [VAULT, 'is an absolute path; it must start from the vault root', INSIDE],
+  [
+    `${VAULT}/Out`,
+    'is an absolute path; it must start from the vault root',
+    INSIDE,
+  ],
+  [
+    '/Users/x/Desktop/../Vaults/LC/Out',
+    'is an absolute path; it must start from the vault root',
+    INSIDE,
+  ],
+  ['/Out', 'is outside the vault', INSIDE],
+  ['/Users/x/Desktop/Out', 'is outside the vault', INSIDE],
+  ['/Users/x/Vaults/LC-releases', 'is outside the vault', INSIDE],
+  [`${VAULT}/../Out`, 'is outside the vault', INSIDE],
+  ['C:/Out', 'is outside the vault', INSIDE],
+  ['../Out', 'has ".." in it', INSIDE],
+  ['Out/../Cards', 'has ".." in it', INSIDE],
+  ['..', 'has ".." in it', INSIDE],
+  ['.obsidian', "is in Obsidian's config folder", INSIDE],
+  ['./.Obsidian/x', "is in Obsidian's config folder", INSIDE],
+  ['Out/Map.png', 'is a file', 'vault-folder: is a file'],
+];
+
+describe('US-005 AC-5 item 3: an inherited value names its setting (#113)', () => {
+  it.each(REASONS)('setting Vault copy folder %j: %s', (value, reason) => {
+    expect(checkVaultFolder(undefined, value, vaultEnv())).toEqual({
+      ok: false,
+      message: inherited(SETTING, value, reason),
+    });
+  });
+
+  it.each(REASONS)('Compile output folder %j: %s', (value, reason) => {
+    expect(
+      checkVaultFolder('', '', vaultEnv({compileOutputFolder: value})),
+    ).toEqual({ok: false, message: inherited(COMPILE, value, reason)});
+  });
+
+  it('the value is shown without the spaces around it', () => {
+    expect(checkVaultFolder(undefined, '  ~/Out ', vaultEnv())).toEqual({
+      ok: false,
+      message: inherited(SETTING, '~/Out', 'starts with ~'),
+    });
+  });
+
+  it('the whole text of the story example', () => {
+    expect(
+      checkVaultFolder(
+        undefined,
+        '',
+        vaultEnv({compileOutputFolder: '/Users/x/Desktop/Out'}),
+      ),
+    ).toEqual({
+      ok: false,
+      message:
+        'vault-folder: the Compile output folder "/Users/x/Desktop/Out" is outside the vault; set a folder in the game note or Settings → Publish → Vault copy folder',
+    });
+  });
+
+  it.each([
+    [
+      'C:\\Users\\x\\Vaults\\LC\\Out',
+      'is an absolute path; it must start from the vault root',
+    ],
+    [
+      'c:/users/x/vaults/lc',
+      'is an absolute path; it must start from the vault root',
+    ],
+    ['D:\\Out', 'is outside the vault'],
+    ['\\', 'is the vault root'],
+    ['..\\Out', 'has ".." in it'],
+  ])('Windows: %j %s, shown as written', (value, reason) => {
+    expect(
+      checkVaultFolder(
+        undefined,
+        value,
+        vaultEnv({
+          platform: 'win32',
+          vaultPath: 'C:\\Users\\x\\Vaults\\LC',
+        }),
+      ),
+    ).toEqual({ok: false, message: inherited(SETTING, value, reason)});
+  });
+});
+
+describe('US-005 AC-5 item 2: a value in the game note keeps the AC-2 texts (#113)', () => {
+  it.each(REASONS)('game note %j, bad settings too', (value, _reason, own) => {
+    expect(
+      checkVaultFolder(
+        value,
+        '~/Setting',
+        vaultEnv({compileOutputFolder: '/Users/x/Desktop/Out'}),
+      ),
+    ).toEqual({ok: false, message: own});
+  });
+
+  it('a bad setting is not looked at when the game note has a good folder', () => {
+    expect(checkVaultFolder('Out', '~/Setting', vaultEnv())).toEqual({
+      ok: true,
+      path: 'Out',
+    });
+  });
+
+  it('a bad Compile output folder is not looked at when the setting is good', () => {
+    expect(
+      checkVaultFolder(
+        undefined,
+        'Handouts',
+        vaultEnv({compileOutputFolder: '~/Out'}),
+      ),
+    ).toEqual({ok: true, path: 'Handouts'});
   });
 });

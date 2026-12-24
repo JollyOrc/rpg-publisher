@@ -334,6 +334,7 @@ export function readGameNote(text: string, env: GameNoteEnv): GameNoteResult {
     env.settings.vaultFolder,
     {
       compileOutputFolder: env.compileOutputFolder,
+      vaultPath: env.vaultPath,
       configDir: env.configDir,
       platform: env.platform,
       kindOf: env.vaultKindOf,

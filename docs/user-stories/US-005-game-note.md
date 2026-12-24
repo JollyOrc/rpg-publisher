@@ -1,6 +1,7 @@
 # US-005 — The game note: what a release contains
 
 **Status:** Done (release 1.0.0, 2026-12-11; G1 2026-12-10) — D6, D7, D9, D10 decided 2026-12-10
+**Amended:** 2026-12-24 AC-5 (#113: the refusal of an empty or inherited `vault-folder` names the setting; owner's decisions 2026-12-24; done 2026-12-24, M29 not run; ships in 1.5.1)
 
 **As** the author **I want** to describe a release once, in a note, **so
 that** Publish Game (US-006) produces the same set of files every time and I
@@ -144,3 +145,60 @@ produces (US-006 AC-7); default `false`. A note with no `books`, `cards` or
   vault (fuzzy suggest, Enter chooses, Escape cancels, SCAR-013).
 - **AC-4 (no writes to the game note).** Publishing never changes the game
   note (no "last published" field); the version is raised by the author.
+- **AC-5 (whose value is refused; owner D1 and D2, 2026-12-24, #113).** The
+  vault folder comes from the game note, else from Settings → Publish →
+  *Vault copy folder*, else from the Compile output folder. A refusal says
+  which of them it is about. Only texts change: what is accepted, what is
+  refused, the order of the fallback and the folder used stay as in AC-2.
+  1. **Nothing set** (all three empty; the fresh install):
+     `vault-folder: not set (game note or Settings → Publish → Vault copy folder); the publish report is saved there`.
+  2. **The value stands in the game note:** the texts of AC-2, unchanged.
+  3. **The value is inherited from a setting:**
+     `vault-folder: <source> "<value>" <reason>; set a folder in the game note or Settings → Publish → Vault copy folder`.
+     `<source>` is `the setting Vault copy folder` or
+     `the Compile output folder`; `<value>` is the setting as written,
+     without spaces around it; `<reason>` is the first that applies:
+
+     | Value of the setting | `<reason>` |
+     |---|---|
+     | has `\` (not on Windows) | `uses \, not / between folders` |
+     | starts with `~` | `starts with ~` |
+     | only `/`, `.` or a mix of them (`/`, `.`, `./`) | `is the vault root` |
+     | an absolute path in the vault | `is an absolute path; it must start from the vault root` |
+     | any other absolute path | `is outside the vault` |
+     | has a `..` part | `has ".." in it` |
+     | the config folder or a folder in it | `is in Obsidian's config folder` |
+     | an existing file | `is a file` |
+
+  4. The notice still lists every problem at once, one per line, in the order
+     of the fields (AC-2); the text of `publish-folder` does not change.
+
+  Examples (vault `/Users/x/Vaults/LC`, macOS, `vault-folder` not in the game
+  note unless it says so):
+
+  | Vault copy folder | Compile output folder | Line in the notice |
+  |---|---|---|
+  | empty | empty | the text of item 1 (before: `vault-folder: name a folder, not the vault root`) |
+  | empty | `/Users/x/Desktop/Out` | `vault-folder: the Compile output folder "/Users/x/Desktop/Out" is outside the vault; set a folder in the game note or Settings → Publish → Vault copy folder` (before: `vault-folder: must be a folder inside the vault`) |
+  | empty | `~/Out` | `vault-folder: the Compile output folder "~/Out" starts with ~; set a folder in …` |
+  | `/Users/x/Vaults/LC/Out` | `Export` | `vault-folder: the setting Vault copy folder "/Users/x/Vaults/LC/Out" is an absolute path; it must start from the vault root; set a folder in …` |
+  | `.` | `Export` | `vault-folder: the setting Vault copy folder "." is the vault root; set a folder in …` |
+  | empty | `Export` | none: the folder is `Export` |
+  | any | any; the game note says `vault-folder: .` | `vault-folder: name a folder, not the vault root` (as before) |
+
+  With `publish-folder` empty too, a fresh install shows two lines: the
+  `not set` line of `publish-folder` (AC-2), then the text of item 1.
+
+## Notes
+
+- **#113 G0 (2026-12-24, measured with the plugin's own check and default
+  settings):** a fresh install was told not to name the vault root, although
+  nobody had; a Compile output folder outside the vault, which Compile
+  allows, was refused as if it stood in the game note. Both since 1.0.0.
+- **The folder stays required (owner, 2026-12-24):** the publish report is
+  written there on every run (US-006 AC-8), also when nothing has
+  `vault: true`. Making it optional was offered and not chosen.
+- **Users of today's texts (SCAR-027, #113):** `tests/unit/us-005-paths.test.ts`
+  (l. 210–217: all empty → the vault-root text), the table of AC-2 (its rows
+  are the texts for a value in the game note), `manual/publish-game.md`
+  (the `vault-folder` row and *Settings*).

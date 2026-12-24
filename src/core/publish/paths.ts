@@ -22,6 +22,8 @@ export interface PublishFolderEnv {
 export interface VaultFolderEnv {
   /** VC's output folder, the last default of vault-folder. */
   compileOutputFolder: string;
+  /** The vault's absolute path, as the platform writes it. */
+  vaultPath: string;
   /** Obsidian's config folder (`app.vault.configDir`). */
   configDir: string;
   platform: Platform;
@@ -32,6 +34,8 @@ export interface VaultFolderEnv {
 const PUBLISH_OUTSIDE =
   'publish-folder: must be an absolute folder outside the vault';
 const VAULT_INSIDE = 'vault-folder: must be a folder inside the vault';
+const VAULT_NOT_SET =
+  'vault-folder: not set (game note or Settings → Publish → Vault copy folder); the publish report is saved there';
 
 /** The value of the game note, else the setting's; '' when neither is set. */
 const chosen = (note: string | undefined, setting: string): string =>
@@ -117,44 +121,101 @@ export function checkPublishFolder(
   return {ok: true, path: result};
 }
 
+/** Why a vault folder is refused. */
+type VaultRefusal =
+  | 'backslash'
+  | 'home'
+  | 'root'
+  | 'absoluteInVault'
+  | 'outside'
+  | 'dotDot'
+  | 'config'
+  | 'file';
+
+/** US-005 | AC-5: the reason, written after the setting and its value. */
+const INHERITED_REASON: Record<VaultRefusal, string> = {
+  backslash: 'uses \\, not / between folders',
+  home: 'starts with ~',
+  root: 'is the vault root',
+  absoluteInVault: 'is an absolute path; it must start from the vault root',
+  outside: 'is outside the vault',
+  dotDot: 'has ".." in it',
+  config: "is in Obsidian's config folder",
+  file: 'is a file',
+};
+
 /**
- * US-005 | AC-2: the vault folder for vault copies — the game note's value,
- * else the setting, else Compile's output folder. Any `..`, an absolute path,
- * `~` and the config folder are refused, never resolved. A missing folder is
- * fine: the run creates it.
+ * US-005 | AC-2, AC-5: the vault path a non-empty value names, or the first
+ * reason (in the order of the AC-5 table) why it names none. Any `..`, an
+ * absolute path, `~` and the config folder are refused, never resolved; a
+ * drive letter counts as absolute on every platform.
+ */
+function readVaultFolder(
+  raw: string,
+  env: VaultFolderEnv,
+): {path: string} | {refusal: VaultRefusal} {
+  const value = slashes(raw, env.platform);
+  if (value === null) return {refusal: 'backslash'};
+  if (value.startsWith('~')) return {refusal: 'home'};
+  const parts = value.split('/');
+  const segments = parts.filter((p) => p !== '' && p !== '.');
+  if (segments.length === 0) return {refusal: 'root'};
+  if (value.startsWith('/') || /^[A-Za-z]:/.test(value)) {
+    const path = absolute(value, env.platform);
+    const vaultText = slashes(env.vaultPath, env.platform) ?? env.vaultPath;
+    const vault = absolute(vaultText, env.platform);
+    return path !== null && vault !== null && within(path, vault, env.platform)
+      ? {refusal: 'absoluteInVault'}
+      : {refusal: 'outside'};
+  }
+  if (parts.includes('..')) return {refusal: 'dotDot'};
+  const config = env.configDir.split('/').filter((p) => p !== '');
+  if (
+    config.length > 0 &&
+    config.every((s, i) => same(s, segments[i] ?? '', env.platform))
+  )
+    return {refusal: 'config'};
+  const path = segments.join('/');
+  return env.kindOf(path) === 'file' ? {refusal: 'file'} : {path};
+}
+
+/** US-005 | AC-2: the refusal of a value that stands in the game note. */
+function ownRefusal(value: string, refusal: VaultRefusal): string {
+  if (refusal === 'backslash') return 'vault-folder: use / between folders';
+  if (refusal === 'file') return 'vault-folder: is a file';
+  // `/` alone is an absolute path to the author, not the vault root (AC-2).
+  if (refusal === 'root' && value.startsWith('.'))
+    return 'vault-folder: name a folder, not the vault root';
+  return VAULT_INSIDE;
+}
+
+/**
+ * US-005 | AC-2, AC-5: the vault folder for vault copies and the publish
+ * report — the game note's value, else the setting, else Compile's output
+ * folder. A refused value from a setting is named with its setting, so the
+ * author is not blamed for a field they never wrote (#113). A missing folder
+ * is fine: the run creates it.
  */
 export function checkVaultFolder(
   noteValue: string | undefined,
   setting: string,
   env: VaultFolderEnv,
 ): PathResult {
-  const fromNote = chosen(noteValue, setting);
-  const raw = fromNote !== '' ? fromNote : env.compileOutputFolder.trim();
-  const value = slashes(raw, env.platform);
-  if (value === null)
-    return {ok: false, message: 'vault-folder: use / between folders'};
-  if (
-    value.startsWith('/') ||
-    value.startsWith('~') ||
-    /^[A-Za-z]:/.test(value)
-  )
-    return {ok: false, message: VAULT_INSIDE};
-  const parts = value.split('/');
-  if (parts.includes('..')) return {ok: false, message: VAULT_INSIDE};
-  const segments = parts.filter((p) => p !== '' && p !== '.');
-  if (segments.length === 0)
-    return {
-      ok: false,
-      message: 'vault-folder: name a folder, not the vault root',
-    };
-  const config = env.configDir.split('/').filter((p) => p !== '');
-  if (
-    config.length > 0 &&
-    config.every((s, i) => same(s, segments[i] ?? '', env.platform))
-  )
-    return {ok: false, message: VAULT_INSIDE};
-  const path = segments.join('/');
-  if (env.kindOf(path) === 'file')
-    return {ok: false, message: 'vault-folder: is a file'};
-  return {ok: true, path};
+  const sources: [name: string | null, value: string][] = [
+    [null, (noteValue ?? '').trim()],
+    ['the setting Vault copy folder', setting.trim()],
+    ['the Compile output folder', env.compileOutputFolder.trim()],
+  ];
+  const source = sources.find(([, value]) => value !== '');
+  if (source === undefined) return {ok: false, message: VAULT_NOT_SET};
+  const [name, value] = source;
+  const read = readVaultFolder(value, env);
+  if ('path' in read) return {ok: true, path: read.path};
+  return {
+    ok: false,
+    message:
+      name === null
+        ? ownRefusal(value, read.refusal)
+        : `vault-folder: ${name} "${value}" ${INHERITED_REASON[read.refusal]}; set a folder in the game note or Settings → Publish → Vault copy folder`,
+  };
 }

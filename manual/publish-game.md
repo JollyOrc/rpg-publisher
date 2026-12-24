@@ -55,7 +55,7 @@ vault-folder: Out
 | `cards-preset` | no | the book preset whose statblock look creature cards use | the active book preset |
 | `extras` | no | a list; each `file` (a link to any vault file), optional `vault` | no extras |
 | `publish-folder` | no | an absolute folder **outside** the vault for the releases | Settings → Publish → *Publish folder* |
-| `vault-folder` | no | a vault folder for the copies in the vault | Settings → Publish → *Vault copy folder*, else the Compile output folder |
+| `vault-folder` | no | a vault folder for the copies in the vault and the publish report | Settings → Publish → *Vault copy folder*, else the Compile output folder |
 
 Write the version in quotes: `version: 1.10` without quotes is a number and
 would become `1.1`, so it is refused. A game note needs at least one book,
@@ -75,6 +75,13 @@ Everything in the game note is checked first, and every problem is listed at
 once, naming the field, for example `version: required`,
 `books[1].preset: no preset "A5 Nope"` or `publish-folder: must be an absolute
 folder outside the vault`. Nothing is written until the note is in order.
+
+Every run needs a vault folder, because the publish report is saved there. If
+the game note has none and the settings have none either, the notice says
+`vault-folder: not set (…)`. If the folder comes from a setting and cannot be
+used, the notice names that setting and its value, for example `vault-folder:
+the Compile output folder "/Users/x/Desktop/Out" is outside the vault; set a
+folder in the game note or Settings → Publish → Vault copy folder`.
 
 The run then shows one line per step in the progress tab: compile, each book,
 each card entry, each extra, the release files, the zip, the report. **Cancel**
@@ -152,7 +159,8 @@ what was made; no zip and no vault copies are written.
 Settings → RPG Publisher → **Publish**:
 
 - **Publish folder** and **Vault copy folder**: the defaults for
-  `publish-folder` and `vault-folder`.
+  `publish-folder` and `vault-folder`. With *Vault copy folder* empty, the
+  Compile output folder is used; it must then be a folder in the vault.
 - **Ask before replacing a release or vault copy**: on by default.
 - Four **name templates** for the files, each with a live example:
 
