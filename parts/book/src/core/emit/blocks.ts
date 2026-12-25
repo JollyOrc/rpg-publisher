@@ -1972,6 +1972,8 @@ export interface BlockOptions {
    * Default: a recorder over the built-in styles only.
    */
   callouts?: CalloutRecorder;
+  /** US-004 AC-11: called once for each internal link written. */
+  recordLink?: () => void;
   /**
    * US-018 AC-2, AC-3: write `#page-ref(<label>)` after the selected internal
    * links (`level`; `record` is called for each call). Default: none.
@@ -2098,6 +2100,7 @@ export function emitBlocks(
     headings,
     externalLinkFootnotes: options.externalLinkFootnotes ?? true,
     gone: options.gone,
+    record: options.recordLink,
   };
   const tasks = new TaskMarkers(ctx, options.fonts, options.bodyFamily);
   const mark = options.mark ?? NO_MARK;

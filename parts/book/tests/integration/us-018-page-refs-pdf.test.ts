@@ -12,6 +12,7 @@ import {DEFAULT_FONTS} from '../../src/core/fonts';
 import {createTypstCompiler} from '../../src/plugin/compiler';
 import {A5_PRINT, FakeIndex, NOTE_PATH, SETTINGS} from '../support/convert';
 import {LoopbackWorker} from '../support/fake-worker';
+import {FIRST_ROUND_LINES} from '../support/first-round-links';
 import {png} from '../support/images';
 import {PAGE_REF} from '../support/page-refs';
 import {readPdfPages, type PdfPage} from '../support/pdf';
@@ -116,6 +117,7 @@ async function exportNote(
 const PREAMBLE = [
   '#set page(width: 148mm, height: 210mm, numbering: "1", footer: context align(center, counter(page).display()))',
   '#set text(font: "Libertinus Serif", size: 10pt)',
+  FIRST_ROUND_LINES,
   PAGE_REF('p.'),
 ].join('\n');
 

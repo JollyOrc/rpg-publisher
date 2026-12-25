@@ -1,6 +1,6 @@
 # US-018 — Page numbers for internal links
 
-**Status:** Done (2026-10-21)
+**Status:** Done (2026-10-21); amendment for #126 (2026-12-25: AC-10, AC-3 amended): code done 2026-12-25, not released
 **Introduced:** v0.5.0 (planned; a new feature bumps the minor version)
 **Implemented:** v0.5.0 (test build `0.5.0-m9.1`, M9 passed 2026-10-21)
 **Supersedes:** —
@@ -186,6 +186,23 @@ glossary.
   the glossary — and 22, 59, 139 at levels 1, 3, 6; the sample has at least
   these.)
   No link of the fixture is inside a heading.
+
+*Amendment for #126 (2026-12-25).* The reason is in US-004 AC-11: in Typst's
+first layout round `page-ref` prints nothing, so the line grows in round 2.
+
+- **AC-10 (a placeholder in the first round; amends AC-3):** In the first
+  round (`first-round` of US-004 AC-11) `page-ref` prints the word of AC-1 with
+  `00`; from the second round on the number as before:
+  ```
+  #let page-ref(target) = context { if first-round(target) [ (p.~00)] else [ (p.~#numbering("1", ..counter(page).at(target)))] }
+  ```
+  With `linkPageWord: "S."` the placeholder is ` (S.~00)`; with roman front
+  matter (US-026 AC-10) only the second part differs, as today. The `00` never
+  reaches the PDF: the last round always knows the target. Tests: no `(p. 00)`
+  in the PDF text of the books of US-004 AC-12 and of the note of AC-7, whose
+  numbers are the same as before; both words; both numberings. Measured on a
+  prototype: with AC-11 of US-004 alone 310 of 389 invented books settle, with
+  this placeholder as well 389.
 
 ---
 

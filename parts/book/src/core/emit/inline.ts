@@ -53,6 +53,8 @@ export interface LinkEnv {
    * left out); a link to one of them is unresolved. Default: none.
    */
   gone?: ReadonlySet<string>;
+  /** US-004 AC-11: called once for each internal link written. */
+  record?: () => void;
 }
 
 /** Where the inline content ends up (US-004 AC-6, AC-9). */
@@ -425,6 +427,7 @@ function internalLink(
   const shown: Item[] =
     items.length > 0 ? items : [{t: 'text', value: first.text}];
   const link: Token = {t: 'link', dest: `<${first.label}>`, body: shown};
+  links.record?.();
   return withPageRef(link, first.label, first.depth, env);
 }
 

@@ -9,6 +9,7 @@ import {
   KEEP_OVER_DEF,
 } from '../compile/settle';
 import {
+  FIRST_ROUND_LINKS,
   FIT_FLOW_HELPER,
   FIT_HINT_LINES,
   FIT_IMAGE_HELPER,
@@ -57,6 +58,8 @@ export interface PreambleContext {
   glossary?: string | null;
   /** US-019 AC-3: the page-furniture rule, or null when it is off. */
   furniture?: string | null;
+  /** US-004 AC-11: true when the body holds an internal link. */
+  usesInternalLinks?: boolean;
   /** US-018 AC-3: the page-ref helper, or null without a call in the body. */
   pageRefs?: string | null;
   /** US-030 AC-15: the statblock helper; null when no entry draws one. */
@@ -164,6 +167,13 @@ export const PREAMBLE_RULES: readonly PreambleRule[] = [
     id: 'page-furniture',
     order: 45,
     render: ({furniture}) => furniture ?? null,
+  },
+  {
+    // US-004 AC-11 (#126): before the page-refs helper, which asks it.
+    id: 'first-round-links',
+    order: 46,
+    render: ({usesInternalLinks}) =>
+      usesInternalLinks === true ? FIRST_ROUND_LINKS : null,
   },
   {
     // US-018 AC-3: after the furniture (the folios it prints), before the

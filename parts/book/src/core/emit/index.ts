@@ -114,7 +114,12 @@ export {
   type BreakOptions,
   type PartMarks,
 } from './breaks';
-export {pageRefCall, pageRefHelper, type PageRefEnv} from './page-refs';
+export {
+  FIRST_ROUND_LINKS,
+  pageRefCall,
+  pageRefHelper,
+  type PageRefEnv,
+} from './page-refs';
 export {
   STATBLOCK_HELPER,
   STATBLOCK_HELPER_DEF,

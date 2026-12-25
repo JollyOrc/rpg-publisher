@@ -4,7 +4,8 @@
 AC-14 to AC-18, decisions 14 to 17 and A to F: M20 passed 2026-11-03);
 amendment of 2026-12-03 (plugin review PR-63: AC-19 to AC-21, AC-15 and
 AC-16 amended, decisions G to J): Done — #205 to #207, M38 passed
-2026-12-03 (and the owner's book run), released in 0.20.0
+2026-12-03 (and the owner's book run), released in 0.20.0; amendment for
+#126 (2026-12-25: AC-22, decisions A and K): code done 2026-12-25, not released
 **Introduced:** v0.10.0 (planned; a new feature bumps the minor version)
 **Implemented:** v0.10.0 (test build `0.10.0-m18.1`, M18 passed 2026-10-29); amendment #116 in v0.11.1 (test build `0.11.1-m20.1`,
 M20 passed 2026-11-03)
@@ -526,6 +527,23 @@ otherwise (none of 81 notes did).
   a full run (31 compiles of a 400-image note: about 25 s alone; at the
   limit 30 that note falls back, decision J).
 
+*Amendment for #126 (2026-12-25).* The cause of the false fallback is removed
+in US-004 AC-11 and US-018 AC-10. Here only the message changes.
+
+- **AC-22 (the message names the compiles really made; amends AC-16 and
+  decision A):** `IMAGE_FIT_OFF` names the number of compiles made with image
+  fit, not the limit; the compile of the fallback is not counted:
+  ```
+  3 compiles, then stuck (step 5 of AC-15):
+    today: Image fit did not settle the layout in 30 compiles; exported without it (images.minScale 100)
+    new:   Image fit did not settle the layout in 3 compiles; exported without it (images.minScale 100)
+  30 compiles, the limit reached: … in 30 compiles; … (as today)
+  1 compile:  … in 1 compile; …
+  ```
+  Tests: scripted results (AC-21) for 1, 3 and 30 compiles. The manual
+  (`manual/book/warnings.md`) says `in N compiles` instead of `in 30
+  compiles`, and `warning-codes.md` the same.
+
 ## Decisions (answered 2026-10-28; 6 to 8 on 2026-10-29)
 
 1. **The rule at 100** (AC-1, AC-10). *Decided: as proposed.* Proposed:
@@ -698,6 +716,14 @@ J. **The limit** (AC-15, amends F). *Decided: a constant 30*, deterministic
    had this wording corrected (2026-12-03). Alternatives: 32 (covers every
    measured note); grow with the image count; keep 8.
 
+## Decision K (amendment for #126; answered 2026-12-25)
+
+K. **Image fit when the fallback does not settle either** (AC-16). *Decided: as
+   today* (the fallback is the result, with both warnings). Alternative: keep
+   the result with image fit and report `LAYOUT_NOT_SETTLED` only, because image
+   fit was then not the reason. Not measured, and after US-004 AC-11 no known
+   book needs it; it can be added when one turns up.
+
 ## Notes
 
 - Out of this story: images inside text, in tables and on the cover (as
@@ -737,3 +763,4 @@ J. **The limit** (AC-15, amends F). *Decided: a constant 30*, deterministic
 - [#205](https://github.com/JollyOrc/Obsidian2Typst/issues/205) — Image fit: limit 30 and a settled pinned compile is the result (`IMAGE_FIT_UNSETTLED`) (amendment of 2026-12-03)
 - [#206](https://github.com/JollyOrc/Obsidian2Typst/issues/206) — Compiler service: a compile session, one worker per export with one retry after a panic
 - [#207](https://github.com/JollyOrc/Obsidian2Typst/issues/207) — Export: the loop, fallback and sheet on one compile session; AC-21 real-compiler tests
+- [#126](https://github.com/JollyOrc/rpg-publisher/issues/126) — False layout warning switches image fit off; wrong compile count (amendment of 2026-12-25; the cause in US-004 AC-11, US-018 AC-10)

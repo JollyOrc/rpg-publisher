@@ -151,6 +151,9 @@ fixed, tested order, and the plugin shell only reads, writes, and compiles.
   ```
   (Line 30 added 2026-12-19, RPG Publisher #103: the early-footnote probe of
   US-022 AC-11, with the source line of each footnote's mark.)
+  (Since 2026-12-25, #126, the two lines of US-004 AC-11 stand after line 2,
+  because the note has an internal link; every later line and every `typLine`
+  of AC-8 is 2 more.)
   with `assets` = `[{from: "Sample/assets/map.png", to: "assets/map.png"}]`,
   `warnings` = `[]`, and the line map of AC-8. The two footnotes share one
   numbering (US-004 AC-1); the definition `[^1]:` leaves no text of its own.

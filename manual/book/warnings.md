@@ -121,7 +121,7 @@ path refers to the compiled note used to build the book.
 | `IMAGE_MOVED` | An image did not fit after its text and moved to the next page; the space before it stays empty. The message adds the needed scale as for `IMAGE_FLOATED`, and leaves it out under the same rule. |
 | `IMAGE_KIND_UNDEFINED` | A picture names a `kind` that is not in the preset's `images.kinds`: `Image "flow.png" names kind "diagramm", which is not defined in images.kinds (defined: diagram, flavour); using the preset minScale 70 %.` (no kinds defined: `(no kinds defined)`). The picture uses the preset minScale. |
 | `IMAGE_FIT_UNSETTLED` | An image was kept where it is so that the layout settles; on its own it would sit elsewhere (the message says where). After such a result the export tries a few extra compiles (one per unsettled image, at most 8, plus one for the first neighbouring pair) and keeps a retry only when it settles with fewer such images (tie-break: fewer pages); if none helps, these warnings stay as they are. |
-| `IMAGE_FIT_OFF` | Image fit could not settle the layout in 30 compiles; the PDF was made without it (images at full size). |
+| `IMAGE_FIT_OFF` | Image fit could not settle the layout in N compiles (the message gives the number); the PDF was made without it (images at full size). |
 | `LAYOUT_NOT_SETTLED` | Typst could not finish the layout; page numbers, running headers and image places may be wrong. Also counted in the preview. |
 | `LINK_UNRESOLVED` | No heading matches a link; its text is printed without link. |
 | `LINK_AMBIGUOUS` | Several headings match a link; the first is used. A heading path (`#Two#Intro`) names the one you mean. |

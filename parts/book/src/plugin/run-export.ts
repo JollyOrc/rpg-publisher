@@ -8,7 +8,7 @@ import {
 import {spreadOverflowWarnings} from '../core/emit/table';
 import {
   FIT_COMPILE_LIMIT,
-  IMAGE_FIT_OFF_WARNING,
+  imageFitOffWarning,
   LAYOUT_NOT_SETTLED_WARNING,
   RETRY_BUDGET_CAP,
   exportNames,
@@ -654,7 +654,7 @@ export async function runExport(
       // AC-14: a layout that did not settle.
       const warnings =
         done.fallback !== undefined
-          ? [IMAGE_FIT_OFF_WARNING]
+          ? [imageFitOffWarning(done.fallback.fitCompiles)]
           : [
               ...fitDecisionWarnings(result.fitDecisions ?? []),
               // US-048 AC-7 (#214): an undefined `kind <name>` warns once per
@@ -832,7 +832,8 @@ interface SettleOptions {
 interface Settled {
   result: CompileResult;
   source: string;
-  fallback?: FallbackNote;
+  /** US-028 AC-16, AC-22: set when it was used, with the compiles before it. */
+  fallback?: FallbackNote & {fitCompiles: number};
   /**
    * US-028 AC-20: the result is a pinned compile that settled — the loop's
    * own, or a kept US-049 retry (AC-7: its warnings are its own).
@@ -951,7 +952,7 @@ async function compileSettled(options: SettleOptions): Promise<Settled | null> {
       return {
         result: await compile(at100.typ, at100.lineMap),
         source: at100.typ,
-        fallback: at100,
+        fallback: {...at100, fitCompiles: n},
         pinned: false,
       };
     }

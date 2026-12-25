@@ -480,6 +480,7 @@ describe('US-016 AC-11 names the plugin defines (template)', () => {
     expect([...PLUGIN_NAMES].sort()).toEqual([
       'callout',
       'callout-styles',
+      'first-round', // US-004 AC-11 (#126)
       'fit-flow',
       'fit-image',
       'glossary-term',

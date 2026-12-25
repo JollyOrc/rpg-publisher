@@ -24,17 +24,18 @@ describe('US-015 AC-8 line map', () => {
   it('US-015 AC-8: returns the line map of the composed example', async () => {
     const {lineMap} = await run(COMPOSED_NOTE);
     // US-034 AC-2 (#132): the fit-image helper is two lines longer. Book
-    // US-009 AC-15 (#118): the example has footnotes, so `o2t-margin` (8 lines) stands after the page rule.
+    // US-009 AC-15 (#118): the example has footnotes, so `o2t-margin` (8 lines) stands after the page rule. US-004
+    // AC-11 (#126): its internal link brings two more lines.
     expect(lineMap).toEqual([
-      {typLine: 23, sourceLine: 1},
-      {typLine: 25, sourceLine: 3},
-      {typLine: 27, sourceLine: 5},
-      {typLine: 29, sourceLine: 7},
-      {typLine: 30, sourceLine: 8},
-      {typLine: 32, sourceLine: 10},
-      {typLine: 34, sourceLine: 12},
-      {typLine: 37, sourceLine: 12},
-      {typLine: 38, sourceLine: 14},
+      {typLine: 25, sourceLine: 1},
+      {typLine: 27, sourceLine: 3},
+      {typLine: 29, sourceLine: 5},
+      {typLine: 31, sourceLine: 7},
+      {typLine: 32, sourceLine: 8},
+      {typLine: 34, sourceLine: 10},
+      {typLine: 36, sourceLine: 12},
+      {typLine: 39, sourceLine: 12},
+      {typLine: 40, sourceLine: 14},
     ]);
   });
 
@@ -42,7 +43,7 @@ describe('US-015 AC-8 line map', () => {
     const note = COMPOSED_NOTE.replace('![Map](assets/map.png)\n\n', '');
     const {lineMap} = await run(note);
     expect(lineMap.map((e) => e.typLine)).toEqual([
-      15, 17, 19, 21, 22, 24, 27, 28,
+      17, 19, 21, 23, 24, 26, 29, 30,
     ]);
     expect(lineMap.map((e) => e.sourceLine)).toEqual([
       1, 3, 5, 7, 8, 10, 10, 12,

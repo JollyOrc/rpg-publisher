@@ -572,6 +572,12 @@ describe('US-018 one writer of the helper (SCAR-017)', () => {
     expect(pageRefHelper('p.')).toBe(PAGE_REF('p.'));
   });
 
+  it('US-018 AC-10: with roman front matter only the number differs, not the placeholder', () => {
+    expect(pageRefHelper('S.', true)).toBe(
+      PAGE_REF('S.').replace('"1"', 'locate(target).page-numbering()'),
+    );
+  });
+
   it('US-018 AC-3: only one file under src/core/emit writes #let page-ref', () => {
     const files = (dir: string): string[] =>
       readdirSync(dir).flatMap((name) => {

@@ -1,6 +1,6 @@
 # US-004 — Convert links, wikilinks, and anchors into PDF links
 
-**Status:** Done (2026-10-17, AC-by-AC check; the preset field `externalLinkFootnotes` is delivered by US-008); amendment for #159 Done, ticket #161 (2026-11-10: the AC-1b mail-link example uses an invented address; no change of behaviour)
+**Status:** Done (2026-10-17, AC-by-AC check; the preset field `externalLinkFootnotes` is delivered by US-008); amendment for #159 Done, ticket #161 (2026-11-10: the AC-1b mail-link example uses an invented address; no change of behaviour); amendment for #126 (2026-12-25: AC-11, AC-12): code done 2026-12-25, not released
 **Introduced:** v0.1.0
 **Implemented:** —
 **Supersedes:** —
@@ -244,6 +244,58 @@
   md : ![[Other Note]]        typ: Other Note     + EMBED_NOTE_UNEXPANDED
   md : ![[Other#Part|x]]      typ: Other\#Part
   ```
+
+*Amendment for #126 (2026-12-25).* Measured with Typst 0.14.2 before it was
+written: Typst lays a document out in at most five rounds, and in the first
+one it draws a link to a label as nothing (`measure(link(<x>)[a long linked
+name]).width` is 0 pt in round 1 and 85.82 pt from round 2). Every paragraph
+with an internal link therefore grows in round 2. In a creature entry with a
+picture this starts a chain of corrections (picture size, picture page, entry
+record, running header and footer) that can need a sixth round:
+`LAYOUT_NOT_SETTLED`, and image fit is given up (US-028 AC-16).
+
+- **AC-11 (a link has its text from the first round):** When the body holds an
+  internal link, the preamble rule `first-round-links` (order 46: before
+  `page-refs` 47) writes:
+  ```
+  #let first-round(target) = query(selector(heading).or(target)).len() == 0
+  #show link: it => if type(it.dest) == label and first-round(it.dest) { it.body } else { it }
+  ```
+  In the first round, when no heading is known yet, the link shows its text;
+  from the second round on it is the link as before. `first-round` joins
+  `PLUGIN_NAMES` (US-016 AC-11). Without an internal link neither line is
+  written and the Typst is byte-identical to today's. Examples:
+  ```
+  md : See [Lantern](#lantern).
+  typ: See #link(<h-lantern>)[Lantern];.      (unchanged)
+  round 1, today:  See .
+  round 1, new:    See Lantern.
+  final PDF:       See Lantern.               (clickable, as today)
+  ```
+  What stays as it is (measured): a link to a label that does not exist, in a
+  document with a heading, still stops the compile (`label <nowhere> does not
+  exist in the document`), and a label used twice as well; a web link is not
+  touched; a template's own `#show link: …`, one that styles the link and one
+  that replaces it, gives the same picture.
+
+- **AC-12 (tests; SCAR-015, SCAR-019, SCAR-021, SCAR-032):** With the real
+  compiler:
+  - two invented books of 16 pages, one per known variant of #126 (`simple`:
+    the picture stays with its entry; `deep`: it runs over to its own page),
+    exported through the whole export with facing pages, `images.minScale:
+    60` and `entries.image.minScale: 70`: no `LAYOUT_NOT_SETTLED`, no
+    `IMAGE_FIT_OFF`; each fails without AC-11 and US-018 AC-10;
+  - the same two with facing pages off, and with `linkPageNumbers: false`: the
+    same two warnings are absent;
+  - every internal link of the two books is clickable in the PDF (counted, 19
+    in the deep one) and its text is read back from the PDF;
+  - the examples of AC-11 that stay as they are; a link in a table cell, a
+    list, a callout, a footnote and a heading; the preview of the deep book
+    counts no `LAYOUT_NOT_SETTLED`.
+  Measured on a prototype: 389 of 389 invented books that did not settle
+  before do now, and so does the private book (all recorded positions
+  unchanged). This is no promise for every book: a longer chain with another
+  start can still need a sixth round, and is then reported as today.
 
 - **AC-10 (texts of the warnings):** Source line is that of the link.
   ```

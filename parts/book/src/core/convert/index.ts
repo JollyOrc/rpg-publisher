@@ -1277,6 +1277,7 @@ export async function convert(
   // US-018 AC-2, AC-6: page numbers after links only with the switch and the
   // folios on, so the printed number exists; the rule only with a call.
   let pageRefCalls = 0;
+  let internalLinks = 0;
   const pageRefs =
     input.settings.linkPageNumbers === true && folios
       ? {
@@ -1474,6 +1475,9 @@ export async function convert(
     callouts: recorder,
     bodyFamily: resolved?.fonts.body.family,
     externalLinkFootnotes: input.settings.externalLinkFootnotes ?? true,
+    recordLink: () => {
+      internalLinks += 1;
+    },
     pageRefs,
     fonts: input.fonts,
     assets: resolver,
@@ -1756,6 +1760,7 @@ export async function convert(
               fullImageOff,
             ].join('\n'),
       furniture: furnitureOut?.rule ?? null,
+      usesInternalLinks: internalLinks > 0,
       // US-018 AC-3: the word follows ` (` inside a content block.
       pageRefs:
         pageRefCalls > 0

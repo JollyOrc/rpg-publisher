@@ -7,7 +7,7 @@ import {CORE_STRINGS} from '../strings';
 
 export {
   FIT_COMPILE_LIMIT,
-  IMAGE_FIT_OFF_WARNING,
+  imageFitOffWarning,
   LAYOUT_NOT_SETTLED_WARNING,
   RETRY_BUDGET_CAP,
   compilingNotice,

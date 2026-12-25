@@ -33,8 +33,8 @@ const TYP = `#set page()\n${HINTS}\n#let fit-flow() = none\nBody.\n`;
 const FALLBACK_TYP = '#set page()\nBody at 100.\n';
 const NOT_SETTLED =
   'The layout did not settle; page numbers, running headers and image places may be wrong';
-const FIT_OFF =
-  'Image fit did not settle the layout in 30 compiles; exported without it (images.minScale 100)';
+const FIT_OFF = (compiles: string): string =>
+  `Image fit did not settle the layout in ${compiles}; exported without it (images.minScale 100)`;
 
 /** A decision as the helper writes it (AC-17). */
 const dec = (n: number, d: string, r = 1, want = d, wr = r) => ({
@@ -406,7 +406,7 @@ describe('US-028 AC-16 the fallback', () => {
     expect(host.bytes.get('/out/run1/Rules.pdf')).toEqual(PDF(31));
     const text = report(host);
     expect(text).toContain('IMAGE_FIT_OFF');
-    expect(text).toContain(FIT_OFF);
+    expect(text).toContain(FIT_OFF('30 compiles'));
     expect(text).not.toContain('IMAGE_FLOATED');
     expect(text).not.toContain('IMAGE_MOVED');
     expect(text).not.toContain('LAYOUT_NOT_SETTLED');
@@ -430,7 +430,8 @@ describe('US-028 AC-16 the fallback', () => {
     expect(sources).toHaveLength(4);
     expect(calls).toEqual([1]);
     expect(sources[3]).toBe(FALLBACK_TYP);
-    expect(report(host)).toContain('IMAGE_FIT_OFF');
+    // US-028 AC-22 (#126): the compiles made with image fit, not the limit.
+    expect(report(host)).toContain(FIT_OFF('3 compiles'));
   });
 
   it('US-028 AC-16: when the note at 100 does not settle either, LAYOUT_NOT_SETTLED as well', async () => {
@@ -449,11 +450,20 @@ describe('US-028 AC-16 the fallback', () => {
     await runExport(options(host, compiler, {fallback, fitCompileLimit: 2}));
     expect(sources).toHaveLength(3);
     expect(calls).toEqual([1]);
+    expect(report(host)).toContain(FIT_OFF('2 compiles'));
     expect(host.notices.filter((n) => n.startsWith('Compiling'))).toEqual([
       'Compiling',
       'Compiling (2 of up to 2)',
       'Compiling',
     ]);
+  });
+
+  it('US-028 AC-22: a limit of 1 reports "1 compile"', async () => {
+    const host = new FakeHost();
+    const {compiler} = scripted([...never(1), {settled: true}]);
+    const {fallback} = fallbackNote();
+    await runExport(options(host, compiler, {fallback, fitCompileLimit: 1}));
+    expect(report(host)).toContain(FIT_OFF('1 compile'));
   });
 
   it('US-028 AC-16 (decision E): strict mode reports IMAGE_FIT_OFF and LAYOUT_NOT_SETTLED and still writes the PDF', async () => {

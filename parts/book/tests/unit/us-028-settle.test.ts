@@ -331,12 +331,26 @@ describe('US-028 AC-14, AC-16 the warnings and the notice', () => {
         'The layout did not settle; page numbers, running headers and image places may be wrong',
       line: 0,
     });
-    expect(value<Warning>('IMAGE_FIT_OFF_WARNING')).toEqual({
+    expect(
+      value<(compiles: number) => Warning>('imageFitOffWarning')(30),
+    ).toEqual({
       code: 'IMAGE_FIT_OFF',
       message:
         'Image fit did not settle the layout in 30 compiles; exported without it (images.minScale 100)',
       line: 0,
     });
+  });
+
+  it.each([
+    [1, '1 compile'],
+    [2, '2 compiles'],
+    [3, '3 compiles'],
+  ])('US-028 AC-22: IMAGE_FIT_OFF names %i as "%s"', (made, words) => {
+    expect(
+      value<(compiles: number) => Warning>('imageFitOffWarning')(made).message,
+    ).toBe(
+      `Image fit did not settle the layout in ${words}; exported without it (images.minScale 100)`,
+    );
   });
 
   it('US-028 AC-14, AC-16: both codes are in the warning registry with US-028', () => {
@@ -456,6 +470,6 @@ describe('US-028 AC-20 the images a settled pinned compile keeps where they woul
     expect(row).toContain('US-028');
     const manual = readFileSync('../../manual/book/warnings.md', 'utf8');
     expect(manual).toMatch(/^\| `IMAGE_FIT_UNSETTLED` \|/m);
-    expect(manual).toMatch(/^\| `IMAGE_FIT_OFF` \| .*30 compiles/m);
+    expect(manual).toMatch(/^\| `IMAGE_FIT_OFF` \| .*in N compiles/m);
   });
 });

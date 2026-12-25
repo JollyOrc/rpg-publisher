@@ -1,8 +1,25 @@
 // US-018: page numbers after internal links. The only file in `src` that
 // writes `#let page-ref` or `#page-ref(` (SCAR-017; a text check in the
 // US-018 tests). Which link gets a call is decided by the link emitter
-// (`emitInline`, option `pageRefs`); this file holds the Typst text.
+// (`emitInline`, option `pageRefs`); this file holds the Typst text, and the
+// one rule for internal links in Typst's first layout round (US-004 AC-11).
 // Pure: no Obsidian, Node, or I/O imports.
+
+/**
+ * US-004 | AC-11: The preamble rule `first-round-links` (order 46), written
+ * when the body holds an internal link.
+ *
+ * Measured with Typst 0.14.2 (2026-12-25, #126): in the first of its at most
+ * five layout rounds Typst draws a link to a label as nothing, so every
+ * paragraph with one grows in round 2 and the layout can need a sixth. In
+ * that round, when no heading and no such label is known yet, the link shows
+ * its text. The query also asks for headings, not only for the target: a link
+ * to a label that does not exist must still stop the compile.
+ */
+export const FIRST_ROUND_LINKS = [
+  '#let first-round(target) = query(selector(heading).or(target)).len() == 0',
+  '#show link: it => if type(it.dest) == label and first-round(it.dest) { it.body } else { it }',
+].join('\n');
 
 /**
  * US-018 | AC-3: The helper of the preamble rule `page-refs` (order 47).
@@ -19,10 +36,14 @@
  * colophon prints `iii` as its folio does (measured 2026-10-28, scratch probe
  * `p079`, F3). Only written then: every page with a target has a numbering
  * (the cover pages hold no heading). Without it the text is as before.
+ *
+ * US-018 AC-10 (#126): in the first layout round, when the number is not known
+ * yet, `00` stands in its place. Assumes `FIRST_ROUND_LINKS` stands before it
+ * (a call follows an internal link, which brings that rule).
  */
 export function pageRefHelper(escapedWord: string, roman = false): string {
   const numbering = roman ? 'locate(target).page-numbering()' : '"1"';
-  return `#let page-ref(target) = context [ (${escapedWord}~#numbering(${numbering}, ..counter(page).at(target)))]`;
+  return `#let page-ref(target) = context { if first-round(target) [ (${escapedWord}~00)] else [ (${escapedWord}~#numbering(${numbering}, ..counter(page).at(target)))] }`;
 }
 
 /**

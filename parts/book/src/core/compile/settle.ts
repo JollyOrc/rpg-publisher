@@ -273,12 +273,18 @@ export const LAYOUT_NOT_SETTLED_WARNING: Warning = Object.freeze({
   line: 0,
 });
 
-/** US-028 | AC-16 (decision A): the export fell back to `images.minScale: 100`. */
-export const IMAGE_FIT_OFF_WARNING: Warning = Object.freeze({
-  code: 'IMAGE_FIT_OFF',
-  message: `Image fit did not settle the layout in ${FIT_COMPILE_LIMIT} compiles; exported without it (images.minScale 100)`,
-  line: 0,
-});
+/**
+ * US-028 | AC-16, AC-22 (decision A): the export fell back to
+ * `images.minScale: 100` after `compiles` compiles with image fit (the
+ * fallback's own compile is not counted).
+ */
+export function imageFitOffWarning(compiles: number): Warning {
+  return {
+    code: 'IMAGE_FIT_OFF',
+    message: `Image fit did not settle the layout in ${compiles} ${compiles === 1 ? 'compile' : 'compiles'}; exported without it (images.minScale 100)`,
+    line: 0,
+  };
+}
 
 /**
  * US-028 | AC-15 (decision D): the notice of compile `n` of at most `limit`:
