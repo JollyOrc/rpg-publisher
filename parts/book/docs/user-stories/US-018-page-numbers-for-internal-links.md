@@ -1,6 +1,6 @@
 # US-018 — Page numbers for internal links
 
-**Status:** Done (2026-10-21); amendment for #126 (2026-12-25: AC-10, AC-3 amended): code done 2026-12-25, not released
+**Status:** Done (2026-10-21); amendment for #126 (2026-12-25: AC-10, AC-3 amended): Done 2026-12-25 (published in Obsidian by the owner), released in 1.6.1
 **Introduced:** v0.5.0 (planned; a new feature bumps the minor version)
 **Implemented:** v0.5.0 (test build `0.5.0-m9.1`, M9 passed 2026-10-21)
 **Supersedes:** —

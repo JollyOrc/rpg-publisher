@@ -1,6 +1,6 @@
 # US-004 — Convert links, wikilinks, and anchors into PDF links
 
-**Status:** Done (2026-10-17, AC-by-AC check; the preset field `externalLinkFootnotes` is delivered by US-008); amendment for #159 Done, ticket #161 (2026-11-10: the AC-1b mail-link example uses an invented address; no change of behaviour); amendment for #126 (2026-12-25: AC-11, AC-12): code done 2026-12-25, not released
+**Status:** Done (2026-10-17, AC-by-AC check; the preset field `externalLinkFootnotes` is delivered by US-008); amendment for #159 Done, ticket #161 (2026-11-10: the AC-1b mail-link example uses an invented address; no change of behaviour); amendment for #126 (2026-12-25: AC-11, AC-12): Done 2026-12-25 (published in Obsidian by the owner), released in 1.6.1
 **Introduced:** v0.1.0
 **Implemented:** —
 **Supersedes:** —

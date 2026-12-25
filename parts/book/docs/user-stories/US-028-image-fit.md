@@ -5,7 +5,7 @@ AC-14 to AC-18, decisions 14 to 17 and A to F: M20 passed 2026-11-03);
 amendment of 2026-12-03 (plugin review PR-63: AC-19 to AC-21, AC-15 and
 AC-16 amended, decisions G to J): Done — #205 to #207, M38 passed
 2026-12-03 (and the owner's book run), released in 0.20.0; amendment for
-#126 (2026-12-25: AC-22, decisions A and K): code done 2026-12-25, not released
+#126 (2026-12-25: AC-22, decisions A and K): Done 2026-12-25 (published in Obsidian by the owner), released in 1.6.1
 **Introduced:** v0.10.0 (planned; a new feature bumps the minor version)
 **Implemented:** v0.10.0 (test build `0.10.0-m18.1`, M18 passed 2026-10-29); amendment #116 in v0.11.1 (test build `0.11.1-m20.1`,
 M20 passed 2026-11-03)
