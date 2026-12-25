@@ -1,6 +1,6 @@
 # US-024 — Native Typst for Book exports
 
-**Status** · Built for Macs with Apple silicon, checked with M30 on 2026-12-24, not released. Windows, Linux and Intel Macs deferred. [Bug #120](https://github.com/JollyOrc/rpg-publisher/issues/120)
+**Status** · Built for Macs with Apple silicon, checked with M30 on 2026-12-24, released in 1.6.0 (2026-12-25). Windows, Linux and Intel Macs deferred. [Bug #120](https://github.com/JollyOrc/rpg-publisher/issues/120)
 
 **As** a Book author exporting a large illustrated document, **I want** to use an installed native Typst compiler, **so that** the Book PDF can exceed the memory ceiling of the bundled WebAssembly compiler.
 
