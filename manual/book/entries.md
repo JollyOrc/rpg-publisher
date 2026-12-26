@@ -344,6 +344,14 @@ fits one page, else the spread layout of the same kind. `full-image` is never
 chosen. The plugin tells you what it chose (`ENTRY_AUTO "Marsh Owl":
 page-landscape`), so you can write it into the block.
 
+With facing pages, `auto` also looks at the page beside the entry. When an
+entry with an illustration fits one page but its right page would stay blank,
+the illustration moves to that page (the spread layout of the same kind).
+This adds no pages. It happens before an entry that needs two pages and at
+the end of the chapter, but not when the next section opens on that page.
+When you later add an entry that fills the page, the illustration goes back
+to its text. A layout you write into the block is never changed this way.
+
 A **landscape illustration** follows the text and is enlarged into the space
 left below it, up to the text width; when it reaches the text width before it
 fills that space (a wide picture), it is centred in the space. When the space
@@ -382,7 +390,8 @@ over`.
 A layout that needs an illustration the entry does not have, or whose shape
 does not match the picture, is replaced by the `auto` choice
 (`ENTRY_LAYOUT_CONFLICT`). A page entry without a partner leaves its right
-page blank (`ENTRY_UNPAIRED`) unless the next section's opener can use it. A
+page blank (`ENTRY_UNPAIRED`) when it has no illustration or its page layout
+is written in the block, unless the next section's opener can use the page. A
 spread whose right page stays mostly empty gives `ENTRY_SPREAD_EMPTY` when it
 is at least `entries.emptyWarn` % empty (built-in 50; 0 turns it off).
 

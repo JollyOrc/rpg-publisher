@@ -1,6 +1,6 @@
 # US-032 — Entry fit, overflow and the automatic layout
 
-**Status:** Done; amendment for #139 Done (0.13.0, released 2026-11-09; M25 passed 2026-11-09 and the user checked a real chapter of 30 spreads; AC-2, AC-4, AC-9, AC-12 — the portrait forms in the automatic choice and the fit, the grown landscape illustration, the space below it). Before: Done (M21 to M24 passed 2026-11-07; M21's findings and M23's changes merged without a re-run, the user's decision; G1 2026-11-06; decisions 1 and 2 answered the same day, G1 re-check)
+**Status:** Done; amendment for RPG Publisher #128 Done 2026-12-26, not released (AC-2, AC-3, AC-11, AC-12). Before: amendment for #139 Done (0.13.0, released 2026-11-09; M25 passed 2026-11-09 and the user checked a real chapter of 30 spreads; AC-2, AC-4, AC-9, AC-12 — the portrait forms in the automatic choice and the fit, the grown landscape illustration, the space below it). Before: Done (M21 to M24 passed 2026-11-07; M21's findings and M23's changes merged without a re-run, the user's decision; G1 2026-11-06; decisions 1 and 2 answered the same day, G1 re-check)
 **Introduced:** v0.12.0 (planned, with US-030 and US-031)
 **Implemented:** v0.12.0 (released 2026-11-07), epic #121 (tickets #122 to #137); test builds `0.12.0-m21.1` (M21 to M24) and `0.12.0-m21.2` (their follow-ups); the amendment for #139 in v0.13.0 (released 2026-11-09), tickets #140 to #145, test build `0.13.0-m25.1` (M25)
 **Supersedes:** US-031 AC-3's interim `auto` rule (decision 1 of US-031)
@@ -97,11 +97,47 @@ facing pages, `headingRules: {Menagerie: entries}`) with
   rule. Each choice gives `ENTRY_AUTO "<heading>": <layout>` (the author
   copies it into the note to fix it). Example: an entry with a 3:2
   illustration whose text and illustration fit one page at 85 % →
-  `ENTRY_AUTO "Marsh Owl": page-landscape`.
+  `ENTRY_AUTO "Marsh Owl": page-landscape`. AC-3 may then replace a chosen
+  page layout by the spread layout (RPG Publisher #128).
 
-- **AC-3 (pairing left alone, BL-C6 AC-3):** The choice is made per entry and
-  never changed to avoid an unpaired page entry (US-031 AC-10); the
-  unpaired warning tells the author.
+- **AC-3 (a blank facing page takes the illustration; amended 2026-12-26, RPG
+  Publisher #128, owner: "if the other page is otherwise blank, move"):** With
+  facing pages, an entry whose layout AC-2 chose as `page-landscape` or
+  `page-portrait` and whose right page would otherwise stay blank takes the
+  spread layout of the same kind (`spread-landscape`, `spread-portrait`): the
+  text stays on the left page, the illustration goes to the right page. It
+  always moves, also when it does not get larger. Before the amendment the
+  choice was never changed to avoid an unpaired entry.
+
+  The rule follows the pairing of US-031 AC-8, from the first entry of a
+  section to the last, so it depends on the order of the entries: when a
+  partner is added, the entry has its page layout again. It adds no page, and
+  the entries after it keep their pages. `ENTRY_AUTO` names the layout used,
+  and `ENTRY_UNPAIRED` is not given for that entry.
+
+  | The unpaired entry is followed by | Its right page today | Illustration |
+  |---|---|---|
+  | a spread-sized entry | blank | moves |
+  | the end of the chapter (another chapter, the quick reference of US-033 AC-9, the end of the book) | blank | moves |
+  | the next section's opener (US-033 AC-3) | used by the opener | stays |
+
+  Example (A5, text area 113 × 170 mm, every entry `layout: auto`):
+
+  | Entry | Illustration | Layout | Pages |
+  |---|---|---|---|
+  | Fen Hare | none | `page-text` | 2 |
+  | Marsh Owl | none | `page-text` | 3 |
+  | Reed Cat | 3:2, fits one page at 80 % (84 mm wide) | `spread-landscape` (113 mm wide) | 4 and 5 |
+  | Bog Stag | 3:2, long text | `spread-landscape` | 6 and 7 |
+
+  → `ENTRY_AUTO "Reed Cat": spread-landscape`, no `ENTRY_UNPAIRED`; before
+  the amendment `page-landscape` on page 4 and page 5 blank. With a one-page
+  entry `Eel` between Reed Cat and Bog Stag: Reed Cat `page-landscape` on
+  page 4, Eel on page 5. With a 1:2 illustration: `spread-portrait`, 85 × 170
+  mm on page 5 (before: 62 × 124 mm on page 4).
+
+  Unchanged, with `ENTRY_UNPAIRED` as before: a page layout written in the
+  block, and an entry without an illustration (`page-text`).
 
 - **AC-4 (fit and shrink):** For an entry with an illustration, in a layout
   that has an illustration slot other than `full-image`, the scale is the
@@ -194,7 +230,17 @@ facing pages, `headingRules: {Menagerie: entries}`) with
     content and is never measured or reported on its own;
   - `layout: page-portrait` with a landscape image (US-031 AC-4) → the
     choice of AC-2, reported as `ENTRY_LAYOUT_CONFLICT` (not also as
-    `ENTRY_AUTO`).
+    `ENTRY_AUTO`); AC-3 applies to it too (#128): beside a blank page →
+    `ENTRY_LAYOUT_CONFLICT "Reed Cat": page-portrait → spread-landscape
+    (image is landscape)`;
+  - `page.facingPages: false`: AC-3 changes nothing (#128), there is no
+    facing page;
+  - two unpaired entries in one section, each before a spread-sized entry:
+    both move (#128);
+  - an illustration moved by AC-3 stands alone on its page, centred. AC-9
+    applies to it: a 3:2 picture on A5 leaves 28 % below it, a 4:1 picture
+    42 %, so there is no `ENTRY_SPREAD_EMPTY` at the built-in 50, and there
+    is one for the 4:1 picture at `emptyWarn: 40`.
 
 - **AC-12 (tests, SCAR-019):** `entries.image.minScale` at 10, 70, 95, 100;
   `entries.emptyWarn` at 0, 1, 50, 90, 100; illustration ratios 1:4, 1:2,
@@ -204,7 +250,11 @@ facing pages, `headingRules: {Menagerie: entries}`) with
   the automatic choice for a portrait illustration whose text overflows the
   column but fits stacked (above and below the `minScale` limit of US-031
   AC-7b); `ENTRY_SPREAD_EMPTY` for a `spread-landscape` right page with a
-  centred picture (the space below it counted) at `emptyWarn` 0, 1, 50. The PDF
+  centred picture (the space below it counted) at `emptyWarn` 0, 1, 50. For
+  RPG Publisher #128 (AC-3): ratios 4:1, 3:2, 1:1, 2:3, 1:2; each row of the
+  table of followers; the partner added and taken away; a written layout, no
+  illustration and facing pages off as the unchanged cases; the page count
+  and the pages of the later entries the same as before. The PDF
   tests read each entry's pages, the drawn size of each illustration, the
   header text of each page (the "(continued)" line) and the warnings as an
   exact list (SCAR-015, SCAR-038), on the generated fixture (US-024
@@ -233,3 +283,4 @@ facing pages, `headingRules: {Menagerie: entries}`) with
 
 <!-- Filled in at step 3. Drafts: D-11, D-12, D-13. -->
 - #141 (AC-4, AC-9), #142 (AC-2, AC-4), #145; amendment for #139.
+- [RPG Publisher #128](https://github.com/JollyOrc/rpg-publisher/issues/128) (AC-2, AC-3, AC-11, AC-12).

@@ -280,7 +280,9 @@ brackets):
 - **AC-10 (unpaired, BL-C4 AC-5):** A page-sized entry without a partner
   takes a left page; its right page is blank (folio only) with
   `ENTRY_UNPAIRED "<heading>"`, unless US-033 places the next section's
-  opener there (then no warning).
+  opener there (then no warning), or the layout was chosen automatically and
+  the entry has an illustration: it then takes the spread layout (US-032
+  AC-3 as amended for RPG Publisher #128).
 
 ### Inside an entry
 

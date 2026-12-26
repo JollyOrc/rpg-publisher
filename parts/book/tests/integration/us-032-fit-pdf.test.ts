@@ -74,12 +74,14 @@ const end = (c: CompiledEntries, heading: string) => {
 
 describe('US-032 AC-2 the automatic choice', () => {
   const rows: [string, string | undefined, number, string][] = [
-    ['None Short', undefined, 2, 'page-text'],
-    ['None Long', undefined, 14, 'spread-text'],
+    // The page layouts stand in pairs: beside a blank page AC-3 (RPG
+    // Publisher #128) would replace them.
     ['Wide Short', 'e-wide.png', 1, 'page-landscape'],
-    ['Wide Long', 'e-wide.png', 14, 'spread-landscape'],
     ['Square Short', 'e-square.png', 1, 'page-landscape'],
     ['Tall Short', 'e-tall.png', 1, 'page-portrait'],
+    ['None Short', undefined, 2, 'page-text'],
+    ['None Long', undefined, 14, 'spread-text'],
+    ['Wide Long', 'e-wide.png', 14, 'spread-landscape'],
     ['Tall Long', 'e-tall.png', 14, 'spread-portrait'],
   ];
   it('US-032 AC-2: the table by illustration and measured fit; full-image never chosen', async () => {

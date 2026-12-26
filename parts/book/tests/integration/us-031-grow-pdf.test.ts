@@ -371,7 +371,12 @@ describe('US-032 AC-2 (amended) the automatic choice with the portrait forms', (
       // window is 6 to 18); the column overflows at 100 %, the stacked
       // picture is larger than the columns picture at 100 %.
       const c = await compile(
-        chapter(e('Auto Cat', 'auto', 6, 'e-near.png', 12)),
+        // A partner: beside a blank page the picture would move (US-032
+        // AC-3, RPG Publisher #128).
+        chapter(
+          e('Auto Cat', 'auto', 6, 'e-near.png', 12),
+          e('Partner Owl', 'page-text', 1),
+        ),
         {
           entries: {...ENTRIES, image: {minScale: 100}},
         },

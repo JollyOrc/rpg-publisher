@@ -319,12 +319,13 @@ export function paddingEndLines(
  * section) inside one compile, from `measure()` and parity page breaks only
  * (the measured approach of docs/technical/spike-entry-measure.md; no
  * `locate`/`query`, SCAR-021):
- * - each entry's layout: as asked, or for `auto` `page-text` when the whole
- *   entry fits the text height, else `spread-text` (decision 1, until
- *   US-032);
+ * - each entry's layout: as asked, or for `auto` the choice of US-032 AC-2;
+ *   an illustration chosen for one page moves to its right page when that
+ *   would stay blank (US-032 AC-3, RPG Publisher #128);
  * - a spread-sized entry starts on a left (even) page; consecutive page-sized
- *   entries pair left + right; an unpaired one takes a left page and leaves
- *   its right page blank; without facing pages everything is consecutive;
+ *   entries pair left + right; an unpaired one that keeps its page layout
+ *   takes a left page and leaves its right page blank; without facing pages
+ *   everything is consecutive;
  * - pages a break adds sit between `<o2t-break-before>` and
  *   `<o2t-break-after>`, so US-025's `o2t-blank` prints the folio only;
  * - illustrations fit their slot (the smaller of the two scales, never
@@ -480,10 +481,28 @@ export function entriesLayoutHelper(bandSize: string): string {
     let fits-page = if slot(page-l) { scales-of(e).any(s => fits(e, page-l, s)) } else { fits(e, page-l, 100) }
     if fits-page { page-l } else { "spread-" + suffix }
   }
+  let runs-over(e, l, s) = not fits(e, l, if s == none { 100 } else { s })
   let lays = es.map(choose)
+  // US-032 AC-3 (RPG Publisher #128): walks the pairs as the drawing loop
+  // below does; an automatically chosen page layout with an illustration
+  // whose right page would stay blank becomes the spread of its kind. The
+  // last entry before a section opener stays: the opener takes that page
+  // (US-033 AC-3). From measure() and the order only, no page position.
+  if facing {
+    let at = 0
+    while at < es.len() {
+      let (e, l) = (es.at(at), lays.at(at))
+      let last = at + 1 == es.len()
+      if l.starts-with("page") and not runs-over(e, l, scale-of(e, l)) {
+        if not last and lays.at(at + 1).starts-with("page") { at += 1 }
+        else if e.layout == "auto" and e.orient != none and not (last and next-opener and not next-left) { lays.at(at) = "spread-" + e.orient }
+      }
+      at += 1
+    }
+  }
   let scls = es.zip(lays).map(((e, l)) => scale-of(e, l))
   let kinds = lays.map(l => if l.starts-with("page") { "page" } else { "spread" })
-  let over = es.zip(lays, scls).map(((e, l, s)) => not fits(e, l, if s == none { 100 } else { s }))
+  let over = es.zip(lays, scls).map(((e, l, s)) => runs-over(e, l, s))
   // US-031 AC-7a (#139): the state a grown slot sets when the free space is
   // smaller than its slot (one per entry, by its line).
   let grow-key(e) = "o2t-grow-" + str(e.line)

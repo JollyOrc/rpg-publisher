@@ -215,7 +215,7 @@ path refers to the compiled note used to build the book.
 | `ENTRY_AUTO` | The layout the automatic choice took, to copy into the block. |
 | `ENTRY_OVERFLOW` | An entry runs past its page or spread. The message says why: the illustration ran on to its own page, or the portrait columns did not fit — each with the scale it would need (`It needs 62 % to fit; minScale for this run is 70 %.`, or `minScale for this picture is 40 %.` when the illustration has its own `min N%` or a `kind`) — or the text alone is longer than the layout's pages (no percentage). |
 | `ENTRY_SPREAD_EMPTY` | A spread's right page stays mostly empty. |
-| `ENTRY_UNPAIRED` | A page entry has no partner; its right page stays blank. |
+| `ENTRY_UNPAIRED` | A page entry has no partner; its right page stays blank. It has no illustration, or its page layout is written in the block (with `auto` the illustration would move there). |
 | `ENTRY_BLANK_PAGE` | A blank page was added before an entry or a section opener. |
 | `SECTION_INTRO_OVERFLOW` | A section's intro runs over its opener page. |
 | `IMAGE_WIDTH_CAPPED` | With image fitting off, a sized image was reduced to fit its container. The warning shows the requested and rendered widths. |
