@@ -51,7 +51,7 @@ Measured at #100 G0 (Typst 0.14.2, scratch `Gits/scratch/us100-g0/`): `block(bre
 
 - **AC-5 (too long: rule dropped + warning, via re-compile).** When a kept region crosses a page (or spread) boundary in the compiled result, the export warns `KEEP_TOO_LONG` at the opening marker's line — e.g. `The keep-together block from line 12 runs over one page; the keep rule is dropped` — and re-compiles with that region breakable (breaks normally), using the settle loop's mechanism (US-049 pattern: same worker, notice continues the compile counter). The final exported PDF has the region broken across pages, the warning in the report and the preview count. Detection is from the compiled result, never from a pre-compile guess (B-Q6).
 
-- **AC-6 (nested markers).** A `%% keep %%` inside an open keep region is not read and not printed; one warning `KEEP_NESTED` at its line — `A %% keep %% marker inside another keep region is ignored`.
+- **AC-6 (nested markers).** A `%% keep %%` inside an open keep region is not read and not printed; one warning `KEEP_NESTED` at its line — `A %% keep %% marker inside another keep region is ignored`. Exception (US-053 AC-6, amended 2026-12-26, #127): a marker directly before a heading that ends the open heading region closes it and opens its own.
 
 - **AC-7 (marker inside a container).** A `%% keep %%` or `%% /keep %%` inside a callout, quote or list item (any depth) is not read and not printed; one warning `KEEP_IN_CONTAINER` at its line — `%% keep %% inside a quote or callout; not read and not printed` (wording parallel to `BREAK_IN_CONTAINER`).
 

@@ -180,6 +180,9 @@ const cleanHeading = (
  *   block opener nested in a heading region is consumed silently (in a block
  *   region the first `/keep` closes it, US-052 AC-6); a heading marker of equal or
  *   higher level than an open heading region closes it first (US-053 AC-6);
+ *   so does a block `keep` marker that stands directly before such a heading
+ *   (only ordinary comments between, the heading without a keep mark of its
+ *   own): it closes the region and opens its own (US-053 AC-6, #127);
  * - a marker inside a quote, callout, list item or footnote definition (any
  *   depth) → `KEEP_IN_CONTAINER`, not read and not printed (SCAR-041);
  * - a marker inside a line of text, a table cell or a footnote's text at the
@@ -239,9 +242,34 @@ export function scanKeepRegions(
     cleanHeading,
   };
 
+  /**
+   * US-053 AC-6 (#127): true when the `keep` marker at `root[index]`, read
+   * while a heading-attached region is open, stands directly before a heading
+   * that ends that region: only ordinary comments between, the heading of the
+   * same or a higher level than the region's heading, and no keep mark of its
+   * own (an `o2t-keep` block before it, or a marker on it, is the writer
+   * asking twice and keeps the nested handling). A block region, a deeper
+   * heading, text, or the end of the note: false.
+   */
+  const endsHeadingRegion = (index: number): boolean => {
+    const heading = open?.heading;
+    if (heading === undefined) return false;
+    for (let i = index + 1; i < root.length; i++) {
+      const next = root[i];
+      if (next === undefined) break;
+      if (next.kind === 'comment' && !isMarker(next)) continue;
+      return (
+        next.kind === 'heading' &&
+        next.depth <= heading.depth &&
+        headingMarkerOf(next, isMarker) === null
+      );
+    }
+    return false;
+  };
+
   const topLevel = (): BlockNode[] => {
     const out: BlockNode[] = [];
-    for (const block of root) {
+    for (const [index, block] of root.entries()) {
       if (isKeepBlock(block)) {
         // US-053 AC-10: a body → invalid.
         if (block.value.trim() !== '') {
@@ -260,7 +288,12 @@ export function scanKeepRegions(
           continue;
         }
         if (marker === 'keep') {
-          if (open !== null) {
+          if (open !== null && endsHeadingRegion(index)) {
+            // US-053 AC-6 (#127): the marker stands at the end of the kept
+            // section above; it closes that region and opens its own.
+            close();
+            open = {openLine: block.line, blocks: []};
+          } else if (open !== null) {
             warnings.push(nested(block.line));
             // A heading region has no closer, so this opener's `/keep` is
             // consumed silently; in a block region the first `/keep` closes

@@ -1343,6 +1343,7 @@ still reserved). Test plan `docs/drafts/US-053-test-plan.md`.
 | AC-3 KEEP_NOT_ALONE | unit AC-3 (line of text, table cell, footnote; code span, fence, `\%%`; heading marker) | #229 |
 | AC-4 container message | unit AC-4; US-052 unit AC-7 | #229 |
 | AC-6 outer keep wins | unit AC-6 (heading in heading, heading in block, block in heading, equal level, kept callout) | #229 (kept callout case: G2 guard, preset field in #231) |
+| AC-6 amended (#127): marker at the end of the kept section above | unit AC-6 (#127), 8 tests: the ticket's example in three ways (o2t-keep block, heading marker, note's own key) with no warning (red until #127); the workaround form (green); same/higher level, comment between (red); deeper heading, text, end of note, code fence stay nested (green); marker region opened by a marker (green); `o2t-keep` block between, heading with own marker unchanged (green); section above holding only its heading (red); unclosed marker → `KEEP_UNCLOSED` (red) | #127 |
 | AC-5 heading inside its region | unit AC-5 (heading between the records, break lines before the wrapper, label once); integration AC-5 (near-page-tall region, facing off) | #230 (unit) |
 | AC-8 breaks and entries inside a region | unit AC-8 (level rule, `o2t-break` block, entry region, empty region) | #230 |
 | AC-9 the `o2t-keep` block | unit AC-9 (section kept, same Typst as the heading marker, with `o2t-break` both orders, duplicates) | #230 |

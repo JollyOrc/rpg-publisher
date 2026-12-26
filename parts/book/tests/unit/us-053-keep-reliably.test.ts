@@ -325,6 +325,155 @@ describe('US-053 AC-6 nested keeps: the outer wins', () => {
   });
 });
 
+describe('US-053 AC-6 a marker at the end of the kept section above (#127)', () => {
+  const OBLOCK = '```o2t-keep\n```';
+  const wind = (opener: string, closer = `${END}\n\n`): string =>
+    `${opener}\n\n### Wind Songs\nSongs for the sails.\n\n| Roll | Wind |\n|---|---|\n| 1 | Calm |\n${closer}After.`;
+  /** The three ways to keep the section above, each with `rest` after it. */
+  const KINDS: readonly {
+    name: string;
+    noteKeep: boolean;
+    build: (rest: string) => string;
+  }[] = [
+    {
+      name: 'an o2t-keep block (also what `typst-keep: true` in a note becomes)',
+      noteKeep: false,
+      build: (rest) =>
+        `${BOOK}\n\n## Songs\n\n${OBLOCK}\n\n#### Low Water\nThe tide goes out.\n\n${rest}`,
+    },
+    {
+      name: '`%% keep %%` on the heading line',
+      noteKeep: false,
+      build: (rest) =>
+        `${BOOK}\n\n## Songs\n\n#### Low Water ${KEEP}\nThe tide goes out.\n\n${rest}`,
+    },
+    {
+      name: "the exported note's own `typst-keep: true`",
+      noteKeep: true,
+      build: (rest) => `#### Low Water\nThe tide goes out.\n\n${rest}`,
+    },
+  ];
+  const convertKind = (kind: (typeof KINDS)[number], rest: string) =>
+    run(kind.build(rest), {
+      settings: {
+        ...SETTINGS,
+        page: {...A5_PRINT, facingPages: false},
+        breakBefore: {},
+      } as ConvertSettings,
+      noteKeep: kind.noteKeep,
+    });
+
+  it('US-053 AC-6 (#127): `%% keep %%` + `### Wind Songs` … `%% /keep %%` after the kept section → two regions, Wind Songs kept, no warning', async () => {
+    for (const kind of KINDS) {
+      const source = kind.build(wind(KEEP));
+      const {typ, warnings} = await convertKind(kind, wind(KEEP));
+      expect(regions(typ), kind.name).toBe(2);
+      expect(region(typ, 0), kind.name).toContain('The tide goes out.');
+      expect(region(typ, 0), kind.name).not.toContain('Wind Songs');
+      expect(region(typ, 1), kind.name).toContain('Wind Songs');
+      expect(region(typ, 1), kind.name).toContain('Calm');
+      expect(region(typ, 1), kind.name).not.toContain('After.');
+      expect(keepWarnings(warnings), `${kind.name}: ${source}`).toEqual([]);
+      expect(typ, kind.name).not.toContain('%%');
+    }
+  });
+
+  it('US-053 AC-6 (#127): the workaround (`%% /keep %%` before the marker) gives the same regions and no warning', async () => {
+    for (const kind of KINDS) {
+      const {typ, warnings} = await convertKind(kind, wind(`${END}\n\n${KEEP}`));
+      expect(regions(typ), kind.name).toBe(2);
+      expect(region(typ, 1), kind.name).toContain('Wind Songs');
+      expect(keepWarnings(warnings), kind.name).toEqual([]);
+    }
+  });
+
+  it('US-053 AC-6 (#127): a heading of the same or a higher level than the section above qualifies; a comment line in between does not matter', async () => {
+    for (const heading of ['#### Same Level', '### Higher', '## Much Higher']) {
+      for (const between of ['', '%% a note to self %%\n\n']) {
+        const rest = `${KEEP}\n\n${between}${heading}\nNext text.\n${END}\n\nAfter.`;
+        for (const kind of KINDS) {
+          const {typ, warnings} = await convertKind(kind, rest);
+          const label = `${kind.name}, ${heading}, ${between}`;
+          expect(regions(typ), label).toBe(2);
+          expect(region(typ, 1), label).toContain('Next text.');
+          expect(region(typ, 1), label).not.toContain('After.');
+          // A plain comment line is dropped as always (COMMENT_DROPPED).
+          expect(
+            keepWarnings(warnings).filter((w) => w.startsWith('KEEP_')),
+            label,
+          ).toEqual([]);
+        }
+      }
+    }
+  });
+
+  it('US-053 AC-6 (#127): a deeper heading, text, or the end of the note after the marker stays nested → KEEP_NESTED as before', async () => {
+    for (const rest of [
+      `${KEEP}\n\n##### Deeper\nDeep text.\n${END}\n\nAfter.`,
+      `${KEEP}\n\nSome text.\n\n### Higher\nH text.\n${END}\n\nAfter.`,
+      `${KEEP}\n`,
+      `${KEEP}\n\n\`\`\`\n### Fake heading\n\`\`\`\n\nText.\n${END}\n\n### Real\nR.`,
+    ]) {
+      for (const kind of KINDS) {
+        const source = kind.build(rest);
+        const {warnings} = await convertKind(kind, rest);
+        expect(keepWarnings(warnings), `${kind.name}: ${rest}`).toContain(
+          `KEEP_NESTED@${lineOf(source, KEEP)}`,
+        );
+      }
+    }
+  });
+
+  it('US-053 AC-6 (#127): a marker inside a region opened by another marker stays nested, also before a heading', async () => {
+    const source = `${BOOK}\n\n${KEEP}\n\nIntro.\n\n${KEEP}\n\n### H\nH text.\n${END}\n\nAfter.`;
+    const {typ, warnings} = await convertWith(source);
+    expect(regions(typ)).toBe(1);
+    expect(region(typ)).toContain('H text.');
+    expect(keepWarnings(warnings)).toEqual([
+      `KEEP_NESTED@${source.split('\n').indexOf(KEEP, 5) + 1}`,
+    ]);
+  });
+
+  it('US-053 AC-6 (#127): an o2t-keep block between marker and heading, or a heading with its own marker, behaves as before (one KEEP_NESTED at the marker, both headings kept)', async () => {
+    for (const [between, head] of [
+      [`${OBLOCK}\n\n`, '### Wind Songs'],
+      ['', `### Wind Songs ${KEEP}`],
+    ]) {
+      const rest = `${KEEP}\n\n${between}${head}\nW text.\n${END}\n\nAfter.`;
+      for (const kind of KINDS) {
+        const source = kind.build(rest);
+        const {typ, warnings} = await convertKind(kind, rest);
+        expect(regions(typ), `${kind.name}: ${head}`).toBe(2);
+        expect(region(typ, 1), kind.name).toContain('W text.');
+        expect(keepWarnings(warnings), kind.name).toEqual([
+          `KEEP_NESTED@${lineOf(source, KEEP)}`,
+        ]);
+      }
+    }
+  });
+
+  it('US-053 AC-6 (#127): the section above holding only its heading is dropped silently; the marker region follows, no warning', async () => {
+    const source = `${BOOK}\n\n## Songs\n\n${OBLOCK}\n\n#### Low Water\n${wind(KEEP)}`;
+    const {typ, warnings} = await convertWith(source);
+    expect(regions(typ)).toBe(1);
+    expect(region(typ)).toContain('Wind Songs');
+    expect(keepWarnings(warnings)).toEqual([]);
+  });
+
+  it('US-053 AC-6 (#127): a marker with no `%% /keep %%` before such a heading → KEEP_UNCLOSED at the marker; the region runs to the end', async () => {
+    for (const kind of KINDS) {
+      const rest = `${KEEP}\n\n### Wind Songs\nW text.\n\nMore.`;
+      const source = kind.build(rest);
+      const {typ, warnings} = await convertKind(kind, rest);
+      expect(regions(typ), kind.name).toBe(2);
+      expect(region(typ, 1), kind.name).toContain('More.');
+      expect(keepWarnings(warnings), kind.name).toEqual([
+        `KEEP_UNCLOSED@${lineOf(source, KEEP)}`,
+      ]);
+    }
+  });
+});
+
 describe('US-053 AC-8 breaks and entries inside a region', () => {
   it('US-053 AC-8: a sub-heading whose level rule asks for a break → KEEP_BREAK_DROPPED, no pagebreak inside the region', async () => {
     const sub = '### Sub';

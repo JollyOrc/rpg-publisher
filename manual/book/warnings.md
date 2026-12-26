@@ -108,6 +108,17 @@ path refers to the compiled note used to build the book.
 | `BREAK_RULE_INVALID` | An `o2t-break` block's text is not `page`, `right` or `left`; the block is dropped. |
 | `BREAK_NO_HEADING` | An `o2t-break` block has no heading after it; the block is dropped. |
 | `BREAK_IN_CONTAINER` | An `o2t-break` block inside a quote or callout; not read and not printed. |
+| `KEEP_NESTED` | A `%% keep %%` marker, a heading marker or an `o2t-keep` block inside another keep region is ignored; the outer passage is kept whole. A `%% keep %%` line directly before a heading of the same or a higher level than the kept section above it is not nested: it ends that section and starts its own passage. |
+| `KEEP_IN_CONTAINER` | A `%% keep %%` or `%% /keep %%` marker, or an `o2t-keep` block, inside a list, quote or callout; not read and not printed. |
+| `KEEP_NOT_ALONE` | A `%% keep %%` marker in the middle of a line of text; it must stand on its own line. Not read and not printed. |
+| `KEEP_UNCLOSED` | A `%% /keep %%` with no open keep region (the marker is dropped), or a `%% keep %%` with no `%% /keep %%` before the end of the note (the passage runs to the end). |
+| `KEEP_BLOCK_INVALID` | An `o2t-keep` block is not empty; the block is dropped. |
+| `KEEP_NO_HEADING` | An `o2t-keep` block has no heading after it; the block is dropped. |
+| `KEEP_BREAK_DROPPED` | Something inside a kept passage cannot happen there and is dropped: a page break asked for by a heading's break rule or an `o2t-break` block, a picture's placement (`page`, `bleed` and the like), or, for a passage that holds a creature entry, the keep rule itself. |
+| `KEEP_TOO_LONG` | A kept passage is longer than one page (or spread); the keep rule is dropped and the passage breaks normally. The message gives the first line. |
+| `KEEP_NOT_SETTLED` | A kept passage could not be placed within the allowed number of passes, or was moved by the column balancing or the footnote repair; it may be split. The message gives the first line. |
+| `KEEP_PAGE_EMPTY` | A kept passage starts on the next left-hand page and the page before it holds no text. The message gives the first line and the page. |
+| `KEEP_RECOMPILE_FAILED` | A re-compile for the keep passes failed; the previous result is kept. The message adds what Typst said. |
 | `HEADING_EMPTY` | A heading without text was left out. |
 | `HEADING_RULE_NO_TERMS` | A glossary heading has no headings one level below it. |
 | `HEADING_IN_TERM` | A deeper heading inside a glossary term is printed without number. |

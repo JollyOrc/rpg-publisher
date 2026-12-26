@@ -174,7 +174,11 @@ Rules:
 - Kept passages do not nest: inside a kept passage another mark is ignored
   (`KEEP_NESTED`) and the outer passage is kept whole. A heading marker on a
   heading of the same or higher level ends the passage above and starts a new
-  one.
+  one. So does a `%% keep %%` line directly before such a heading (only blank
+  lines or ordinary comments between) when the section above is kept by its
+  heading, an `o2t-keep` block or `typst-keep`: it ends that section and keeps
+  the heading up to its `%% /keep %%`, without a warning. A `%% keep %%` before
+  text or a deeper heading stays nested.
 - A page break cannot happen inside a kept passage: the break rule of a
   heading inside it is dropped (`KEEP_BREAK_DROPPED`). A passage that holds a
   creature entry is not kept (same warning).
